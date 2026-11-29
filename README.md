@@ -56,7 +56,9 @@ signed it with, so the two never revoke each other's. No computer, none of your 
 1. **Get the apps.** Install rootshell and [LocalDevVPN](https://apps.apple.com/app/id6755608044)
    (free, App Store). On Wi-Fi, open LocalDevVPN and tap **Connect**.
 2. **Set up rootshell once.** Settings › General: **Location Diary Mode** and **Terminal
-   Notifications** on. Settings › Terminal: **Open Links from Programs** on. **Allow** Local Network.
+   Notifications** on. Settings › Terminal: **Open Links from Programs** on. When rootshell asks, **Allow While Using App** for location (without it
+   iOS stops rootshell seconds after Safari opens) and **Allow** Local Network (before pairing: without it
+   pairing fails with "no route"; Settings › Privacy & Security › Local Network › rootshell).
 3. **Run iLoader X in rootshell.** Paste and press Return; its store opens in Safari, where you pair
    (Settings › Developer Mode › **Pair with iLoader X**) and sign in:
 
@@ -68,8 +70,23 @@ signed it with, so the two never revoke each other's. No computer, none of your 
 5. **Open iLoader X** and sign in with the same Apple account: it imports that certificate by itself
    and is already paired. Then **Install SideStore** or **Install SideStore + LiveContainer**.
 
-`iloaderx refresh` (or **Refresh all** on its page) renews iLoader X with your other apps; `iloaderx`
-opens the store, `iloaderx update` updates it. More: [rootshell/README.md](rootshell/README.md).
+> [!TIP]
+> **Two Shortcuts make it one tap** ([how to make them](rootshell/docs/shortcut.md), a minute each):
+>
+> - **iLoader X** on the Home Screen: **Open Local Shell** (rootshell), Command `iloaderx`. Opens the
+>   store in Safari. Optionally **Connect LocalDevVPN** first, so LocalDevVPN needs no tap.
+> - **Refresh all**: **Connect LocalDevVPN**, **Wait** 1 second, **Open Local Shell**, Command
+>   `iloaderx refresh`. Renews every app without opening the store.
+
+| Command | |
+|---|---|
+| `iloaderx` | Opens the store in Safari. |
+| `iloaderx refresh` | Refreshes all apps (iLoader X included), without opening the store. |
+| `iloaderx update` | Updates iLoader X for rootshell. |
+| `iloaderx log` | Prints the log, to share when something goes wrong. |
+
+iLoader X for rootshell runs in its rootshell tab and quits after 3 minutes without use, or with **⏻**
+on its page. More: [rootshell/README.md](rootshell/README.md).
 
 Already using BariStore? It installs iLoader X too, from `https://iamgasgass.github.io/iLoaderX/iloaderx.json`
 (it checks each IPA's SHA-256). Then in BariStore, Options › Apple ID › Certificates › **Export

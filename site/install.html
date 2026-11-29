@@ -66,7 +66,9 @@
             <p data-i18n="rs.2">In rootshell › Settings › General turn on <b>Location Diary Mode</b> and <b>Terminal Notifications</b>; in Settings › Terminal turn on <b>Open Links from Programs</b>; when iOS asks, allow <b>Location: While Using App</b> and <b>Local Network</b> (pairing needs it: without it the pairing request fails with “no route”; turn it on in Settings › Privacy &amp; Security › Local Network › rootshell). Keep rootshell open in front while iLoader X starts, then switch to Safari. Turn on Developer Mode (Settings › Privacy &amp; Security): if it isn't listed, it appears once pairing starts.</p></li>
           <li data-reveal><b class="t" data-i18n="rs.3t">Run iLoader X in rootshell</b>
             <p data-i18n="rs.3">Paste this line into rootshell and press Return. iLoader X's store opens in Safari: pair there (Settings › Developer Mode › <b>Pair with iLoader X</b>, then the code) and sign in with your Apple account.</p>
-            <div class="cmd"><code>sh -c "$(curl -fsSL https://iamgasgass.github.io/iLoaderX/install.sh)"</code><button type="button" data-copy data-i18n="copy">Copy</button></div></li>
+            <div class="cmd"><code>sh -c "$(curl -fsSL https://iamgasgass.github.io/iLoaderX/install.sh)"</code><button type="button" data-copy data-i18n="copy">Copy</button></div>
+            <p data-i18n="rs.3b">Later, type <code>iloaderx</code> in rootshell, or use a Shortcut:</p>
+            <div class="sc-links"><a class="btn btn-primary" href="#shortcuts" data-i18n="sc.btn1">Add to Home Screen</a><a class="btn btn-primary" href="#shortcuts" data-i18n="sc.btn2">Refresh shortcut</a></div></li>
           <li data-reveal><b class="t" data-i18n="rs.4t">Install iLoader X</b>
             <p data-i18n="rs.4">It's the first app under Featured. Installing it also hands it the pairing and the certificate. The first time, trust your Apple account in Settings › General › VPN &amp; Device Management.</p></li>
           <li data-reveal><b class="t" data-i18n="rs.5t">Open iLoader X</b>
@@ -146,6 +148,47 @@
             <span><b data-i18n="ipa.all">All releases</b><small data-i18n="ipa.all.s">Older versions and release notes, on GitHub</small></span>
             <svg class="icon go"><use href="assets/icons.svg#external"/></svg></a>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="shortcuts">
+    <div class="wrap">
+      <div class="section-head" data-reveal>
+        <p class="eyebrow">rootshell</p>
+        <h2 class="headline" data-i18n="sc.title">One tap from the Home Screen</h2>
+        <p class="lead" data-i18n="sc.lead">Two Shortcuts, made once in the Shortcuts app with rootshell's <b>Open Local Shell</b> action (Directory left empty). A minute each.</p>
+      </div>
+      <div class="shortcuts">
+        <div class="card shortcut" data-reveal>
+          <h3 class="title">iLoader X</h3>
+          <p data-i18n="sc.1">Starts iLoader X for rootshell and opens the store in Safari. Add it to the Home Screen: ⓘ › Add to Home Screen.</p>
+          <ol class="sc-actions">
+            <li class="opt"><span data-i18n="sc.vpn">Connect LocalDevVPN</span> <small data-i18n="sc.opt">(optional)</small></li>
+            <li class="opt"><span data-i18n="sc.wait">Wait 1 second</span> <small data-i18n="sc.opt">(optional)</small></li>
+            <li><span data-i18n="sc.open">Open Local Shell:</span> <code>iloaderx</code></li>
+          </ol>
+          <a class="btn btn-primary" href="https://github.com/iamgasgass/iLoaderX/blob/main/rootshell/docs/shortcut.md#iloader-x-on-the-home-screen" target="_blank" rel="noopener" data-i18n="sc.btn1">Add to Home Screen</a>
+        </div>
+        <div class="card shortcut" data-reveal style="--i:1">
+          <h3 class="title" data-i18n="sc.2t">Refresh all</h3>
+          <p data-i18n="sc.2">Renews every app for another 7 days without opening the store; a notification says how it went.</p>
+          <ol class="sc-actions">
+            <li><span data-i18n="sc.vpn">Connect LocalDevVPN</span></li>
+            <li><span data-i18n="sc.wait">Wait 1 second</span></li>
+            <li><span data-i18n="sc.open">Open Local Shell:</span> <code>iloaderx refresh</code></li>
+          </ol>
+          <a class="btn btn-primary" href="https://github.com/iamgasgass/iLoaderX/blob/main/rootshell/docs/shortcut.md#refresh-all" target="_blank" rel="noopener" data-i18n="sc.btn2">Refresh shortcut</a>
+        </div>
+      </div>
+      <div class="card sc-cmds" data-reveal>
+        <table>
+          <tr><td><code>iloaderx</code></td><td data-i18n="cmd.1">Opens the store in Safari.</td></tr>
+          <tr><td><code>iloaderx refresh</code></td><td data-i18n="cmd.2">Refreshes all apps (iLoader X included), without opening the store.</td></tr>
+          <tr><td><code>iloaderx update</code></td><td data-i18n="cmd.3">Updates iLoader X for rootshell.</td></tr>
+          <tr><td><code>iloaderx log</code></td><td data-i18n="cmd.4">Prints the log, to share when something goes wrong.</td></tr>
+        </table>
+        <p class="note" data-i18n="sc.quit">iLoader X for rootshell runs in its rootshell tab and quits after 3 minutes without use, or with ⏻ on its page.</p>
       </div>
     </div>
   </section>

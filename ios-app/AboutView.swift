@@ -75,6 +75,11 @@ struct AboutView: View {
                          title: "Based on SideInstaller by FrizzleM",
                          detail: L("iLoader X is a fork of it, with its own name, bundle ID and icon."),
                          urlString: "https://github.com/FrizzleM/SideInstaller")
+                // Required by BariStore's MIT licence: credit and link.
+                AboutRow(systemImage: "terminal",
+                         title: "Based on BariStore by barismd",
+                         detail: L("iLoader X for rootshell is a fork of it: pairing, signing and installing from rootshell, with no computer."),
+                         urlString: "https://github.com/barismd/BariStore")
                 AboutRow(systemImage: "exclamationmark.bubble",
                          title: L("Report a problem"),
                          detail: L("Opens a GitHub issue with this app's details, its log and crash logs."),
@@ -97,6 +102,10 @@ struct AboutView: View {
                          title: "FrizzleM",
                          detail: L("For SideInstaller, the base iLoader X is built on."),
                          urlString: "https://github.com/FrizzleM")
+                AboutRow(systemImage: "terminal",
+                         title: "barismd",
+                         detail: L("For BariStore, the base iLoader X for rootshell is built on."),
+                         urlString: "https://github.com/barismd")
                 AboutRow(systemImage: "hammer",
                          title: "jkcoxson",
                          detail: L("For idevice, the library iLoader X talks to your iPhone through. None of this exists without it."),
@@ -146,6 +155,10 @@ struct AboutView: View {
                          title: "SideInstaller",
                          detail: L("The app iLoader X is a fork of: pairing, signing and installing on the device. By FrizzleM, SideInstaller License."),
                          urlString: "https://github.com/FrizzleM/SideInstaller")
+                AboutRow(systemImage: "terminal",
+                         title: "BariStore",
+                         detail: L("The store iLoader X for rootshell is a fork of: it installs iLoader X paired and with its certificate, from rootshell. By barismd, MIT."),
+                         urlString: "https://github.com/barismd/BariStore")
                 AboutRow(systemImage: "shippingbox",
                          title: "SideStore",
                          detail: L("The sideloading app this installs for you."),

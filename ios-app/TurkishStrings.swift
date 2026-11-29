@@ -1322,6 +1322,12 @@ let turkishStrings: [String: String] = [
     "The debugger lost %@ (%@). Open it with JIT again.":
         "Hata ayıklayıcı %@ ile bağlantıyı kaybetti (%@). Onu yeniden JIT ile aç.",
     "Universal": "Evrensel",
+    "iLoader X for rootshell is a fork of it: pairing, signing and installing from rootshell, with no computer.":
+        "rootshell için iLoader X onun bir çatalıdır: bilgisayar olmadan rootshell'den eşleştirme, imzalama ve yükleme.",
+    "For BariStore, the base iLoader X for rootshell is built on.":
+        "rootshell için iLoader X'in üzerine kurulduğu BariStore için.",
+    "The store iLoader X for rootshell is a fork of: it installs iLoader X paired and with its certificate, from rootshell. By barismd, MIT.":
+        "rootshell için iLoader X'in çatallandığı mağaza: iLoader X'i rootshell'den eşleştirilmiş ve sertifikasıyla yükler. barismd tarafından, MIT.",
     "For SideInstaller, the base iLoader X is built on.":
         "iLoader X'in üzerine kurulduğu SideInstaller için.",
     "The app iLoader X is a fork of: pairing, signing and installing on the device. By FrizzleM, SideInstaller License.":

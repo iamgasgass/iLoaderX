@@ -13,7 +13,22 @@ version 1.2.2): the program, its store page and its design notes ([AGENTS.md](AG
 
 ## Install
 
-In rootshell (iOS 27 or later, Wi-Fi, LocalDevVPN connected; the full setup is on
+**Before you install**, once (iOS 27 or newer):
+
+1. Install [rootshell](https://apps.apple.com/app/id6755794662) and
+   [LocalDevVPN](https://apps.apple.com/app/id6755608044) from the App Store.
+2. **Developer Mode: On** (Settings › Privacy & Security › Developer Mode, then Restart). Not listed? It
+   appears once iLoader X starts pairing.
+3. **LocalDevVPN:** on Wi-Fi, open it and tap **Connect**.
+4. **rootshell › Settings › General:** Location Diary Mode **On**, Terminal Notifications **On**. When
+   rootshell asks for your location, tap **Allow While Using App**: without it iOS stops rootshell, and
+   iLoader X in it, seconds after Safari opens (Settings › Privacy & Security › Location Services ›
+   rootshell).
+5. **rootshell › Settings › Terminal:** Open Links from Programs **On**.
+6. **Local Network:** tap **Allow** when rootshell asks (before pairing; without it pairing fails with
+   "no route"; turned down: Settings › Privacy & Security › Local Network › rootshell).
+
+**Install:** paste this line into rootshell and press Return (the full setup is also on
 [the install page](https://iamgasgass.github.io/iLoaderX/install.html)):
 
 ```sh
@@ -21,16 +36,46 @@ sh -c "$(curl -fsSL https://iamgasgass.github.io/iLoaderX/install.sh)"
 ```
 
 It puts `~/bin/iloaderx.wasm` in place, adds the `iloaderx` command to `~/.rootshellrc` and opens the
-store in Safari. Allow rootshell **Local Network** (pairing fails with "no route" without it) and
-Location **While Using the App**, and start it with rootshell in front. Pair (Settings › Privacy & Security › Developer Mode › **Pair with iLoader X**), sign
-in, and install **iLoader X**, the first app under Featured.
+store in Safari. Pair there (Settings › Privacy & Security › Developer Mode › **Pair with iLoader X**,
+then the code that comes as a notification), sign in, and install **iLoader X**, the first app under
+Featured.
+
+## Use
+
+> [!TIP]
+> **Two Shortcuts make it one tap** ([how to make them](docs/shortcut.md), a minute each):
+>
+> - **iLoader X** on the Home Screen: **Open Local Shell** (rootshell), Command `iloaderx`. Opens the
+>   store in Safari. Optionally **Connect LocalDevVPN** first, so LocalDevVPN needs no tap.
+> - **Refresh all**: **Connect LocalDevVPN**, **Wait** 1 second, **Open Local Shell**, Command
+>   `iloaderx refresh`. Renews every app without opening the store.
 
 | Command | |
 |---|---|
 | `iloaderx` | Opens the store in Safari. |
 | `iloaderx refresh` | Refreshes all apps (iLoader X included), without opening the store. |
-| `iloaderx update` | Updates this tool from iLoader X's releases (checked against their SHA-256). |
-| `iloaderx log` | Prints the log. |
+| `iloaderx update` | Updates iLoader X for rootshell (checked against the release's SHA-256). |
+| `iloaderx log` | Prints the log, to share when something goes wrong. |
+
+iLoader X for rootshell runs in its rootshell tab and quits after 3 minutes without use, or with **⏻**
+on its page.
+
+## What it does
+
+- **No computer, no second device:** pairing, signing and installing happen on the iPhone or iPad itself.
+- **None of your 3 app slots:** it runs inside rootshell, an App Store app.
+- **Refresh in seconds:** only the profiles are renewed, nothing is signed or uploaded again.
+- **JIT with one tap** for emulators and other JIT apps.
+- **Sources and updates:** app sources (SideStore/AltStore format), any IPA from Files, one-tap updates,
+  beta tracks per app.
+- **Your App IDs, your icons:** reuse or type App IDs, keep or drop extensions, Increased Memory Limit,
+  any picture as an app's icon.
+- **LiveContainer:** send an app or an IPA straight into it.
+- **iPhone and iPad with one Apple ID:** export the certificate on one, import it on the other.
+- **Works with the other tools:** iLoader X, SideStore, AltStore, LiveContainer and StikDebug get the
+  pairing file or the certificate.
+
+More: [Shortcuts](docs/shortcut.md) · [How it works](docs/how-it-works.md)
 
 It lives in `~/.iloaderx` and `~/bin/iloaderx.wasm`, apart from BariStore's `~/.baristore`, so both
 can be installed.

@@ -1413,6 +1413,12 @@ let chineseStrings: [String: String] = [
         "调试器无法附加到 %@（%@）。请用 SideStore 或 iLoader X 重新安装它，它们签名的应用可以被调试器附加。",
     "The debugger lost %@ (%@). Open it with JIT again.": "调试器与 %@ 断开了（%@）。请再次用 JIT 打开它。",
     "Universal": "通用",
+    "iLoader X for rootshell is a fork of it: pairing, signing and installing from rootshell, with no computer.":
+        "iLoader X for rootshell 是它的分支：在 rootshell 中完成配对、签名和安装，无需电脑。",
+    "For BariStore, the base iLoader X for rootshell is built on.":
+        "感谢 BariStore，iLoader X for rootshell 构建于其上。",
+    "The store iLoader X for rootshell is a fork of: it installs iLoader X paired and with its certificate, from rootshell. By barismd, MIT.":
+        "iLoader X for rootshell 所分支的商店：在 rootshell 中安装已配对并带有证书的 iLoader X。作者 barismd，MIT。",
     "For SideInstaller, the base iLoader X is built on.":
         "感谢 SideInstaller，iLoader X 构建于其上。",
     "The app iLoader X is a fork of: pairing, signing and installing on the device. By FrizzleM, SideInstaller License.":

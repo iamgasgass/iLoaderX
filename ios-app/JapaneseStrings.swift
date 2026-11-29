@@ -1424,6 +1424,12 @@ let japaneseStrings: [String: String] = [
         "デバッガは %@ にアタッチできませんでした（%@）。デバッガがアタッチできるように署名する SideStore か iLoader X で再インストールしてください。",
     "The debugger lost %@ (%@). Open it with JIT again.": "デバッガが %@ を見失いました（%@）。もう一度 JIT で開いてください。",
     "Universal": "ユニバーサル",
+    "iLoader X for rootshell is a fork of it: pairing, signing and installing from rootshell, with no computer.":
+        "iLoader X for rootshell はそのフォークです：コンピュータなしで rootshell からペアリング、署名、インストール。",
+    "For BariStore, the base iLoader X for rootshell is built on.":
+        "iLoader X for rootshell の土台となった BariStore に。",
+    "The store iLoader X for rootshell is a fork of: it installs iLoader X paired and with its certificate, from rootshell. By barismd, MIT.":
+        "iLoader X for rootshell のフォーク元のストア：rootshell からペアリング済み・証明書付きで iLoader X をインストール。barismd 作、MIT。",
     "For SideInstaller, the base iLoader X is built on.":
         "iLoader X の土台となった SideInstaller に。",
     "The app iLoader X is a fork of: pairing, signing and installing on the device. By FrizzleM, SideInstaller License.":

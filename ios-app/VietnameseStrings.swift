@@ -1458,6 +1458,12 @@ let vietnameseStrings: [String: String] = [
     "The debugger lost %@ (%@). Open it with JIT again.":
         "Trình gỡ lỗi đã mất kết nối với %@ (%@). Hãy mở lại nó bằng JIT.",
     "Universal": "Phổ quát",
+    "iLoader X for rootshell is a fork of it: pairing, signing and installing from rootshell, with no computer.":
+        "iLoader X cho rootshell là bản fork của nó: ghép đôi, ký và cài đặt từ rootshell, không cần máy tính.",
+    "For BariStore, the base iLoader X for rootshell is built on.":
+        "Vì BariStore, nền tảng mà iLoader X cho rootshell được xây dựng.",
+    "The store iLoader X for rootshell is a fork of: it installs iLoader X paired and with its certificate, from rootshell. By barismd, MIT.":
+        "Cửa hàng mà iLoader X cho rootshell là bản fork: cài iLoader X đã ghép đôi và có chứng chỉ, từ rootshell. Của barismd, MIT.",
     "For SideInstaller, the base iLoader X is built on.":
         "Vì SideInstaller, nền tảng mà iLoader X được xây dựng.",
     "The app iLoader X is a fork of: pairing, signing and installing on the device. By FrizzleM, SideInstaller License.":

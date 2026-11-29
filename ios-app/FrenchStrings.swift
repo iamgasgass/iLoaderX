@@ -1467,6 +1467,12 @@ let frenchStrings: [String: String] = [
     "The debugger lost %@ (%@). Open it with JIT again.":
         "Le débogueur a perdu %@ (%@). Rouvrez-la avec le JIT.",
     "Universal": "Universel",
+    "iLoader X for rootshell is a fork of it: pairing, signing and installing from rootshell, with no computer.":
+        "iLoader X pour rootshell en est un fork : association, signature et installation depuis rootshell, sans ordinateur.",
+    "For BariStore, the base iLoader X for rootshell is built on.":
+        "Pour BariStore, la base sur laquelle iLoader X pour rootshell est construit.",
+    "The store iLoader X for rootshell is a fork of: it installs iLoader X paired and with its certificate, from rootshell. By barismd, MIT.":
+        "Le store dont iLoader X pour rootshell est un fork : il installe iLoader X déjà associé et avec son certificat, depuis rootshell. Par barismd, MIT.",
     "For SideInstaller, the base iLoader X is built on.":
         "Pour SideInstaller, la base sur laquelle iLoader X est construit.",
     "The app iLoader X is a fork of: pairing, signing and installing on the device. By FrizzleM, SideInstaller License.":

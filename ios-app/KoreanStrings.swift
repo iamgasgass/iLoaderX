@@ -1426,6 +1426,12 @@ let koreanStrings: [String: String] = [
         "디버거가 %@ 앱에 연결하지 못했습니다(%@). 디버거가 연결할 수 있게 서명하는 SideStore나 iLoader X로 다시 설치하세요.",
     "The debugger lost %@ (%@). Open it with JIT again.": "디버거가 %@ 앱과의 연결을 잃었습니다(%@). JIT로 다시 여세요.",
     "Universal": "유니버설",
+    "iLoader X for rootshell is a fork of it: pairing, signing and installing from rootshell, with no computer.":
+        "iLoader X for rootshell은 이를 포크한 것입니다: 컴퓨터 없이 rootshell에서 페어링, 서명, 설치.",
+    "For BariStore, the base iLoader X for rootshell is built on.":
+        "iLoader X for rootshell의 기반이 된 BariStore에 감사드립니다.",
+    "The store iLoader X for rootshell is a fork of: it installs iLoader X paired and with its certificate, from rootshell. By barismd, MIT.":
+        "iLoader X for rootshell이 포크한 스토어: rootshell에서 페어링과 인증서가 준비된 iLoader X를 설치합니다. barismd 제작, MIT.",
     "For SideInstaller, the base iLoader X is built on.":
         "iLoader X의 기반이 된 SideInstaller에 감사드립니다.",
     "The app iLoader X is a fork of: pairing, signing and installing on the device. By FrizzleM, SideInstaller License.":
