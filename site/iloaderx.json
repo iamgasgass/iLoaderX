@@ -21,6 +21,15 @@
       "screenshotURLs": [],
       "versions": [
         {
+          "version": "1.2.0",
+          "date": "2026-11-29T17:22:53Z",
+          "downloadURL": "https://github.com/iamgasgass/iLoaderX/releases/download/v1.2.0/iLoaderX.ipa",
+          "localizedDescription": "## iLoader X 1.2.0\n\n### New\n- **iLoader X for rootshell**: one line in rootshell (App Store) pairs the iPhone, signs with your Apple ID and installs iLoader X, already paired and with the same certificate. No computer, none of your 3 app slots. `iloaderx.wasm` is on this release; install line: `sh -c \"$(curl -fsSL https://iamgasgass.github.io/iLoaderX/install.sh)\"`. A fork of BariStore by barismd (MIT).\n- **One certificate with BariStore**: Tools › Certificates › Import a certificate (.p12), or open the .p12 in iLoader X; Export for BariStore writes the AES-256 archive BariStore imports.\n- **Pairing files** (.plist) from BariStore open in iLoader X.\n- The source carries each IPA's SHA-256.\n- About: Support the project opens PayPal.me/iamgasgass; FrizzleM and SideInstaller credited.\n\n### Fixed\n- The update banner, Side by Side and Source code links point at github.com/iamgasgass/iLoaderX again.",
+          "size": 18550745,
+          "sha256": "09d4d9908ed8ae12e30468868d72493592f5d5227d64641d0f603b210d440191",
+          "minOSVersion": "17.4"
+        },
+        {
           "version": "1.1.0",
           "date": "2026-11-27T22:04:53Z",
           "downloadURL": "https://github.com/iamgasgass/iLoaderX/releases/download/v1.1.0/iLoaderX.ipa",
@@ -39,11 +48,11 @@
           "sha256": "ceff0b8fd4ea29d4e032e47995b6eada8d25b68a7d54524eb92ca12be246d6de"
         }
       ],
-      "version": "1.1.0",
-      "versionDate": "2026-11-27T22:04:53Z",
-      "versionDescription": "iLoader X 1.1.0, rebuilt: About opens PayPal.me/iamgasgass and credits FrizzleM and SideInstaller; the update banner, Side by Side and Source code links point at github.com/iamgasgass/iLoaderX again.",
-      "downloadURL": "https://github.com/iamgasgass/iLoaderX/releases/download/v1.1.0/iLoaderX.ipa",
-      "size": 18503202,
+      "version": "1.2.0",
+      "versionDate": "2026-11-29T17:22:53Z",
+      "versionDescription": "## iLoader X 1.2.0\n\n### New\n- **iLoader X for rootshell**: one line in rootshell (App Store) pairs the iPhone, signs with your Apple ID and installs iLoader X, already paired and with the same certificate. No computer, none of your 3 app slots. `iloaderx.wasm` is on this release; install line: `sh -c \"$(curl -fsSL https://iamgasgass.github.io/iLoaderX/install.sh)\"`. A fork of BariStore by barismd (MIT).\n- **One certificate with BariStore**: Tools › Certificates › Import a certificate (.p12), or open the .p12 in iLoader X; Export for BariStore writes the AES-256 archive BariStore imports.\n- **Pairing files** (.plist) from BariStore open in iLoader X.\n- The source carries each IPA's SHA-256.\n- About: Support the project opens PayPal.me/iamgasgass; FrizzleM and SideInstaller credited.\n\n### Fixed\n- The update banner, Side by Side and Source code links point at github.com/iamgasgass/iLoaderX again.",
+      "downloadURL": "https://github.com/iamgasgass/iLoaderX/releases/download/v1.2.0/iLoaderX.ipa",
+      "size": 18550745,
       "appPermissions": {
         "entitlements": [],
         "privacy": {
