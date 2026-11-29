@@ -1655,6 +1655,11 @@ extension UTType {
     /// What the pairing-file picker accepts: jitterbugpair's extension, and the
     /// plain `.plist` pymobiledevice3 and idevicepair write.
     static var pairingFileTypes: [UTType] { [mobileDevicePairing, .propertyList, .xml] }
+    /// A certificate with its private key: `.p12` (BariStore's export, another
+    /// signing app's) or `.pfx`.
+    static var certificateFileTypes: [UTType] {
+        [.pkcs12, UTType(filenameExtension: "pfx") ?? .pkcs12]
+    }
 }
 
 /// `UIDocumentPickerViewController` wrapped for SwiftUI and shown as a sheet

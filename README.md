@@ -43,51 +43,58 @@ in with your Apple ID and install SideStore or LiveContainer from the Install ta
 
 ## How to use it
 
-[siboot](https://github.com/FrizzleM/siboot) (by FrizzleM, MIT) installs iLoader X from the
-iPhone itself, signed with your own Apple account: no computer and no certificate. You need
-**iOS 27 or later, Wi-Fi and Developer Mode on**, and an iLoader X release (siboot downloads
-`releases/latest/download/iLoaderX.ipa` from this repository).
+Both ways need **iOS 27 or later, Wi-Fi and Developer Mode on**, and no computer.
 
-1. **Get the apps.** Install [rootshell](https://apps.apple.com/app/id6755794662),
-   [Open Minis](https://apps.apple.com/app/id6759188481) and
-   [LocalDevVPN](https://apps.apple.com/app/id6755608044), all free on the App Store.
+### With rootshell and BariStore (recommended)
 
-2. **Pair in rootshell.** Turn on Settings › Location Diary Mode › Session Only in rootshell,
-   then tap Local Shell and Open at the top right, and run these one line at a time:
+[BariStore](https://github.com/barismd/BariStore) (MIT) runs inside
+[rootshell](https://apps.apple.com/app/id6755794662), an App Store app, and pairs, signs and
+installs on the iPhone itself. It installs iLoader X from iLoader X's source and keeps it
+refreshed, and iLoader X signs with BariStore's certificate, so neither revokes the other's.
 
-   ```sh
-   curl -fsSLO https://raw.githubusercontent.com/FrizzleM/siboot/main/rootshell/bin/siboot-pair.wasm
-   ifconfig en0 > ifconfig.txt
-   ./siboot-pair.wasm
-   ```
-
-   Open Settings › Privacy & Security › Developer Mode, scroll to the bottom, tap
-   **Pair with siboot**, and enter your passcode and the code rootshell shows. Leave rootshell running.
-   (With Open Minis 1.16 or later siboot can also pair the iPhone with itself in the next step.)
-
-3. **Install from Open Minis.** Connect LocalDevVPN. In Open Minis, tap the console icon at the
-   top right, then Shell Terminal, and run (one line):
+1. **Get the apps.** Install rootshell and [LocalDevVPN](https://apps.apple.com/app/id6755608044)
+   (free, App Store). On Wi-Fi, open LocalDevVPN and tap **Connect**.
+2. **Set up rootshell once.** Settings › General: **Location Diary Mode** and **Terminal
+   Notifications** on. Settings › Terminal: **Open Links from Programs** on. **Allow** Local Network.
+3. **Install BariStore.** Paste into rootshell and press Return; the store opens in Safari, where
+   you pair (Settings › Developer Mode › Pair with BariStore) and sign in:
 
    ```sh
-   wget -qO- https://raw.githubusercontent.com/FrizzleM/siboot/main/minis/install.sh | sh -s -- --ipa https://github.com/iamgasgass/iLoaderX/releases/latest/download/iLoaderX.ipa
+   sh -c "$(curl -fsSL https://barismd.github.io/BariStore/install.sh)"
    ```
 
-   The `--ipa` part is what makes siboot install **iLoader X** instead of SideInstaller.
-   Type the transfer code rootshell shows (only the first time: after that, siboot uses the
-   pairing file it saved), then your Apple account email, password and verification code. Keep
-   Minis open until it says it's done. The first time, trust your Apple account in
-   Settings › General › VPN & Device Management.
+4. **Install iLoader X.** In BariStore: **Sources** (top of Featured) › Add a source:
+   `https://iamgasgass.github.io/iLoaderX/iloaderx.json` › **Add source**, then install iLoader X
+   from Featured. BariStore checks the download against the source's SHA-256.
+5. **Share one certificate.** A free Apple ID has room for one development certificate. In
+   BariStore, Options › Apple ID › Certificates › **Export BariStore's certificate (.p12)**, share
+   it to iLoader X (or iLoader X › Tools › Certificates › **Import a certificate (.p12)**) and type
+   the password BariStore shows.
+6. **Open iLoader X.** With LocalDevVPN connected it pairs the iPhone with itself, or open
+   BariStore's Options › Pairing › **Export pairing file** in iLoader X to skip that. Then tap
+   **Install SideStore** or **Install SideStore + LiveContainer**.
 
-4. **Open iLoader X** from the Home Screen (siboot's last screen offers “Open SideInstaller”:
-   that link is for SideInstaller, ignore it). With LocalDevVPN connected, log in with your Apple
-   account and tap **Install SideStore** or **Install SideStore + LiveContainer**. siboot has
-   already put the pairing file into iLoader X.
+BariStore refreshes iLoader X with your other apps (**Refresh all**, or `baristore refresh` in
+rootshell). The other way round, iLoader X › Tools › Certificates › Export › **Export for
+BariStore** writes the AES-256 `.p12` BariStore imports (it refuses the triple-DES one other tools
+read).
 
-To install or refresh iLoader X again later, run `siboot --ipa https://github.com/iamgasgass/iLoaderX/releases/latest/download/iLoaderX.ipa`
-in Open Minis (plain `siboot` would install SideInstaller). Once paired, `siboot developer-mode`
-asks the iPhone to show the Developer Mode switch in Settings, or with `--turn-on` turns it on.
+### With siboot in Open Minis
 
-Already sideloading? Use the [install page](https://iamgasgass.github.io/iLoaderX/) instead:
+Apple has removed [Open Minis](https://apps.apple.com/app/id6759188481) from the App Store, so
+this works only where it's still installed. In Open Minis' Shell Terminal, with LocalDevVPN
+connected:
+
+```sh
+wget -qO- https://raw.githubusercontent.com/FrizzleM/siboot/main/minis/install.sh | sh -s -- --ipa https://github.com/iamgasgass/iLoaderX/releases/latest/download/iLoaderX.ipa
+```
+
+`--ipa` makes [siboot](https://github.com/FrizzleM/siboot) (MIT) install iLoader X instead of
+SideInstaller; siboot pairs the iPhone, asks for your Apple account and installs it. Ignore its
+closing “Open SideInstaller” link. Later: `siboot --ipa <the same URL>`; `siboot developer-mode
+[--turn-on]` shows or turns on Developer Mode.
+
+Already sideloading? Use the [install page](https://iamgasgass.github.io/iLoaderX/install.html):
 SideStore / AltStore source, LiveContainer, TrollStore or the plain IPA.
 
 ## The icon
@@ -167,7 +174,14 @@ Compared with SideInstaller 2.2.0 (`08936ec`), as its licence asks:
   sign-in) merged in with all of the above kept: its default source is iLoader X's
   (`site/iloaderx.json`), its links are `iloaderx://`, and its JIT and Sources tiles are
   redrawn in the garnet glass design.
-- **How to use it**: the siboot route, with `--ipa` pointing at iLoader X's release.
+- **How to use it**: rootshell + BariStore first (Open Minis left the App Store), siboot with
+  `--ipa` second.
+- **BariStore compatibility**: Certificates › **Import a certificate (.p12)** (and `.p12` files
+  opened in the app) to sign with BariStore's certificate; **Export for BariStore** writes the
+  PBES2/AES-256 archive it imports (`p12::ArchiveFormat::Modern`, `si_cert_export_format`);
+  `.plist` pairing files (BariStore's export) open in the app; the source carries each IPA's
+  SHA-256, which BariStore checks. Tests: `reads_a_baristore_export_with_its_password` (an archive
+  made with BariStore's own `pkcs12`) and `exports_a_modern_archive_for_baristore`.
 - **Removed** what only the official SideInstaller publishes: the
   sideinstaller.net pages, the AltSource (`frizzlem.json`), the DNS profile, and
   the release/signing/Pages workflows. Added `build.yml`, `pages.yml` and

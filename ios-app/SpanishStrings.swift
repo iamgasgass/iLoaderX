@@ -1467,4 +1467,20 @@ let spanishStrings: [String: String] = [
         "Por SideInstaller, la base sobre la que se construye iLoader X.",
     "The app iLoader X is a fork of: pairing, signing and installing on the device. By FrizzleM, SideInstaller License.":
         "La app de la que iLoader X es un fork: emparejamiento, firma e instalación en el dispositivo. Por FrizzleM, SideInstaller License.",
+    "Export for BariStore":
+        "Exportar para BariStore",
+    "For BariStore, type a password and tap Export for BariStore: it imports only that format (Options › Apple ID › Certificates › Import).":
+        "Para BariStore, escribe una contraseña y toca Exportar para BariStore: solo importa ese formato (Options › Apple ID › Certificates › Import).",
+    "Import a certificate":
+        "Importar un certificado",
+    "Import a certificate (.p12)":
+        "Importar un certificado (.p12)",
+    "Signing with BariStore or another app on this Apple ID? Import its certificate (.p12): iLoader X signs with it too, so on a free Apple ID none of them has to revoke the other's. In BariStore: Options › Apple ID › Certificates › Export.":
+        "¿Firmas también con BariStore u otra app en este Apple ID? Importa su certificado (.p12): iLoader X firma también con él, así con un Apple ID gratuito ninguna tiene que revocar el de la otra. En BariStore: Options › Apple ID › Certificates › Export.",
+    "That certificate isn't one of this Apple ID's: it has been revoked, or it belongs to another Apple ID (BariStore or the app it came from may be signed in with a different one). Nothing was changed.":
+        "Ese certificado no es de este Apple ID: se revocó o pertenece a otro Apple ID (BariStore o la app de la que viene pueden usar otra cuenta). No se cambió nada.",
+    "That file isn't a certificate (.p12) iLoader X can read.":
+        "Ese archivo no es un certificado (.p12) que iLoader X pueda leer.",
+    "“%@”: iLoader X signs with this certificate from now on, once Apple lists it for this Apple ID, and nothing is revoked. Type the password it was exported with (BariStore shows it after its export).":
+        "“%@”: iLoader X firma con este certificado a partir de ahora, en cuanto Apple lo liste para este Apple ID, y no se revoca nada. Escribe la contraseña con la que se exportó (BariStore la muestra tras exportarlo).",
 ]

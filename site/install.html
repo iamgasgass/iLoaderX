@@ -40,7 +40,8 @@
       <h1 class="headline rise" style="--i:1" data-i18n="inst.title">Install iLoader X</h1>
       <p class="lead rise" style="--i:2" data-i18n="inst.lead">Open this page on the iPhone you're setting up. Pick how: with no computer at all, or from an app that already sideloads.</p>
       <div class="tabs rise" style="--i:3" role="tablist" aria-label="How to install">
-        <button type="button" role="tab" aria-controls="siboot" aria-selected="true" data-i18n="inst.tab1">No computer</button>
+        <button type="button" role="tab" aria-controls="rootshell" aria-selected="true" data-i18n="inst.tab0">rootshell</button>
+        <button type="button" role="tab" aria-controls="siboot" aria-selected="false" data-i18n="inst.tab1">Open Minis</button>
         <button type="button" role="tab" aria-controls="apps" aria-selected="false" data-i18n="inst.tab2">Already sideloading</button>
         <button type="button" role="tab" aria-controls="ipa" aria-selected="false" data-i18n="inst.tab3">IPA &amp; TrollStore</button>
       </div>
@@ -50,8 +51,37 @@
   <section class="section" style="padding-top:36px">
     <div class="wrap">
 
-      <!-- siboot: iOS 27, no computer -->
-      <div class="panel" id="siboot" role="tabpanel">
+      <!-- rootshell + BariStore: iOS 27, no computer, App Store apps only -->
+      <div class="panel" id="rootshell" role="tabpanel">
+        <p class="note" data-i18n="rs.lead"><a href="https://barismd.github.io/BariStore/">BariStore</a> (MIT) runs inside rootshell, an App Store app, and pairs, signs and installs on the iPhone itself: no computer, no certificate, and none of your 3 app slots. It installs iLoader X from iLoader X's source, and keeps it refreshed.</p>
+        <div class="need">
+          <span class="chip"><b>iOS 27+</b></span>
+          <span class="chip" data-i18n="sb.need1">Wi-Fi</span>
+          <span class="chip" data-i18n="sb.need3">An Apple account</span>
+        </div>
+        <ol class="steps">
+          <li data-reveal><b class="t" data-i18n="rs.1t">Get the apps</b>
+            <p data-i18n="rs.1">Install <a href="https://apps.apple.com/app/id6755794662">rootshell</a> and <a href="https://apps.apple.com/app/id6755608044">LocalDevVPN</a>, both free on the App Store. On Wi-Fi, open LocalDevVPN and tap <b>Connect</b>.</p></li>
+          <li data-reveal><b class="t" data-i18n="rs.2t">Set up rootshell once</b>
+            <p data-i18n="rs.2">In rootshell › Settings › General turn on <b>Location Diary Mode</b> and <b>Terminal Notifications</b>; in Settings › Terminal turn on <b>Open Links from Programs</b>; tap <b>Allow</b> when it asks for Local Network. Turn on Developer Mode (Settings › Privacy &amp; Security): if it isn't listed, it appears once BariStore starts pairing.</p></li>
+          <li data-reveal><b class="t" data-i18n="rs.3t">Install BariStore</b>
+            <p data-i18n="rs.3">Paste this line into rootshell and press Return. BariStore opens in Safari: pair there (Settings › Developer Mode › Pair with BariStore, then the code) and sign in with your Apple account.</p>
+            <div class="cmd"><code>sh -c "$(curl -fsSL https://barismd.github.io/BariStore/install.sh)"</code><button type="button" data-copy data-i18n="copy">Copy</button></div></li>
+          <li data-reveal><b class="t" data-i18n="rs.4t">Add iLoader X's source and install it</b>
+            <p data-i18n="rs.4">In BariStore tap <b>Sources</b> (top of Featured), paste this address under <b>Add a source</b>, tap <b>Add source</b>, then install iLoader X from Featured. BariStore checks the download against the source's SHA-256.</p>
+            <div class="cmd"><code data-text="source">https://iamgasgass.github.io/iLoaderX/iloaderx.json</code><button type="button" data-copy data-i18n="copy">Copy</button></div></li>
+          <li data-reveal><b class="t" data-i18n="rs.5t">Share one certificate</b>
+            <p data-i18n="rs.5">A free Apple ID has room for one development certificate, so let iLoader X sign with BariStore's: in BariStore, Options › Apple ID › Certificates › <b>Export BariStore's certificate (.p12)</b>, share the file to iLoader X (or save it to Files and use Tools › Certificates › <b>Import a certificate (.p12)</b>), and type the password BariStore shows. Neither then revokes the other's.</p></li>
+          <li data-reveal><b class="t" data-i18n="rs.6t">Open iLoader X</b>
+            <p data-i18n="rs.6">With LocalDevVPN connected, iLoader X pairs this iPhone with itself; or skip that with BariStore's pairing: Options › Pairing › <b>Export pairing file</b>, shared to iLoader X. Then tap Install SideStore or Install SideStore + LiveContainer.</p></li>
+        </ol>
+        <p class="note" style="margin-top:22px" data-i18n="rs.note">BariStore refreshes iLoader X with your other apps every 7 days: <b>Refresh all</b> in BariStore, or this line in rootshell (a Shortcut can run it). Exporting from iLoader X for BariStore? Tools › Certificates › Export › <b>Export for BariStore</b>.</p>
+        <div class="cmd"><code>baristore refresh</code><button type="button" data-copy data-i18n="copy">Copy</button></div>
+      </div>
+
+      <!-- siboot: iOS 27, no computer, Open Minis -->
+      <div class="panel" id="siboot" role="tabpanel" hidden>
+        <p class="note warnline" data-i18n="sb.gone">Apple has removed Open Minis from the App Store: this way is only for iPhones that still have it. Otherwise use rootshell.</p>
         <p class="note" data-i18n="sb.lead"><a href="https://github.com/FrizzleM/siboot">siboot</a> (by FrizzleM, MIT) installs iLoader X from the iPhone itself, signed with your own Apple account: no computer and no certificate.</p>
         <div class="need">
           <span class="chip"><b>iOS 27+</b></span>

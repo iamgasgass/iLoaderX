@@ -7,6 +7,7 @@ The release's entry goes first in `versions` (one already there for the same
 version is replaced) and the app's top-level fields follow it, for the older
 AltStore format. downloadURL is the release asset on iamgasgass/iLoaderX.
 """
+import hashlib
 import json
 import os
 import sys
@@ -32,6 +33,8 @@ entry = {
     "downloadURL": f"https://github.com/{REPO}/releases/download/v{version}/iLoaderX.ipa",
     "localizedDescription": notes,
     "size": ipa.stat().st_size,
+    # BariStore (and other stores that read it) checks the download against it.
+    "sha256": hashlib.sha256(ipa.read_bytes()).hexdigest(),
     "minOSVersion": "17.4",
 }
 app["versions"] = [entry] + [v for v in app.get("versions", []) if v.get("version") != entry["version"]]

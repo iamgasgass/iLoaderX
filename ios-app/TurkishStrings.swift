@@ -1326,4 +1326,20 @@ let turkishStrings: [String: String] = [
         "iLoader X'in üzerine kurulduğu SideInstaller için.",
     "The app iLoader X is a fork of: pairing, signing and installing on the device. By FrizzleM, SideInstaller License.":
         "iLoader X'in çatallandığı uygulama: cihazda eşleştirme, imzalama ve yükleme. FrizzleM tarafından, SideInstaller License.",
+    "Export for BariStore":
+        "BariStore için dışa aktar",
+    "For BariStore, type a password and tap Export for BariStore: it imports only that format (Options › Apple ID › Certificates › Import).":
+        "BariStore için bir parola girin ve BariStore için dışa aktar'a dokunun: yalnızca bu biçimi içe aktarır (Options › Apple ID › Certificates › Import).",
+    "Import a certificate":
+        "Sertifika içe aktar",
+    "Import a certificate (.p12)":
+        "Sertifika içe aktar (.p12)",
+    "Signing with BariStore or another app on this Apple ID? Import its certificate (.p12): iLoader X signs with it too, so on a free Apple ID none of them has to revoke the other's. In BariStore: Options › Apple ID › Certificates › Export.":
+        "Bu Apple Kimliğinde BariStore veya başka bir uygulamayla da mı imzalıyorsunuz? Onun sertifikasını (.p12) içe aktarın: iLoader X de onunla imzalar, böylece ücretsiz Apple Kimliğinde hiçbiri diğerininkini iptal etmek zorunda kalmaz. BariStore'da: Options › Apple ID › Certificates › Export.",
+    "That certificate isn't one of this Apple ID's: it has been revoked, or it belongs to another Apple ID (BariStore or the app it came from may be signed in with a different one). Nothing was changed.":
+        "Bu sertifika bu Apple Kimliğine ait değil: iptal edilmiş ya da başka bir Apple Kimliğine ait (BariStore veya geldiği uygulama farklı bir hesap kullanıyor olabilir). Hiçbir şey değiştirilmedi.",
+    "That file isn't a certificate (.p12) iLoader X can read.":
+        "Bu dosya iLoader X'in okuyabileceği bir sertifika (.p12) değil.",
+    "“%@”: iLoader X signs with this certificate from now on, once Apple lists it for this Apple ID, and nothing is revoked. Type the password it was exported with (BariStore shows it after its export).":
+        "“%@”: Apple bu sertifikayı bu Apple Kimliği için listeler listelemez iLoader X artık onunla imzalar ve hiçbir şey iptal edilmez. Dışa aktarılırken kullanılan parolayı girin (BariStore dışa aktarmadan sonra gösterir).",
 ]

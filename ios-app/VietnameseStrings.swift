@@ -1462,4 +1462,20 @@ let vietnameseStrings: [String: String] = [
         "Vì SideInstaller, nền tảng mà iLoader X được xây dựng.",
     "The app iLoader X is a fork of: pairing, signing and installing on the device. By FrizzleM, SideInstaller License.":
         "Ứng dụng mà iLoader X là bản fork: ghép đôi, ký và cài đặt trên thiết bị. Của FrizzleM, SideInstaller License.",
+    "Export for BariStore":
+        "Xuất cho BariStore",
+    "For BariStore, type a password and tap Export for BariStore: it imports only that format (Options › Apple ID › Certificates › Import).":
+        "Với BariStore, hãy nhập mật khẩu và chạm Xuất cho BariStore: nó chỉ nhập định dạng đó (Options › Apple ID › Certificates › Import).",
+    "Import a certificate":
+        "Nhập chứng chỉ",
+    "Import a certificate (.p12)":
+        "Nhập chứng chỉ (.p12)",
+    "Signing with BariStore or another app on this Apple ID? Import its certificate (.p12): iLoader X signs with it too, so on a free Apple ID none of them has to revoke the other's. In BariStore: Options › Apple ID › Certificates › Export.":
+        "Bạn cũng ký bằng BariStore hoặc ứng dụng khác trên Apple ID này? Hãy nhập chứng chỉ (.p12) của nó: iLoader X cũng ký bằng chứng chỉ đó, nên với Apple ID miễn phí không ứng dụng nào phải thu hồi chứng chỉ của ứng dụng kia. Trong BariStore: Options › Apple ID › Certificates › Export.",
+    "That certificate isn't one of this Apple ID's: it has been revoked, or it belongs to another Apple ID (BariStore or the app it came from may be signed in with a different one). Nothing was changed.":
+        "Chứng chỉ đó không thuộc Apple ID này: nó đã bị thu hồi hoặc thuộc Apple ID khác (BariStore hoặc ứng dụng nguồn có thể đang dùng tài khoản khác). Không có gì thay đổi.",
+    "That file isn't a certificate (.p12) iLoader X can read.":
+        "Tệp đó không phải chứng chỉ (.p12) mà iLoader X đọc được.",
+    "“%@”: iLoader X signs with this certificate from now on, once Apple lists it for this Apple ID, and nothing is revoked. Type the password it was exported with (BariStore shows it after its export).":
+        "“%@”: từ nay iLoader X ký bằng chứng chỉ này, ngay khi Apple liệt kê nó cho Apple ID này, và không có gì bị thu hồi. Hãy nhập mật khẩu đã dùng khi xuất (BariStore hiển thị sau khi xuất).",
 ]

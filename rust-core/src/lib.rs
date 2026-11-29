@@ -451,6 +451,25 @@ pub unsafe extern "C" fn si_cert_export(
     certs::cert_export(session, serial_number, password, out_path, out_error)
 }
 
+/// `si_cert_export` with a choice of archive format: `modern` non-zero writes
+/// PBES2/AES-256 bags and an HMAC-SHA256 MAC (what BariStore imports), zero
+/// the triple-DES archive `si_cert_export` writes. Blocks.
+///
+/// # Safety
+/// See `certs::cert_export`.
+#[no_mangle]
+pub unsafe extern "C" fn si_cert_export_format(
+    session: *mut CertSession,
+    serial_number: *const c_char,
+    password: *const c_char,
+    out_path: *const c_char,
+    modern: i32,
+    out_error: *mut *mut c_char,
+) -> i32 {
+    let format = if modern != 0 { p12::ArchiveFormat::Modern } else { p12::ArchiveFormat::Compatible };
+    certs::cert_export_as(session, serial_number, password, out_path, format, out_error)
+}
+
 /// Free a certificate session.
 ///
 /// # Safety

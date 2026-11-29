@@ -27,6 +27,17 @@ use rsa::{
 };
 use sha2::{Digest, Sha256};
 
+/// How `archive_as` encrypts the archive.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum ArchiveFormat {
+    /// Triple-DES bags and a SHA-1 MAC: every importer reads it (see `archive_as`).
+    Compatible,
+    /// PBES2 (PBKDF2-HMAC-SHA256, AES-256-CBC) bags and an HMAC-SHA256 MAC, as
+    /// OpenSSL 3 and Apple's Security framework write them by default. The only
+    /// shape BariStore (barismd/BariStore) imports: it refuses triple-DES.
+    Modern,
+}
+
 /// A password-protected PKCS#12 archive of `key` and its certificate, for
 /// another app or computer to sign with: the Certificates page's export.
 ///
@@ -40,11 +51,15 @@ use sha2::{Digest, Sha256};
 /// without a password. A Mac refuses it, as it refuses OpenSSL's own archives
 /// without a password. An unencrypted archive (SideSign's shape) would be
 /// worse: iOS refuses that too.
-pub(crate) fn archive(
+///
+/// `format` picks the encryption: `Compatible` is the shape above,
+/// `Modern` the PBES2/AES-256 one BariStore needs.
+pub(crate) fn archive_as(
     cert_der: &[u8],
     key: &RsaPrivateKey,
     name: &str,
     password: &str,
+    format: ArchiveFormat,
 ) -> Result<Vec<u8>, String> {
     let cert = p12_keystore::Certificate::from_der(cert_der)
         .map_err(|e| format!("unreadable certificate: {e:?}"))?;
@@ -58,10 +73,14 @@ pub(crate) fn archive(
         name,
         KeyStoreEntry::PrivateKeyChain(PrivateKeyChain::new(local_key_id, key, vec![cert])),
     );
+    let (encryption, mac) = match format {
+        ArchiveFormat::Compatible => (EncryptionAlgorithm::PbeWithShaAnd3KeyTripleDesCbc, MacAlgorithm::HmacSha1),
+        ArchiveFormat::Modern => (EncryptionAlgorithm::PbeWithHmacSha256AndAes256, MacAlgorithm::HmacSha256),
+    };
     store
         .writer(password)
-        .encryption_algorithm(EncryptionAlgorithm::PbeWithShaAnd3KeyTripleDesCbc)
-        .mac_algorithm(MacAlgorithm::HmacSha1)
+        .encryption_algorithm(encryption)
+        .mac_algorithm(mac)
         .write()
         .map_err(|e| format!("couldn't write the PKCS#12 archive: {e:?}"))
 }
@@ -178,6 +197,12 @@ mod tests {
     /// defaults (RC2-40 certificate bag, 3DES key bag, SHA-1 MAC), password
     /// SERIAL.
     const OPENSSL: &[u8] = include_bytes!("../testdata/p12/openssl.p12");
+    /// What BariStore exports (Options › Apple ID › Certificates › Export):
+    /// `sign::p12::pkcs12` from barismd/BariStore (MIT) at ec02e6f, run on
+    /// this key and certificate: PBES2 (PBKDF2-HMAC-SHA256, AES-256-CBC) key
+    /// bag, plain certificate bag, HMAC-SHA256 MAC, a 10-character password.
+    const BARISTORE: &[u8] = include_bytes!("../testdata/p12/baristore.p12");
+    const BARISTORE_PASSWORD: &str = "k7m2pq9xr4";
 
     fn expected_key() -> RsaPrivateKey {
         RsaPrivateKey::from_pkcs8_der(KEY_PKCS8).unwrap()
@@ -194,6 +219,12 @@ mod tests {
         for password in [SERIAL, "", "not it"] {
             assert_the_key(&signing_keys(SIDESIGN, password).unwrap());
         }
+    }
+
+    #[test]
+    fn reads_a_baristore_export_with_its_password() {
+        assert_the_key(&signing_keys(BARISTORE, BARISTORE_PASSWORD).unwrap());
+        assert!(signing_keys(BARISTORE, "wrong").is_err());
     }
 
     #[test]
@@ -224,7 +255,8 @@ mod tests {
     #[test]
     fn exports_an_archive_that_reads_back_with_its_password_only() {
         let cert_der = include_bytes!("../testdata/p12/cert.der");
-        let p12 = archive(cert_der, &expected_key(), "iOS Development: someone", "s3cret").unwrap();
+        let p12 = archive_as(cert_der, &expected_key(), "iOS Development: someone", "s3cret",
+                             ArchiveFormat::Compatible).unwrap();
 
         assert_the_key(&signing_keys(&p12, "s3cret").unwrap());
         assert!(signing_keys(&p12, "wrong").is_err());
@@ -235,12 +267,34 @@ mod tests {
         assert_eq!(chain.certs()[0].as_der(), &cert_der[..]);
     }
 
+    /// The archive for BariStore: PBES2/AES-256 bags and an HMAC-SHA256 MAC,
+    /// which read back with their password only, the certificate included.
+    /// BariStore's `sign::p12::open` (at ec02e6f) opened this shape with the
+    /// same key when it was checked; it refuses the triple-DES one.
+    #[test]
+    fn exports_a_modern_archive_for_baristore() {
+        let cert_der = include_bytes!("../testdata/p12/cert.der");
+        let p12 = archive_as(cert_der, &expected_key(), "iOS Development: someone", "k7m2pq9xr4",
+                             ArchiveFormat::Modern).unwrap();
+        assert_the_key(&signing_keys(&p12, "k7m2pq9xr4").unwrap());
+        assert!(signing_keys(&p12, "wrong").is_err());
+        let store = KeyStore::from_pkcs12(&p12, "k7m2pq9xr4", Pkcs12ImportPolicy::Strict).unwrap();
+        let (_, chain) = store.private_key_chain().unwrap();
+        assert_eq!(chain.certs()[0].as_der(), &cert_der[..]);
+        // PBES2's object identifier is in it, triple-DES's isn't.
+        let pbes2 = [0x06, 0x09, 0x2A, 0x86, 0x48, 0x86, 0xF7, 0x0D, 0x01, 0x05, 0x0D];
+        let des3 = [0x06, 0x0A, 0x2A, 0x86, 0x48, 0x86, 0xF7, 0x0D, 0x01, 0x0C, 0x01, 0x03];
+        assert!(p12.windows(pbes2.len()).any(|w| w == pbes2));
+        assert!(!p12.windows(des3.len()).any(|w| w == des3));
+    }
+
     /// Without a password the archive keeps its encryption and MAC, keyed
     /// with the empty password, so any other password fails its MAC.
     #[test]
     fn exports_an_archive_without_a_password() {
         let cert_der = include_bytes!("../testdata/p12/cert.der");
-        let p12 = archive(cert_der, &expected_key(), "iOS Development: someone", "").unwrap();
+        let p12 = archive_as(cert_der, &expected_key(), "iOS Development: someone", "",
+                             ArchiveFormat::Compatible).unwrap();
 
         assert_the_key(&signing_keys(&p12, "").unwrap());
         assert!(signing_keys(&p12, "s3cret").is_err());

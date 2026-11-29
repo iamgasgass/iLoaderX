@@ -1417,4 +1417,20 @@ let chineseStrings: [String: String] = [
         "感谢 SideInstaller，iLoader X 构建于其上。",
     "The app iLoader X is a fork of: pairing, signing and installing on the device. By FrizzleM, SideInstaller License.":
         "iLoader X 所分支的应用：在设备上完成配对、签名和安装。作者 FrizzleM，SideInstaller License。",
+    "Export for BariStore":
+        "为 BariStore 导出",
+    "For BariStore, type a password and tap Export for BariStore: it imports only that format (Options › Apple ID › Certificates › Import).":
+        "若用于 BariStore，请输入密码并轻点“为 BariStore 导出”：它只能导入这种格式（Options › Apple ID › Certificates › Import）。",
+    "Import a certificate":
+        "导入证书",
+    "Import a certificate (.p12)":
+        "导入证书（.p12）",
+    "Signing with BariStore or another app on this Apple ID? Import its certificate (.p12): iLoader X signs with it too, so on a free Apple ID none of them has to revoke the other's. In BariStore: Options › Apple ID › Certificates › Export.":
+        "是否也在此 Apple ID 上用 BariStore 或其他 App 签名？导入它的证书（.p12）：iLoader X 也会用它签名，这样在免费 Apple ID 上谁都不必吊销对方的证书。在 BariStore 中：Options › Apple ID › Certificates › Export。",
+    "That certificate isn't one of this Apple ID's: it has been revoked, or it belongs to another Apple ID (BariStore or the app it came from may be signed in with a different one). Nothing was changed.":
+        "该证书不属于此 Apple ID：它已被吊销，或属于另一个 Apple ID（BariStore 或其来源 App 可能登录了其他账户）。未做任何更改。",
+    "That file isn't a certificate (.p12) iLoader X can read.":
+        "该文件不是 iLoader X 能读取的证书（.p12）。",
+    "“%@”: iLoader X signs with this certificate from now on, once Apple lists it for this Apple ID, and nothing is revoked. Type the password it was exported with (BariStore shows it after its export).":
+        "“%@”：一旦 Apple 为此 Apple ID 列出该证书，iLoader X 从此用它签名，不会吊销任何证书。请输入导出时使用的密码（BariStore 会在导出后显示）。",
 ]

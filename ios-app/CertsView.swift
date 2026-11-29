@@ -1,4 +1,5 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// Lists and revokes the Apple ID's development certificates (e.g. to fix error
 /// 7460), exports the one iLoader X signs with, or signs with SideStore's
@@ -14,6 +15,11 @@ struct CertsView: View {
     /// The certificate the user tapped "Export" on, pending a password (or none).
     @State private var pendingExport: DevCert?
     @State private var exportPassword = ""
+    /// Shows Files to pick a .p12 to import.
+    @State private var showCertificatePicker = false
+    /// The .p12 picked, waiting for its password.
+    @State private var pickedCertificate: CertificateFile?
+    @State private var importPassword = ""
 
     var body: some View {
         ScrollView {
@@ -23,6 +29,7 @@ struct CertsView: View {
                 if manager.canUseSideStoreCertificate {
                     sideStoreCard.cascadeItem(2)
                 }
+                importCard.cascadeItem(2)
                 // Errors show as a popup, which `RootView` lays over the app.
                 certList
             }
@@ -37,9 +44,33 @@ struct CertsView: View {
                     }
                     endExport()
                 }
+                // BariStore imports only the AES-256 archive, and asks for its password.
+                Button(L("Export for BariStore")) {
+                    if let cert = pendingExport {
+                        manager.export(cert, password: exportPassword, forBariStore: true, share: share)
+                    }
+                    endExport()
+                }
+                .disabled(exportPassword.isEmpty)
                 Button(L("Cancel"), role: .cancel) { endExport() }
             } message: {
                 Text(L("Saves this certificate and its private key as a .p12 file, for another signing app or a computer to sign with. Choose a password, which you'll need to import the file, or leave it empty: signing apps import it without one, but a Mac won't. Keep the file to yourself."))
+                + Text("\n\n")
+                + Text(L("For BariStore, type a password and tap Export for BariStore: it imports only that format (Options › Apple ID › Certificates › Import)."))
+            }
+            .alert(L("Import a certificate"),
+                   isPresented: Binding(get: { pickedCertificate != nil },
+                                        set: { if !$0 { pickedCertificate = nil } }),
+                   presenting: pickedCertificate) { file in
+                SecureField(L("Password"), text: $importPassword)
+                Button(L("Import")) {
+                    manager.importCertificateFile(file.data, password: importPassword, name: file.name)
+                    pickedCertificate = nil
+                }
+                Button(L("Cancel"), role: .cancel) { pickedCertificate = nil }
+            } message: { file in
+                Text(L("“%@”: iLoader X signs with this certificate from now on, once Apple lists it for this Apple ID, and nothing is revoked. Type the password it was exported with (BariStore shows it after its export).",
+                       file.name))
             }
             .padding(20)
             .pageColumn()
@@ -52,6 +83,21 @@ struct CertsView: View {
         .toolbar { settingsToolbarItem(isPresented: $showSettings) }
         .sheet(isPresented: $showSettings) { SettingsView() }
         .onAppear { manager.autoLoad() }
+        .sheet(isPresented: $showCertificatePicker) {
+            FileImporterRepresentableView(allowedContentTypes: UTType.certificateFileTypes) { urls in
+                guard let url = urls.first else { return }   // empty means cancelled
+                guard let data = CertManager.readCertificateFile(at: url) else {
+                    manager.lastError = ErrorHelp.explained(L("That file isn't a certificate (.p12) iLoader X can read."))
+                    return
+                }
+                importPassword = ""
+                // After the picker has gone, so the prompt can show.
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                    pickedCertificate = CertificateFile(data: data, name: url.lastPathComponent)
+                }
+            }
+            .ignoresSafeArea()
+        }
         .alert(L("Revoke this certificate?"),
                isPresented: Binding(get: { pendingRevoke != nil },
                                     set: { if !$0 { pendingRevoke = nil } })) {
@@ -124,6 +170,38 @@ struct CertsView: View {
                         } else {
                             Image(systemName: "checkmark.seal")
                             Text(L("Use SideStore's certificate"))
+                        }
+                    }
+                    .font(.subheadline.weight(.medium))
+                    .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(SecondaryButtonStyle(), sound: .tap)
+                .disabled(manager.isBusy)
+            }
+        }
+    }
+
+    // MARK: Import
+
+    /// A .p12 from BariStore, iLoader X on another device or another signing
+    /// app: iLoader X signs with it too, so none revokes the other's.
+    private var importCard: some View {
+        PanelCard {
+            VStack(alignment: .leading, spacing: 12) {
+                Text(L("Signing with BariStore or another app on this Apple ID? Import its certificate (.p12): iLoader X signs with it too, so on a free Apple ID none of them has to revoke the other's. In BariStore: Options › Apple ID › Certificates › Export."))
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Button {
+                    showCertificatePicker = true
+                } label: {
+                    HStack(spacing: 8) {
+                        if manager.isImporting {
+                            ProgressView().controlSize(.small)
+                            Text(L("Checking the certificate"))
+                        } else {
+                            Image(systemName: "square.and.arrow.down")
+                            Text(L("Import a certificate (.p12)"))
                         }
                     }
                     .font(.subheadline.weight(.medium))

@@ -26,7 +26,8 @@
           "downloadURL": "https://github.com/iamgasgass/iLoaderX/releases/download/v1.1.0/iLoaderX.ipa",
           "localizedDescription": "iLoader X 1.1.0, rebuilt: About opens PayPal.me/iamgasgass and credits FrizzleM and SideInstaller; the update banner, Side by Side and Source code links point at github.com/iamgasgass/iLoaderX again.",
           "size": 18503202,
-          "minOSVersion": "17.4"
+          "minOSVersion": "17.4",
+          "sha256": "1d1dc43538798f976e567bce887a81df0af3835df6fcf4c9787dafb36f5c4d00"
         },
         {
           "version": "1.0.0",
@@ -34,7 +35,8 @@
           "downloadURL": "https://github.com/iamgasgass/iLoaderX/releases/download/v1.0.0/iLoaderX.ipa",
           "localizedDescription": "iLoader X 1.0.0",
           "size": 17845010,
-          "minOSVersion": "17.4"
+          "minOSVersion": "17.4",
+          "sha256": "ceff0b8fd4ea29d4e032e47995b6eada8d25b68a7d54524eb92ca12be246d6de"
         }
       ],
       "version": "1.1.0",

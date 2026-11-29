@@ -35,6 +35,19 @@
 			<key>LSItemContentTypes</key>
 			<array>
 				<string>com.iamgasgass.iloaderx.mobiledevicepairing</string>
+				<string>com.apple.property-list</string>
+			</array>
+		</dict>
+		<dict>
+			<key>CFBundleTypeName</key>
+			<string>Signing Certificate</string>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>LSHandlerRank</key>
+			<string>Alternate</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>com.rsa.pkcs-12</string>
 			</array>
 		</dict>
 	</array>

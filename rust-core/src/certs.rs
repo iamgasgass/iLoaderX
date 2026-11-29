@@ -391,7 +391,7 @@ pub unsafe fn cert_import(
 
 /// Write the certificate with `serial_number` and SideInstaller's private key
 /// for it to `out_path` as a PKCS#12 archive encrypted with `password`, for
-/// another app or computer to sign with (see `p12::archive`).
+/// another app or computer to sign with (see `p12::archive_as`).
 ///
 /// Only the certificate SideInstaller signs with can go: the private key of any
 /// other stays on the device that asked Apple for it. Returns 3, writing
@@ -406,6 +406,21 @@ pub unsafe fn cert_export(
     serial_number: *const c_char,
     password: *const c_char,
     out_path: *const c_char,
+    out_error: *mut *mut c_char,
+) -> i32 {
+    cert_export_as(session, serial_number, password, out_path, crate::p12::ArchiveFormat::Compatible, out_error)
+}
+
+/// `cert_export` in the given archive format (`p12::ArchiveFormat`).
+///
+/// # Safety
+/// As `cert_export`.
+pub unsafe fn cert_export_as(
+    session: *mut CertSession,
+    serial_number: *const c_char,
+    password: *const c_char,
+    out_path: *const c_char,
+    format: crate::p12::ArchiveFormat,
     out_error: *mut *mut c_char,
 ) -> i32 {
     if session.is_null() {
@@ -446,9 +461,9 @@ pub unsafe fn cert_export(
             .as_ref()
             .ok_or_else(|| (1, "Apple sent the certificate without its content".to_string()))?;
         let name = cert.name.as_deref().filter(|n| !n.is_empty()).unwrap_or("iLoader X");
-        let p12 = crate::p12::archive(cert_der.as_ref(), &key, name, &password).map_err(|e| (1, e))?;
+        let p12 = crate::p12::archive_as(cert_der.as_ref(), &key, name, &password, format).map_err(|e| (1, e))?;
         std::fs::write(&out_path, &p12).map_err(|e| (1, format!("couldn't write the archive: {e}")))?;
-        tracing::info!("Certs: exported certificate {serial} ({} byte p12)", p12.len());
+        tracing::info!("Certs: exported certificate {serial} ({} byte p12, {format:?})", p12.len());
         Ok(())
     }));
 

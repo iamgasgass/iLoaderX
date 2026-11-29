@@ -63,9 +63,18 @@ struct SideInstallerApp: App {
                     engine.receiveLink(url)
                     return
                 }
-                // `.mobiledevicepairing`/`.plist` are pairing files; anything else
-                // is treated as an IPA.
-                if ["mobiledevicepairing", "plist"].contains(url.pathExtension.lowercased()) {
+                // `.p12`/`.pfx` are certificates (BariStore's export, another
+                // signing app's), `.mobiledevicepairing`/`.plist` pairing files
+                // (BariStore's BariStore-Pairing.plist among them); anything
+                // else is treated as an IPA.
+                let ext = url.pathExtension.lowercased()
+                if ["p12", "pfx"].contains(ext) {
+                    if let data = CertManager.readCertificateFile(at: url) {
+                        engine.certificateFileToImport = CertificateFile(data: data, name: url.lastPathComponent)
+                    } else {
+                        engine.log("⛔️ Couldn't read \(url.lastPathComponent).")
+                    }
+                } else if ["mobiledevicepairing", "plist"].contains(ext) {
                     Task { await engine.importPairingFile(from: url) }
                 } else {
                     engine.installSource = .custom

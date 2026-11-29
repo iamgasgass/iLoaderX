@@ -49,6 +49,18 @@
           <li>Open SideStore inside LiveContainer once, then in LiveContainer's Settings tap <b>Import Certificate From SideStore</b>.</li>
           <li>Don't sign with another tool that makes its own certificate on the same Apple ID.</li></ol></div>
       </details>
+      <details id="baristore" data-reveal>
+        <summary data-i18n="q.bari">I use BariStore too: how do they get along?</summary>
+        <div class="a" data-i18n="a.bari"><p>Well, if they sign with one certificate: a free Apple ID has room for one, and a second one revokes the first.</p>
+          <ol><li><b>BariStore → iLoader X:</b> in BariStore, Options › Apple ID › Certificates › Export BariStore's certificate (.p12), share it to iLoader X (or Tools › Certificates › Import a certificate (.p12)) and type the password BariStore shows.</li>
+          <li><b>iLoader X → BariStore:</b> Tools › Certificates › Export, type a password, tap <b>Export for BariStore</b> (BariStore imports only that AES format), then in BariStore Options › Apple ID › Certificates › Import.</li>
+          <li><b>Pairing:</b> BariStore's Options › Pairing › Export pairing file opens in iLoader X, so it needn't pair again.</li>
+          <li><b>Refreshing:</b> BariStore refreshes iLoader X with your other apps (Refresh all, or <code>baristore refresh</code> in rootshell).</li></ol></div>
+      </details>
+      <details id="openminis" data-reveal>
+        <summary data-i18n="q.minis">Open Minis isn't on the App Store any more</summary>
+        <div class="a" data-i18n="a.minis"><p>Apple removed it, so siboot's way works only where Open Minis is still installed. Install iLoader X with rootshell and BariStore instead: both rootshell and LocalDevVPN are on the App Store (Install › rootshell).</p></div>
+      </details>
       <details id="pairing" data-reveal>
         <summary data-i18n="q.pair">How do I pair on iOS 17.4 to 26?</summary>
         <div class="a" data-i18n="a.pair"><p>Only iOS 27 pairs with itself. Below it, make a pairing file once on a computer with jitterbugpair or pymobiledevice3, then import it in iLoader X (Tools › Pairing). From iOS 26.4, use a remote pairing file.</p></div>

@@ -361,6 +361,17 @@ int32_t si_cert_export(CertSession *session,
                        const char *out_path,
                        char **out_error);
 
+// si_cert_export with a choice of format: modern != 0 writes PBES2/AES-256
+// bags and an HMAC-SHA256 MAC, the shape BariStore (and OpenSSL 3, Apple's
+// Security framework) write and the only one BariStore imports; 0 writes the
+// triple-DES archive si_cert_export does. BLOCKS. Same return codes.
+int32_t si_cert_export_format(CertSession *session,
+                              const char *serial_number,
+                              const char *password,
+                              const char *out_path,
+                              int32_t modern,
+                              char **out_error);
+
 // Free a certificate session.
 void si_cert_session_free(CertSession *session);
 

@@ -74,6 +74,9 @@ struct RootView: View {
     /// slides away after the sign-in clears it.
     @State private var shownSignInSheet: SignInSheet?
     @State private var page: Page = .install
+    /// A .p12 opened in the app, waiting for its password.
+    @State private var pendingCertificateFile: CertificateFile?
+    @State private var certificateFilePassword = ""
 
     var body: some View {
         // `.tabItem`/`.tag` rather than iOS 18's `Tab`, to keep iOS 17.
@@ -106,6 +109,27 @@ struct RootView: View {
             guard let request else { return }
             engine.certificateToImport = nil
             certManager.importCertificate(request)
+        }
+        // A .p12 opened in the app asks for its password first.
+        .onChange(of: engine.certificateFileToImport) { _, file in
+            guard let file else { return }
+            engine.certificateFileToImport = nil
+            certificateFilePassword = ""
+            pendingCertificateFile = file
+        }
+        .alert(L("Import a certificate"),
+               isPresented: Binding(get: { pendingCertificateFile != nil },
+                                    set: { if !$0 { pendingCertificateFile = nil } }),
+               presenting: pendingCertificateFile) { file in
+            SecureField(L("Password"), text: $certificateFilePassword)
+            Button(L("Import")) {
+                certManager.importCertificateFile(file.data, password: certificateFilePassword, name: file.name)
+                pendingCertificateFile = nil
+            }
+            Button(L("Cancel"), role: .cancel) { pendingCertificateFile = nil }
+        } message: { file in
+            Text(L("“%@”: iLoader X signs with this certificate from now on, once Apple lists it for this Apple ID, and nothing is revoked. Type the password it was exported with (BariStore shows it after its export).",
+                   file.name))
         }
         // Over the tab bar too, so the whole app dims behind the popups.
         .popupStack(entries, onBackdropTap: backdropTap) { entry in

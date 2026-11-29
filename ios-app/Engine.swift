@@ -534,6 +534,9 @@ final class Engine {
     /// A certificate a link brought, for `RootView` to hand to the Certificates
     /// manager, which checks it against the Apple ID's own before using it.
     var certificateToImport: CertificateImport?
+    /// A .p12 opened in iLoader X (share sheet, Open in), waiting for its
+    /// password in `RootView`, which hands it to the Certificates manager.
+    var certificateFileToImport: CertificateFile?
 
     /// Lets one Apple ID sign-in talk to Apple at a time, whichever feature
     /// started it.

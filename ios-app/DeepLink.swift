@@ -152,6 +152,15 @@ struct LinkedCertificate: Hashable {
     }
 }
 
+/// A .p12 file opened in the app, on its way to the Certificates manager once
+/// its password is typed.
+struct CertificateFile: Equatable, Identifiable {
+    let id = UUID()
+    let data: Data
+    /// The file's name, for the prompt and the log.
+    let name: String
+}
+
 /// A certificate on its way to the Certificates manager's import.
 struct CertificateImport: Equatable {
     let certificate: LinkedCertificate

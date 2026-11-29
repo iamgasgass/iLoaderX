@@ -1428,4 +1428,20 @@ let japaneseStrings: [String: String] = [
         "iLoader X の土台となった SideInstaller に。",
     "The app iLoader X is a fork of: pairing, signing and installing on the device. By FrizzleM, SideInstaller License.":
         "iLoader X のフォーク元のアプリ：デバイス上でのペアリング、署名、インストール。FrizzleM 作、SideInstaller License。",
+    "Export for BariStore":
+        "BariStore用に書き出す",
+    "For BariStore, type a password and tap Export for BariStore: it imports only that format (Options › Apple ID › Certificates › Import).":
+        "BariStoreの場合はパスワードを入力して「BariStore用に書き出す」をタップしてください。BariStoreはその形式のみ読み込めます（Options › Apple ID › Certificates › Import）。",
+    "Import a certificate":
+        "証明書を読み込む",
+    "Import a certificate (.p12)":
+        "証明書を読み込む（.p12）",
+    "Signing with BariStore or another app on this Apple ID? Import its certificate (.p12): iLoader X signs with it too, so on a free Apple ID none of them has to revoke the other's. In BariStore: Options › Apple ID › Certificates › Export.":
+        "このApple IDでBariStoreや他のアプリでも署名していますか？その証明書（.p12）を読み込むと、iLoader Xも同じ証明書で署名するため、無料のApple IDでもお互いの証明書を失効させずに済みます。BariStoreでは Options › Apple ID › Certificates › Export。",
+    "That certificate isn't one of this Apple ID's: it has been revoked, or it belongs to another Apple ID (BariStore or the app it came from may be signed in with a different one). Nothing was changed.":
+        "その証明書はこのApple IDのものではありません。失効しているか、別のApple IDのものです（BariStoreや元のアプリが別のアカウントを使っている可能性があります）。何も変更していません。",
+    "That file isn't a certificate (.p12) iLoader X can read.":
+        "このファイルはiLoader Xが読み込める証明書（.p12）ではありません。",
+    "“%@”: iLoader X signs with this certificate from now on, once Apple lists it for this Apple ID, and nothing is revoked. Type the password it was exported with (BariStore shows it after its export).":
+        "「%@」：AppleがこのApple IDの証明書として表示し次第、iLoader Xは今後この証明書で署名します。何も失効しません。書き出したときのパスワードを入力してください（BariStoreは書き出し後に表示します）。",
 ]

@@ -205,7 +205,10 @@ final class CertManager: ObservableObject {
     /// empty `password` makes a file that signing apps import without one, but
     /// a Mac doesn't (see `p12::archive` in rust-core).
     @MainActor
-    func export(_ cert: DevCert, password: String, share: @escaping (URL) -> Void) {
+    /// `forBariStore` writes the PBES2/AES-256 archive BariStore imports (it
+    /// refuses the triple-DES one every other importer reads).
+    func export(_ cert: DevCert, password: String, forBariStore: Bool = false,
+                share: @escaping (URL) -> Void) {
         guard session != nil, !isBusy else { return }
         let serial = cert.serialNumber
         guard !serial.isEmpty else {
@@ -215,13 +218,15 @@ final class CertManager: ObservableObject {
         exportingID = cert.id
         lastError = nil
         lastSuccess = nil
-        engine.log("Certificates: exporting \(cert.displayName) (\(serial)) …")
+        engine.log("Certificates: exporting \(cert.displayName) (\(serial))\(forBariStore ? " for BariStore (AES-256)" : "") …")
         Task { @MainActor in
             defer { exportingID = nil }
             do {
                 let file = try Self.exportFile(for: cert)
                 do {
-                    try await onQueue { try self.performExport(serial: serial, password: password, to: file) }
+                    try await onQueue {
+                        try self.performExport(serial: serial, password: password, forBariStore: forBariStore, to: file)
+                    }
                 } catch {
                     try? FileManager.default.removeItem(at: file.deletingLastPathComponent())
                     throw error
@@ -305,6 +310,33 @@ final class CertManager: ObservableObject {
         runImport([ImportCandidate(certificate: cert, source: source)], title: source,
                   retryInstall: request.retryInstall,
                   notOnTeam: L("That certificate isn't one of this Apple ID's: it has been revoked, or it belongs to another Apple ID (SideStore may be signed in with a different one). Nothing was changed."))
+    }
+
+    /// Signs with the certificate in a .p12 file from now on (Certificates ›
+    /// Import, or a file opened in iLoader X): one BariStore exported
+    /// (Options › Apple ID › Certificates › Export), iLoader X on another
+    /// device, or another signing app. Checked like SideStore's: the Apple
+    /// ID's own certificates must include it, and its key becomes the one
+    /// iLoader X signs with, so neither app revokes the other's.
+    @MainActor
+    func importCertificateFile(_ data: Data, password: String, name: String) {
+        guard LinkedCertificate.isPlausibleArchive(data) else {
+            lastError = ErrorHelp.explained(L("That file isn't a certificate (.p12) iLoader X can read."))
+            engine.log("⛔️ Certificates: \(name) isn't a PKCS#12 archive (\(data.count) bytes).")
+            return
+        }
+        runImport([ImportCandidate(certificate: LinkedCertificate(data: data, password: password, fromSideStore: false),
+                                   source: name)],
+                  title: name, retryInstall: false,
+                  notOnTeam: L("That certificate isn't one of this Apple ID's: it has been revoked, or it belongs to another Apple ID (BariStore or the app it came from may be signed in with a different one). Nothing was changed."))
+    }
+
+    /// Reads a .p12 picked in Files or opened in the app, whether the URL is a
+    /// copy (the picker's) or security-scoped (Open in).
+    static func readCertificateFile(at url: URL) -> Data? {
+        let scoped = url.startAccessingSecurityScopedResource()
+        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+        return try? Data(contentsOf: url)
     }
 
     /// A certificate to check, and where it came from, for the log.
@@ -574,10 +606,10 @@ final class CertManager: ObservableObject {
     /// Error 3 from `si_cert_export`: not the certificate iLoader X signs with.
     private static let exportNotSigning: Int32 = 3
 
-    private func performExport(serial: String, password: String, to file: URL) throws {
+    private func performExport(serial: String, password: String, forBariStore: Bool, to file: URL) throws {
         guard let session = self.session else { throw EngineError.message("Not signed in.") }
         var error: UnsafeMutablePointer<CChar>?
-        let rc = si_cert_export(session, serial, password, file.path, &error)
+        let rc = si_cert_export_format(session, serial, password, file.path, forBariStore ? 1 : 0, &error)
         if rc == 0 { return }
         let msg = error.map { String(cString: $0) } ?? "rc=\(rc)"
         error.map { si_string_free($0) }
