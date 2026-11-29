@@ -21,6 +21,15 @@
       "screenshotURLs": [],
       "versions": [
         {
+          "version": "1.2.3",
+          "date": "2026-11-29T19:18:48Z",
+          "downloadURL": "https://github.com/iamgasgass/iLoaderX/releases/download/v1.2.3/iLoaderX.ipa",
+          "localizedDescription": "**Certificate from iLoader X for rootshell: fixed**\n\n- iLoader X couldn't import the certificate iLoader X for rootshell left (“MAC tag mismatch”): iOS handed the app a cached password from an earlier install.\n- iLoader X for rootshell now also writes the password to a file next to the certificate; iLoader X tries it, the preferences file and UserDefaults in turn.\n- A certificate no password opens is removed with a clear message, instead of failing at every launch. To sign with the same certificate, install iLoader X again from iLoader X for rootshell after updating it (`iloaderx update`).\n\nIncludes 1.2.1's pairing fix and 1.2.2's credits and Shortcuts.",
+          "size": 18558213,
+          "sha256": "7303438741f1b0c29d528d08133526b77571c2cf94c10d29cb8cdb993991a695",
+          "minOSVersion": "17.4"
+        },
+        {
           "version": "1.2.2",
           "date": "2026-11-29T18:29:59Z",
           "downloadURL": "https://github.com/iamgasgass/iLoaderX/releases/download/v1.2.2/iLoaderX.ipa",
@@ -66,11 +75,11 @@
           "sha256": "ceff0b8fd4ea29d4e032e47995b6eada8d25b68a7d54524eb92ca12be246d6de"
         }
       ],
-      "version": "1.2.2",
-      "versionDate": "2026-11-29T18:29:59Z",
-      "versionDescription": "**Credits and Shortcuts**\n\n- About: BariStore by barismd credited, as SideInstaller by FrizzleM is: Based on BariStore (Links), barismd (Special thanks), BariStore (Built with). In all 9 languages.\n- Install page: two Shortcuts for rootshell, **iLoader X** on the Home Screen and **Refresh all**, with buttons to the guide and the `iloaderx` commands.\n- README: Before you install, Use (Shortcuts and commands) and What it does.\n- Install page no longer scrolls sideways on phones.\n\nIncludes 1.2.1's rootshell pairing fix (Local Network asked before pairing).",
-      "downloadURL": "https://github.com/iamgasgass/iLoaderX/releases/download/v1.2.2/iLoaderX.ipa",
-      "size": 18553312,
+      "version": "1.2.3",
+      "versionDate": "2026-11-29T19:18:48Z",
+      "versionDescription": "**Certificate from iLoader X for rootshell: fixed**\n\n- iLoader X couldn't import the certificate iLoader X for rootshell left (“MAC tag mismatch”): iOS handed the app a cached password from an earlier install.\n- iLoader X for rootshell now also writes the password to a file next to the certificate; iLoader X tries it, the preferences file and UserDefaults in turn.\n- A certificate no password opens is removed with a clear message, instead of failing at every launch. To sign with the same certificate, install iLoader X again from iLoader X for rootshell after updating it (`iloaderx update`).\n\nIncludes 1.2.1's pairing fix and 1.2.2's credits and Shortcuts.",
+      "downloadURL": "https://github.com/iamgasgass/iLoaderX/releases/download/v1.2.3/iLoaderX.ipa",
+      "size": 18558213,
       "appPermissions": {
         "entitlements": [],
         "privacy": {
