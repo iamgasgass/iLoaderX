@@ -35,10 +35,6 @@ iloaderx update    update it
 iloaderx log       print the log
 iloaderx --version";
 
-/// The exit code after the store installed a new build: the `iloaderx`
-/// command (install.rs `ROOTSHELLRC`) starts the new file at once.
-pub const UPDATED: i32 = 75;
-
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let _ = crate::rootshell::files::make_dirs(&state::home());
@@ -128,6 +124,10 @@ async fn join(args: Vec<String>) -> ExitCode {
             ExitCode::SUCCESS
         }
         _ => {
+            // `live` without a store: it ended without quitting (Ctrl-C, or
+            // iOS ended a suspended rootshell: a log that stops with no
+            // "quit" after it, 1.2.2 user's log 2026-11-29).
+            logf!("the last store ended without quitting (Ctrl-C, or iOS ended rootshell)");
             let _ = std::fs::remove_file(state::live_path());
             ExitCode::from(1)
         }
@@ -308,6 +308,7 @@ const CHECKLIST: &[&str] = &[
     "3. rootshell › Settings › General",
     "   Location Diary Mode: On",
     "   Terminal Notifications: On",
+    "   Location: Allow While Using App",
     "4. rootshell › Settings › Terminal",
     "   Open Links from Programs: On",
     "5. Local Network: Allow",
@@ -332,6 +333,49 @@ fn first_start() {
     say("");
 }
 
+/// Before the first pairing: pairing announces iLoader X on the local
+/// network, which iOS lets rootshell do only once the user allowed it, and
+/// asks that only while rootshell is in front. Pairing runs behind Safari,
+/// where the announcement then failed with "no route" (issue #10). So,
+/// with rootshell in front and the device on Wi-Fi, a question to the mDNS
+/// group makes iOS ask now; refused, the tab says where to allow it and
+/// waits for Return. Untested on device.
+fn local_network_first() {
+    if pairing::flow::load_record().is_some() || device::session::wifi_at_start() != Some(true) {
+        return;
+    }
+    match mdns::local_network() {
+        Ok(()) => return,
+        Err(e) if mdns::refused(&e) => logf!("pair: no Local Network access yet ({e})"),
+        Err(e) => {
+            logf!("pair: the local network check failed ({e})");
+            return;
+        }
+    }
+    say(&style(&format!("{BOLD};{CYAN}"), "Local Network"));
+    for line in [
+        "Pairing needs it: tap Allow when",
+        "rootshell asks. Not asked? Turn",
+        "it on: Settings › Privacy &",
+        "Security › Local Network ›",
+        "rootshell.",
+    ] {
+        say(line);
+    }
+    say("");
+    say(&style(BOLD, "Then press Return."));
+    let mut line = String::new();
+    let _ = std::io::stdin().read_line(&mut line);
+    match mdns::local_network() {
+        Ok(()) => logf!("pair: Local Network allowed"),
+        Err(e) => {
+            logf!("pair: still no Local Network access ({e})");
+            say(&style(RED, "✗ Still off: pairing cannot work."));
+        }
+    }
+    say("");
+}
+
 /// A port no program on the device listens on: the last one, so a page
 /// left open in Safari finds the store again.
 fn free_port(saved: Option<u16>) -> u16 {
@@ -344,6 +388,24 @@ fn free_port(saved: Option<u16>) -> u16 {
             return p;
         }
     }
+}
+
+/// Whether an older build (1.2.2 and before) has just updated itself and
+/// started this one, behind Safari: its `iloaderx` function starts the new
+/// build again when the old one ends with 75, and the old build's last log
+/// line says so. Started there, rootshell's Location Diary Mode does not
+/// follow location again and iOS stops rootshell within seconds (owner's
+/// 1.2.2 → 1.2.3 log, 2026-11-29: held 26, 42 and 105 s, LocalDevVPN "not
+/// connected" meanwhile), so this build ends at once and is opened again,
+/// as 1.2.3's own update asks.
+fn restarted_by_an_older_build() -> bool {
+    let log = state::path("iloaderx.log");
+    let fresh = std::fs::metadata(&log).and_then(|m| m.modified()).ok()
+        .and_then(|t| std::time::SystemTime::now().duration_since(t).ok())
+        .is_some_and(|age| age < std::time::Duration::from_secs(30));
+    fresh && std::fs::read_to_string(&log).ok()
+        .and_then(|text| text.lines().last().map(|l| l.ends_with("update: restarting into the new build")))
+        .unwrap_or(false)
 }
 
 /// The store: serves the page until it is quit (its page's power button,
@@ -360,9 +422,18 @@ async fn serve() -> Result<(), String> {
             return Ok(());
         }
     }
+    if restarted_by_an_older_build() {
+        logf!("update: {} was started behind Safari by the last build; ends, to be opened again",
+              env!("CARGO_PKG_VERSION"));
+        say(&format!("{} {}", style(GREEN, "✓"), style(BOLD, &format!("Updated to {}.", env!("CARGO_PKG_VERSION")))));
+        say("Open iLoader X again.");
+        return Ok(());
+    }
     say(&style(BOLD, &format!("iLoader X {}", env!("CARGO_PKG_VERSION"))));
     say("");
+    device::session::note_wifi();
     first_start();
+    local_network_first();
     let running = Running {
         port: free_port(saved.as_ref().map(|r| r.port)),
         token: saved.map(|r| r.token).filter(|t| t.len() == 32).unwrap_or_else(|| hex::encode(rand::random::<[u8; 16]>())),
@@ -371,7 +442,6 @@ async fn serve() -> Result<(), String> {
     running.save();
     let _ = state::write_private(&state::live_path(), app::boot_id().as_bytes());
     web::set_key(&running.token);
-    device::session::note_wifi();
     logf!("iloaderx {} starting on port {}", env!("CARGO_PKG_VERSION"), running.port);
     open_page(&running.url());
     say("");

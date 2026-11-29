@@ -275,6 +275,34 @@ applied nor shown for it (owner, 1.1.1).
   the page's power button (top right everywhere, with a confirmation)
   quits it at once; Options has no Quit any more. No keep-alive of
   BariStore's own (Minis's silent speech is gone).
+- Location Diary Mode, read in rootshell (2026-11-29): its toggle sets
+  "Auto During Active Sessions", which follows location only while a tab
+  runs a long task (`.wasmRunning`, also for a `.wasm` in a function:
+  `routeAppCommand` → `handleWasmCommand`), with `requestWhenInUse`
+  Location access. iOS lets a "While Using the App" app start location
+  updates only in front, so rootshell is kept running behind Safari only
+  when the program started with rootshell in front and rootshell may use
+  location; otherwise iOS gives it a background task's ~30 s at most
+  (`BackgroundExecutionCoordinator`, often less) and then suspends it, and
+  closes its sockets (the tunnel to the device too). Users saw it as the
+  page saying iLoader X is not running ~10 s after opening it, every time
+  (owner too, sometimes), and issue #8 (1.2.0: the same IPA read in 3.3 s
+  and 18 s, the tunnel dead after it: "did not answer the TCP
+  connection"). An update's restart was such a start behind Safari: the
+  old build's end stops the location updates (owner's 1.2.2 → 1.2.3 update
+  from the page, 2026-11-29: the new build held 26, 42 and 105 s,
+  LocalDevVPN "not connected" meanwhile; opened again from rootshell, all
+  worked). 1.2.2's function still restarts on 75, so a build started by it
+  (the log's last line, under 30 s old, "update: restarting into the new
+  build") ends at once and says to open iLoader X again
+  (`restarted_by_an_older_build`). So README, site and the
+  checklist say Allow While Using App, and iLoader X notices a stop
+  afterwards (`rt::waited`: a wait with a limit that ended 5 s or more past
+  it; Date.now() is the worker's clock, so it counts the suspension): the
+  log ("rt: rootshell held iLoader X"), its tab, the page once ("iLoader X
+  was stopped", `held` in the state) and the error of a task that failed
+  meanwhile say why. A connect that holds the program over 3 s is logged
+  too (rootshell gives connect no time limit). Untested on device.
 - Versions: 1.0.0 is the first stable release (history squashed). CI builds
   every push to `main` (and `test`) that touches the code into
   `v<version>` with `baristore.wasm` and its `.sha256`: the latest release when

@@ -61,6 +61,14 @@
         <summary data-i18n="q.minis">Open Minis isn't on the App Store any more</summary>
         <div class="a" data-i18n="a.minis"><p>Apple removed it, so siboot's way works only where Open Minis is still installed. Use rootshell instead: one line installs iLoader X for rootshell, which installs iLoader X already paired and with its certificate (Install › rootshell).</p></div>
       </details>
+      <details id="rspair" data-reveal>
+        <summary data-i18n="q.rspair">Pairing with rootshell doesn't work</summary>
+        <div class="a" data-i18n="a.rspair"><p>Update first: run <code>iloaderx</code> again (or the install line), it updates itself.</p>
+          <ol><li>Settings › Privacy &amp; Security › <b>Local Network</b> › turn on <b>rootshell</b>. Without it the pairing announcement fails (“no route”) and the iPhone never shows “Pair with iLoader X”.</li>
+          <li>Settings › Privacy &amp; Security › Location Services › rootshell › <b>While Using the App</b>, and Location Diary Mode on in rootshell.</li>
+          <li>Start <code>iloaderx</code> with rootshell in front, Wi-Fi and LocalDevVPN connected. If the page says iLoader X was stopped, open rootshell and run <code>iloaderx</code> again.</li>
+          <li>Then Settings › Privacy &amp; Security › Developer Mode › <b>Pair with iLoader X</b> and enter the code shown. Still stuck? Run <code>iloaderx log</code> and attach it to an issue.</li></ol></div>
+      </details>
       <details id="pairing" data-reveal>
         <summary data-i18n="q.pair">How do I pair on iOS 17.4 to 26?</summary>
         <div class="a" data-i18n="a.pair"><p>Only iOS 27 pairs with itself. Below it, make a pairing file once on a computer with jitterbugpair or pymobiledevice3, then import it in iLoader X (Tools › Pairing). From iOS 26.4, use a remote pairing file.</p></div>

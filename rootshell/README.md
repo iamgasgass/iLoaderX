@@ -21,7 +21,8 @@ sh -c "$(curl -fsSL https://iamgasgass.github.io/iLoaderX/install.sh)"
 ```
 
 It puts `~/bin/iloaderx.wasm` in place, adds the `iloaderx` command to `~/.rootshellrc` and opens the
-store in Safari. Pair (Settings › Privacy & Security › Developer Mode › **Pair with iLoader X**), sign
+store in Safari. Allow rootshell **Local Network** (pairing fails with "no route" without it) and
+Location **While Using the App**, and start it with rootshell in front. Pair (Settings › Privacy & Security › Developer Mode › **Pair with iLoader X**), sign
 in, and install **iLoader X**, the first app under Featured.
 
 | Command | |
