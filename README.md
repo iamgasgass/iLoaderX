@@ -16,6 +16,15 @@ Bundle ID `com.iamgasgass.iloaderx` · iOS 17.4+ (iOS 27 pairs with itself) · b
 
 </div>
 
+<h3 align="center">
+<a href="https://altdirect.app/?url=https://iamgasgass.github.io/iLoaderX/iloaderx.json" target="_blank"><img src="https://altdirect.app/assets/png/AltSource_Blue.png" alt="Add iLoader X's AltSource" width="200"></a>
+&nbsp;
+<a href="https://github.com/iamgasgass/iLoaderX/releases/latest/download/iLoaderX.ipa" target="_blank"><img src="https://altdirect.app/assets/png/Download_Blue.png" alt="Download iLoaderX.ipa" width="200"></a>
+</h3>
+
+<p align="center"><b>iLoader X</b> installs SideStore and LiveContainer on the iPhone itself.<br>
+No computer: <a href="https://iamgasgass.github.io/iLoaderX/install.html">iamgasgass.github.io/iLoaderX</a></p>
+
 ---
 
 iLoader X is a fork of **[SideInstaller by FrizzleM](https://github.com/FrizzleM/SideInstaller)**
