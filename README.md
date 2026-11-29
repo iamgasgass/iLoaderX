@@ -6,10 +6,12 @@
 
 **Install SideStore and LiveContainer directly on your iPhone. No PC required.**
 
-Bundle ID `com.iamgasgass.iloaderx` · iOS 17.4+ (iOS 27 pairs with itself)
+Bundle ID `com.iamgasgass.iloaderx` · iOS 17.4+ (iOS 27 pairs with itself) · built with Xcode 27.2 / iOS 27.2 SDK
 
 [![Install](https://img.shields.io/badge/Install-iLoader%20X-AC1A32?style=for-the-badge)](https://iamgasgass.github.io/iLoaderX/)
 [![Release](https://img.shields.io/github/v/release/iamgasgass/iLoaderX?style=for-the-badge&color=AC1A32)](https://github.com/iamgasgass/iLoaderX/releases/latest)
+[![rootshell](https://img.shields.io/badge/rootshell-iloaderx-AC1A32?style=for-the-badge)](https://iamgasgass.github.io/iLoaderX/install.html#rootshell)
+[![Source](https://img.shields.io/badge/AltStore%20%2F%20SideStore-source-AC1A32?style=for-the-badge)](https://iamgasgass.github.io/iLoaderX/iloaderx.json)
 [![License](https://img.shields.io/badge/license-SideInstaller%20License-orange?style=for-the-badge)](LICENSE.md)
 
 </div>
@@ -20,7 +22,12 @@ iLoader X is a fork of **[SideInstaller by FrizzleM](https://github.com/FrizzleM
 (version 2.2.0, commit `08936ec`; first forked at 2.1.1, `141d7ee`), redistributed in source form under its
 [licence](LICENSE.md). Everything that does the work (on-device pairing,
 provisioning, signing and installing SideStore, LiveContainer and other IPAs)
-is SideInstaller's; iLoader X gives it its own name, bundle ID and icon.
+is SideInstaller's; iLoader X gives it its own name, bundle ID, icon and garnet look.
+
+It also carries **iLoader X for rootshell** ([`rootshell/`](rootshell)), a fork of
+**[BariStore by barismd](https://github.com/barismd/BariStore)** (MIT, with its fixes up to 1.2.3,
+`25f161c`): one line in the App Store app rootshell pairs the iPhone with itself and installs
+iLoader X already paired and signing with the same certificate, with no computer at all.
 
 > [!IMPORTANT]
 > iLoader X is **not** the official SideInstaller and is not affiliated with FrizzleM.
@@ -29,11 +36,12 @@ is SideInstaller's; iLoader X gives it its own name, bundle ID and icon.
 
 ## Install
 
-**Install page: <https://iamgasgass.github.io/iLoaderX/>** — add the source to
-SideStore or AltStore, install in LiveContainer or TrollStore, or download the IPA.
+**Install page: <https://iamgasgass.github.io/iLoaderX/>** — rootshell (no computer, recommended),
+the SideStore / AltStore source, LiveContainer, TrollStore or the IPA.
 
 | | |
 |---|---|
+| rootshell (iOS 27+) | `sh -c "$(curl -fsSL https://iamgasgass.github.io/iLoaderX/install.sh)"` |
 | AltStore / SideStore source | `https://iamgasgass.github.io/iLoaderX/iloaderx.json` |
 | Latest IPA (unsigned) | <https://github.com/iamgasgass/iLoaderX/releases/latest/download/iLoaderX.ipa> |
 
@@ -169,50 +177,71 @@ Compared with SideInstaller 2.2.0 (`08936ec`), as its licence asks:
   are “iLoader X”).
 - **Identifiers**: bundle ID `com.iamgasgass.iloaderx` (Live Activity
   `.LiveActivity`, tests `.tests`); URL scheme `iloaderx://`; document types
-  `com.iamgasgass.iloaderx.ipa` / `.mobiledevicepairing`; keychain service
-  `com.iamgasgass.iloaderx.appleID`. It installs beside SideInstaller and shares
-  nothing with it.
-- **Icon**: new artwork, Liquid Glass primary and iOS 6 alternate (above), the
-  in-app logo, and a Settings › App Icon picker (`ios-app/AppIconPicker.swift`).
+  `com.iamgasgass.iloaderx.ipa` / `.mobiledevicepairing`, plus `.plist` pairing files and
+  `.p12` / `.pfx` certificates; keychain service `com.iamgasgass.iloaderx.appleID`. It installs
+  beside SideInstaller and shares nothing with it.
+- **Icon and look**: new artwork, Liquid Glass primary and iOS 6 alternate (above), the
+  in-app logo, the tool tiles, a Settings › App Icon picker (`ios-app/AppIconPicker.swift`)
+  and a garnet theme and accent colour throughout.
 - **Links**: update banner, Side by Side, problem reports, source-code link and
-  terms use `iamgasgass/iLoaderX` and its install page, not FrizzleM's.
-- **Official-source check**: points to iamgasgass.github.io/iLoaderX instead of
-  sideinstaller.net.
+  terms use `iamgasgass/iLoaderX` and its install page, not FrizzleM's; the official-source
+  check points to iamgasgass.github.io/iLoaderX instead of sideinstaller.net.
+- **About**: links this fork's source; Support the project opens PayPal.me/iamgasgass (no
+  Discord or crypto wallets). Credits, as both licences ask: “Based on SideInstaller by
+  FrizzleM” and “Based on BariStore by barismd” under Links, FrizzleM and barismd in Special
+  thanks, SideInstaller and BariStore first under Built with; in all ten languages.
 - **Install site and source**: `site/` replaces sideinstaller.net and `frizzlem.json`:
   Overview (`index.html`, with the app's Install screen drawn in CSS), Install
-  (`install.html`: siboot, SideStore/AltStore/LiveContainer, IPA and TrollStore), Help
-  (`help.html`), Terms, in English and Italian, dark garnet like the app; written for
-  iLoader X (`assets/site.css`, `assets/site.js`), plus the source `iloaderx.json`.
-- **About**: Support the project opens PayPal.me/iamgasgass (no Discord or crypto
-  wallets); FrizzleM in Special thanks, SideInstaller first under Built with.
-- **About**: links this fork's source and credits SideInstaller by FrizzleM.
+  (`install.html`: rootshell, Open Minis / siboot, already sideloading, IPA and TrollStore, and
+  the two rootshell Shortcuts), Help (`help.html`: revoked certificates, BariStore, rootshell
+  pairing, Open Minis…), Terms, in English and Italian, dark garnet like the app; the source
+  `iloaderx.json` carries each IPA's SHA-256.
 - **SideInstaller 2.2.0** (JIT, Sources, Shortcuts, ARMSX3 pairing, a current Mac for
   sign-in) merged in with all of the above kept: its default source is iLoader X's
   (`site/iloaderx.json`), its links are `iloaderx://`, and its JIT and Sources tiles are
   redrawn in the garnet glass design.
-- **iLoader X for rootshell** (`rootshell/`): BariStore (MIT, `ec02e6f`) forked into the project and
-  renamed (`iloaderx` command, `~/.iloaderx`, `iloaderx.wasm`, garnet page, "Pair with iLoader X"),
-  with iLoader X first under Featured, its pairing and certificate handed to iLoader X on install,
-  and self-update from this repository's releases. Tested natively and in rootshell's runtime by
-  `build.yml` / `checks.yml`, which also put `iloaderx.wasm` (+ `.sha256`) on each release;
-  `site/install.sh` is its install line. The app imports the handed-over certificate
-  (`CertManager.importHandedOverCertificate`).
-- **How to use it**: rootshell first (Open Minis left the App Store), siboot with `--ipa` second.
+- **iLoader X for rootshell** (`rootshell/`): BariStore (MIT) forked into the project at
+  `ec02e6f` and brought up to 1.2.3 (`25f161c`: Local Network asked before pairing, Location
+  While Using App, iOS's stops explained). Renamed (`iloaderx` command, `~/.iloaderx`,
+  `iloaderx.wasm`, garnet page, “Pair with iLoader X”), with iLoader X first under Featured and
+  self-update from this repository's releases. On install it hands iLoader X its pairing
+  record and the certificate it signs with (a PBES2 `.p12`, its password in a file beside it
+  and in the preferences); the app imports it once signed in
+  (`CertManager.importHandedOverCertificate`, trying each password, since iOS can hand back
+  a cached one), so the two never revoke each other's. Tested natively and in rootshell's
+  runtime by `build.yml` / `checks.yml`, which also put `iloaderx.wasm` (+ `.sha256`) on each
+  release; `site/install.sh` is its install line. Its version is the app's (CI checks).
 - **BariStore compatibility**: Certificates › **Import a certificate (.p12)** (and `.p12` files
   opened in the app) to sign with BariStore's certificate; **Export for BariStore** writes the
   PBES2/AES-256 archive it imports (`p12::ArchiveFormat::Modern`, `si_cert_export_format`);
-  `.plist` pairing files (BariStore's export) open in the app; the source carries each IPA's
-  SHA-256, which BariStore checks. Tests: `reads_a_baristore_export_with_its_password` (an archive
-  made with BariStore's own `pkcs12`) and `exports_a_modern_archive_for_baristore`.
+  `.plist` pairing files (BariStore's export) open in the app. Tests:
+  `reads_a_baristore_export_with_its_password` (an archive made with BariStore's own `pkcs12`)
+  and `exports_a_modern_archive_for_baristore`.
+- **How to use it**: rootshell first (Open Minis left the App Store), siboot with `--ipa` second.
 - **Removed** what only the official SideInstaller publishes: the
   sideinstaller.net pages, the AltSource (`frizzlem.json`), the DNS profile, and
-  the release/signing/Pages workflows. Added `build.yml`, `pages.yml` and
+  the release/signing/Pages workflows. Added `build.yml`, `checks.yml`, `pages.yml` and
   `scripts/update_source.py`.
 - Internal names that never show (the Rust core, `SideInstallerFFI`, Swift type
   names) are unchanged, so upstream changes merge cleanly.
+
+## Releases
+
+| Version | |
+|---|---|
+| 1.2.3 | The certificate iLoader X for rootshell hands over imports again (“MAC tag mismatch” fixed). |
+| 1.2.2 | BariStore credited in About; rootshell Shortcuts on the install page and in the READMEs. |
+| 1.2.1 | rootshell pairing fixed: Local Network asked before pairing (BariStore 1.2.3 fixes). |
+| 1.2.0 | iLoader X for rootshell: BariStore forked in; `.p12` import and Export for BariStore. |
+| 1.1.0 | SideInstaller 2.2.0 merged; About: PayPal.me, FrizzleM credited; new install site. |
+| 1.0.0 | First release: SideInstaller rebranded as iLoader X. |
+
+Each release has `iLoaderX.ipa`, `iLoaderX.tipa` and `iloaderx.wasm` (+ `.sha256`):
+<https://github.com/iamgasgass/iLoaderX/releases>.
 
 ## Licence
 
 [SideInstaller License](LICENSE.md), © 2026 FrizzleM: non-commercial; source
 redistribution with this licence, attribution and the changes listed above. iLoader X
-is not sold or monetized in any way.
+is not sold or monetized in any way. iLoader X for rootshell (`rootshell/`) is under BariStore's
+[MIT licence](rootshell/LICENSE), with its [third-party notices](rootshell/THIRD_PARTY_NOTICES.md).

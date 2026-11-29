@@ -5,8 +5,8 @@ terminal app: it pairs the iPhone with itself, signs with your Apple ID and inst
 first**, with no computer and none of your 3 app slots. Then the iLoader X app takes over, already
 paired and signing with the same certificate.
 
-It is a fork of [**BariStore** by barismd](https://github.com/barismd/BariStore) (MIT, at `ec02e6f`,
-version 1.2.2): the program, its store page and its design notes ([AGENTS.md](AGENTS.md),
+It is a fork of [**BariStore** by barismd](https://github.com/barismd/BariStore) (MIT, forked at `ec02e6f`,
+1.2.2, with its fixes up to 1.2.3, `25f161c`): the program, its store page and its design notes ([AGENTS.md](AGENTS.md),
 [docs/how-it-works.md](docs/how-it-works.md)) are BariStore's, renamed and coloured for iLoader X.
 [LICENSE](LICENSE) is BariStore's MIT licence, kept as it is; third-party notices:
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
@@ -89,8 +89,8 @@ can be installed.
   one left, and names it in iLoader X's preferences, as iLoader X's Side by Side does
   (`install::place_iloaderx_pairing`). iLoader X connects with it from its first launch.
 - **One certificate:** it hands iLoader X the certificate it signed iLoader X with
-  (`install::place_certificate`: a PBES2/AES-256 `.p12` in Application Support and its password in
-  iLoader X's preferences). iLoader X imports it once its Apple ID is signed in
+  (`install::place_certificate`: a PBES2/AES-256 `.p12` in Application Support, its password in
+  `handoff_certificate.password` beside it and in iLoader X's preferences). iLoader X imports it once its Apple ID is signed in
   (`CertManager.importHandedOverCertificate`), so both sign with one certificate, all a free Apple ID
   has room for, and neither revokes the other's.
 - **iLoader X's look:** garnet page, iLoader X's icon, "Pair with iLoader X".
