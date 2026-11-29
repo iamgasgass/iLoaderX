@@ -45,6 +45,30 @@ env:
   CARGO_TERM_COLOR: always
 
 jobs:
+  rootshell:
+    name: iLoader X for rootshell
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: rootshell
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rust toolchain
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup target add wasm32-wasip1
+      - name: Tests
+        run: cargo test --locked
+      - name: Tests in rootshell's runtime
+        env:
+          CARGO_TARGET_WASM32_WASIP1_RUNNER: node scripts/rootshell.mjs
+        run: |
+          cargo test --locked --target wasm32-wasip1 -- --test-threads=1 \
+            --skip openssl --skip csr_verifies --skip opens_ours --skip usable_p12 --skip signature_in_one_pass \
+            --skip redirects_chunks --skip a_lost_connection --skip shares_a_file --skip signs_and_packs \
+            --skip a_big_upload
+
   rust:
     name: Rust tests and clippy
     runs-on: macos-latest

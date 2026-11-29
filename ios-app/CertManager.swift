@@ -319,16 +319,57 @@ final class CertManager: ObservableObject {
     /// ID's own certificates must include it, and its key becomes the one
     /// iLoader X signs with, so neither app revokes the other's.
     @MainActor
-    func importCertificateFile(_ data: Data, password: String, name: String) {
+    func importCertificateFile(_ data: Data, password: String, name: String,
+                               onDone: ((ImportOutcome) -> Void)? = nil) {
         guard LinkedCertificate.isPlausibleArchive(data) else {
             lastError = ErrorHelp.explained(L("That file isn't a certificate (.p12) iLoader X can read."))
             engine.log("⛔️ Certificates: \(name) isn't a PKCS#12 archive (\(data.count) bytes).")
+            onDone?(.failed)
             return
         }
         runImport([ImportCandidate(certificate: LinkedCertificate(data: data, password: password, fromSideStore: false),
                                    source: name)],
                   title: name, retryInstall: false,
-                  notOnTeam: L("That certificate isn't one of this Apple ID's: it has been revoked, or it belongs to another Apple ID (BariStore or the app it came from may be signed in with a different one). Nothing was changed."))
+                  notOnTeam: L("That certificate isn't one of this Apple ID's: it has been revoked, or it belongs to another Apple ID (BariStore or the app it came from may be signed in with a different one). Nothing was changed."),
+                  onDone: onDone)
+    }
+
+    /// How an import ended, for whoever started it.
+    enum ImportOutcome { case imported, notOnTeam, failed }
+
+    /// The certificate iLoader X for rootshell (`rootshell/`, its
+    /// `install::place_certificate`) leaves in this container when it
+    /// installs iLoader X, and the password it leaves in UserDefaults: the
+    /// certificate it signed iLoader X with.
+    static var handoffCertificateURL: URL {
+        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("handoff_certificate.p12")
+    }
+    static let handoffCertificatePasswordKey = "handoffCertificatePassword"
+    /// Tried this launch already, so a failure doesn't come back as a popup.
+    private var triedHandoffCertificate = false
+
+    /// Imports the certificate iLoader X for rootshell handed over, once an
+    /// Apple ID is saved: from then on both sign with one certificate, which
+    /// is all a free Apple ID has room for. Removed once imported, or when it
+    /// isn't this Apple ID's; kept after any other failure, for the next
+    /// launch. Runs at launch and when the Apple ID changes (`RootView`).
+    @MainActor
+    func importHandedOverCertificate() {
+        let url = Self.handoffCertificateURL
+        guard !triedHandoffCertificate, !isBusy,
+              let data = try? Data(contentsOf: url),
+              let password = UserDefaults.standard.string(forKey: Self.handoffCertificatePasswordKey),
+              !engine.normalizedAppleID.isEmpty, !engine.applePassword.isEmpty
+        else { return }
+        triedHandoffCertificate = true
+        engine.log("Certificates: iLoader X for rootshell left the certificate it signs with; importing it.")
+        importCertificateFile(data, password: password, name: "iLoader X for rootshell") { [weak self] outcome in
+            guard outcome != .failed else { return }
+            try? FileManager.default.removeItem(at: url)
+            UserDefaults.standard.removeObject(forKey: Self.handoffCertificatePasswordKey)
+            self?.engine.log("Certificates: the handed-over certificate was \(outcome == .imported ? "imported" : "not this Apple ID's"); its file is removed.")
+        }
     }
 
     /// Reads a .p12 picked in Files or opened in the app, whether the URL is a
@@ -349,11 +390,13 @@ final class CertManager: ObservableObject {
     /// certificates include. `notOnTeam` is the error when none is.
     @MainActor
     private func runImport(_ candidates: [ImportCandidate], title: String,
-                           retryInstall: Bool, notOnTeam: String) {
+                           retryInstall: Bool, notOnTeam: String,
+                           onDone: ((ImportOutcome) -> Void)? = nil) {
         guard !isImporting, !candidates.isEmpty else { return }
         let id = engine.normalizedAppleID, pw = engine.applePassword
         guard !id.isEmpty, !pw.isEmpty else {
             lastError = ErrorHelp.explained(L("No Apple ID saved. Add one in Settings › Account."))
+            onDone?(.failed)
             return
         }
         isImporting = true
@@ -381,9 +424,11 @@ final class CertManager: ObservableObject {
                         ? L("iLoader X signs with “%@” from now on. Nothing was revoked, so the apps already signed with it keep working.", name)
                         : L("iLoader X already signs with “%@”.", name)
                 }
+                onDone?(.imported)
             } catch {
                 lastError = error is ImportNotOnTeam ? notOnTeam : short(error)
                 engine.log("⛔️ Certificates: \(lastError ?? "import failed")")
+                onDone?(error is ImportNotOnTeam ? .notOnTeam : .failed)
             }
         }
     }
@@ -423,6 +468,7 @@ final class CertManager: ObservableObject {
     /// No-op if not signed in.
     @MainActor
     func signOut() {
+        triedHandoffCertificate = false
         guard let session else { return }
         si_cert_session_free(session)
         self.session = nil

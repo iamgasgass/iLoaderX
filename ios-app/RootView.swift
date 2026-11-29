@@ -143,11 +143,16 @@ struct RootView: View {
         .environmentObject(certManager)
         // When the active Apple ID changes, drop all four cached Apple sessions
         // (Side by Side's included) so none is reused for the new account.
+        // The certificate iLoader X for rootshell handed over, once there's an
+        // Apple ID to check it against (at launch, or when one is added).
+        .task { certManager.importHandedOverCertificate() }
         .onChange(of: accounts.revision) { _, _ in
             engine.forgetAppleSession()
             certManager.signOut()
             entitlementsManager.signOut()
             sideBySideManager.signOut()
+            // A new Apple ID may be the one the handed-over certificate is for.
+            certManager.importHandedOverCertificate()
         }
         // The sources are checked for updates once when iLoader X opens,
         // as SideInstallerApp checks iLoader X itself, so the Sources tile
