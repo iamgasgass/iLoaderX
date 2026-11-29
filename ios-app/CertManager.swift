@@ -334,8 +334,15 @@ final class CertManager: ObservableObject {
                   onDone: onDone)
     }
 
+    /// The Rust core's error for a .p12 that doesn't open: a wrong password
+    /// (MAC tag mismatch) reads the same as a damaged file.
+    static func isWrongPassword(_ error: Error) -> Bool {
+        let text = String(describing: error) + " " + error.localizedDescription
+        return text.contains("couldn't open the PKCS#12 archive") || text.contains("MAC tag mismatch")
+    }
+
     /// How an import ended, for whoever started it.
-    enum ImportOutcome { case imported, notOnTeam, failed }
+    enum ImportOutcome { case imported, notOnTeam, wrongPassword, failed }
 
     /// The certificate iLoader X for rootshell (`rootshell/`, its
     /// `install::place_certificate`) leaves in this container when it
@@ -346,6 +353,42 @@ final class CertManager: ObservableObject {
             .appendingPathComponent("handoff_certificate.p12")
     }
     static let handoffCertificatePasswordKey = "handoffCertificatePassword"
+    /// The password as a file beside the .p12 (iLoader X for rootshell 1.2.3
+    /// and later): read first, since UserDefaults can hand back an earlier
+    /// install's password that iOS's preferences daemon still has cached.
+    static var handoffCertificatePasswordURL: URL {
+        handoffCertificateURL.deletingPathExtension().appendingPathExtension("password")
+    }
+
+    /// Every password the handed-over certificate may have: the file beside
+    /// it, the preferences file on disk (what the tool wrote, past any cache)
+    /// and UserDefaults. Duplicates dropped, order kept.
+    static func handoffCertificatePasswords() -> [String] {
+        var found: [String] = []
+        func add(_ value: String?) {
+            guard let value = value?.trimmingCharacters(in: .whitespacesAndNewlines),
+                  !value.isEmpty, !found.contains(value) else { return }
+            found.append(value)
+        }
+        if let data = try? Data(contentsOf: handoffCertificatePasswordURL) {
+            add(String(data: data, encoding: .utf8))
+        }
+        if let bundleID = Bundle.main.bundleIdentifier,
+           let library = FileManager.default.urls(for: .libraryDirectory, in: .userDomainMask).first,
+           let data = try? Data(contentsOf: library.appendingPathComponent("Preferences/\(bundleID).plist")),
+           let prefs = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any] {
+            add(prefs[handoffCertificatePasswordKey] as? String)
+        }
+        add(UserDefaults.standard.string(forKey: handoffCertificatePasswordKey))
+        return found
+    }
+
+    /// Removes the handed-over certificate, its password file and key.
+    static func removeHandedOverCertificate() {
+        try? FileManager.default.removeItem(at: handoffCertificateURL)
+        try? FileManager.default.removeItem(at: handoffCertificatePasswordURL)
+        UserDefaults.standard.removeObject(forKey: handoffCertificatePasswordKey)
+    }
     /// Tried this launch already, so a failure doesn't come back as a popup.
     private var triedHandoffCertificate = false
 
@@ -359,16 +402,36 @@ final class CertManager: ObservableObject {
         let url = Self.handoffCertificateURL
         guard !triedHandoffCertificate, !isBusy,
               let data = try? Data(contentsOf: url),
-              let password = UserDefaults.standard.string(forKey: Self.handoffCertificatePasswordKey),
               !engine.normalizedAppleID.isEmpty, !engine.applePassword.isEmpty
         else { return }
+        let passwords = Self.handoffCertificatePasswords()
         triedHandoffCertificate = true
-        engine.log("Certificates: iLoader X for rootshell left the certificate it signs with; importing it.")
-        importCertificateFile(data, password: password, name: "iLoader X for rootshell") { [weak self] outcome in
-            guard outcome != .failed else { return }
-            try? FileManager.default.removeItem(at: url)
-            UserDefaults.standard.removeObject(forKey: Self.handoffCertificatePasswordKey)
-            self?.engine.log("Certificates: the handed-over certificate was \(outcome == .imported ? "imported" : "not this Apple ID's"); its file is removed.")
+        guard !passwords.isEmpty, LinkedCertificate.isPlausibleArchive(data) else {
+            Self.removeHandedOverCertificate()
+            engine.log("Certificates: the certificate iLoader X for rootshell left has no password or isn't a .p12; it is removed.")
+            return
+        }
+        engine.log("Certificates: iLoader X for rootshell left the certificate it signs with; importing it (\(passwords.count) password(s) to try).")
+        let candidates = passwords.map {
+            ImportCandidate(certificate: LinkedCertificate(data: data, password: $0, fromSideStore: false),
+                            source: "iLoader X for rootshell")
+        }
+        runImport(candidates, title: "iLoader X for rootshell", retryInstall: false,
+                  notOnTeam: L("That certificate isn't one of this Apple ID's: it has been revoked, or it belongs to another Apple ID (BariStore or the app it came from may be signed in with a different one). Nothing was changed."),
+                  passOverWrongPassword: true) { [weak self] outcome in
+            switch outcome {
+            case .imported, .notOnTeam:
+                Self.removeHandedOverCertificate()
+                self?.engine.log("Certificates: the handed-over certificate was \(outcome == .imported ? "imported" : "not this Apple ID's"); its file is removed.")
+            case .wrongPassword:
+                // Left by an earlier install whose password is gone: it can
+                // never open, so it goes, and the popup doesn't come back.
+                Self.removeHandedOverCertificate()
+                self?.lastError = L("The certificate iLoader X for rootshell left couldn't be opened: its password belongs to an earlier install. Nothing was changed. To sign with the same certificate, install iLoader X again from iLoader X for rootshell, or export its certificate there and import it in Tools › Certificates.")
+                self?.engine.log("Certificates: the handed-over certificate's password didn't open it; its file is removed.")
+            case .failed:
+                break
+            }
         }
     }
 
@@ -391,6 +454,7 @@ final class CertManager: ObservableObject {
     @MainActor
     private func runImport(_ candidates: [ImportCandidate], title: String,
                            retryInstall: Bool, notOnTeam: String,
+                           passOverWrongPassword: Bool = false,
                            onDone: ((ImportOutcome) -> Void)? = nil) {
         guard !isImporting, !candidates.isEmpty else { return }
         let id = engine.normalizedAppleID, pw = engine.applePassword
@@ -407,7 +471,7 @@ final class CertManager: ObservableObject {
             defer { isImporting = false }
             do {
                 if session == nil { try await signIn(id: id, pw: pw) }
-                let result = try await importFirstOnTeam(candidates)
+                let result = try await importFirstOnTeam(candidates, passOverWrongPassword: passOverWrongPassword)
                 let name = result.certificate.machineLabel ?? result.certificate.displayName
                 engine.log(result.replacedKey
                     ? "Certificates: signing with \(name) (\(result.certificate.serialNumber)) from now on; nothing was revoked."
@@ -428,7 +492,8 @@ final class CertManager: ObservableObject {
             } catch {
                 lastError = error is ImportNotOnTeam ? notOnTeam : short(error)
                 engine.log("⛔️ Certificates: \(lastError ?? "import failed")")
-                onDone?(error is ImportNotOnTeam ? .notOnTeam : .failed)
+                onDone?(error is ImportNotOnTeam ? .notOnTeam
+                        : Self.isWrongPassword(error) ? .wrongPassword : .failed)
             }
         }
     }
@@ -437,7 +502,8 @@ final class CertManager: ObservableObject {
     /// certificates. One that isn't is passed over while others are left; any
     /// other failure stops.
     @MainActor
-    private func importFirstOnTeam(_ candidates: [ImportCandidate]) async throws -> CertImportResult {
+    private func importFirstOnTeam(_ candidates: [ImportCandidate],
+                                   passOverWrongPassword: Bool = false) async throws -> CertImportResult {
         for (index, candidate) in candidates.enumerated() {
             if candidates.count > 1 { engine.log("Certificates: trying \(candidate.source) …") }
             do {
@@ -445,8 +511,10 @@ final class CertManager: ObservableObject {
                     try self.performImport(p12: candidate.certificate.data,
                                            password: candidate.certificate.password)
                 }
-            } catch is ImportNotOnTeam where index < candidates.count - 1 {
+            } catch is ImportNotOnTeam where index < candidates.count - 1 && !passOverWrongPassword {
                 engine.log("Certificates: \(candidate.source) isn't one of this Apple ID's.")
+            } catch where passOverWrongPassword && index < candidates.count - 1 && Self.isWrongPassword(error) {
+                engine.log("Certificates: password \(index + 1) of \(candidates.count) didn't open \(candidate.source); trying the next.")
             }
         }
         throw ImportNotOnTeam()

@@ -1466,6 +1466,8 @@ let italianStrings: [String: String] = [
         "Per BariStore, la base su cui è costruito iLoader X per rootshell.",
     "The store iLoader X for rootshell is a fork of: it installs iLoader X paired and with its certificate, from rootshell. By barismd, MIT.":
         "Lo store di cui iLoader X per rootshell è un fork: installa iLoader X già associato e con il suo certificato, da rootshell. Di barismd, MIT.",
+    "The certificate iLoader X for rootshell left couldn't be opened: its password belongs to an earlier install. Nothing was changed. To sign with the same certificate, install iLoader X again from iLoader X for rootshell, or export its certificate there and import it in Tools › Certificates.":
+        "Non è stato possibile aprire il certificato lasciato da iLoader X per rootshell: la sua password appartiene a un'installazione precedente. Non è stato modificato nulla. Per firmare con lo stesso certificato, installa di nuovo iLoader X da iLoader X per rootshell, oppure esporta lì il suo certificato e importalo in Strumenti › Certificati.",
     "For SideInstaller, the base iLoader X is built on.":
         "Per SideInstaller, la base su cui è costruito iLoader X.",
     "The app iLoader X is a fork of: pairing, signing and installing on the device. By FrizzleM, SideInstaller License.":

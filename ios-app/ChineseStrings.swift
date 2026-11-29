@@ -1419,6 +1419,8 @@ let chineseStrings: [String: String] = [
         "感谢 BariStore，iLoader X for rootshell 构建于其上。",
     "The store iLoader X for rootshell is a fork of: it installs iLoader X paired and with its certificate, from rootshell. By barismd, MIT.":
         "iLoader X for rootshell 所分支的商店：在 rootshell 中安装已配对并带有证书的 iLoader X。作者 barismd，MIT。",
+    "The certificate iLoader X for rootshell left couldn't be opened: its password belongs to an earlier install. Nothing was changed. To sign with the same certificate, install iLoader X again from iLoader X for rootshell, or export its certificate there and import it in Tools › Certificates.":
+        "无法打开 iLoader X for rootshell 留下的证书：其密码属于之前的一次安装。未做任何更改。要使用同一证书签名，请从 iLoader X for rootshell 重新安装 iLoader X，或在那里导出其证书并在“工具 › 证书”中导入。",
     "For SideInstaller, the base iLoader X is built on.":
         "感谢 SideInstaller，iLoader X 构建于其上。",
     "The app iLoader X is a fork of: pairing, signing and installing on the device. By FrizzleM, SideInstaller License.":

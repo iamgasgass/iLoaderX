@@ -1432,6 +1432,8 @@ let koreanStrings: [String: String] = [
         "iLoader X for rootshell의 기반이 된 BariStore에 감사드립니다.",
     "The store iLoader X for rootshell is a fork of: it installs iLoader X paired and with its certificate, from rootshell. By barismd, MIT.":
         "iLoader X for rootshell이 포크한 스토어: rootshell에서 페어링과 인증서가 준비된 iLoader X를 설치합니다. barismd 제작, MIT.",
+    "The certificate iLoader X for rootshell left couldn't be opened: its password belongs to an earlier install. Nothing was changed. To sign with the same certificate, install iLoader X again from iLoader X for rootshell, or export its certificate there and import it in Tools › Certificates.":
+        "iLoader X for rootshell이 남긴 인증서를 열 수 없습니다: 암호가 이전 설치의 것입니다. 변경된 사항은 없습니다. 같은 인증서로 서명하려면 iLoader X for rootshell에서 iLoader X를 다시 설치하거나, 거기서 인증서를 내보낸 뒤 도구 › 인증서에서 가져오세요.",
     "For SideInstaller, the base iLoader X is built on.":
         "iLoader X의 기반이 된 SideInstaller에 감사드립니다.",
     "The app iLoader X is a fork of: pairing, signing and installing on the device. By FrizzleM, SideInstaller License.":

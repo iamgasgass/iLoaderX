@@ -1430,6 +1430,8 @@ let japaneseStrings: [String: String] = [
         "iLoader X for rootshell の土台となった BariStore に。",
     "The store iLoader X for rootshell is a fork of: it installs iLoader X paired and with its certificate, from rootshell. By barismd, MIT.":
         "iLoader X for rootshell のフォーク元のストア：rootshell からペアリング済み・証明書付きで iLoader X をインストール。barismd 作、MIT。",
+    "The certificate iLoader X for rootshell left couldn't be opened: its password belongs to an earlier install. Nothing was changed. To sign with the same certificate, install iLoader X again from iLoader X for rootshell, or export its certificate there and import it in Tools › Certificates.":
+        "iLoader X for rootshell が残した証明書を開けませんでした：そのパスワードは以前のインストールのものです。何も変更されていません。同じ証明書で署名するには、iLoader X for rootshell から iLoader X を再インストールするか、そこで証明書を書き出して「ツール › 証明書」で読み込んでください。",
     "For SideInstaller, the base iLoader X is built on.":
         "iLoader X の土台となった SideInstaller に。",
     "The app iLoader X is a fork of: pairing, signing and installing on the device. By FrizzleM, SideInstaller License.":

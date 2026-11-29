@@ -759,6 +759,10 @@ pub fn livecontainer_certificate_url(p12: &[u8], password: &str) -> String {
 pub const ILOADERX_PAIRING: &str = "/Library/Application Support/rp_pairing_file.plist";
 pub const ILOADERX_MERGED: &str = "/Library/Application Support/combined_pairing_file.plist";
 pub const ILOADERX_CERTIFICATE: &str = "/Library/Application Support/handoff_certificate.p12";
+/// The .p12's password, beside it. The copy in the preferences is not
+/// enough: iOS's preferences daemon keeps a cached copy of the domain and
+/// hands the app the password of an earlier install (MAC tag mismatch).
+pub const ILOADERX_CERTIFICATE_PASSWORD: &str = "/Library/Application Support/handoff_certificate.password";
 /// The UserDefaults keys iLoader X reads: the imported pairing file's name
 /// (`Engine.importedPairingNameKey`) and the handed-over certificate's
 /// password (`Engine.handoffCertificatePasswordKey`).
@@ -813,6 +817,7 @@ pub async fn place_certificate(session: &Session, installed_id: &str, cert: &Dev
     let _ = afc.mkdir("/Library").await;
     let _ = afc.mkdir("/Library/Application Support").await;
     afc.write_file(ILOADERX_CERTIFICATE, &mut &p12[..], p12.len() as u64, &mut |_, _| {}).await?;
+    afc.write_file(ILOADERX_CERTIFICATE_PASSWORD, &mut password.as_bytes(), password.len() as u64, &mut |_, _| {}).await?;
     update_prefs(&mut afc, installed_id, &[(ILOADERX_CERTIFICATE_PASSWORD_KEY, Value::String(password))]).await?;
     logf!("install: certificate {} written into {installed_id}", cert.serial);
     Ok(())

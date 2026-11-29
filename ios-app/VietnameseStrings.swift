@@ -1464,6 +1464,8 @@ let vietnameseStrings: [String: String] = [
         "Vì BariStore, nền tảng mà iLoader X cho rootshell được xây dựng.",
     "The store iLoader X for rootshell is a fork of: it installs iLoader X paired and with its certificate, from rootshell. By barismd, MIT.":
         "Cửa hàng mà iLoader X cho rootshell là bản fork: cài iLoader X đã ghép đôi và có chứng chỉ, từ rootshell. Của barismd, MIT.",
+    "The certificate iLoader X for rootshell left couldn't be opened: its password belongs to an earlier install. Nothing was changed. To sign with the same certificate, install iLoader X again from iLoader X for rootshell, or export its certificate there and import it in Tools › Certificates.":
+        "Không thể mở chứng chỉ mà iLoader X cho rootshell để lại: mật khẩu của nó thuộc về một lần cài đặt trước. Không có gì bị thay đổi. Để ký bằng cùng chứng chỉ, hãy cài lại iLoader X từ iLoader X cho rootshell, hoặc xuất chứng chỉ ở đó rồi nhập vào Công cụ › Chứng chỉ.",
     "For SideInstaller, the base iLoader X is built on.":
         "Vì SideInstaller, nền tảng mà iLoader X được xây dựng.",
     "The app iLoader X is a fork of: pairing, signing and installing on the device. By FrizzleM, SideInstaller License.":

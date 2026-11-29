@@ -1328,6 +1328,8 @@ let turkishStrings: [String: String] = [
         "rootshell için iLoader X'in üzerine kurulduğu BariStore için.",
     "The store iLoader X for rootshell is a fork of: it installs iLoader X paired and with its certificate, from rootshell. By barismd, MIT.":
         "rootshell için iLoader X'in çatallandığı mağaza: iLoader X'i rootshell'den eşleştirilmiş ve sertifikasıyla yükler. barismd tarafından, MIT.",
+    "The certificate iLoader X for rootshell left couldn't be opened: its password belongs to an earlier install. Nothing was changed. To sign with the same certificate, install iLoader X again from iLoader X for rootshell, or export its certificate there and import it in Tools › Certificates.":
+        "rootshell için iLoader X'in bıraktığı sertifika açılamadı: parolası önceki bir yüklemeye ait. Hiçbir şey değiştirilmedi. Aynı sertifikayla imzalamak için iLoader X'i rootshell için iLoader X'ten yeniden yükleyin ya da sertifikayı orada dışa aktarıp Araçlar › Sertifikalar'da içe aktarın.",
     "For SideInstaller, the base iLoader X is built on.":
         "iLoader X'in üzerine kurulduğu SideInstaller için.",
     "The app iLoader X is a fork of: pairing, signing and installing on the device. By FrizzleM, SideInstaller License.":
