@@ -21,6 +21,15 @@
       "screenshotURLs": [],
       "versions": [
         {
+          "version": "1.2.1",
+          "date": "2026-11-29T17:51:57Z",
+          "downloadURL": "https://github.com/iamgasgass/iLoaderX/releases/download/v1.2.1/iLoaderX.ipa",
+          "localizedDescription": "**iLoader X for rootshell: pairing fixed**\n\n- Pairing asks for Local Network before it starts: without it the pairing announcement failed with “no route” and “Pair with iLoader X” never showed. It now says where to turn it on (Settings › Privacy & Security › Local Network › rootshell).\n- Location access While Using App, so rootshell keeps iLoader X running behind Safari; if iOS stops it anyway, the log and the page say so.\n- A build restarted behind Safari asks to be opened again instead of failing.\n- Install page and Help explain the permissions (new: “Pairing with rootshell doesn't work”).\n- Includes BariStore 1.2.3 fixes.",
+          "size": 18550749,
+          "sha256": "918a611cdfd05a413b6babf557dc754fae63c041d576b7947ab5f0f10c8b8ba9",
+          "minOSVersion": "17.4"
+        },
+        {
           "version": "1.2.0",
           "date": "2026-11-29T17:22:53Z",
           "downloadURL": "https://github.com/iamgasgass/iLoaderX/releases/download/v1.2.0/iLoaderX.ipa",
@@ -48,11 +57,11 @@
           "sha256": "ceff0b8fd4ea29d4e032e47995b6eada8d25b68a7d54524eb92ca12be246d6de"
         }
       ],
-      "version": "1.2.0",
-      "versionDate": "2026-11-29T17:22:53Z",
-      "versionDescription": "## iLoader X 1.2.0\n\n### New\n- **iLoader X for rootshell**: one line in rootshell (App Store) pairs the iPhone, signs with your Apple ID and installs iLoader X, already paired and with the same certificate. No computer, none of your 3 app slots. `iloaderx.wasm` is on this release; install line: `sh -c \"$(curl -fsSL https://iamgasgass.github.io/iLoaderX/install.sh)\"`. A fork of BariStore by barismd (MIT).\n- **One certificate with BariStore**: Tools › Certificates › Import a certificate (.p12), or open the .p12 in iLoader X; Export for BariStore writes the AES-256 archive BariStore imports.\n- **Pairing files** (.plist) from BariStore open in iLoader X.\n- The source carries each IPA's SHA-256.\n- About: Support the project opens PayPal.me/iamgasgass; FrizzleM and SideInstaller credited.\n\n### Fixed\n- The update banner, Side by Side and Source code links point at github.com/iamgasgass/iLoaderX again.",
-      "downloadURL": "https://github.com/iamgasgass/iLoaderX/releases/download/v1.2.0/iLoaderX.ipa",
-      "size": 18550745,
+      "version": "1.2.1",
+      "versionDate": "2026-11-29T17:51:57Z",
+      "versionDescription": "**iLoader X for rootshell: pairing fixed**\n\n- Pairing asks for Local Network before it starts: without it the pairing announcement failed with “no route” and “Pair with iLoader X” never showed. It now says where to turn it on (Settings › Privacy & Security › Local Network › rootshell).\n- Location access While Using App, so rootshell keeps iLoader X running behind Safari; if iOS stops it anyway, the log and the page say so.\n- A build restarted behind Safari asks to be opened again instead of failing.\n- Install page and Help explain the permissions (new: “Pairing with rootshell doesn't work”).\n- Includes BariStore 1.2.3 fixes.",
+      "downloadURL": "https://github.com/iamgasgass/iLoaderX/releases/download/v1.2.1/iLoaderX.ipa",
+      "size": 18550749,
       "appPermissions": {
         "entitlements": [],
         "privacy": {
