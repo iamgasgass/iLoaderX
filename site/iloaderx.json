@@ -21,6 +21,15 @@
       "screenshotURLs": [],
       "versions": [
         {
+          "version": "1.2.2",
+          "date": "2026-11-29T18:29:59Z",
+          "downloadURL": "https://github.com/iamgasgass/iLoaderX/releases/download/v1.2.2/iLoaderX.ipa",
+          "localizedDescription": "**Credits and Shortcuts**\n\n- About: BariStore by barismd credited, as SideInstaller by FrizzleM is: Based on BariStore (Links), barismd (Special thanks), BariStore (Built with). In all 9 languages.\n- Install page: two Shortcuts for rootshell, **iLoader X** on the Home Screen and **Refresh all**, with buttons to the guide and the `iloaderx` commands.\n- README: Before you install, Use (Shortcuts and commands) and What it does.\n- Install page no longer scrolls sideways on phones.\n\nIncludes 1.2.1's rootshell pairing fix (Local Network asked before pairing).",
+          "size": 18553312,
+          "sha256": "efc91a084a70055f46f4c63bfd8fe44937dfb2f8aa5ed4bb0f6854ab99ee7918",
+          "minOSVersion": "17.4"
+        },
+        {
           "version": "1.2.1",
           "date": "2026-11-29T17:51:57Z",
           "downloadURL": "https://github.com/iamgasgass/iLoaderX/releases/download/v1.2.1/iLoaderX.ipa",
@@ -57,11 +66,11 @@
           "sha256": "ceff0b8fd4ea29d4e032e47995b6eada8d25b68a7d54524eb92ca12be246d6de"
         }
       ],
-      "version": "1.2.1",
-      "versionDate": "2026-11-29T17:51:57Z",
-      "versionDescription": "**iLoader X for rootshell: pairing fixed**\n\n- Pairing asks for Local Network before it starts: without it the pairing announcement failed with “no route” and “Pair with iLoader X” never showed. It now says where to turn it on (Settings › Privacy & Security › Local Network › rootshell).\n- Location access While Using App, so rootshell keeps iLoader X running behind Safari; if iOS stops it anyway, the log and the page say so.\n- A build restarted behind Safari asks to be opened again instead of failing.\n- Install page and Help explain the permissions (new: “Pairing with rootshell doesn't work”).\n- Includes BariStore 1.2.3 fixes.",
-      "downloadURL": "https://github.com/iamgasgass/iLoaderX/releases/download/v1.2.1/iLoaderX.ipa",
-      "size": 18550749,
+      "version": "1.2.2",
+      "versionDate": "2026-11-29T18:29:59Z",
+      "versionDescription": "**Credits and Shortcuts**\n\n- About: BariStore by barismd credited, as SideInstaller by FrizzleM is: Based on BariStore (Links), barismd (Special thanks), BariStore (Built with). In all 9 languages.\n- Install page: two Shortcuts for rootshell, **iLoader X** on the Home Screen and **Refresh all**, with buttons to the guide and the `iloaderx` commands.\n- README: Before you install, Use (Shortcuts and commands) and What it does.\n- Install page no longer scrolls sideways on phones.\n\nIncludes 1.2.1's rootshell pairing fix (Local Network asked before pairing).",
+      "downloadURL": "https://github.com/iamgasgass/iLoaderX/releases/download/v1.2.2/iLoaderX.ipa",
+      "size": 18553312,
       "appPermissions": {
         "entitlements": [],
         "privacy": {
