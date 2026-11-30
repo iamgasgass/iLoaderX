@@ -5,7 +5,8 @@
 #
 #   push to main or claude/**              build, keep both files as workflow artifacts
 #   push of a tag like v1.0.0              the same, publish them on that tag's release, put it on the
-#                                          AltStore / SideStore source (site/iloaderx.json) and redeploy the page
+#                                          AltStore / SideStore source (site/iloaderx.json) and the README, and
+#                                          redeploy the page
 #   Run workflow (Actions tab, manual)     the same from the branch you pick; "release" also publishes
 #
 # "Unsigned" as sideloaders mean it: the IPA has no signature, so SideStore / AltStore re-sign it at install;
@@ -234,10 +235,13 @@ jobs:
           printf '%b\n' "${NOTES_INPUT:-iLoader X $VERSION}" > "$RUNNER_TEMP/source-notes.md"
           git fetch -q origin main && git checkout -q -B source-update origin/main
           VERSION="$VERSION" IPA="$RUNNER_TEMP/out/iLoaderX.ipa" NOTES_FILE="$RUNNER_TEMP/source-notes.md" python3 scripts/update_source.py
+          # The README's version line and Releases › Latest follow every release too.
+          VERSION="$VERSION" IPA="$RUNNER_TEMP/out/iLoaderX.ipa" NOTES_FILE="$RUNNER_TEMP/source-notes.md" \
+            XCODE="$(xcodebuild -version | awk '/^Xcode/{print $2}')" IOS_SDK="$IOS_SDK" python3 scripts/update_readme.py
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add site/iloaderx.json
-          git diff --cached --quiet || { git commit -q -m "Source: iLoader X $VERSION"; git push -q origin HEAD:main; }
+          git add site/iloaderx.json README.md
+          git diff --cached --quiet || { git commit -q -m "Source and README: iLoader X $VERSION"; git push -q origin HEAD:main; }
 
   # iLoader X for rootshell (rootshell/, a fork of BariStore, MIT): the
   # WebAssembly program rootshell runs, which installs iLoader X with its

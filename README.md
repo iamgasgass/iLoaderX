@@ -6,7 +6,9 @@
 
 **Install SideStore and LiveContainer directly on your iPhone. No PC required.**
 
-Bundle ID `com.iamgasgass.iloaderx` · iOS 17.4+ (iOS 27 pairs with itself) · built with Xcode 27.2 / iOS 27.2 SDK
+<!-- release:line:start -->
+**Version 1.3.0** (2026-11-30) · Bundle ID `com.iamgasgass.iloaderx` · iOS 17.4+ (iOS 27 pairs with itself) · built with Xcode 27.2 / iOS 27.2 SDK
+<!-- release:line:end -->
 
 [![Install](https://img.shields.io/badge/Install-iLoader%20X-AC1A32?style=for-the-badge)](https://iamgasgass.github.io/iLoaderX/)
 [![Release](https://img.shields.io/github/v/release/iamgasgass/iLoaderX?style=for-the-badge&color=AC1A32)](https://github.com/iamgasgass/iLoaderX/releases/latest)
@@ -168,7 +170,7 @@ GitHub's **`xcode-27`** image (macOS 27):
 | Trigger | What it does |
 |---|---|
 | push to `main` or `claude/**` | builds `iLoaderX.ipa` and `iLoaderX.tipa` (TrollStore, ad hoc signed), kept as artifacts |
-| push of a tag `v1.0.0` | the same, plus release `v1.0.0` with both files, the AltStore/SideStore source updated and the install page redeployed |
+| push of a tag `v1.0.0` | the same, plus release `v1.0.0` with both files, the AltStore/SideStore source and this README (version line, Releases › Latest: `scripts/update_readme.py`) updated and the install page redeployed |
 | Actions › Build IPA › Run workflow | the same from the branch you pick; tick **release** (with a version and notes) to publish |
 
 The Xcode step lists every Xcode on the runner, picks 27.2 and fails if the iOS SDK isn't 27.2;
@@ -241,6 +243,28 @@ Compared with SideInstaller 2.3.0 (`056fcb5`), as its licence asks:
   names) are unchanged, so upstream changes merge cleanly.
 
 ## Releases
+
+<!-- release:latest:start -->
+### Latest: iLoader X 1.3.0 (2026-11-30)
+
+**SideInstaller 2.3.0 merged in**
+
+- **Mobile Data Mode (beta)**: iLoader X works on mobile data too, through Airplane Mode; it tells you when to turn it on and off. Wi-Fi stays the stable way.
+- **Release notes in About**: what changed in each iLoader X version, from GitHub.
+- **iOS 27.2**: StikDebug parity (handshake UUID, cryptex developer disk image, newer jktcp), KML routes in Location.
+- Every string translated in all nine languages (the Turkish gaps filled).
+- Help: using iLoader X on mobile data.
+
+Includes 1.2.3's certificate fix and 1.2.1's rootshell pairing fix.
+
+| File | |
+|---|---|
+| [`iLoaderX.ipa`](https://github.com/iamgasgass/iLoaderX/releases/download/v1.3.0/iLoaderX.ipa) | SideStore, AltStore, LiveContainer, Sideloadly · 18.0 MB · SHA-256 `42dae8b404a80e8a9479ad8732bcff0ffa4729380c126199a63bf43186cd0acc` |
+| [`iLoaderX.tipa`](https://github.com/iamgasgass/iLoaderX/releases/download/v1.3.0/iLoaderX.tipa) | TrollStore |
+| [`iloaderx.wasm`](https://github.com/iamgasgass/iLoaderX/releases/download/v1.3.0/iloaderx.wasm) | iLoader X for rootshell (`iloaderx update`) |
+
+Release page: <https://github.com/iamgasgass/iLoaderX/releases/tag/v1.3.0>
+<!-- release:latest:end -->
 
 Each release has `iLoaderX.ipa`, `iLoaderX.tipa` and `iloaderx.wasm` (+ `.sha256`):
 <https://github.com/iamgasgass/iLoaderX/releases>.
