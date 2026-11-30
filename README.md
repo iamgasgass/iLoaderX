@@ -13,7 +13,7 @@
 [![Install](https://img.shields.io/badge/Install-iLoader%20X-AC1A32?style=for-the-badge)](https://iamgasgass.github.io/iLoaderX/)
 [![Release](https://img.shields.io/github/v/release/iamgasgass/iLoaderX?style=for-the-badge&color=AC1A32)](https://github.com/iamgasgass/iLoaderX/releases/latest)
 [![rootshell](https://img.shields.io/badge/rootshell-iloaderx-AC1A32?style=for-the-badge)](https://iamgasgass.github.io/iLoaderX/install.html#rootshell)
-[![Source](https://img.shields.io/badge/AltStore%20%2F%20SideStore-source-AC1A32?style=for-the-badge)](https://iamgasgass.github.io/iLoaderX/iloaderx.json)
+[![Platform](https://img.shields.io/badge/platform-iOS-lightgrey?style=for-the-badge&logo=apple)](#install)
 [![License](https://img.shields.io/badge/license-SideInstaller%20License-orange?style=for-the-badge)](LICENSE.md)
 
 </div>
@@ -44,6 +44,29 @@ iLoader X already paired and signing with the same certificate, with no computer
 > iLoader X is **not** the official SideInstaller and is not affiliated with FrizzleM.
 > For the original app, go to <https://github.com/FrizzleM/SideInstaller>.
 > Problems with this fork belong in this repository's issues, not in SideInstaller's.
+
+> [!NOTE]
+> Apple removed Open Minis, the app iLoader X was first installed from (with siboot), from the App
+> Store. iLoader X goes on in [rootshell](https://apps.apple.com/app/id6755794662) with
+> [iLoader X for rootshell](#with-rootshell-recommended). Still on Open Minis?
+> [iLoader X with siboot in Open Minis](#with-siboot-in-open-minis).
+
+> [!CAUTION]
+> **Only install iLoader X from its official sources.**
+>
+> This project is open source, which means anyone can fork the code, insert a credential stealer that
+> uploads your Apple ID and password to their own server, rebuild it, and redistribute it under the same
+> name and icon. A malicious fork looks identical to the real app from the outside.
+>
+> The **only** builds of iLoader X are published here:
+> - **Website:** https://iamgasgass.github.io/iLoaderX/ (with the install line for rootshell and the
+>   AltStore / SideStore source `https://iamgasgass.github.io/iLoaderX/iloaderx.json`)
+> - **Repository:** https://github.com/iamgasgass/iLoaderX (its
+>   [releases](https://github.com/iamgasgass/iLoaderX/releases), built in the open by GitHub Actions)
+>
+> Do not install iLoader X from any other site, AltStore source, Telegram channel, Discord server,
+> app repo, or mirror, no matter how official it looks. Its [licence](LICENSE.md) lets it be shared in
+> source form only, with that licence and its credits.
 
 ## Install
 
