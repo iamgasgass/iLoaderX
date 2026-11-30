@@ -28,7 +28,7 @@ No computer: <a href="https://iamgasgass.github.io/iLoaderX/install.html">iamgas
 ---
 
 iLoader X is a fork of **[SideInstaller by FrizzleM](https://github.com/FrizzleM/SideInstaller)**
-(version 2.2.0, commit `08936ec`; first forked at 2.1.1, `141d7ee`), redistributed in source form under its
+(version 2.3.0, commit `056fcb5`; first forked at 2.1.1, `141d7ee`), redistributed in source form under its
 [licence](LICENSE.md). Everything that does the work (on-device pairing,
 provisioning, signing and installing SideStore, LiveContainer and other IPAs)
 is SideInstaller's; iLoader X gives it its own name, bundle ID, icon and garnet look.
@@ -178,7 +178,7 @@ image; `pages.yml` publishes `site/` to GitHub Pages (Settings › Pages › Sou
 
 ## What this fork changes
 
-Compared with SideInstaller 2.2.0 (`08936ec`), as its licence asks:
+Compared with SideInstaller 2.3.0 (`056fcb5`), as its licence asks:
 
 - **Name**: “iLoader X” everywhere the app shows its name, in all ten languages
   (product/target `iLoaderX`, `iLoaderXTests`, `iLoaderXLiveActivity`; the
@@ -209,6 +209,10 @@ Compared with SideInstaller 2.2.0 (`08936ec`), as its licence asks:
   sign-in) merged in with all of the above kept: its default source is iLoader X's
   (`site/iloaderx.json`), its links are `iloaderx://`, and its JIT and Sources tiles are
   redrawn in the garnet glass design.
+- **SideInstaller 2.3.0** (Mobile Data Mode (beta) through Airplane Mode, release notes in
+  About, StikDebug parity for iOS 27.2 with cryptex DDI, KML routes in Location) merged in the
+  same way: the new text says iLoader X in all ten languages, and About › Release notes reads
+  this repository's releases.
 - **iLoader X for rootshell** (`rootshell/`): BariStore (MIT) forked into the project at
   `ec02e6f` and brought up to 1.2.3 (`25f161c`: Local Network asked before pairing, Location
   While Using App, iOS's stops explained). Renamed (`iloaderx` command, `~/.iloaderx`,
@@ -231,6 +235,8 @@ Compared with SideInstaller 2.2.0 (`08936ec`), as its licence asks:
   sideinstaller.net pages, the AltSource (`frizzlem.json`), the DNS profile, and
   the release/signing/Pages workflows. Added `build.yml`, `checks.yml`, `pages.yml` and
   `scripts/update_source.py`.
+- **Translations**: every string the app shows is translated in all nine languages (the Turkish
+  gaps SideInstaller leaves are filled).
 - Internal names that never show (the Rust core, `SideInstallerFFI`, Swift type
   names) are unchanged, so upstream changes merge cleanly.
 

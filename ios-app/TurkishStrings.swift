@@ -109,6 +109,20 @@ let turkishStrings: [String: String] = [
     "Update available": "Güncelleme mevcut",
     "iLoader X %@ is available — you're on %@.": "iLoader X %@ mevcut — sen %@ sürümündesin.",
     "Get the latest version": "En son sürümü al",
+
+    // Release notes (About, the update banner's "What's new")
+
+    "Release notes": "Sürüm notları",
+    "What changed in each version, from GitHub.": "GitHub'dan, her sürümde nelerin değiştiği.",
+    "New": "Yeni",
+    "No notes for this version.": "Bu sürüm için not yok.",
+    "View on GitHub": "GitHub'da görüntüle",
+    "Open on GitHub": "GitHub'da aç",
+    "Couldn't load the release notes. Check your connection and try again.":
+        "Sürüm notları yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.",
+    "GitHub is limiting requests from this network. Try again in a few minutes.":
+        "GitHub bu ağdan gelen istekleri sınırlıyor. Birkaç dakika sonra tekrar deneyin.",
+
     "From the website": "Web sitesinden",
     "Sign it with your Apple ID": "Apple kimliğinle imzala",
     "Install it in LiveContainer": "LiveContainer'a yükle",
@@ -128,7 +142,6 @@ let turkishStrings: [String: String] = [
     "iOS %@ required": "iOS %@ gerekli",
     "This iPhone runs iOS %@, which iLoader X can't install on. Update to iOS %@ or later in Settings › General › Software Update.":
         "Bu iPhone iOS %@ çalıştırıyor; iLoader X buna yükleme yapamaz. Ayarlar › Genel › Yazılım Güncelleme'den iOS %@ veya sonrasına güncelle.",
-    "Wi-Fi required": "Wi-Fi gerekli",
     "Pairing code": "Eşleme kodu",
     "Type this into the prompt in Settings.": "Bunu Ayarlar'daki istem alanına yaz.",
     "Install stopped": "Yükleme durdu",
@@ -330,10 +343,12 @@ let turkishStrings: [String: String] = [
     "Tap Save under the map to keep the spot under the pin. Tapping a saved place sets it straight away.":
         "İğnenin altındaki yeri saklamak için haritanın altındaki Kaydet'e dokun. Kayıtlı bir yere dokunmak hemen uygular.",
     "Play a GPX route": "GPX rotası oynat",
-    "Import a .gpx file and the device moves along it at the speed you pick, then stays at its last point.":
-        ".gpx dosyası içe aktar; cihaz seçtiğin hızda rota boyunca hareket eder, sonra son noktada kalır.",
+    "Import a GPX, KML or GeoJSON file, or a list of coordinates, and the device moves along it at the speed you pick, then stays at its last point.":
+        "GPX, KML veya GeoJSON dosyası ya da bir koordinat listesi içe aktar; cihaz seçtiğin hızda rota boyunca hareket eder, sonra son noktada kalır.",
     "Import GPX file": "GPX dosyasını içe aktar",
     "Couldn't read %@ as a GPX file.": "%@ bir GPX dosyası olarak okunamadı.",
+    "Couldn't read %@ as a route. Import a GPX, KML or GeoJSON file, or one with a latitude and longitude on each line.":
+        "%@ bir rota olarak okunamadı. GPX, KML veya GeoJSON dosyası ya da her satırında bir enlem ve boylam olan bir dosya içe aktar.",
     "%@ has no track, route or waypoints in it.": "%@ içinde iz, rota veya yol noktası yok.",
     "As recorded": "Kayıtlı hızda",
     "Walk": "Yürüme",
@@ -565,6 +580,8 @@ let turkishStrings: [String: String] = [
         "%@:%d adresindeki bir şey bağlantıyı reddetti; yani tünel trafik taşıyor, ama Geliştirici Modu açık olduğu hâlde bu iPhone eşleme bağlantı noktasını dinlemiyor. “Eşleme dosyası” altında bu iPhone'u yeniden eşle, sonra yeniden dene. Yine olmazsa iPhone'u yeniden başlat.",
     "Something at %@:%d took the connection but didn't answer as this iPhone's pairing port, and no other port answered as one either. Check that LocalDevVPN is the VPN that's on and that Developer Mode is on (Settings › Privacy & Security › Developer Mode), then try again. If it still fails, restart the iPhone.":
         "%@:%d adresindeki bir şey bağlantıyı kabul etti ama bu iPhone'un eşleme bağlantı noktası gibi yanıt vermedi, başka hiçbir bağlantı noktası da öyle yanıt vermedi. Açık olan VPN'in LocalDevVPN olduğunu ve Geliştirici Modu'nun açık olduğunu (Ayarlar › Gizlilik ve Güvenlik › Geliştirici Modu) denetle, sonra yeniden dene. Yine olmazsa iPhone'u yeniden başlat.",
+    "This iPhone is on mobile data, and iOS keeps its pairing port closed then, so %@:%d refused the connection. Turn on Airplane Mode, keep LocalDevVPN connected, then try again.":
+        "Bu iPhone mobil veri kullanıyor ve iOS bu durumda eşleme bağlantı noktasını kapalı tutuyor, bu yüzden %@:%d bağlantıyı reddetti. Uçak Modu'nu aç, LocalDevVPN'i bağlı tut, sonra yeniden dene.",
     "Start LocalDevVPN when needed": "Gerektiğinde LocalDevVPN'i başlat",
     "Start LocalDevVPN now": "LocalDevVPN'i şimdi başlat",
     "LocalDevVPN isn't installed. Get it from the App Store, and this can start it for you.":
@@ -725,12 +742,8 @@ let turkishStrings: [String: String] = [
     " (UDID %@)": " (UDID %@)",
     "Couldn't register this iPhone%@ with your Apple ID's developer team, so Apple won't issue a provisioning profile. %@ — see the steps above.":
         "Bu iPhone%@ Apple kimliğinin geliştirici ekibine kaydedilemedi; Apple sağlama profili vermiyor. %@ — yukarıdaki adımlara bak.",
-    "Connect to Wi-Fi": "Wi-Fi'ye bağlan",
-    "Open Settings › Wi-Fi and join a network.": "Ayarlar › Wi-Fi'yi aç ve bir ağa katıl.",
     "Then come back here — this continues automatically.": "Sonra buraya dön — bu otomatik devam eder.",
     "Tap Connect so the toggle turns on.": "Anahtarın açılması için Connect'e dokun.",
-    "Keep Wi-Fi on, then come back here — this continues automatically.":
-        "Wi-Fi'yi açık tut, sonra buraya dön — bu otomatik devam eder.",
     "Get LocalDevVPN": "LocalDevVPN al",
     "Import an .ipa first": "Önce bir .ipa içe aktar",
     "Tap “Import .ipa” above and pick the file — it can live anywhere the Files app can reach, including iCloud Drive or a USB drive.":
@@ -914,10 +927,6 @@ let turkishStrings: [String: String] = [
         "Bu iPhone bağlantı açılır açılmaz kesti. iOS 26.4'ten beri LocalDevVPN üzerinden gelen lockdown eşleme dosyalarında (bunun gibi) bunu yapar; aynı türden yenisi yardımcı olmaz. Uzaktan eşleme dosyası hâlâ çalışır: bilgisayarda idevice_pair'i aç, “Remote pairing” seç, “Create” sonra “Save to file…”e tıkla ve dosyayı “Eşleme dosyası” altında içe aktar.",
     "This iPhone hung up on the connection: from iOS 26.4 on, it does that to lockdown pairing files like this one when they come through LocalDevVPN. See the steps above.":
         "Bu iPhone bağlantıyı kesti: iOS 26.4'ten itibaren, bunun gibi lockdown eşleme dosyaları LocalDevVPN üzerinden geldiğinde bunu yapar. Yukarıdaki adımlara bak.",
-    "Pairing this iPhone needs it: iLoader X advertises itself on the local network for Settings to find.":
-        "Bu iPhone'u eşlemek için gerekir: iLoader X, Ayarlar'ın bulması için kendini yerel ağda duyurur.",
-    "Connect to a Wi-Fi network. Pairing this iPhone needs it — iLoader X has to be findable on the local network.":
-        "Bir Wi-Fi ağına bağlan. Bu iPhone'u eşlemek için gerekir — iLoader X yerel ağda bulunabilir olmalı.",
 
     // MARK: - About
 
@@ -1350,4 +1359,138 @@ let turkishStrings: [String: String] = [
         "Bu dosya iLoader X'in okuyabileceği bir sertifika (.p12) değil.",
     "“%@”: iLoader X signs with this certificate from now on, once Apple lists it for this Apple ID, and nothing is revoked. Type the password it was exported with (BariStore shows it after its export).":
         "“%@”: Apple bu sertifikayı bu Apple Kimliği için listeler listelemez iLoader X artık onunla imzalar ve hiçbir şey iptal edilmez. Dışa aktarılırken kullanılan parolayı girin (BariStore dışa aktarmadan sonra gösterir).",
+
+    // MARK: - Mobile Data Mode (beta)
+
+    "Next, iLoader X signs in to Apple, downloads the app and has Apple sign it, which needs the internet.":
+        "Sırada iLoader X'ın Apple'da oturum açması, uygulamayı indirmesi ve Apple'a imzalatması var; bunun için internet gerekir.",
+    "Next, iLoader X signs in to Apple, which needs the internet.":
+        "Sırada iLoader X'ın Apple'da oturum açması var; bunun için internet gerekir.",
+    "Next, Apple signs the app, which needs the internet.":
+        "Sırada Apple'ın uygulamayı imzalaması var; bunun için internet gerekir.",
+    "Next, iLoader X downloads the developer disk image, which needs the internet.":
+        "Sırada iLoader X'ın geliştirici disk görüntüsünü indirmesi var; bunun için internet gerekir.",
+    "Next, Apple signs the developer disk image for this iPhone, which needs the internet.":
+        "Sırada Apple'ın geliştirici disk görüntüsünü bu iPhone için imzalaması var; bunun için internet gerekir.",
+    "Try Mobile Data Mode?":
+        "Mobil Veri Modu denensin mi?",
+    "This iPhone is on mobile data, not Wi-Fi, and iOS doesn't accept new connections from LocalDevVPN then.":
+        "Bu iPhone Wi-Fi yerine mobil veri kullanıyor ve iOS bu durumda LocalDevVPN'den gelen yeni bağlantıları kabul etmiyor.",
+    "Mobile Data Mode works around that with Airplane Mode: you turn it on while iLoader X connects, and off again when iLoader X needs the internet. iLoader X tells you when.":
+        "Mobil Veri Modu bunu Uçak Modu ile aşar: iLoader X bağlanırken Uçak Modu'nu açarsın, iLoader X'ın internete ihtiyacı olunca yeniden kapatırsın. Ne zaman olduğunu iLoader X söyler.",
+    "Wi-Fi is the stable way, and the safer one. To use it, turn on Wi-Fi and try again.":
+        "Wi-Fi kararlı yoldur ve daha güvenlidir. Onu kullanmak için Wi-Fi'ı aç ve yeniden dene.",
+    "Try Mobile Data Mode":
+        "Mobil Veri Modu'nu dene",
+    "Use Wi-Fi Instead":
+        "Wi-Fi kullan",
+    "Turn on Airplane Mode":
+        "Uçak Modu'nu aç",
+    "The connection iLoader X kept has closed, so it needs a new one.":
+        "iLoader X'ın açık tuttuğu bağlantı kapandı, bu yüzden yeni bir bağlantı gerekiyor.",
+    "Open Control Center: swipe down from the top-right corner of the screen.":
+        "Denetim Merkezi'ni aç: ekranın sağ üst köşesinden aşağı kaydır.",
+    "Tap Airplane Mode to turn it on. Leave Wi-Fi off and LocalDevVPN connected.":
+        "Açmak için Uçak Modu'na dokun. Wi-Fi'ı kapalı, LocalDevVPN'i bağlı bırak.",
+    "Come back to iLoader X. It carries on by itself.":
+        "iLoader X'a geri dön. Kendiliğinden devam eder.",
+    "Then pair this iPhone with iLoader X in Settings, as usual.":
+        "Ardından bu iPhone'u her zamanki gibi Ayarlar'da iLoader X ile eşle.",
+    "Connecting in Airplane Mode":
+        "Uçak Modu'nda bağlanıyor",
+    "Keep Airplane Mode on until iLoader X asks you to turn it off.":
+        "iLoader X kapatmanı isteyene kadar Uçak Modu'nu açık tut.",
+    "Turn off Airplane Mode":
+        "Uçak Modu'nu kapat",
+    "iLoader X is connected, and keeps its connection once mobile data is back.":
+        "iLoader X bağlandı ve mobil veri geri geldiğinde de bağlantısını korur.",
+    "Open Control Center again.":
+        "Denetim Merkezi'ni yeniden aç.",
+    "Tap Airplane Mode to turn it off.":
+        "Kapatmak için Uçak Modu'na dokun.",
+    "Come back to iLoader X. It carries on once mobile data is back.":
+        "iLoader X'a geri dön. Mobil veri gelince devam eder.",
+    "You can turn off Airplane Mode":
+        "Uçak Modu'nu kapatabilirsin",
+    "iLoader X is done with Airplane Mode for now, and keeps its connection for what you do next. Turn Airplane Mode off whenever you like.":
+        "iLoader X'ın şimdilik Uçak Modu'na ihtiyacı kalmadı ve sonraki işlerin için bağlantısını koruyor. Uçak Modu'nu istediğin zaman kapat.",
+    "Waiting for Airplane Mode…":
+        "Uçak Modu bekleniyor…",
+    "Airplane Mode is on, but LocalDevVPN isn't connected. Open it and connect it again.":
+        "Uçak Modu açık ama LocalDevVPN bağlı değil. Onu aç ve yeniden bağla.",
+    "Waiting for mobile data…":
+        "Mobil veri bekleniyor…",
+    "This iPhone is on mobile data. Continue in iLoader X to use Mobile Data Mode.":
+        "Bu iPhone mobil veri kullanıyor. Mobil Veri Modu'nu kullanmak için iLoader X'da devam et.",
+    "Mobile data":
+        "Mobil veri",
+    "Mobile Data Mode":
+        "Mobil Veri Modu",
+
+    // MARK: - Filled in by iLoader X
+
+    "%@ is on their iPhone":
+        "%@ onun iPhone'unda",
+    "%@ is on their iPhone, but its pairing file couldn't be added (%@). Run Side by Side again, or import a pairing file in %@.":
+        "%@ onun iPhone'unda, ancak eşleştirme dosyası eklenemedi (%@). Side by Side'ı yeniden çalıştırın veya %@ içinde bir eşleştirme dosyası içe aktarın.",
+    "Apple may send a code to their devices, so keep their iPhone close.":
+        "Apple onun cihazlarına bir kod gönderebilir, bu yüzden iPhone'unu yakında tutun.",
+    "Change details":
+        "Ayrıntıları değiştir",
+    "Connect their iPhone to the same Wi-Fi network as this one.":
+        "Onun iPhone'unu bu iPhone ile aynı Wi-Fi ağına bağlayın.",
+    "Couldn't download %@: %@":
+        "%@ indirilemedi: %@",
+    "Do this on their iPhone, then start.":
+        "Bunu onun iPhone'unda yapın, sonra başlayın.",
+    "Finish on their iPhone":
+        "Onun iPhone'unda bitirin",
+    "Get LocalDevVPN from the App Store and connect it: SideStore works through it.":
+        "App Store'dan LocalDevVPN'i indirip bağlayın: SideStore onun üzerinden çalışır.",
+    "Get started":
+        "Başlayın",
+    "Get their iPhone ready":
+        "Onun iPhone'unu hazırlayın",
+    "Handing over the pairing file…":
+        "Eşleştirme dosyası aktarılıyor…",
+    "Install another app":
+        "Başka bir uygulama yükle",
+    "Installing %@ on their iPhone":
+        "%@ onun iPhone'una yükleniyor",
+    "Looking for their iPhone…":
+        "Onun iPhone'u aranıyor…",
+    "My Apple ID":
+        "Apple Kimliğim",
+    "Needs LocalDevVPN on their iPhone":
+        "Onun iPhone'unda LocalDevVPN gerekir",
+    "Only if you'll keep their apps signed yourself: they won't have this Apple ID's password.":
+        "Yalnızca onun uygulamalarını imzalı tutmayı siz üstlenecekseniz: bu Apple Kimliği'nin parolası onda olmayacak.",
+    "Open LiveContainer, go to its Settings tab, and tap “Import Certificate From SideStore”.":
+        "LiveContainer'ı açın, Ayarlar sekmesine gidin ve “Import Certificate From SideStore”a dokunun.",
+    "Open SideStore and sign in with the same Apple ID. Its pairing file is already in place.":
+        "SideStore'u açın ve aynı Apple Kimliği ile giriş yapın. Eşleştirme dosyası zaten yerinde.",
+    "Pick one. You can come back for another one later.":
+        "Birini seçin. Daha sonra başka biri için geri gelebilirsiniz.",
+    "Recommended: they keep their apps signed with it.":
+        "Önerilen: uygulamalarını onunla imzalı tutar.",
+    "The app is signed with it, and needs it again every 7 days to keep opening. Use the iPhone owner's.":
+        "Uygulama onunla imzalanır ve açılmaya devam etmesi için her 7 günde bir yeniden gerekir. iPhone sahibininkini kullanın.",
+    "Their Apple ID":
+        "Onun Apple Kimliği",
+    "Their iPhone already has three apps signed with a free Apple ID, the most iOS allows, counting expired ones. They need to delete one, then you can try again.":
+        "Onun iPhone'unda ücretsiz bir Apple Kimliği ile imzalanmış üç uygulama zaten var; süresi dolanlar dahil iOS'un izin verdiği en fazla sayı bu. Birini silmesi gerekiyor, sonra yeniden deneyebilirsiniz.",
+    "This iPhone no longer keeps a pairing with theirs.":
+        "Bu iPhone artık onunkiyle bir eşleştirme tutmuyor.",
+    "Turn on Developer Mode under Settings › Privacy & Security › Developer Mode, and confirm it after the restart.":
+        "Ayarlar › Gizlilik ve Güvenlik › Geliştirici Modu'ndan Geliştirici Modu'nu açın ve yeniden başlatmadan sonra onaylayın.",
+    "Unlock their iPhone and keep it next to this one.":
+        "Onun iPhone'unun kilidini açın ve bu iPhone'un yanında tutun.",
+    "Used for this install only, and never saved.":
+        "Yalnızca bu yükleme için kullanılır ve asla kaydedilmez.",
+    "Waiting for their iPhone…":
+        "Onun iPhone'u bekleniyor…",
+    "What should go on their iPhone?":
+        "Onun iPhone'una ne yüklensin?",
+    "Which Apple ID signs it?":
+        "Hangi Apple Kimliği imzalasın?",
 ]
