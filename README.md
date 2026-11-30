@@ -236,15 +236,6 @@ Compared with SideInstaller 2.2.0 (`08936ec`), as its licence asks:
 
 ## Releases
 
-| Version | |
-|---|---|
-| 1.2.3 | The certificate iLoader X for rootshell hands over imports again (“MAC tag mismatch” fixed). |
-| 1.2.2 | BariStore credited in About; rootshell Shortcuts on the install page and in the READMEs. |
-| 1.2.1 | rootshell pairing fixed: Local Network asked before pairing (BariStore 1.2.3 fixes). |
-| 1.2.0 | iLoader X for rootshell: BariStore forked in; `.p12` import and Export for BariStore. |
-| 1.1.0 | SideInstaller 2.2.0 merged; About: PayPal.me, FrizzleM credited; new install site. |
-| 1.0.0 | First release: SideInstaller rebranded as iLoader X. |
-
 Each release has `iLoaderX.ipa`, `iLoaderX.tipa` and `iloaderx.wasm` (+ `.sha256`):
 <https://github.com/iamgasgass/iLoaderX/releases>.
 
