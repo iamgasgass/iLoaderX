@@ -1572,4 +1572,15 @@ let spanishStrings: [String: String] = [
 
     "Beta":
         "Beta",
+    // My apps: the apps iLoader X installed.
+    "My apps":
+        "Mis apps",
+    "No apps yet":
+        "Aún no hay apps",
+    "Apps iLoader X installs show up here, with how long they have left.":
+        "Las apps que instala iLoader X aparecen aquí, con el tiempo que les queda.",
+    "Apps on a free Apple ID last seven days. Refreshing one starts its seven days again.":
+        "Las apps de un Apple ID gratuito duran siete días. Al renovar una, sus siete días empiezan de nuevo.",
+    "Its IPA is gone. Install it again to refresh it.":
+        "Su IPA ya no está. Vuelve a instalarla para renovarla.",
 ]

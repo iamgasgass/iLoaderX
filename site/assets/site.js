@@ -105,6 +105,17 @@
     const wanted = location.hash.slice(1);
     openTab(tabs.some((b) => b.getAttribute("aria-controls") === wanted) ? wanted : tabs[0].getAttribute("aria-controls"), false);
   }
+  // A link inside the page to another tab (data-tab-link, href="#id") opens it.
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest && e.target.closest("a[data-tab-link]");
+    if (!a) return;
+    const id = (a.getAttribute("href") || "").slice(1);
+    if (!tabs.some((b) => b.getAttribute("aria-controls") === id)) return;
+    e.preventDefault();
+    openTab(id, true);
+    const bar = tabs[0] && tabs[0].parentElement;
+    if (bar) bar.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
   // A link to a question opens it.
   const q = location.hash && document.getElementById(location.hash.slice(1));
   if (q && q.tagName === "DETAILS") q.open = true;

@@ -30,7 +30,7 @@ No computer: <a href="https://iamgasgass.github.io/iLoaderX/install.html">iamgas
 ---
 
 iLoader X is a fork of **[SideInstaller by FrizzleM](https://github.com/FrizzleM/SideInstaller)**
-(version 2.3.0, commit `056fcb5`; first forked at 2.1.1, `141d7ee`), redistributed in source form under its
+(version 2.4.0, commit `9427f13`; first forked at 2.1.1, `141d7ee`), redistributed in source form under its
 [licence](LICENSE.md). Everything that does the work (on-device pairing,
 provisioning, signing and installing SideStore, LiveContainer and other IPAs)
 is SideInstaller's; iLoader X gives it its own name, bundle ID, icon and garnet look.
@@ -152,6 +152,13 @@ SideInstaller; siboot pairs the iPhone, asks for your Apple account and installs
 closing “Open SideInstaller” link. Later: `siboot --ipa <the same URL>`; `siboot developer-mode
 [--turn-on]` shows or turns on Developer Mode.
 
+siboot 1.0.0 runs in rootshell too, as a store page in Safari
+(`sh -c "$(curl -fsSL https://raw.githubusercontent.com/FrizzleM/siboot/main/rootshell/install.sh)"`).
+There, add iLoader X's source (`https://iamgasgass.github.io/iLoaderX/iloaderx.json`) under
+**Sources** and **Get** iLoader X, or pick `iLoaderX.ipa` from Files on its Install tab. In rootshell,
+[iLoader X for rootshell](#with-rootshell-recommended) is the way that also hands iLoader X its
+pairing and certificate.
+
 Already sideloading? Use the [install page](https://iamgasgass.github.io/iLoaderX/install.html):
 SideStore / AltStore source, LiveContainer, TrollStore or the plain IPA.
 
@@ -203,7 +210,7 @@ image; `pages.yml` publishes `site/` to GitHub Pages (Settings › Pages › Sou
 
 ## What this fork changes
 
-Compared with SideInstaller 2.3.0 (`056fcb5`), as its licence asks:
+Compared with SideInstaller 2.4.0 (`9427f13`), as its licence asks:
 
 - **Name**: “iLoader X” everywhere the app shows its name, in all ten languages
   (product/target `iLoaderX`, `iLoaderXTests`, `iLoaderXLiveActivity`; the
@@ -238,6 +245,9 @@ Compared with SideInstaller 2.3.0 (`056fcb5`), as its licence asks:
   About, StikDebug parity for iOS 27.2 with cryptex DDI, KML routes in Location) merged in the
   same way: the new text says iLoader X in all ten languages, and About › Release notes reads
   this repository's releases.
+- **SideInstaller 2.4.0** (a **My apps** tab between Install and Tools: the apps iLoader X installed,
+  their days left, Refresh on each and Refresh all) merged in the same way, its text saying
+  iLoader X in all ten languages.
 - **iLoader X for rootshell** (`rootshell/`): BariStore (MIT) forked into the project at
   `ec02e6f` and brought up to 1.2.3 (`25f161c`: Local Network asked before pairing, Location
   While Using App, iOS's stops explained). Renamed (`iloaderx` command, `~/.iloaderx`,

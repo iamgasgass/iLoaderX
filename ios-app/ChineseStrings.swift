@@ -1516,4 +1516,16 @@ let chineseStrings: [String: String] = [
         "蜂窝数据",
     "Mobile Data Mode":
         "蜂窝数据模式",
+
+    // My apps: the apps iLoader X installed.
+    "My apps":
+        "我的应用",
+    "No apps yet":
+        "还没有应用",
+    "Apps iLoader X installs show up here, with how long they have left.":
+        "iLoader X 安装的应用会显示在这里，并注明剩余时间。",
+    "Apps on a free Apple ID last seven days. Refreshing one starts its seven days again.":
+        "免费 Apple ID 的应用可用七天。续签后，七天重新开始计算。",
+    "Its IPA is gone. Install it again to refresh it.":
+        "它的 IPA 已不在了。重新安装后才能续签。",
 ]

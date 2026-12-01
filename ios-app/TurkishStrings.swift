@@ -1493,4 +1493,15 @@ let turkishStrings: [String: String] = [
         "Onun iPhone'una ne yüklensin?",
     "Which Apple ID signs it?":
         "Hangi Apple Kimliği imzalasın?",
+    // My apps: the apps iLoader X installed.
+    "My apps":
+        "Uygulamalarım",
+    "No apps yet":
+        "Henüz uygulama yok",
+    "Apps iLoader X installs show up here, with how long they have left.":
+        "iLoader X'ın yüklediği uygulamalar kalan süreleriyle birlikte burada görünür.",
+    "Apps on a free Apple ID last seven days. Refreshing one starts its seven days again.":
+        "Ücretsiz bir Apple kimliğindeki uygulamalar yedi gün çalışır. Birini yenilemek yedi gününü yeniden başlatır.",
+    "Its IPA is gone. Install it again to refresh it.":
+        "IPA'sı artık yok. Yenilemek için yeniden yükleyin.",
 ]
