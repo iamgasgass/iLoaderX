@@ -7,7 +7,7 @@
 **Install SideStore and LiveContainer directly on your iPhone. No PC required.**
 
 <!-- release:line:start -->
-**Version 1.3.0** (2026-11-30) · Bundle ID `com.iamgasgass.iloaderx` · iOS 17.4+ (iOS 27 pairs with itself) · built with Xcode 27.2 / iOS 27.2 SDK
+**Version 1.4.0** (2026-12-01) · Bundle ID `com.iamgasgass.iloaderx` · iOS 17.4+ (iOS 27 pairs with itself) · built with Xcode 27.2 / iOS 27.2 SDK
 <!-- release:line:end -->
 
 [![Install](https://img.shields.io/badge/Install-iLoader%20X-AC1A32?style=for-the-badge)](https://iamgasgass.github.io/iLoaderX/)
@@ -278,25 +278,23 @@ Compared with SideInstaller 2.4.0 (`9427f13`), as its licence asks:
 ## Releases
 
 <!-- release:latest:start -->
-### Latest: iLoader X 1.3.0 (2026-11-30)
+### Latest: iLoader X 1.4.0 (2026-12-01)
 
-**SideInstaller 2.3.0 merged in**
+**SideInstaller 2.4.0 merged in: My apps**
 
-- **Mobile Data Mode (beta)**: iLoader X works on mobile data too, through Airplane Mode; it tells you when to turn it on and off. Wi-Fi stays the stable way.
-- **Release notes in About**: what changed in each iLoader X version, from GitHub.
-- **iOS 27.2**: StikDebug parity (handshake UUID, cryptex developer disk image, newer jktcp), KML routes in Location.
-- Every string translated in all nine languages (the Turkish gaps filled).
-- Help: using iLoader X on mobile data.
+- **My apps**: a tab of its own, between Install and Tools, with the apps iLoader X installed that are still on this iPhone, their days left, **Refresh** on each and **Refresh all**.
+- siboot 1.0.0 runs in rootshell too: the install page and README say how to get iLoader X there; iLoader X for rootshell stays the way that also hands over the pairing and certificate.
+- Every string translated in all nine languages.
 
-Includes 1.2.3's certificate fix and 1.2.1's rootshell pairing fix.
+Includes 1.3.0's Mobile Data Mode and release notes in About.
 
 | File | |
 |---|---|
-| [`iLoaderX.ipa`](https://github.com/iamgasgass/iLoaderX/releases/download/v1.3.0/iLoaderX.ipa) | SideStore, AltStore, LiveContainer, Sideloadly · 18.0 MB · SHA-256 `42dae8b404a80e8a9479ad8732bcff0ffa4729380c126199a63bf43186cd0acc` |
-| [`iLoaderX.tipa`](https://github.com/iamgasgass/iLoaderX/releases/download/v1.3.0/iLoaderX.tipa) | TrollStore |
-| [`iloaderx.wasm`](https://github.com/iamgasgass/iLoaderX/releases/download/v1.3.0/iloaderx.wasm) | iLoader X for rootshell (`iloaderx update`) |
+| [`iLoaderX.ipa`](https://github.com/iamgasgass/iLoaderX/releases/download/v1.4.0/iLoaderX.ipa) | SideStore, AltStore, LiveContainer, Sideloadly · 18.0 MB · SHA-256 `2a15bf6f04d560f4797c4c85d1cf1fe9fd423442ad32c159dedea6f53729cc43` |
+| [`iLoaderX.tipa`](https://github.com/iamgasgass/iLoaderX/releases/download/v1.4.0/iLoaderX.tipa) | TrollStore |
+| [`iloaderx.wasm`](https://github.com/iamgasgass/iLoaderX/releases/download/v1.4.0/iloaderx.wasm) | iLoader X for rootshell (`iloaderx update`) |
 
-Release page: <https://github.com/iamgasgass/iLoaderX/releases/tag/v1.3.0>
+Release page: <https://github.com/iamgasgass/iLoaderX/releases/tag/v1.4.0>
 <!-- release:latest:end -->
 
 Each release has `iLoaderX.ipa`, `iLoaderX.tipa` and `iloaderx.wasm` (+ `.sha256`):
