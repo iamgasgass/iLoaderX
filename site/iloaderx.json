@@ -21,6 +21,15 @@
       "screenshotURLs": [],
       "versions": [
         {
+          "version": "1.5.0",
+          "date": "2026-12-02T12:44:31Z",
+          "downloadURL": "https://github.com/iamgasgass/iLoaderX/releases/download/v1.5.0/iLoaderX.ipa",
+          "localizedDescription": "**Icons everywhere, and siboot X's look**\n\n- **Every app has its icon**: iLoader X in My apps, SideStore, LiveContainer, AltStore and Madeira by their bundle ID, anything else the new custom IPA tile; in My apps, Sideloaded apps, Pairing and Entitlements.\n- **New tiles** in the garnet glass design: My apps and custom IPA (Install menu, Side by Side, sources).\n- **Settings › Icons**: switch every tile in the app between iLoader X's garnet glass and **siboot X**'s white glyphs on a garnet pattern, now at full resolution and for every tool. The apps' own icons stay the same.\n- Every string translated in all nine languages.\n\nIncludes 1.4.0's My apps tab.",
+          "size": 19285153,
+          "sha256": "05e51459eb9f87d20434ac00f0f102f9917a5de88f29c6ea62a028d9a695f936",
+          "minOSVersion": "17.4"
+        },
+        {
           "version": "1.4.0",
           "date": "2026-12-01T05:52:31Z",
           "downloadURL": "https://github.com/iamgasgass/iLoaderX/releases/download/v1.4.0/iLoaderX.ipa",
@@ -93,11 +102,11 @@
           "sha256": "ceff0b8fd4ea29d4e032e47995b6eada8d25b68a7d54524eb92ca12be246d6de"
         }
       ],
-      "version": "1.4.0",
-      "versionDate": "2026-12-01T05:52:31Z",
-      "versionDescription": "**SideInstaller 2.4.0 merged in: My apps**\n\n- **My apps**: a tab of its own, between Install and Tools, with the apps iLoader X installed that are still on this iPhone, their days left, **Refresh** on each and **Refresh all**.\n- siboot 1.0.0 runs in rootshell too: the install page and README say how to get iLoader X there; iLoader X for rootshell stays the way that also hands over the pairing and certificate.\n- Every string translated in all nine languages.\n\nIncludes 1.3.0's Mobile Data Mode and release notes in About.",
-      "downloadURL": "https://github.com/iamgasgass/iLoaderX/releases/download/v1.4.0/iLoaderX.ipa",
-      "size": 18891928,
+      "version": "1.5.0",
+      "versionDate": "2026-12-02T12:44:31Z",
+      "versionDescription": "**Icons everywhere, and siboot X's look**\n\n- **Every app has its icon**: iLoader X in My apps, SideStore, LiveContainer, AltStore and Madeira by their bundle ID, anything else the new custom IPA tile; in My apps, Sideloaded apps, Pairing and Entitlements.\n- **New tiles** in the garnet glass design: My apps and custom IPA (Install menu, Side by Side, sources).\n- **Settings › Icons**: switch every tile in the app between iLoader X's garnet glass and **siboot X**'s white glyphs on a garnet pattern, now at full resolution and for every tool. The apps' own icons stay the same.\n- Every string translated in all nine languages.\n\nIncludes 1.4.0's My apps tab.",
+      "downloadURL": "https://github.com/iamgasgass/iLoaderX/releases/download/v1.5.0/iLoaderX.ipa",
+      "size": 19285153,
       "appPermissions": {
         "entitlements": [],
         "privacy": {
