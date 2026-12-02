@@ -1504,4 +1504,9 @@ let turkishStrings: [String: String] = [
         "Ücretsiz bir Apple kimliğindeki uygulamalar yedi gün çalışır. Birini yenilemek yedi gününü yeniden başlatır.",
     "Its IPA is gone. Install it again to refresh it.":
         "IPA'sı artık yok. Yenilemek için yeniden yükleyin.",
+    // Settings › Icons
+    "Icons":
+        "Simgeler",
+    "The look of the tool tiles and app tiles inside iLoader X: iLoader X's garnet glass, or siboot X's white glyphs on a garnet pattern. The apps' own icons stay the same.":
+        "iLoader X içindeki araç ve uygulama karolarının görünümü: iLoader X'in lal rengi camı ya da siboot X'in lal rengi desen üzerindeki beyaz simgeleri. Uygulamaların kendi simgeleri aynı kalır.",
 ]

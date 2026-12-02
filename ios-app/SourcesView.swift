@@ -895,12 +895,26 @@ struct AppIconView: View {
         .overlay(shape.strokeBorder(Theme.hairline, lineWidth: 1))
     }
 
+    /// Settings › Icons: which look the stand-in tile is drawn in.
+    @AppStorage(IconStyle.key) private var iconStyle: IconStyle = .iLoaderX
+
+    /// A source app's icon that hasn't loaded, or has none: the custom IPA
+    /// tile; a person's, a plain silhouette.
+    @ViewBuilder
     private var placeholder: some View {
-        ZStack {
-            Rectangle().fill(Theme.raised)
-            Image(systemName: "app.dashed")
-                .font(.system(size: side * 0.4))
-                .foregroundStyle(Theme.muted)
+        if round {
+            // A person with no picture.
+            ZStack {
+                Rectangle().fill(Theme.raised)
+                Image(systemName: "person.fill")
+                    .font(.system(size: side * 0.4))
+                    .foregroundStyle(Theme.muted)
+            }
+        } else {
+            Image(iconStyle.art("CustomIPALogo"))
+                .resizable()
+                .interpolation(.high)
+                .scaledToFill()
         }
     }
 }

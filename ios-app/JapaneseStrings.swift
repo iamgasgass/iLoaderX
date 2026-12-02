@@ -1540,4 +1540,9 @@ let japaneseStrings: [String: String] = [
         "無料の Apple ID のアプリは7日間使えます。更新すると、7日間が数え直されます。",
     "Its IPA is gone. Install it again to refresh it.":
         "IPA が残っていません。更新するには、もう一度インストールしてください。",
+    // Settings › Icons
+    "Icons":
+        "アイコン",
+    "The look of the tool tiles and app tiles inside iLoader X: iLoader X's garnet glass, or siboot X's white glyphs on a garnet pattern. The apps' own icons stay the same.":
+        "iLoader X 内のツールとアプリのタイルの見た目：iLoader X のガーネットのガラス、または siboot X のガーネット柄に白いグリフ。各アプリ自身のアイコンは変わりません。",
 ]

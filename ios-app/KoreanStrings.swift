@@ -1542,4 +1542,9 @@ let koreanStrings: [String: String] = [
         "무료 Apple ID의 앱은 7일 동안 사용할 수 있습니다. 갱신하면 7일이 다시 시작됩니다.",
     "Its IPA is gone. Install it again to refresh it.":
         "IPA가 남아 있지 않습니다. 갱신하려면 다시 설치하세요.",
+    // Settings › Icons
+    "Icons":
+        "아이콘",
+    "The look of the tool tiles and app tiles inside iLoader X: iLoader X's garnet glass, or siboot X's white glyphs on a garnet pattern. The apps' own icons stay the same.":
+        "iLoader X 안의 도구 및 앱 타일 모양: iLoader X의 가닛 글래스, 또는 가닛 패턴 위 흰색 글리프의 siboot X. 각 앱의 고유 아이콘은 그대로입니다.",
 ]

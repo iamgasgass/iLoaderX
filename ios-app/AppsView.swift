@@ -1013,9 +1013,7 @@ struct AppsView: View {
         let urgency = ExpiryUrgency.of(profile)
         return PanelCard {
             HStack(alignment: .top, spacing: 12) {
-                Image(systemName: "app.dashed")
-                    .font(.title3)
-                    .foregroundStyle(Theme.muted)
+                AppArtTile(bundleID: status.app.bundleID, side: 36)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(status.app.name)
                         .font(.subheadline.weight(.medium))

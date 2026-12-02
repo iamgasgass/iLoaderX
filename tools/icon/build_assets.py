@@ -11,6 +11,8 @@ Writes, under ios-app/:
   Assets.xcassets/AppLogo.imageset   in-app logo tile (light + dark)
   Assets.xcassets/IconPreviewIOS6.imageset  the iOS 6 tile for the icon picker
   Assets.xcassets/<Tool>Logo.imageset  the in-app tool tiles (tools.mjs), light + dark
+  Assets.xcassets/<Tool>Logo-Siboot.imageset  the same tiles in siboot X's look
+                                     (tools/icon/siboot-art/, siboot.mjs), for Settings › Icons
 and docs/icon.png, docs/icon-variants.png.
 """
 import json
@@ -121,9 +123,32 @@ appiconset("AppIcon-iOS6", "ios6-light.png", "ios6-dark.png", "ios6-tinted.png")
 imageset("AppLogo", "glass-light.png", "glass-dark.png", LOGO_DARK_BG)
 imageset("IconPreviewIOS6", "ios6-light.png", "ios6-dark.png")
 for tool in ("AppsLogo", "CertsLogo", "DownloadsLogo", "EntitlementsLogo", "LocationLogo", "PairingLogo", "SideBySideLogo",
-             "JITLogo", "SourcesLogo"):
+             "JITLogo", "SourcesLogo", "MyAppsLogo", "CustomIPALogo"):
     imageset(tool, f"tool-{tool}-light.png", f"tool-{tool}-dark.png")
 (root / "docs").mkdir(exist_ok=True)
 tile("glass-light.png", 512, (255, 255, 255)).save(root / "docs" / "icon.png", optimize=True)
 shutil.copy(src / "preview.png", root / "docs" / "icon-variants.png")
 print("assets written")
+
+
+def single_imageset(name, image):
+    """One universal image, the same in light and dark."""
+    d = xc / f"{name}.imageset"
+    if d.exists():
+        shutil.rmtree(d)
+    d.mkdir(parents=True)
+    image.convert("RGBA").resize((256, 256), Image.LANCZOS).save(d / f"{name}.png", optimize=True)
+    save_json(d / "Contents.json", {
+        "images": [{"filename": f"{name}.png", "idiom": "universal"}],
+        "info": {"author": "xcode", "version": 1},
+    })
+
+
+# siboot X's look (Settings › Icons): SideInstaller's art turned garnet, and
+# the two tiles it never drew, from siboot.mjs.
+art = Path(__file__).resolve().parent / "siboot-art"
+for png in sorted(art.glob("*Logo.png")):
+    single_imageset(f"{png.stem}-Siboot", Image.open(png))
+for tool in ("MyAppsLogo", "CustomIPALogo"):
+    single_imageset(f"{tool}-Siboot", Image.open(src / f"siboot-{tool}.png"))
+

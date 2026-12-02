@@ -663,6 +663,8 @@ struct BrandHeader<Accessory: View>: View {
     @ViewBuilder var accessory: () -> Accessory
 
     @Environment(\.verticalSizeClass) private var verticalSizeClass
+    /// Settings › Icons: which look the tile art is drawn in.
+    @AppStorage(IconStyle.key) private var iconStyle: IconStyle = .iLoaderX
 
     /// True in a short window, where the header takes one row.
     private var isRow: Bool { verticalSizeClass == .compact }
@@ -707,7 +709,7 @@ struct BrandHeader<Accessory: View>: View {
     @ViewBuilder
     private var glyph: some View {
         if let image {
-            Image(image)
+            Image(iconStyle.art(image))
                 .logoArt()
                 .clipShape(tile)
                 // The art's dark tile would melt into the page without it.

@@ -1528,4 +1528,9 @@ let chineseStrings: [String: String] = [
         "免费 Apple ID 的应用可用七天。续签后，七天重新开始计算。",
     "Its IPA is gone. Install it again to refresh it.":
         "它的 IPA 已不在了。重新安装后才能续签。",
+    // Settings › Icons
+    "Icons":
+        "图标",
+    "The look of the tool tiles and app tiles inside iLoader X: iLoader X's garnet glass, or siboot X's white glyphs on a garnet pattern. The apps' own icons stay the same.":
+        "iLoader X 内工具和应用图块的外观：iLoader X 的石榴红玻璃风格，或 siboot X 的石榴红图案配白色图形。各应用自己的图标保持不变。",
 ]

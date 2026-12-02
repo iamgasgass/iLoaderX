@@ -517,9 +517,7 @@ struct EntitlementsView: View {
     private func appRow(_ app: AppIdentifier) -> some View {
         PanelCard {
             HStack(spacing: 12) {
-                Image(systemName: "app.badge.checkmark")
-                    .font(.title3)
-                    .foregroundStyle(Theme.muted)
+                AppArtTile(bundleID: app.identifier, side: 36)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(app.displayName)
                         .font(.subheadline.weight(.medium))

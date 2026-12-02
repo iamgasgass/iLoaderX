@@ -111,7 +111,7 @@ struct MyAppsView: View {
     // MARK: Header
 
     private var header: some View {
-        BrandHeader(icon: "square.grid.2x2", image: "AppsLogo", title: L("My apps")) {
+        BrandHeader(icon: "square.grid.2x2", image: "MyAppsLogo", title: L("My apps")) {
             let mine = manager.mine
             if manager.hasLoaded && !mine.isEmpty {
                 let expiring = mine.filter { [.expired, .critical].contains(ExpiryUrgency.of($0.current)) }.count
@@ -219,7 +219,7 @@ struct MyAppsView: View {
         return PanelCard {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 12) {
-                    AppIconTile(source: MyApps.source(of: status.id), side: 44)
+                    AppArtTile(bundleID: status.id, side: 44)
                     VStack(alignment: .leading, spacing: 4) {
                         HStack(alignment: .firstTextBaseline, spacing: 6) {
                             Text(status.app.name)

@@ -1578,4 +1578,9 @@ let vietnameseStrings: [String: String] = [
         "Ứng dụng trên Apple ID miễn phí dùng được bảy ngày. Gia hạn một ứng dụng sẽ tính lại bảy ngày từ đầu.",
     "Its IPA is gone. Install it again to refresh it.":
         "Tệp IPA của ứng dụng này không còn nữa. Hãy cài lại để gia hạn.",
+    // Settings › Icons
+    "Icons":
+        "Biểu tượng",
+    "The look of the tool tiles and app tiles inside iLoader X: iLoader X's garnet glass, or siboot X's white glyphs on a garnet pattern. The apps' own icons stay the same.":
+        "Giao diện các ô công cụ và ô ứng dụng trong iLoader X: kính màu đỏ lựu của iLoader X, hoặc ký hiệu trắng trên họa tiết đỏ lựu của siboot X. Biểu tượng riêng của các ứng dụng giữ nguyên.",
 ]

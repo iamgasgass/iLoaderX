@@ -1,5 +1,5 @@
 // The in-app tool tiles (Apps, Certificates, Downloads, Entitlements,
-// Location, Pairing, Side by Side, JIT, Sources), redrawn in the iLoader X icon's design:
+// Location, Pairing, Side by Side, JIT, Sources, My apps, custom IPA), redrawn in the iLoader X icon's design:
 // the same light backdrop and garnet Liquid Glass glyph (lift shadow, inner
 // glow, specular rim, sheen) as the app icon, with a dark variant.
 //
@@ -72,6 +72,13 @@ export const TOOLS = {
   // A lightning bolt: JIT.
   JITLogo: (p) =>
     `<path d="M598,152 L318,566 L494,566 L430,872 L716,436 L538,436 L618,152 Z" fill="${p}" stroke="${p}" stroke-width="36" stroke-linejoin="round"/>`,
+  // Four app tiles: My apps.
+  MyAppsLogo: (p) =>
+    [[236, 236], [548, 236], [236, 548], [548, 548]].map(([x, y]) => rrect(x, y, 240, 240, 64, `fill="${p}"`)).join(""),
+  // An app tile drawn in dashes with a plus: an IPA of your own.
+  CustomIPALogo: (p) =>
+    rrect(232, 232, 560, 560, 136, `fill="none" stroke="${p}" stroke-width="56" stroke-dasharray="96 64" stroke-linecap="round"`) +
+    line("M512,392 V632 M392,512 H632", p, 64),
   // A package: app sources.
   SourcesLogo: (p) =>
     `<path d="M512,196 L800,340 L800,668 L512,828 L224,668 L224,340 Z" fill="${p}" stroke="${p}" stroke-width="40" stroke-linejoin="round" mask="url(#cutBox)"/>`,

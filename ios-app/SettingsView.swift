@@ -58,6 +58,7 @@ struct SettingsView: View {
                 accountSection
                 languageSection
                 AppIconSection()
+                IconStyleSection()
                 soundsSection
                 tunnelSection
                 developerModeSection

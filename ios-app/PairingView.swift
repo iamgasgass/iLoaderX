@@ -226,9 +226,7 @@ struct PairingView: View {
         return PanelCard {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(alignment: .top, spacing: 12) {
-                    Image(systemName: "app.dashed")
-                        .font(.title3)
-                        .foregroundStyle(Theme.muted)
+                    AppArtTile(bundleID: target.bundleID, side: 36)
                     VStack(alignment: .leading, spacing: 4) {
                         Text(target.name)
                             .font(.subheadline.weight(.medium))

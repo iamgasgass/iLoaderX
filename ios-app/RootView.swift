@@ -708,6 +708,8 @@ private struct ToolTile: View {
     var beta: Bool = false
     /// A count in the top corner, such as the updates Sources found. 0 hides it.
     var count: Int = 0
+    /// Settings › Icons: which look the tile art is drawn in.
+    @AppStorage(IconStyle.key) private var iconStyle: IconStyle = .iLoaderX
 
     var body: some View {
         let logo = RoundedRectangle(cornerRadius: 16, style: .continuous)
@@ -750,7 +752,7 @@ private struct ToolTile: View {
     @ViewBuilder
     private var glyph: some View {
         if let image {
-            Image(image)
+            Image(iconStyle.art(image))
                 .logoArt()
         } else {
             ZStack {

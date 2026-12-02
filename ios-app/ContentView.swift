@@ -1695,48 +1695,41 @@ struct FileImporterRepresentableView: UIViewControllerRepresentable {
 extension InstallSource {
     /// The app's own icon in the asset catalog: the official SideStore,
     /// LiveContainer, Madeira and AltStore icons from their repositories
-    /// (AGPL-3.0 and GPL-3.0), at 256 px. Nil for a custom IPA.
-    var iconImage: String? {
+    /// (AGPL-3.0 and GPL-3.0), at 256 px; iLoader X's custom IPA tile (in
+    /// the look Settings › Icons picks, `IconStyle.art`) for a custom IPA.
+    var iconImage: String {
         switch self {
         case .sideStore:     return "SideStoreLogo"
         case .liveContainer: return "LiveContainerLogo"
         case .madeira:       return "MadeiraLogo"
         case .altStore:      return "AltStoreLogo"
-        case .custom:        return nil
+        case .custom:        return "CustomIPALogo"
         }
     }
-
-    /// The symbol on a custom IPA's plain tile, which has no icon to show.
-    var iconSymbol: String { "app.dashed" }
 }
 
 /// An app's tile on the Install tab: its own icon, in its own colours so each
-/// app is easy to tell apart, or a symbol on a plain tile for a custom IPA.
+/// app is easy to tell apart, or iLoader X's custom IPA tile.
 struct AppIconTile: View {
     let source: InstallSource
     var side: CGFloat = 28
+    /// Set when drawn into an image (`AppIconMenuImage`), which can't read
+    /// the setting itself.
+    var style: IconStyle? = nil
+
+    @AppStorage(IconStyle.key) private var storedStyle: IconStyle = .iLoaderX
 
     var body: some View {
         let tile = RoundedRectangle(cornerRadius: side * 23 / 86, style: .continuous)
-        Group {
-            if let image = source.iconImage {
-                Image(image)
-                    .resizable()
-                    .scaledToFill()
-            } else {
-                ZStack {
-                    Rectangle().fill(Theme.raised)
-                    Image(systemName: source.iconSymbol)
-                        .font(.system(size: side * 0.5, weight: .medium))
-                        .foregroundStyle(Theme.muted)
-                }
-            }
-        }
-        .frame(width: side, height: side)
-        .clipShape(tile)
-        // A dark icon would melt into the field without it.
-        .overlay(tile.strokeBorder(Theme.hairline, lineWidth: 1))
-        .accessibilityHidden(true)
+        Image((style ?? storedStyle).art(source.iconImage))
+            .resizable()
+            .interpolation(.high)
+            .scaledToFill()
+            .frame(width: side, height: side)
+            .clipShape(tile)
+            // A dark icon would melt into the field without it.
+            .overlay(tile.strokeBorder(Theme.hairline, lineWidth: 1))
+            .accessibilityHidden(true)
     }
 }
 
@@ -1745,15 +1738,17 @@ struct AppIconTile: View {
 /// colours and corners.
 @MainActor
 enum AppIconMenuImage {
-    private static var drawn: [InstallSource: UIImage] = [:]
+    private static var drawn: [String: UIImage] = [:]
 
     static func image(for source: InstallSource) -> UIImage {
-        if let image = drawn[source] { return image }
-        let renderer = ImageRenderer(content: AppIconTile(source: source, side: 28)
+        let style = IconStyle.current
+        let key = source.rawValue + "|" + style.rawValue
+        if let image = drawn[key] { return image }
+        let renderer = ImageRenderer(content: AppIconTile(source: source, side: 28, style: style)
             .environment(\.colorScheme, .dark))
         renderer.scale = 3
         let image = (renderer.uiImage ?? UIImage()).withRenderingMode(.alwaysOriginal)
-        drawn[source] = image
+        drawn[key] = image
         return image
     }
 }

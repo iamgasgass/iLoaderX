@@ -74,7 +74,7 @@ enum SideBySideApp: String, CaseIterable, Identifiable {
         case .sideStore:     return "SideStoreLogo"
         case .liveContainer: return "LiveContainerLogo"
         case .altStore:      return "AltStoreLogo"
-        case .custom:        return nil
+        case .custom:        return "CustomIPALogo"
         }
     }
 
@@ -2927,11 +2927,13 @@ struct SideBySideView: View {
 private struct AppGlyph: View {
     let app: SideBySideApp
     var size: CGFloat = 52
+    /// Settings › Icons: which look the custom IPA tile is drawn in.
+    @AppStorage(IconStyle.key) private var iconStyle: IconStyle = .iLoaderX
 
     var body: some View {
         Group {
             if let image = app.image {
-                Image(image).logoArt()
+                Image(iconStyle.art(image)).logoArt()
             } else {
                 ZStack {
                     Rectangle().fill(Theme.raised)

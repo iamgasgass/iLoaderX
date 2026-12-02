@@ -1568,4 +1568,9 @@ let portugueseStrings: [String: String] = [
         "Apps de um Apple ID gratuito duram sete dias. Ao renovar um, os sete dias dele começam de novo.",
     "Its IPA is gone. Install it again to refresh it.":
         "O IPA dele não está mais aqui. Instale de novo para renová-lo.",
+    // Settings › Icons
+    "Icons":
+        "Ícones",
+    "The look of the tool tiles and app tiles inside iLoader X: iLoader X's garnet glass, or siboot X's white glyphs on a garnet pattern. The apps' own icons stay the same.":
+        "A aparência dos blocos de ferramentas e apps no iLoader X: o vidro grená do iLoader X, ou os glifos brancos sobre padrão grená do siboot X. Os ícones dos próprios apps continuam iguais.",
 ]

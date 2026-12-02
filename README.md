@@ -166,10 +166,15 @@ SideStore / AltStore source, LiveContainer, TrollStore or the plain IPA.
 
 Drawn from scratch for iLoader X: a garnet rounded “L” with a download arrow landing on
 a tray in the notch. Two looks, each with every appearance iOS asks for; the app's tool
-tiles (Apps, Certificates, Downloads, Entitlements, Location, Pairing, Side by Side,
-JIT, Sources) are
-drawn in the same glass design (`tools/icon/tools.mjs`), and the whole app is garnet
-(`ios-app/Theme.swift`, `AccentColor`):
+tiles (Apps, My apps, Certificates, Downloads, Entitlements, Location, Pairing, Side by
+Side, JIT, Sources, and the custom IPA tile) are drawn in the same glass design
+(`tools/icon/tools.mjs`), and the whole app is garnet (`ios-app/Theme.swift`, `AccentColor`).
+Every app in the app's lists has its icon: iLoader X, SideStore, LiveContainer, AltStore and
+Madeira their own, anything else the custom IPA tile.
+
+**Settings › Icons** switches every tile inside the app to **siboot X**'s look: white glyphs on a
+garnet pattern, SideInstaller's original art with its blue turned garnet as siboot X draws it
+(`tools/icon/siboot-art/`), and the tiles it never had drawn the same way (`tools/icon/siboot.mjs`).
 
 <img src="docs/icon-variants.png" alt="iLoader X icon variants" width="100%" />
 

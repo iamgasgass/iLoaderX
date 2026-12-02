@@ -12,6 +12,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { glass, ios6, layer, toolTile } from "./styles.mjs";
 import { TOOLS } from "./tools.mjs";
+import { SIBOOT_DRAWN, sibootTile } from "./siboot.mjs";
 import { squirclePath } from "./glyph.mjs";
 
 const out = process.argv[2] ?? "build/icon";
@@ -44,6 +45,9 @@ for (const name of Object.keys(TOOLS)) for (const mode of ["light", "dark"]) {
   tools[`${name}-${mode}`] = toolTile(name, mode);
   await shot(tools[`${name}-${mode}`], join(out, `tool-${name}-${mode}.png`));
 }
+// siboot X's look for the tiles SideInstaller never drew (the rest are cut
+// from tools/icon/siboot-art/ by build_assets.py).
+for (const name of SIBOOT_DRAWN) await shot(sibootTile(name), join(out, `siboot-${name}.png`));
 
 // ---- preview sheet: each variant as iOS shows it, masked, on its backdrop.
 const enc = (s) => "data:image/svg+xml;base64," + Buffer.from(s).toString("base64");
