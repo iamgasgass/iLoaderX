@@ -12,7 +12,7 @@
 
 [![Install](https://img.shields.io/badge/Install-iLoader%20X-AC1A32?style=for-the-badge)](https://iamgasgass.github.io/iLoaderX/)
 [![Release](https://img.shields.io/github/v/release/iamgasgass/iLoaderX?style=for-the-badge&color=AC1A32)](https://github.com/iamgasgass/iLoaderX/releases/latest)
-[![rootshell](https://img.shields.io/badge/rootshell-iloaderx-AC1A32?style=for-the-badge)](https://iamgasgass.github.io/iLoaderX/install.html#rootshell)
+[![siboot X runs in iSH](https://img.shields.io/badge/siboot%20X%20runs%20in-iSH-orange?style=for-the-badge)](#with-siboot-x-in-ish-recommended)
 [![Platform](https://img.shields.io/badge/platform-iOS-lightgrey?style=for-the-badge&logo=apple)](#install)
 [![License](https://img.shields.io/badge/license-SideInstaller%20License-orange?style=for-the-badge)](LICENSE.md)
 
@@ -24,7 +24,7 @@
 <a href="https://github.com/iamgasgass/iLoaderX/releases/latest/download/iLoaderX.ipa" target="_blank"><img src="https://altdirect.app/assets/png/Download_Blue.png" alt="Download iLoaderX.ipa" width="200"></a>
 </h3>
 
-<p align="center"><b>iLoader X</b> installs SideStore and LiveContainer on the iPhone itself.<br>
+<p align="center"><b>iLoader X</b> installs SideStore and LiveContainer on the iPhone itself; <b><a href="https://github.com/iamgasgass/sibootX">siboot X</a></b> installs iLoader X.<br>
 No computer: <a href="https://iamgasgass.github.io/iLoaderX/install.html">iamgasgass.github.io/iLoaderX</a></p>
 
 ---
@@ -35,10 +35,16 @@ iLoader X is a fork of **[SideInstaller by FrizzleM](https://github.com/FrizzleM
 provisioning, signing and installing SideStore, LiveContainer and other IPAs)
 is SideInstaller's; iLoader X gives it its own name, bundle ID, icon and garnet look.
 
-It also carries **iLoader X for rootshell** ([`rootshell/`](rootshell)), a fork of
+iLoader X is itself a sideloaded app, so something has to install it first. With no computer, on
+iOS 27, that is **[siboot X](https://github.com/iamgasgass/sibootX)** (a fork of
+[siboot by FrizzleM](https://github.com/FrizzleM/siboot), MIT): one line in
+[iSH](https://apps.apple.com/app/id1436902243), a free terminal on the App Store, pairs the iPhone with
+itself and installs iLoader X already paired and signing with the same certificate.
+
+This repository also carries **iLoader X for rootshell** ([`rootshell/`](rootshell)), a fork of
 **[BariStore by barismd](https://github.com/barismd/BariStore)** (MIT, with its fixes up to 1.2.3,
-`25f161c`): one line in the App Store app rootshell pairs the iPhone with itself and installs
-iLoader X already paired and signing with the same certificate, with no computer at all.
+`25f161c`) that does the same in rootshell. A current rootshell has WebAssembly turned off, so it
+only runs in rootshell 1.0.17 or earlier.
 
 > [!IMPORTANT]
 > iLoader X is **not** the official SideInstaller and is not affiliated with FrizzleM.
@@ -47,9 +53,12 @@ iLoader X already paired and signing with the same certificate, with no computer
 
 > [!NOTE]
 > Apple removed Open Minis, the app iLoader X was first installed from (with siboot), from the App
-> Store. iLoader X goes on in [rootshell](https://apps.apple.com/app/id6755794662) with
-> [iLoader X for rootshell](#with-rootshell-recommended). Still on Open Minis?
-> [iLoader X with siboot in Open Minis](#with-siboot-in-open-minis).
+> Store, and a current rootshell has turned WebAssembly off. iLoader X goes on in
+> [iSH](https://apps.apple.com/app/id1436902243) with
+> [siboot X](#with-siboot-x-in-ish-recommended), the recommended way (or in
+> [a-Shell](#with-siboot-x-in-a-shell-or-a-shell-mini)). Still on rootshell 1.0.17 or earlier, or on
+> Open Minis? [rootshell (outdated)](#in-rootshell-outdated) ·
+> [Open Minis (discontinued)](#in-open-minis-discontinued).
 
 > [!CAUTION]
 > **Only install iLoader X from its official sources.**
@@ -59,10 +68,12 @@ iLoader X already paired and signing with the same certificate, with no computer
 > name and icon. A malicious fork looks identical to the real app from the outside.
 >
 > The **only** builds of iLoader X are published here:
-> - **Website:** https://iamgasgass.github.io/iLoaderX/ (with the install line for rootshell and the
->   AltStore / SideStore source `https://iamgasgass.github.io/iLoaderX/iloaderx.json`)
+> - **Website:** https://iamgasgass.github.io/iLoaderX/ (with the AltStore / SideStore source
+>   `https://iamgasgass.github.io/iLoaderX/iloaderx.json`)
 > - **Repository:** https://github.com/iamgasgass/iLoaderX (its
 >   [releases](https://github.com/iamgasgass/iLoaderX/releases), built in the open by GitHub Actions)
+> - **Installer:** [siboot X](https://github.com/iamgasgass/sibootX), whose install lines download from
+>   `iamgasgass/sibootX` and nowhere else
 >
 > Do not install iLoader X from any other site, AltStore source, Telegram channel, Discord server,
 > app repo, or mirror, no matter how official it looks. Its [licence](LICENSE.md) lets it be shared in
@@ -70,12 +81,13 @@ iLoader X already paired and signing with the same certificate, with no computer
 
 ## Install
 
-**Install page: <https://iamgasgass.github.io/iLoaderX/>** — rootshell (no computer, recommended),
-the SideStore / AltStore source, LiveContainer, TrollStore or the IPA.
+**Install page: <https://iamgasgass.github.io/iLoaderX/>** — siboot X in iSH (no computer,
+recommended), the SideStore / AltStore source, LiveContainer, TrollStore or the IPA.
 
 | | |
 |---|---|
-| rootshell (iOS 27+) | `sh -c "$(curl -fsSL https://iamgasgass.github.io/iLoaderX/install.sh)"` |
+| siboot X in iSH (iOS 27+, recommended) | `wget -qO- https://raw.githubusercontent.com/iamgasgass/sibootX/main/ish/install.sh \| sh` |
+| siboot X in a-Shell / a-Shell mini (iOS 27+) | `curl -fsSL https://raw.githubusercontent.com/iamgasgass/sibootX/main/ashell/install.sh \| sh` |
 | AltStore / SideStore source | `https://iamgasgass.github.io/iLoaderX/iloaderx.json` |
 | Latest IPA (unsigned) | <https://github.com/iamgasgass/iLoaderX/releases/latest/download/iLoaderX.ipa> |
 
@@ -85,40 +97,79 @@ in with your Apple ID and install SideStore or LiveContainer from the Install ta
 
 ## How to use it
 
-Both ways need **iOS 27 or later, Wi-Fi and Developer Mode on**, and no computer.
+Every way without a computer needs **iOS 27 or later, Wi-Fi, Developer Mode on** and
+[LocalDevVPN](https://apps.apple.com/app/id6755608044) (free, App Store), and your Apple Account (a
+free one works).
 
-### With rootshell (recommended)
+### With siboot X in iSH (recommended)
 
-**iLoader X for rootshell** ([`rootshell/`](rootshell), a fork of
-[BariStore](https://github.com/barismd/BariStore) by barismd, MIT) runs inside
-[rootshell](https://apps.apple.com/app/id6755794662), an App Store app: it pairs the iPhone with
-itself, signs with your Apple ID and installs iLoader X, already paired and with the certificate it
-signed it with, so the two never revoke each other's. No computer, none of your 3 app slots.
+[siboot X](https://github.com/iamgasgass/sibootX) runs in [iSH](https://apps.apple.com/app/id1436902243),
+a free terminal on the App Store. It pairs the iPhone with itself, signs iLoader X with your own Apple
+Account, installs it, and hands it the pairing file and the certificate it signed it with
+(`handoff_certificate.p12`, its password beside it), so iLoader X is paired from its first launch and
+both sign with one certificate. Pairing and installing are confirmed on an iPhone in iSH (siboot X
+1.1.1).
 
-1. **Get the apps.** Install rootshell and [LocalDevVPN](https://apps.apple.com/app/id6755608044)
-   (free, App Store). On Wi-Fi, open LocalDevVPN and tap **Connect**.
-2. **Set up rootshell once.** Settings › General: **Location Diary Mode** and **Terminal
-   Notifications** on. Settings › Terminal: **Open Links from Programs** on. When rootshell asks, **Allow While Using App** for location (without it
-   iOS stops rootshell seconds after Safari opens) and **Allow** Local Network (before pairing: without it
-   pairing fails with "no route"; Settings › Privacy & Security › Local Network › rootshell).
-3. **Run iLoader X in rootshell.** Paste and press Return; its store opens in Safari, where you pair
-   (Settings › Developer Mode › **Pair with iLoader X**) and sign in:
+1. **Turn on Developer Mode.** Settings › Privacy & Security › Developer Mode, then restart. Not
+   there yet? It appears once siboot X is waiting to pair, so turn it on then.
+2. **Connect LocalDevVPN.** On Wi-Fi, open it and tap **Connect**.
+3. **Location for iSH: Always** (Settings › Privacy & Security › Location Services › iSH, or when iSH
+   asks). It keeps siboot X running while you're in Safari and Settings; the location is never kept or
+   sent.
+4. **Run siboot X.** Paste this into iSH and press Return:
+
+   ```sh
+   wget -qO- https://raw.githubusercontent.com/iamgasgass/sibootX/main/ish/install.sh | sh
+   ```
+
+   Press Return at the checklist, tap **Allow** when iSH asks for the local network, then tap **Tap
+   here to open siboot X**: its page opens in Safari.
+5. **Pair, the first time only.** Tap **Start pairing**, open **Settings › Privacy & Security ›
+   Developer Mode**, scroll to the bottom, tap **Pair with siboot X**, and enter your passcode and the
+   6-digit code siboot X shows. Then go back to Safari. Where it doesn't show, **Import pairing file**
+   on the same popup still works.
+6. **Install iLoader X:** it's the first app on the Install tab. Sign in with your Apple Account
+   (siboot X keeps the sign-in Apple gives back, never the password), and the first time trust it in
+   **Settings › General › VPN & Device Management**.
+7. **Open iLoader X** and sign in with the **same** Apple Account: it imports siboot X's certificate by
+   itself and is already paired. Then **Install SideStore** or **Install SideStore + LiveContainer**.
+
+Later, type `sibootx` in iSH to open it again (its **My apps** refreshes what it installed), and
+`sibootx update` for the newest build. Full walkthrough: [siboot X's README](https://github.com/iamgasgass/sibootX#how-to-use-it).
+
+### With siboot X in a-Shell or a-Shell mini
+
+Connect LocalDevVPN on Wi-Fi, then paste this into [a-Shell](https://apps.apple.com/app/id1473805438)
+(or [a-Shell mini](https://apps.apple.com/app/id1543537943)) and press Return:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/iamgasgass/sibootX/main/ashell/install.sh | sh
+```
+
+Then as in iSH, from step 5: **Start pairing**, **Pair with siboot X** in Settings, install and open
+iLoader X. Keep a-Shell open while siboot X works: iOS stops it in the background.
+
+### In rootshell (outdated)
+
+A current rootshell has WebAssembly turned off, so this works only in **rootshell 1.0.17 or earlier**.
+There, **iLoader X for rootshell** ([`rootshell/`](rootshell), a fork of
+[BariStore](https://github.com/barismd/BariStore) by barismd, MIT) installs iLoader X paired and with its
+certificate:
+
+1. Developer Mode on, LocalDevVPN connected on Wi-Fi.
+2. In rootshell's Settings › General, turn on **Location Diary Mode** and **Terminal Notifications**;
+   in Settings › Terminal, **Open Links from Programs**. **Allow While Using App** for location and
+   **Allow** Local Network when rootshell asks (without it pairing fails with "no route").
+3. Paste this into rootshell and press Return; its store opens in Safari, where you pair
+   (**Pair with iLoader X** in Settings › Developer Mode), sign in and install **iLoader X**, the first
+   app under Featured:
 
    ```sh
    sh -c "$(curl -fsSL https://iamgasgass.github.io/iLoaderX/install.sh)"
    ```
 
-4. **Install iLoader X**, the first app under Featured. It is handed the pairing and the certificate.
-5. **Open iLoader X** and sign in with the same Apple account: it imports that certificate by itself
-   and is already paired. Then **Install SideStore** or **Install SideStore + LiveContainer**.
-
-> [!TIP]
-> **Two Shortcuts make it one tap** ([how to make them](rootshell/docs/shortcut.md), a minute each):
->
-> - **iLoader X** on the Home Screen: **Open Local Shell** (rootshell), Command `iloaderx`. Opens the
->   store in Safari. Optionally **Connect LocalDevVPN** first, so LocalDevVPN needs no tap.
-> - **Refresh all**: **Connect LocalDevVPN**, **Wait** 1 second, **Open Local Shell**, Command
->   `iloaderx refresh`. Renews every app without opening the store.
+4. **Open iLoader X** and sign in with the same Apple Account: it is already paired and imports the
+   certificate.
 
 | Command | |
 |---|---|
@@ -127,8 +178,24 @@ signed it with, so the two never revoke each other's. No computer, none of your 
 | `iloaderx update` | Updates iLoader X for rootshell. |
 | `iloaderx log` | Prints the log, to share when something goes wrong. |
 
-iLoader X for rootshell runs in its rootshell tab and quits after 3 minutes without use, or with **⏻**
-on its page. More: [rootshell/README.md](rootshell/README.md).
+Two Shortcuts make it one tap ([how to make them](rootshell/docs/shortcut.md)). siboot X's rootshell
+line works in the same rootshell versions. More: [rootshell/README.md](rootshell/README.md).
+
+### In Open Minis (discontinued)
+
+Apple removed [Open Minis](https://apps.apple.com/app/id6759188481) from the App Store. Where it's still
+installed (1.16 or later), with LocalDevVPN connected, in its Shell Terminal:
+
+```sh
+wget -qO- https://raw.githubusercontent.com/iamgasgass/sibootX/main/minis/install.sh | sh
+```
+
+siboot X pairs, signs and installs iLoader X, and hands it the pairing and the certificate, as above.
+
+### Already sideloading
+
+Use the [install page](https://iamgasgass.github.io/iLoaderX/install.html): the SideStore / AltStore
+source, LiveContainer, TrollStore or the plain IPA.
 
 Already using BariStore? It installs iLoader X too, from `https://iamgasgass.github.io/iLoaderX/iloaderx.json`
 (it checks each IPA's SHA-256). Then in BariStore, Options › Apple ID › Certificates › **Export
@@ -137,30 +204,14 @@ BariStore's certificate (.p12)**, open it in iLoader X (or Tools › Certificate
 BariStore** writes the AES-256 `.p12` BariStore imports. BariStore's Options › Pairing › **Export
 pairing file** opens in iLoader X too.
 
-### With siboot in Open Minis
-
-Apple has removed [Open Minis](https://apps.apple.com/app/id6759188481) from the App Store, so
-this works only where it's still installed. In Open Minis' Shell Terminal, with LocalDevVPN
-connected:
-
-```sh
-wget -qO- https://raw.githubusercontent.com/FrizzleM/siboot/main/minis/install.sh | sh -s -- --ipa https://github.com/iamgasgass/iLoaderX/releases/latest/download/iLoaderX.ipa
-```
-
-`--ipa` makes [siboot](https://github.com/FrizzleM/siboot) (MIT) install iLoader X instead of
-SideInstaller; siboot pairs the iPhone, asks for your Apple account and installs it. Ignore its
-closing “Open SideInstaller” link. Later: `siboot --ipa <the same URL>`; `siboot developer-mode
-[--turn-on]` shows or turns on Developer Mode.
-
-siboot 1.0.0 runs in rootshell too, as a store page in Safari
-(`sh -c "$(curl -fsSL https://raw.githubusercontent.com/FrizzleM/siboot/main/rootshell/install.sh)"`).
-There, add iLoader X's source (`https://iamgasgass.github.io/iLoaderX/iloaderx.json`) under
-**Sources** and **Get** iLoader X, or pick `iLoaderX.ipa` from Files on its Install tab. In rootshell,
-[iLoader X for rootshell](#with-rootshell-recommended) is the way that also hands iLoader X its
-pairing and certificate.
-
-Already sideloading? Use the [install page](https://iamgasgass.github.io/iLoaderX/install.html):
-SideStore / AltStore source, LiveContainer, TrollStore or the plain IPA.
+| | Works? |
+|---|---|
+| iOS 27+ in iSH with siboot X | ✅ Recommended: pairing and installing confirmed on an iPhone |
+| iOS 27+ in a-Shell or a-Shell mini with siboot X | ✅ Yes |
+| iOS 27+ in rootshell 1.0.17 or earlier | ⚠️ Outdated: iLoader X for rootshell or siboot X |
+| iOS 27+ in a current rootshell | ❌ No: rootshell turned WebAssembly off |
+| iOS 27+ in Open Minis 1.16+ | ⚠️ Discontinued: works only where it is still installed |
+| iOS 17.4 – 26 | Install the IPA another way (SideStore, AltStore, LiveContainer, TrollStore); pair with a pairing file made on a computer |
 
 ## The icon
 
@@ -238,9 +289,9 @@ Compared with SideInstaller 2.4.0 (`9427f13`), as its licence asks:
   thanks, SideInstaller and BariStore first under Built with; in all ten languages.
 - **Install site and source**: `site/` replaces sideinstaller.net and `frizzlem.json`:
   Overview (`index.html`, with the app's Install screen drawn in CSS), Install
-  (`install.html`: rootshell, Open Minis / siboot, already sideloading, IPA and TrollStore, and
-  the two rootshell Shortcuts), Help (`help.html`: revoked certificates, BariStore, rootshell
-  pairing, Open Minis…), Terms, in English and Italian, dark garnet like the app; the source
+  (`install.html`: siboot X in iSH or a-Shell, rootshell (outdated), Open Minis (discontinued),
+  already sideloading, IPA and TrollStore), Help (`help.html`: revoked certificates, BariStore,
+  siboot X, rootshell, Open Minis…), Terms, in English and Italian, dark garnet like the app; the source
   `iloaderx.json` carries each IPA's SHA-256.
 - **SideInstaller 2.2.0** (JIT, Sources, Shortcuts, ARMSX3 pairing, a current Mac for
   sign-in) merged in with all of the above kept: its default source is iLoader X's
@@ -270,7 +321,8 @@ Compared with SideInstaller 2.4.0 (`9427f13`), as its licence asks:
   `.plist` pairing files (BariStore's export) open in the app. Tests:
   `reads_a_baristore_export_with_its_password` (an archive made with BariStore's own `pkcs12`)
   and `exports_a_modern_archive_for_baristore`.
-- **How to use it**: rootshell first (Open Minis left the App Store), siboot with `--ipa` second.
+- **How to use it**: siboot X in iSH first (recommended), then a-Shell; rootshell (WebAssembly is off
+  in a current one) and Open Minis (gone from the App Store) for where they still run.
 - **Removed** what only the official SideInstaller publishes: the
   sideinstaller.net pages, the AltSource (`frizzlem.json`), the DNS profile, and
   the release/signing/Pages workflows. Added `build.yml`, `checks.yml`, `pages.yml` and

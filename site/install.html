@@ -40,7 +40,8 @@
       <h1 class="headline rise" style="--i:1" data-i18n="inst.title">Install iLoader X</h1>
       <p class="lead rise" style="--i:2" data-i18n="inst.lead">Open this page on the iPhone you're setting up. Pick how: with no computer at all, or from an app that already sideloads.</p>
       <div class="tabs rise" style="--i:3" role="tablist" aria-label="How to install">
-        <button type="button" role="tab" aria-controls="rootshell" aria-selected="true" data-i18n="inst.tab0">rootshell</button>
+        <button type="button" role="tab" aria-controls="sibootx" aria-selected="true" data-i18n="inst.tabx">siboot X (iSH)</button>
+        <button type="button" role="tab" aria-controls="rootshell" aria-selected="false" data-i18n="inst.tab0">rootshell</button>
         <button type="button" role="tab" aria-controls="siboot" aria-selected="false" data-i18n="inst.tab1">Open Minis</button>
         <button type="button" role="tab" aria-controls="apps" aria-selected="false" data-i18n="inst.tab2">Already sideloading</button>
         <button type="button" role="tab" aria-controls="ipa" aria-selected="false" data-i18n="inst.tab3">IPA &amp; TrollStore</button>
@@ -51,8 +52,39 @@
   <section class="section" style="padding-top:36px">
     <div class="wrap">
 
-      <!-- iLoader X for rootshell: iOS 27, no computer, App Store apps only -->
-      <div class="panel" id="rootshell" role="tabpanel">
+      <!-- siboot X: iOS 27, no computer, iSH (recommended) or a-Shell -->
+      <div class="panel" id="sibootx" role="tabpanel">
+        <p class="note" data-i18n="sx.lead"><a href="https://github.com/iamgasgass/sibootX">siboot X</a> (a fork of siboot by FrizzleM, MIT) runs in iSH, a free terminal on the App Store: it pairs this iPhone with itself, signs iLoader X with your own Apple account, installs it and hands it the pairing file and the certificate, so iLoader X is paired from its first launch and nothing is revoked. No computer. Confirmed on an iPhone in iSH.</p>
+        <div class="need">
+          <span class="chip"><b>iOS 27+</b></span>
+          <span class="chip" data-i18n="sb.need1">Wi-Fi</span>
+          <span class="chip" data-i18n="sb.need2">Developer Mode on</span>
+          <span class="chip" data-i18n="sb.need3">An Apple account</span>
+        </div>
+        <ol class="steps">
+          <li data-reveal><b class="t" data-i18n="sx.1t">Get the apps</b>
+            <p data-i18n="sx.1">Install <a href="https://apps.apple.com/app/id1436902243">iSH</a> and <a href="https://apps.apple.com/app/id6755608044">LocalDevVPN</a>, both free on the App Store. On Wi-Fi, open LocalDevVPN and tap <b>Connect</b>.</p></li>
+          <li data-reveal><b class="t" data-i18n="sx.2t">Developer Mode and location</b>
+            <p data-i18n="sx.2">Turn on Settings › Privacy &amp; Security › <b>Developer Mode</b> and restart (not listed yet? It appears once siboot X waits to pair). Set Settings › Privacy &amp; Security › Location Services › iSH to <b>Always</b>: it keeps siboot X running while you're in Safari and Settings; the location is never kept or sent.</p></li>
+          <li data-reveal><b class="t" data-i18n="sx.3t">Run siboot X in iSH</b>
+            <p data-i18n="sx.3">Paste this line into iSH and press Return. Press Return at the checklist, tap <b>Allow</b> when iSH asks for the local network, then tap <b>Tap here to open siboot X</b>: its page opens in Safari.</p>
+            <div class="cmd"><code>wget -qO- https://raw.githubusercontent.com/iamgasgass/sibootX/main/ish/install.sh | sh</code><button type="button" data-copy data-i18n="copy">Copy</button></div></li>
+          <li data-reveal><b class="t" data-i18n="sx.4t">Pair, the first time only</b>
+            <p data-i18n="sx.4">Tap <b>Start pairing</b>, open Settings › Privacy &amp; Security › Developer Mode, scroll to the bottom, tap <b>Pair with siboot X</b> and enter your passcode and the 6-digit code siboot X shows. Then go back to Safari. If it doesn't show, <b>Import pairing file</b> on the same popup still works.</p></li>
+          <li data-reveal><b class="t" data-i18n="sx.5t">Install iLoader X</b>
+            <p data-i18n="sx.5">It's the first app on the Install tab: tap <b>Install iLoader X</b> and sign in with your Apple account (siboot X keeps the sign-in Apple gives back, never the password). The first time, trust it in Settings › General › VPN &amp; Device Management.</p></li>
+          <li data-reveal><b class="t" data-i18n="sx.6t">Open iLoader X</b>
+            <p data-i18n="sx.6">Sign in with the same Apple account: iLoader X imports siboot X's certificate by itself and is already paired. With LocalDevVPN connected, tap Install SideStore or Install SideStore + LiveContainer.</p></li>
+        </ol>
+        <p class="note" style="margin-top:22px" data-i18n="sx.later">Later, type <code>sibootx</code> in iSH to open it again (its My apps refreshes what it installed), and <code>sibootx update</code> for the newest build.</p>
+        <p class="note" data-i18n="sx.ashell">In <a href="https://apps.apple.com/app/id1473805438">a-Shell</a> or a-Shell mini instead, with LocalDevVPN connected, paste this; then pair and install as above, keeping a-Shell open while siboot X works:</p>
+        <div class="cmd"><code>curl -fsSL https://raw.githubusercontent.com/iamgasgass/sibootX/main/ashell/install.sh | sh</code><button type="button" data-copy data-i18n="copy">Copy</button></div>
+        <p class="note warnline" data-i18n="sx.safe">Only run siboot X from <a href="https://github.com/iamgasgass/sibootX">iamgasgass/sibootX</a>: it asks for your Apple account. If the address in a line isn't iamgasgass/sibootX, it isn't siboot X.</p>
+      </div>
+
+      <!-- iLoader X for rootshell: only rootshell 1.0.17 or earlier (WebAssembly is off in a current one) -->
+      <div class="panel" id="rootshell" role="tabpanel" hidden>
+        <p class="note warnline" data-i18n="rs.old">Outdated: a current rootshell has WebAssembly turned off, so this works only in rootshell 1.0.17 or earlier. Otherwise use <a href="#sibootx" data-tab-link>siboot X in iSH</a>.</p>
         <p class="note" data-i18n="rs.lead">iLoader X for rootshell runs inside rootshell, an App Store app: it pairs this iPhone with itself, signs with your Apple ID and installs iLoader X, already paired and with the same certificate, so nothing is revoked. No computer, and none of your 3 app slots.</p>
         <div class="need">
           <span class="chip"><b>iOS 27+</b></span>
@@ -79,11 +111,9 @@
         <p class="note" data-i18n="rs.bari">Already using <a href="https://barismd.github.io/BariStore/">BariStore</a>? iLoader X for rootshell is a fork of it (MIT). BariStore installs iLoader X too, from <code>https://iamgasgass.github.io/iLoaderX/iloaderx.json</code>; then share its certificate to iLoader X (<a href="help.html#baristore">how</a>).</p>
       </div>
 
-      <!-- siboot: iOS 27, no computer, Open Minis -->
+      <!-- siboot X in Open Minis: discontinued -->
       <div class="panel" id="siboot" role="tabpanel" hidden>
-        <p class="note warnline" data-i18n="sb.gone">Apple has removed Open Minis from the App Store: this way is only for iPhones that still have it. Otherwise use rootshell.</p>
-        <p class="note" data-i18n="sb.rs">siboot 1.0.0 also runs in rootshell: there, add iLoader X's source under Sources and Get it, or pick iLoaderX.ipa from Files. In rootshell, <a href="#rootshell" data-tab-link>iLoader X for rootshell</a> also hands iLoader X its pairing and certificate.</p>
-        <p class="note" data-i18n="sb.lead"><a href="https://github.com/FrizzleM/siboot">siboot</a> (by FrizzleM, MIT) installs iLoader X from the iPhone itself, signed with your own Apple account: no computer and no certificate.</p>
+        <p class="note warnline" data-i18n="sb.gone">Apple has removed Open Minis from the App Store: this way is only for iPhones that still have it (1.16 or later). Otherwise use <a href="#sibootx" data-tab-link>siboot X in iSH</a>.</p>
         <div class="need">
           <span class="chip"><b>iOS 27+</b></span>
           <span class="chip" data-i18n="sb.need1">Wi-Fi</span>
@@ -91,24 +121,15 @@
           <span class="chip" data-i18n="sb.need3">An Apple account</span>
         </div>
         <ol class="steps">
-          <li data-reveal><b class="t" data-i18n="sb.1t">Get the apps</b>
-            <p data-i18n="sb.1">Install <a href="https://apps.apple.com/app/id6755794662">rootshell</a>, <a href="https://apps.apple.com/app/id6759188481">Open Minis</a> and <a href="https://apps.apple.com/app/id6755608044">LocalDevVPN</a>, all free on the App Store.</p></li>
-          <li data-reveal><b class="t" data-i18n="sb.2t">Pair in rootshell</b>
-            <p data-i18n="sb.2">In rootshell turn on Settings › Location Diary Mode › Session Only, then tap Local Shell and Open at the top right, and run these one line at a time:</p>
-            <div class="cmd"><code>curl -fsSLO https://raw.githubusercontent.com/FrizzleM/siboot/main/rootshell/bin/siboot-pair.wasm</code><button type="button" data-copy data-i18n="copy">Copy</button></div>
-            <div class="cmd"><code>ifconfig en0 &gt; ifconfig.txt</code><button type="button" data-copy data-i18n="copy">Copy</button></div>
-            <div class="cmd"><code>./siboot-pair.wasm</code><button type="button" data-copy data-i18n="copy">Copy</button></div>
-            <p data-i18n="sb.2b">Open Settings › Privacy &amp; Security › Developer Mode, scroll to the bottom, tap <b>Pair with siboot</b>, and enter your passcode and the code rootshell shows. Leave rootshell running.</p></li>
-          <li data-reveal><b class="t" data-i18n="sb.3t">Install from Open Minis</b>
-            <p data-i18n="sb.3">Connect LocalDevVPN. In Open Minis tap the console icon at the top right, then Shell Terminal, and run:</p>
-            <div class="cmd"><code>wget -qO- https://raw.githubusercontent.com/FrizzleM/siboot/main/minis/install.sh | sh -s -- --ipa https://github.com/iamgasgass/iLoaderX/releases/latest/download/iLoaderX.ipa</code><button type="button" data-copy data-i18n="copy">Copy</button></div>
-            <p data-i18n="sb.3b">The <code>--ipa</code> part makes siboot install iLoader X instead of SideInstaller. Type the transfer code rootshell shows (only the first time), then your Apple account email, password and verification code. Keep Minis open until it says it's done. The first time, trust your Apple account in Settings › General › VPN &amp; Device Management.</p></li>
+          <li data-reveal><b class="t" data-i18n="sb.1t">Connect LocalDevVPN</b>
+            <p data-i18n="sb.1">On Wi-Fi, open <a href="https://apps.apple.com/app/id6755608044">LocalDevVPN</a> and tap <b>Connect</b>.</p></li>
+          <li data-reveal><b class="t" data-i18n="sb.3t">Run siboot X in Open Minis</b>
+            <p data-i18n="sb.3">In Open Minis tap the console icon at the top right, then Shell Terminal, and run:</p>
+            <div class="cmd"><code>wget -qO- https://raw.githubusercontent.com/iamgasgass/sibootX/main/minis/install.sh | sh</code><button type="button" data-copy data-i18n="copy">Copy</button></div>
+            <p data-i18n="sb.3b">siboot X pairs the iPhone (<b>Pair with siboot X</b> in Settings › Privacy &amp; Security › Developer Mode), asks for your Apple account, installs iLoader X and hands it the pairing and the certificate. Keep Minis open until it says it's done; the first time, trust your Apple account in Settings › General › VPN &amp; Device Management.</p></li>
           <li data-reveal><b class="t" data-i18n="sb.4t">Open iLoader X</b>
-            <p data-i18n="sb.4">Open it from the Home Screen (siboot's “Open SideInstaller” link is for SideInstaller: ignore it). With LocalDevVPN connected, sign in with your Apple account and tap Install SideStore or Install SideStore + LiveContainer.</p></li>
+            <p data-i18n="sb.4">Sign in with the same Apple account: it is already paired and signs with the same certificate. With LocalDevVPN connected, tap Install SideStore or Install SideStore + LiveContainer.</p></li>
         </ol>
-        <p class="note" style="margin-top:22px" data-i18n="sb.note">To reinstall or refresh iLoader X later, run this in Open Minis (plain <code>siboot</code> would install SideInstaller):</p>
-        <div class="cmd"><code>siboot --ipa https://github.com/iamgasgass/iLoaderX/releases/latest/download/iLoaderX.ipa</code><button type="button" data-copy data-i18n="copy">Copy</button></div>
-        <p class="note" data-i18n="sb.dev">No Developer Mode switch in Settings? Once paired, <code>siboot developer-mode</code> makes it appear, and <code>siboot developer-mode --turn-on</code> turns it on.</p>
       </div>
 
       <!-- From an app that already sideloads -->
@@ -158,7 +179,7 @@
       <div class="section-head" data-reveal>
         <p class="eyebrow">rootshell</p>
         <h2 class="headline" data-i18n="sc.title">One tap from the Home Screen</h2>
-        <p class="lead" data-i18n="sc.lead">Two Shortcuts, made once in the Shortcuts app with rootshell's <b>Open Local Shell</b> action (Directory left empty). A minute each.</p>
+        <p class="lead" data-i18n="sc.lead">For iLoader X for rootshell (rootshell 1.0.17 or earlier): two Shortcuts, made once in the Shortcuts app with rootshell's <b>Open Local Shell</b> action (Directory left empty). A minute each.</p>
       </div>
       <div class="shortcuts">
         <div class="card shortcut" data-reveal>

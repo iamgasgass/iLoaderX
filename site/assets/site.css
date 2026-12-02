@@ -267,6 +267,7 @@ code, .mono { font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, monos
   /* The three install tabs as one even segmented control. */
   .tabs { display: grid; grid-template-columns: repeat(2, 1fr); width: 100%; border-radius: 16px; }
   .tabs button { font-size: 13.5px; padding: 10px 6px; border-radius: 12px; line-height: 1.2; }
+  .tabs button:first-child { grid-column: 1 / -1; }
   /* More room for the steps' text and commands. */
   .steps > li { padding: 18px 16px 18px 60px; }
   .steps > li::before { left: 14px; top: 16px; width: 32px; height: 32px; font-size: 14px; }

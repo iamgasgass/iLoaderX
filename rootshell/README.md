@@ -1,5 +1,10 @@
 # iLoader X for rootshell
 
+> [!WARNING]
+> **Outdated.** A current rootshell has WebAssembly turned off, so iLoader X for rootshell runs only in
+> rootshell 1.0.17 or earlier. Install iLoader X with **[siboot X in iSH](https://github.com/iamgasgass/sibootX#how-to-use-it)**
+> instead (the recommended way; [iLoader X's README](../README.md#with-siboot-x-in-ish-recommended)).
+
 The part of iLoader X that runs in [rootshell](https://apps.apple.com/app/id6755794662), an App Store
 terminal app: it pairs the iPhone with itself, signs with your Apple ID and installs apps, **iLoader X
 first**, with no computer and none of your 3 app slots. Then the iLoader X app takes over, already
