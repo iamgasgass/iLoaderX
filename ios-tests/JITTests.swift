@@ -105,7 +105,7 @@ struct JITResolutionTests {
         #expect(!JITDevice.preparesRegions(model: "arm64", osMajorVersion: 26))
     }
 
-    @Test("Auto gives known apps their own way, and the rest the universal calls")
+    @Test("Auto gives known apps their own way, and the rest attach and detach, as StikDebug does")
     func automatic() {
         func resolve(_ name: String, txm: Bool = true) -> JITProtocol {
             JITApps.resolve(.automatic, appName: name, preparesRegions: txm)
@@ -119,7 +119,7 @@ struct JITResolutionTests {
         #expect(resolve("ARMSX2 iOS") == .legacy(regions: 1))
         #expect(resolve("maciOS") == .legacy(regions: 3))
         #expect(resolve("Geode") == .geode)
-        #expect(resolve("Some new emulator") == .universal)
+        #expect(resolve("Some new emulator") == .detach)
     }
 
     @Test("A mode picked for an app wins")

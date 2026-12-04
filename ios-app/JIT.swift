@@ -140,9 +140,12 @@ enum JITApps {
         case .automatic:
             // Without TXM, being debugged is all an app needs.
             guard preparesRegions else { return .detach }
-            // An app that isn't on the list most likely makes the universal
-            // calls, which apps written for iOS 26 make.
-            return knownProtocol(forName: appName) ?? .universal
+            // As StikDebug does: only an app it has a script for keeps the
+            // debugger attached; any other is attached and let go at once.
+            // Kept attached, an app that never makes JIT calls runs with every
+            // exception going through the debugger, slowly, and stops when
+            // iLoader X is suspended.
+            return knownProtocol(forName: appName) ?? .detach
         case .detach:
             return .detach
         case .universal:
@@ -462,10 +465,7 @@ final class JITSession: @unchecked Sendable {
 
         report(.phase(.attaching))
         startWithoutAcknowledgements(debug)
-        let answer = try debug.send("vAttach;\(String(pid, radix: 16))") ?? ""
-        guard let stop = GDBStopReply(answer), case .signal = stop.reason else {
-            throw Failure.attach(answer)
-        }
+        try attach(pid: pid, debug)
         log("JIT: attached to \(name) (\(jitProtocol.logName)).")
         guard jitProtocol.staysAttached else {
             detach(debug)
@@ -481,6 +481,39 @@ final class JITSession: @unchecked Sendable {
             // Quitting the app can close the connection under the wait.
             if isQuitting { return .appEnded }
             throw Failure.lost(error)
+        }
+    }
+
+    /// Attaches debugserver to the app DVT opened suspended. What it prints
+    /// first comes as O packets ahead of the stop. StikDebug goes on whatever
+    /// the answer is; here an error (`E…`) is tried again once, a moment
+    /// later, since the app may not be ready to be attached to yet, and any
+    /// other answer that isn't a stop is logged and gone on from, as there.
+    private func attach(pid: UInt64, _ debug: DebugServerSession) throws {
+        let command = "vAttach;\(String(pid, radix: 16))"
+        for attempt in 1...2 {
+            var answer = try debug.send(command) ?? ""
+            while answer.hasPrefix("O"), answer != "OK" {
+                answer = try debug.readResponse() ?? ""
+            }
+            if let stop = GDBStopReply(answer) {
+                switch stop.reason {
+                case .signal:
+                    return
+                case .exited, .killed:
+                    throw Failure.attach(answer)
+                }
+            }
+            if answer.hasPrefix("E") || answer.isEmpty {
+                log("JIT: debugserver answered the attach with “\(answer.isEmpty ? "nothing" : answer)” (attempt \(attempt)).")
+                if attempt == 1 {
+                    Thread.sleep(forTimeInterval: 0.5)
+                    continue
+                }
+                throw Failure.attach(answer)
+            }
+            log("JIT: debugserver answered the attach with “\(answer.prefix(40))”. Going on, as StikDebug does.")
+            return
         }
     }
 
@@ -1011,6 +1044,7 @@ final class JITManager: ObservableObject {
         startingBundleID = app.bundleID
         let jitProtocol = jitProtocol(for: app)
         engine.log("=== JIT: \(app.name) (\(app.bundleID), \(jitProtocol.logName)) ===")
+        engine.log("JIT: this iPhone \(JITDevice.preparesRegions ? "needs JIT memory prepared by the debugger (TXM)" : "needs only the debugger's attach") (\(ProblemReport.sysctlString("hw.machine") ?? "?"), iOS \(ProcessInfo.processInfo.operatingSystemVersionString)).")
         Task {
             await MobileDataMode.shared.run(.jit) {
                 do {
@@ -1095,8 +1129,9 @@ final class JITManager: ObservableObject {
     private func start(_ app: JITApp, _ jitProtocol: JITProtocol, deviceIP: String,
                        pairingFilePath: String) {
         status = Status(app: app, jitProtocol: jitProtocol)
-        // Before the launch, which puts the app in front.
-        keepAlive.startAudio()
+        // Before the launch, which puts the app in front: what StikDebug
+        // holds a debug session with (its DebugKeepAliveLease).
+        keepAlive.startDebugSession()
         let id = UUID()
         let session = JITSession(bundleID: app.bundleID, name: app.name, jitProtocol: jitProtocol,
                                  deviceIP: deviceIP, pairingFilePath: pairingFilePath) { [weak self] event in
@@ -1130,7 +1165,7 @@ final class JITManager: ObservableObject {
 
     private func end(_ outcome: JITSession.Outcome) {
         let name = status?.app.name ?? ""
-        keepAlive.stopAudio()
+        keepAlive.stopDebugSession()
         session = nil
         sessionID = nil
         status = nil
