@@ -7,7 +7,7 @@
 **Install SideStore and LiveContainer directly on your iPhone. No PC required.**
 
 <!-- release:line:start -->
-**Version 1.6.0** (2026-12-04) · Bundle ID `com.iamgasgass.iloaderx` · iOS 17.4+ (iOS 27 pairs with itself) · built with Xcode 27.2 / iOS 27.2 SDK
+**Version 1.6.1** (2026-12-04) · Bundle ID `com.iamgasgass.iloaderx` · iOS 17.4+ (iOS 27 pairs with itself) · built with Xcode 27.2 / iOS 27.2 SDK
 <!-- release:line:end -->
 
 [![Install](https://img.shields.io/badge/Install-iLoader%20X-AC1A32?style=for-the-badge)](https://iamgasgass.github.io/iLoaderX/)
@@ -340,23 +340,26 @@ Compared with SideInstaller 2.4.1 (`cb569d9`), as its licence asks:
 ## Releases
 
 <!-- release:latest:start -->
-### Latest: iLoader X 1.6.0 (2026-12-04)
+### Latest: iLoader X 1.6.1 (2026-12-04)
 
-**Settings › Appearance, and SideInstaller 2.4.1**
+**JIT, rebuilt to work like StikDebug**
 
-- **Appearance**, as siboot X has it: System, Light or Dark, and **Black background** (dark mode on pure black, for OLED screens). The light look is iLoader X's garnet on a pale rose page.
-- **SideInstaller 2.4.1**: Apple IDs with capital letters work, every custom IPA is kept under its own name, the device IP is kept, and iLoader X shows in My apps after updating itself.
-- Every string translated in all nine languages.
+- **LiveContainer**: on an iPhone with TXM (iOS 26+, A15 and later; all on iOS 27) LiveContainer gets the universal calls, as LiveContainer's own universal.js asks of StikDebug. When LiveContainer relaunches itself to open an app, iLoader X finds the new copy and attaches to it, so the app gets its JIT memory.
+- **Multitask windows**: every app LiveContainer opens in a multitask window (its own LiveProcess) is found and attached to as well, each with its own session.
+- **Stays alive**: during a JIT session iLoader X keeps running behind the app as StikDebug does: silent audio taken back every 2 s, background location and a background task. Allow iLoader X's location for it.
+- **Attach**: more tolerant, as StikDebug: an error is tried again once, other answers are gone on from.
+- **JIT menu**: Auto, Universal, Legacy, maciOS and Geode. Auto gives known apps their own way and the rest Universal; on an iPhone without TXM every app is attached and let go, with no menu.
+- The log tells what the iPhone needs (TXM), each process followed and each JIT region prepared.
 
-Includes 1.5.0's icons and Settings › Icons.
+Includes 1.6.0's Appearance and SideInstaller 2.4.1.
 
 | File | |
 |---|---|
-| [`iLoaderX.ipa`](https://github.com/iamgasgass/iLoaderX/releases/download/v1.6.0/iLoaderX.ipa) | SideStore, AltStore, LiveContainer, Sideloadly · 18.4 MB · SHA-256 `a1e47232425d3515535b07455898ae2caa94156f90500ca17e5b85d872edc925` |
-| [`iLoaderX.tipa`](https://github.com/iamgasgass/iLoaderX/releases/download/v1.6.0/iLoaderX.tipa) | TrollStore |
-| [`iloaderx.wasm`](https://github.com/iamgasgass/iLoaderX/releases/download/v1.6.0/iloaderx.wasm) | iLoader X for rootshell (`iloaderx update`) |
+| [`iLoaderX.ipa`](https://github.com/iamgasgass/iLoaderX/releases/download/v1.6.1/iLoaderX.ipa) | SideStore, AltStore, LiveContainer, Sideloadly · 18.4 MB · SHA-256 `ca831d6d6e25775f2d513773fc2f1bb3c1431a913f4f29b74d9d444c0f50d314` |
+| [`iLoaderX.tipa`](https://github.com/iamgasgass/iLoaderX/releases/download/v1.6.1/iLoaderX.tipa) | TrollStore |
+| [`iloaderx.wasm`](https://github.com/iamgasgass/iLoaderX/releases/download/v1.6.1/iloaderx.wasm) | iLoader X for rootshell (`iloaderx update`) |
 
-Release page: <https://github.com/iamgasgass/iLoaderX/releases/tag/v1.6.0>
+Release page: <https://github.com/iamgasgass/iLoaderX/releases/tag/v1.6.1>
 <!-- release:latest:end -->
 
 Each release has `iLoaderX.ipa`, `iLoaderX.tipa` and `iloaderx.wasm` (+ `.sha256`):
