@@ -155,8 +155,23 @@ struct JITView: View {
         }
     }
 
-    /// How JIT stays on for the app, and the menu to change it.
+    /// How JIT stays on for the app, and, on an iPhone where it can differ,
+    /// the menu to change it. Elsewhere every app is attached and let go.
+    @ViewBuilder
     private func modeMenu(_ app: JITApp) -> some View {
+        if JITDevice.preparesRegions {
+            modePicker(app)
+        } else {
+            HStack(spacing: 4) {
+                Image(systemName: "bolt")
+                Text(JITProtocol.detach.title)
+            }
+            .font(.caption.weight(.medium))
+            .foregroundStyle(Theme.muted)
+        }
+    }
+
+    private func modePicker(_ app: JITApp) -> some View {
         let mode = manager.mode(for: app)
         let resolved = manager.jitProtocol(for: app)
         return Menu {
@@ -184,7 +199,6 @@ struct JITView: View {
     private func title(of mode: JITMode) -> String {
         switch mode {
         case .automatic: L("Auto")
-        case .detach: JITProtocol.detach.title
         case .universal: JITProtocol.universal.title
         case .legacy: JITProtocol.legacy(regions: 1).title
         case .geode: JITProtocol.geode.title

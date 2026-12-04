@@ -131,11 +131,14 @@ struct JITResolutionTests {
 
     @Test("A mode picked for an app wins")
     func picked() {
-        #expect(JITApps.resolve(.detach, appName: "MeloNX", preparesRegions: true) == .detach)
-        #expect(JITApps.resolve(.universal, appName: "UTM", preparesRegions: false) == .universal)
+        #expect(JITApps.resolve(.universal, appName: "UTM", preparesRegions: true) == .universal)
+        // Without TXM every app is attached and let go, whatever was picked.
+        #expect(JITApps.resolve(.universal, appName: "UTM", preparesRegions: false) == .detach)
+        #expect(JITMode(rawValue: "detach") == nil)
         #expect(JITApps.resolve(.legacy, appName: "maciOS", preparesRegions: true) == .legacy(regions: 3))
         #expect(JITApps.resolve(.legacy, appName: "Other", preparesRegions: true) == .legacy(regions: 1))
-        #expect(JITApps.resolve(.geode, appName: "Other", preparesRegions: false) == .geode)
+        #expect(JITApps.resolve(.geode, appName: "Other", preparesRegions: true) == .geode)
+        #expect(JITApps.resolve(.geode, appName: "Other", preparesRegions: false) == .detach)
         #expect(!JITProtocol.detach.staysAttached)
         #expect(JITProtocol.legacy(regions: 1).staysAttached)
     }

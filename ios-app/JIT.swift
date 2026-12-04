@@ -54,11 +54,14 @@ enum JITProtocol: Hashable {
     }
 }
 
-/// What the JIT page offers for an app, kept per bundle ID.
+/// What the JIT page offers for an app, kept per bundle ID, on an iPhone
+/// whose JIT memory the debugger prepares (`JITDevice.preparesRegions`).
+/// Attach and detach isn't a choice: it's what every app gets on an iPhone
+/// that doesn't need it, and on one that does it doesn't give JIT memory.
+/// A pick saved as "detach" by an earlier version reads as Auto.
 enum JITMode: String, CaseIterable, Identifiable {
-    /// The app's own way when it's a known app, on an iPhone that needs one.
+    /// The app's own way when it's a known app, the universal calls otherwise.
     case automatic
-    case detach
     case universal
     case legacy
     case geode
@@ -152,16 +155,15 @@ enum JITApps {
     /// or doesn't need regions prepared.
     static func resolve(_ mode: JITMode, appName: String, bundleID: String = "",
                         preparesRegions: Bool) -> JITProtocol {
+        // Without TXM, being debugged is all any app needs: attached and let
+        // go at once, whatever was picked.
+        guard preparesRegions else { return .detach }
         switch mode {
         case .automatic:
-            // Without TXM, being debugged is all an app needs.
-            guard preparesRegions else { return .detach }
             if let known = knownProtocol(forBundleID: bundleID) { return known }
             // An app that isn't on the list most likely makes the universal
             // calls, which apps written for iOS 26 make.
             return knownProtocol(forName: appName) ?? .universal
-        case .detach:
-            return .detach
         case .universal:
             return .universal
         case .legacy:
