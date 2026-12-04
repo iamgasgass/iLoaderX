@@ -167,3 +167,22 @@ struct JITResolutionTests {
         #expect(JITApp(plist: ["CFBundleIdentifier": "a.b"]) == nil)
     }
 }
+
+@Suite("JIT: LiveContainer's multitask windows")
+struct JITMultitaskTests {
+    @Test("A multitask window's process is one of LiveContainer's extensions")
+    func multitaskProcess() {
+        let main = "/private/var/containers/Bundle/Application/1B2C/LiveContainer.app/LiveContainer"
+        let folder = JITMultitaskWatcher.appFolder(of: main)
+        #expect(folder == "/private/var/containers/Bundle/Application/1B2C/LiveContainer.app/")
+        guard let folder else { return }
+        #expect(JITMultitaskWatcher.isMultitaskProcess(
+            "/private/var/containers/Bundle/Application/1B2C/LiveContainer.app/PlugIns/LiveProcess.appex/LiveProcess",
+            appFolder: folder))
+        #expect(!JITMultitaskWatcher.isMultitaskProcess(main, appFolder: folder))
+        #expect(!JITMultitaskWatcher.isMultitaskProcess(
+            "/private/var/containers/Bundle/Application/9F/SideStore.app/PlugIns/Widget.appex/Widget",
+            appFolder: folder))
+        #expect(JITMultitaskWatcher.appFolder(of: "launchd") == nil)
+    }
+}

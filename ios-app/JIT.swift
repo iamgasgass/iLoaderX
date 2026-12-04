@@ -349,6 +349,9 @@ final class JITSession: @unchecked Sendable {
         case phase(Phase)
         /// A region of this many bytes was prepared for the app.
         case prepared(UInt64)
+        /// The debugger is attached to this process: the one opened, or the
+        /// copy a relaunch started.
+        case attachedTo(UInt64)
     }
 
     let bundleID: String
@@ -390,13 +393,19 @@ final class JITSession: @unchecked Sendable {
     private static let largestCopy: UInt64 = 0x40_0000
 
     /// `onEvent` runs on the main thread, in order.
+    /// Set to attach to a process that's already running, such as an app
+    /// LiveContainer runs in a multitask window, instead of opening the app.
+    private let attachPID: UInt64?
+
     init(bundleID: String, name: String, jitProtocol: JITProtocol, deviceIP: String,
-         pairingFilePath: String, onEvent: @escaping @MainActor (Event) -> Void) {
+         pairingFilePath: String, attachPID: UInt64? = nil,
+         onEvent: @escaping @MainActor (Event) -> Void) {
         self.bundleID = bundleID
         self.name = name
         self.jitProtocol = jitProtocol
         self.deviceIP = deviceIP
         self.pairingFilePath = pairingFilePath
+        self.attachPID = attachPID
         self.onEvent = onEvent
     }
 
@@ -482,18 +491,22 @@ final class JITSession: @unchecked Sendable {
         lock.unlock()
         if cancelled { return .appEnded }
 
-        report(.phase(.launching))
         let pid: UInt64
-        do {
-            pid = try debug.launchSuspended(bundleID: bundleID)
-        } catch {
-            throw Failure.launch(error)
+        if let attachPID {
+            pid = attachPID
+        } else {
+            report(.phase(.launching))
+            do {
+                pid = try debug.launchSuspended(bundleID: bundleID)
+            } catch {
+                throw Failure.launch(error)
+            }
         }
         lock.lock()
         self.pid = pid
         let quitNow = quitRequested
         lock.unlock()
-        log("JIT: opened \(name) suspended (PID \(pid)).")
+        if attachPID == nil { log("JIT: opened \(name) suspended (PID \(pid)).") }
         if quitNow {
             try? debug.kill(pid: pid)
             return .appEnded
@@ -503,7 +516,9 @@ final class JITSession: @unchecked Sendable {
         startWithoutAcknowledgements(debug)
         try attach(pid: pid, debug)
         log("JIT: attached to \(name) (\(jitProtocol.logName)).")
-        if jitProtocol.staysAttached {
+        report(.attachedTo(pid))
+        // A process attached to as it runs isn't followed through relaunches.
+        if jitProtocol.staysAttached, attachPID == nil {
             process = try? debug.runningProcesses().first { $0.pid == pid }
         }
         guard jitProtocol.staysAttached else {
@@ -708,6 +723,7 @@ final class JITSession: @unchecked Sendable {
         self.process = found
         old.close()
         log("JIT: attached to the new copy of \(name) (PID \(found.pid)) \(String(format: "%.2f", Date().timeIntervalSince(started))) s after the old one ended; it opens the app with JIT.")
+        report(.attachedTo(found.pid))
         // Ready for its own relaunch.
         prepareSpare(connection)
         return fresh
@@ -992,6 +1008,111 @@ final class JITSession: @unchecked Sendable {
     }
 }
 
+// MARK: - LiveContainer's multitask windows
+
+/// Watches for the processes LiveContainer opens apps in for its multitask
+/// windows (its LiveProcess extension, a process of its own per window)
+/// while LiveContainer has JIT, and reports each new one: StikDebug attaches
+/// to them by PID when LiveContainer asks it (stikjit://enable-jit?pid=…),
+/// so here each gets a session of its own (`JITManager`).
+///
+/// Runs on a thread of its own over a tunnel of its own, as a session does,
+/// and reads DVT's process list every 0.25 s.
+final class JITMultitaskWatcher: @unchecked Sendable {
+    private let deviceIP: String
+    private let pairingFilePath: String
+    private let onNew: @MainActor (DebugServerSession.RunningProcess) -> Void
+    private let lock = NSLock()
+    private var stopped = false
+    private var mainPID: UInt64?
+    private static let interval: TimeInterval = 0.25
+
+    init(deviceIP: String, pairingFilePath: String,
+         onNew: @escaping @MainActor (DebugServerSession.RunningProcess) -> Void) {
+        self.deviceIP = deviceIP
+        self.pairingFilePath = pairingFilePath
+        self.onNew = onNew
+    }
+
+    func start() {
+        let thread = Thread { [self] in run() }
+        thread.name = "iloaderx.jit.multitask"
+        thread.qualityOfService = .userInitiated
+        thread.start()
+    }
+
+    func stop() {
+        lock.lock()
+        stopped = true
+        lock.unlock()
+    }
+
+    /// The LiveContainer process the main session is attached to: its app's
+    /// folder is where the multitask processes run from.
+    func follow(mainPID: UInt64) {
+        lock.lock()
+        self.mainPID = mainPID
+        lock.unlock()
+    }
+
+    private var state: (stopped: Bool, mainPID: UInt64?) {
+        lock.lock()
+        defer { lock.unlock() }
+        return (stopped, mainPID)
+    }
+
+    /// The `.app` folder an executable's path is in, with the slash.
+    static func appFolder(of path: String) -> String? {
+        guard let range = path.range(of: ".app/", options: .backwards) else { return nil }
+        return String(path[..<range.upperBound])
+    }
+
+    /// True for a process of LiveContainer's own extensions (the multitask
+    /// windows' LiveProcess), not LiveContainer itself.
+    static func isMultitaskProcess(_ path: String, appFolder: String) -> Bool {
+        path.hasPrefix(appFolder) && path.dropFirst(appFolder.count).contains(".appex/")
+    }
+
+    private func run() {
+        let connection = DeviceConnection()
+        defer { connection.disconnect() }
+        let debug: DebugServerSession
+        do {
+            try connection.connect(deviceIP: deviceIP, pairingFilePath: pairingFilePath)
+            debug = try connection.openDebugSession()
+        } catch {
+            Engine.shared.log("JIT: couldn't watch LiveContainer's multitask windows (\(error)).")
+            return
+        }
+        defer { debug.close() }
+        Engine.shared.log("JIT: watching for apps LiveContainer opens in multitask windows.")
+        var seen = Set<UInt64>()
+        var folder: String?
+        var folderPID: UInt64?
+        while true {
+            let (stopped, mainPID) = state
+            if stopped { return }
+            if let processes = try? debug.runningProcesses() {
+                if let mainPID, mainPID != folderPID,
+                   let main = processes.first(where: { $0.pid == mainPID }) {
+                    folder = Self.appFolder(of: main.path)
+                    folderPID = mainPID
+                }
+                if let folder {
+                    for process in processes where !seen.contains(process.pid)
+                        && process.pid != mainPID
+                        && Self.isMultitaskProcess(process.path, appFolder: folder) {
+                        seen.insert(process.pid)
+                        let onNew = onNew
+                        DispatchQueue.main.async { MainActor.assumeIsolated { onNew(process) } }
+                    }
+                }
+            }
+            Thread.sleep(forTimeInterval: Self.interval)
+        }
+    }
+}
+
 // MARK: - Installed apps that can have JIT
 
 /// An installed app a debugger can attach to, so one that can have JIT: one
@@ -1067,6 +1188,12 @@ final class JITManager: ObservableObject {
     /// Which session's events count: one that ended may still have some on
     /// their way.
     private var sessionID: UUID?
+    /// LiveContainer's multitask windows, watched while LiveContainer has JIT.
+    private var watcher: JITMultitaskWatcher?
+    /// The sessions attached to them, by PID.
+    private var multitaskSessions: [UInt64: JITSession] = [:]
+    /// Where the running session connected, for the multitask sessions.
+    private var sessionTarget: (deviceIP: String, pairingFilePath: String)?
     /// Waiting for the session's tunnel (`waitUntilConnected`).
     private var connectWaiters: [CheckedContinuation<Void, Never>] = []
     /// Silent audio, so iLoader X isn't suspended while the app it opened
@@ -1215,6 +1342,7 @@ final class JITManager: ObservableObject {
     /// Quits the app the session is attached to, which ends the session.
     func quit() {
         session?.quit()
+        multitaskSessions.values.forEach { $0.quit() }
     }
 
     /// Developer Mode, the pairing file, the device link, and the developer
@@ -1276,7 +1404,65 @@ final class JITManager: ObservableObject {
         }
         self.session = session
         sessionID = id
+        sessionTarget = (deviceIP, pairingFilePath)
         session.start()
+    }
+
+    /// LiveContainer, kept attached, opens apps in multitask windows too:
+    /// those are watched for.
+    private func watchesMultitask(_ status: Status) -> Bool {
+        status.jitProtocol.staysAttached && JITApps.knownProtocol(forBundleID: status.app.bundleID) != nil
+    }
+
+    /// Starts the watcher once the session is attached to LiveContainer, and
+    /// points it at the process it's attached to now.
+    private func attached(to pid: UInt64) {
+        guard let status, watchesMultitask(status), let target = sessionTarget else { return }
+        if watcher == nil {
+            let watcher = JITMultitaskWatcher(deviceIP: target.deviceIP,
+                                              pairingFilePath: target.pairingFilePath) { [weak self] process in
+                self?.startMultitaskSession(for: process)
+            }
+            self.watcher = watcher
+            watcher.start()
+        }
+        watcher?.follow(mainPID: pid)
+    }
+
+    /// Attaches to an app LiveContainer opened in a multitask window, over a
+    /// tunnel of its own, and answers its universal calls until it lets go or
+    /// quits. The page shows the LiveContainer session; these go to the log.
+    private func startMultitaskSession(for process: DebugServerSession.RunningProcess) {
+        guard let status, let target = sessionTarget, multitaskSessions[process.pid] == nil else { return }
+        let pid = process.pid
+        engine.log("JIT: LiveContainer opened an app in a multitask window (PID \(pid)). Attaching to it …")
+        let child = JITSession(bundleID: status.app.bundleID,
+                               name: "\(status.app.name) multitask window (PID \(pid))",
+                               jitProtocol: .universal, deviceIP: target.deviceIP,
+                               pairingFilePath: target.pairingFilePath, attachPID: pid) { [weak self] event in
+            self?.handleMultitask(event, pid: pid)
+        }
+        multitaskSessions[pid] = child
+        child.start()
+    }
+
+    private func handleMultitask(_ event: JITSession.Event, pid: UInt64) {
+        switch event {
+        case .phase(.ended(let outcome)):
+            multitaskSessions[pid] = nil
+            switch outcome {
+            case .detached: engine.log("JIT: on for the multitask window (PID \(pid)).")
+            case .appEnded: engine.log("JIT: the multitask window (PID \(pid)) closed.")
+            case .failed(let message): engine.log("⛔️ JIT: multitask window (PID \(pid)): \(message)")
+            }
+            // The keep-alive outlives the LiveContainer session while one of
+            // these is still attached.
+            if status == nil, multitaskSessions.isEmpty { keepAlive.stopDebugSession() }
+        case .prepared(let bytes):
+            status?.preparedBytes += bytes
+        case .phase, .attachedTo:
+            break
+        }
     }
 
     private func handle(_ event: JITSession.Event) {
@@ -1296,12 +1482,16 @@ final class JITManager: ObservableObject {
             }
         case .prepared(let bytes):
             status?.preparedBytes += bytes
+        case .attachedTo(let pid):
+            attached(to: pid)
         }
     }
 
     private func end(_ outcome: JITSession.Outcome) {
         let name = status?.app.name ?? ""
-        keepAlive.stopDebugSession()
+        watcher?.stop()
+        watcher = nil
+        if multitaskSessions.isEmpty { keepAlive.stopDebugSession() }
         session = nil
         sessionID = nil
         status = nil
