@@ -120,6 +120,13 @@ struct JITResolutionTests {
         #expect(resolve("maciOS") == .legacy(regions: 3))
         #expect(resolve("Geode") == .geode)
         #expect(resolve("Some new emulator") == .detach)
+        // LiveContainer hands StikDebug universal.js on a TXM iPhone.
+        #expect(resolve("LiveContainer") == .universal)
+        #expect(resolve("LiveContainer", txm: false) == .detach)
+        #expect(JITApps.resolve(.automatic, appName: "LC", bundleID: "com.kdt.livecontainer.PG7W7FQLXD",
+                                preparesRegions: true) == .universal)
+        #expect(JITApps.resolve(.automatic, appName: "Other", bundleID: "com.example.other",
+                                preparesRegions: true) == .detach)
     }
 
     @Test("A mode picked for an app wins")

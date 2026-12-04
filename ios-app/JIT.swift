@@ -119,8 +119,23 @@ enum JITApps {
         }
         table[key("maciOS")] = .legacy(regions: 3)
         table[key("Geode")] = .geode
+        // LiveContainer ships StikDebug's universal.js and hands it over
+        // when it asks StikDebug for JIT on a TXM iPhone (LCUtils
+        // isTXMScriptRequired), so the apps it runs make the universal calls.
+        table[key("LiveContainer")] = .universal
         return table
     }()
+
+    /// Apps known by bundle ID, whatever they're called on the Home Screen:
+    /// LiveContainer's, with or without the team ID signing adds, and its
+    /// second copies (com.kdt.livecontainer2…).
+    private static let knownBundlePrefixes: [(String, JITProtocol)] = [
+        ("com.kdt.livecontainer", .universal),
+    ]
+
+    static func knownProtocol(forBundleID bundleID: String) -> JITProtocol? {
+        knownBundlePrefixes.first { bundleID.lowercased().hasPrefix($0.0) }?.1
+    }
 
     /// A name as the table is keyed: case and accents don't matter, so
     /// "MeloCafe" finds "MeloCafé".
@@ -135,11 +150,13 @@ enum JITApps {
 
     /// What `mode` comes to for an app called `appName`, on a device that does
     /// or doesn't need regions prepared.
-    static func resolve(_ mode: JITMode, appName: String, preparesRegions: Bool) -> JITProtocol {
+    static func resolve(_ mode: JITMode, appName: String, bundleID: String = "",
+                        preparesRegions: Bool) -> JITProtocol {
         switch mode {
         case .automatic:
             // Without TXM, being debugged is all an app needs.
             guard preparesRegions else { return .detach }
+            if let known = knownProtocol(forBundleID: bundleID) { return known }
             // As StikDebug does: only an app it has a script for keeps the
             // debugger attached; any other is attached and let go at once.
             // Kept attached, an app that never makes JIT calls runs with every
@@ -1026,7 +1043,8 @@ final class JITManager: ObservableObject {
 
     /// How JIT stays on for `app` here, with the mode picked for it.
     func jitProtocol(for app: JITApp) -> JITProtocol {
-        JITApps.resolve(mode(for: app), appName: app.name, preparesRegions: JITDevice.preparesRegions)
+        JITApps.resolve(mode(for: app), appName: app.name, bundleID: app.bundleID,
+                        preparesRegions: JITDevice.preparesRegions)
     }
 
     // MARK: Sessions
