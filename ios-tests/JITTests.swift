@@ -184,5 +184,12 @@ struct JITMultitaskTests {
             "/private/var/containers/Bundle/Application/9F/SideStore.app/PlugIns/Widget.appex/Widget",
             appFolder: folder))
         #expect(JITMultitaskWatcher.appFolder(of: "launchd") == nil)
+        // DVT may give the bundle itself.
+        let bundle = "/private/var/containers/Bundle/Application/1B2C/LiveContainer.app"
+        #expect(JITMultitaskWatcher.appFolder(of: bundle) == folder)
+        #expect(JITMultitaskWatcher.isMultitaskProcess(bundle + "/PlugIns/LiveProcess.appex", appFolder: folder))
+        #expect(!JITMultitaskWatcher.isMultitaskProcess(bundle, appFolder: folder))
+        #expect(JITMultitaskWatcher.isLiveProcess(name: "LiveProcess"))
+        #expect(!JITMultitaskWatcher.isLiveProcess(name: "LiveContainer"))
     }
 }

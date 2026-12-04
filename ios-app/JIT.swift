@@ -1061,16 +1061,27 @@ final class JITMultitaskWatcher: @unchecked Sendable {
         return (stopped, mainPID)
     }
 
-    /// The `.app` folder an executable's path is in, with the slash.
+    /// The `.app` folder a process's path is in, with the slash: DVT gives
+    /// the bundle (`…/LiveContainer.app`) or the executable in it
+    /// (`…/LiveContainer.app/LiveContainer`).
     static func appFolder(of path: String) -> String? {
+        if path.hasSuffix(".app") { return path + "/" }
+        if path.hasSuffix(".app/") { return path }
         guard let range = path.range(of: ".app/", options: .backwards) else { return nil }
         return String(path[..<range.upperBound])
     }
 
     /// True for a process of LiveContainer's own extensions (the multitask
-    /// windows' LiveProcess), not LiveContainer itself.
+    /// windows' LiveProcess, `…/LiveContainer.app/PlugIns/LiveProcess.appex`
+    /// or its executable), not LiveContainer itself.
     static func isMultitaskProcess(_ path: String, appFolder: String) -> Bool {
-        path.hasPrefix(appFolder) && path.dropFirst(appFolder.count).contains(".appex/")
+        path.hasPrefix(appFolder) && path.dropFirst(appFolder.count).contains(".appex")
+    }
+
+    /// LiveContainer's multitask extension by name, for a process whose path
+    /// DVT leaves out.
+    static func isLiveProcess(name: String) -> Bool {
+        name.hasPrefix("LiveProcess")
     }
 
     private func run() {
@@ -1089,22 +1100,33 @@ final class JITMultitaskWatcher: @unchecked Sendable {
         var seen = Set<UInt64>()
         var folder: String?
         var folderPID: UInt64?
+        var first = true
         while true {
             let (stopped, mainPID) = state
             if stopped { return }
             if let processes = try? debug.runningProcesses() {
+                if first {
+                    // What's already running isn't a window opened from now on.
+                    first = false
+                    seen = Set(processes.map(\.pid))
+                }
                 if let mainPID, mainPID != folderPID,
                    let main = processes.first(where: { $0.pid == mainPID }) {
                     folder = Self.appFolder(of: main.path)
                     folderPID = mainPID
+                    Engine.shared.log("JIT: LiveContainer runs as “\(main.name)” from \(main.path.isEmpty ? "an unnamed path" : main.path); multitask windows are looked for in \(folder ?? "its name only").")
                 }
-                if let folder {
-                    for process in processes where !seen.contains(process.pid)
-                        && process.pid != mainPID
-                        && Self.isMultitaskProcess(process.path, appFolder: folder) {
-                        seen.insert(process.pid)
+                for process in processes where !seen.contains(process.pid) {
+                    seen.insert(process.pid)
+                    guard process.pid != mainPID else { continue }
+                    let byPath = folder.map { Self.isMultitaskProcess(process.path, appFolder: $0) } ?? false
+                    let byName = process.path.isEmpty && Self.isLiveProcess(name: process.name)
+                    if byPath || byName || Self.isLiveProcess(name: process.name) {
+                        Engine.shared.log("JIT: new process “\(process.name)” (PID \(process.pid), \(process.path)): a multitask window.")
                         let onNew = onNew
                         DispatchQueue.main.async { MainActor.assumeIsolated { onNew(process) } }
+                    } else if let folder, process.path.hasPrefix(String(folder.dropLast())) {
+                        Engine.shared.log("JIT: new process “\(process.name)” (PID \(process.pid), \(process.path)) from LiveContainer, not a multitask window.")
                     }
                 }
             }

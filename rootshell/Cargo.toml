@@ -1,6 +1,6 @@
 [package]
 name = "iloaderx"
-version = "1.6.5"
+version = "1.6.6"
 edition = "2021"
 description = "iLoader X for rootshell: pairs, signs and installs on the device itself, iLoader X first (a fork of BariStore by barismd, MIT)"
 license = "MIT"
