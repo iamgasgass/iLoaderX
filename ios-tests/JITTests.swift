@@ -137,6 +137,8 @@ struct JITResolutionTests {
         #expect(JITMode(rawValue: "detach") == nil)
         #expect(JITApps.resolve(.legacy, appName: "maciOS", preparesRegions: true) == .legacy(regions: 3))
         #expect(JITApps.resolve(.legacy, appName: "Other", preparesRegions: true) == .legacy(regions: 1))
+        #expect(JITApps.resolve(.maciOS, appName: "Other", preparesRegions: true) == .legacy(regions: 3))
+        #expect(JITApps.resolve(.maciOS, appName: "Other", preparesRegions: false) == .detach)
         #expect(JITApps.resolve(.geode, appName: "Other", preparesRegions: true) == .geode)
         #expect(JITApps.resolve(.geode, appName: "Other", preparesRegions: false) == .detach)
         #expect(!JITProtocol.detach.staysAttached)

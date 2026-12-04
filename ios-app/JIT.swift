@@ -38,7 +38,8 @@ enum JITProtocol: Hashable {
         switch self {
         case .detach: L("Attach and detach")
         case .universal: L("Universal")
-        case .legacy: L("Legacy")
+        // Three regions is maciOS's way (StikDebug's maciOS.js).
+        case .legacy(let regions): regions == 3 ? "maciOS" : L("Legacy")
         case .geode: "Geode"
         }
     }
@@ -64,6 +65,8 @@ enum JITMode: String, CaseIterable, Identifiable {
     case automatic
     case universal
     case legacy
+    /// StikDebug's maciOS.js: the legacy calls, three regions.
+    case maciOS
     case geode
 
     var id: String { rawValue }
@@ -171,6 +174,8 @@ enum JITApps {
                 return .legacy(regions: regions)
             }
             return .legacy(regions: 1)
+        case .maciOS:
+            return .legacy(regions: 3)
         case .geode:
             return .geode
         }

@@ -201,6 +201,7 @@ struct JITView: View {
         case .automatic: L("Auto")
         case .universal: JITProtocol.universal.title
         case .legacy: JITProtocol.legacy(regions: 1).title
+        case .maciOS: "maciOS"
         case .geode: JITProtocol.geode.title
         }
     }
