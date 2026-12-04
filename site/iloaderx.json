@@ -21,6 +21,15 @@
       "screenshotURLs": [],
       "versions": [
         {
+          "version": "1.6.0",
+          "date": "2026-12-04T12:53:26Z",
+          "downloadURL": "https://github.com/iamgasgass/iLoaderX/releases/download/v1.6.0/iLoaderX.ipa",
+          "localizedDescription": "**Settings › Appearance, and SideInstaller 2.4.1**\n\n- **Appearance**, as siboot X has it: System, Light or Dark, and **Black background** (dark mode on pure black, for OLED screens). The light look is iLoader X's garnet on a pale rose page.\n- **SideInstaller 2.4.1**: Apple IDs with capital letters work, every custom IPA is kept under its own name, the device IP is kept, and iLoader X shows in My apps after updating itself.\n- Every string translated in all nine languages.\n\nIncludes 1.5.0's icons and Settings › Icons.",
+          "size": 19310928,
+          "sha256": "a1e47232425d3515535b07455898ae2caa94156f90500ca17e5b85d872edc925",
+          "minOSVersion": "17.4"
+        },
+        {
           "version": "1.5.0",
           "date": "2026-12-02T12:44:31Z",
           "downloadURL": "https://github.com/iamgasgass/iLoaderX/releases/download/v1.5.0/iLoaderX.ipa",
@@ -102,11 +111,11 @@
           "sha256": "ceff0b8fd4ea29d4e032e47995b6eada8d25b68a7d54524eb92ca12be246d6de"
         }
       ],
-      "version": "1.5.0",
-      "versionDate": "2026-12-02T12:44:31Z",
-      "versionDescription": "**Icons everywhere, and siboot X's look**\n\n- **Every app has its icon**: iLoader X in My apps, SideStore, LiveContainer, AltStore and Madeira by their bundle ID, anything else the new custom IPA tile; in My apps, Sideloaded apps, Pairing and Entitlements.\n- **New tiles** in the garnet glass design: My apps and custom IPA (Install menu, Side by Side, sources).\n- **Settings › Icons**: switch every tile in the app between iLoader X's garnet glass and **siboot X**'s white glyphs on a garnet pattern, now at full resolution and for every tool. The apps' own icons stay the same.\n- Every string translated in all nine languages.\n\nIncludes 1.4.0's My apps tab.",
-      "downloadURL": "https://github.com/iamgasgass/iLoaderX/releases/download/v1.5.0/iLoaderX.ipa",
-      "size": 19285153,
+      "version": "1.6.0",
+      "versionDate": "2026-12-04T12:53:26Z",
+      "versionDescription": "**Settings › Appearance, and SideInstaller 2.4.1**\n\n- **Appearance**, as siboot X has it: System, Light or Dark, and **Black background** (dark mode on pure black, for OLED screens). The light look is iLoader X's garnet on a pale rose page.\n- **SideInstaller 2.4.1**: Apple IDs with capital letters work, every custom IPA is kept under its own name, the device IP is kept, and iLoader X shows in My apps after updating itself.\n- Every string translated in all nine languages.\n\nIncludes 1.5.0's icons and Settings › Icons.",
+      "downloadURL": "https://github.com/iamgasgass/iLoaderX/releases/download/v1.6.0/iLoaderX.ipa",
+      "size": 19310928,
       "appPermissions": {
         "entitlements": [],
         "privacy": {

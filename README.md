@@ -7,7 +7,7 @@
 **Install SideStore and LiveContainer directly on your iPhone. No PC required.**
 
 <!-- release:line:start -->
-**Version 1.5.0** (2026-12-02) · Bundle ID `com.iamgasgass.iloaderx` · iOS 17.4+ (iOS 27 pairs with itself) · built with Xcode 27.2 / iOS 27.2 SDK
+**Version 1.6.0** (2026-12-04) · Bundle ID `com.iamgasgass.iloaderx` · iOS 17.4+ (iOS 27 pairs with itself) · built with Xcode 27.2 / iOS 27.2 SDK
 <!-- release:line:end -->
 
 [![Install](https://img.shields.io/badge/Install-iLoader%20X-AC1A32?style=for-the-badge)](https://iamgasgass.github.io/iLoaderX/)
@@ -340,24 +340,23 @@ Compared with SideInstaller 2.4.1 (`cb569d9`), as its licence asks:
 ## Releases
 
 <!-- release:latest:start -->
-### Latest: iLoader X 1.5.0 (2026-12-02)
+### Latest: iLoader X 1.6.0 (2026-12-04)
 
-**Icons everywhere, and siboot X's look**
+**Settings › Appearance, and SideInstaller 2.4.1**
 
-- **Every app has its icon**: iLoader X in My apps, SideStore, LiveContainer, AltStore and Madeira by their bundle ID, anything else the new custom IPA tile; in My apps, Sideloaded apps, Pairing and Entitlements.
-- **New tiles** in the garnet glass design: My apps and custom IPA (Install menu, Side by Side, sources).
-- **Settings › Icons**: switch every tile in the app between iLoader X's garnet glass and **siboot X**'s white glyphs on a garnet pattern, now at full resolution and for every tool. The apps' own icons stay the same.
+- **Appearance**, as siboot X has it: System, Light or Dark, and **Black background** (dark mode on pure black, for OLED screens). The light look is iLoader X's garnet on a pale rose page.
+- **SideInstaller 2.4.1**: Apple IDs with capital letters work, every custom IPA is kept under its own name, the device IP is kept, and iLoader X shows in My apps after updating itself.
 - Every string translated in all nine languages.
 
-Includes 1.4.0's My apps tab.
+Includes 1.5.0's icons and Settings › Icons.
 
 | File | |
 |---|---|
-| [`iLoaderX.ipa`](https://github.com/iamgasgass/iLoaderX/releases/download/v1.5.0/iLoaderX.ipa) | SideStore, AltStore, LiveContainer, Sideloadly · 18.4 MB · SHA-256 `05e51459eb9f87d20434ac00f0f102f9917a5de88f29c6ea62a028d9a695f936` |
-| [`iLoaderX.tipa`](https://github.com/iamgasgass/iLoaderX/releases/download/v1.5.0/iLoaderX.tipa) | TrollStore |
-| [`iloaderx.wasm`](https://github.com/iamgasgass/iLoaderX/releases/download/v1.5.0/iloaderx.wasm) | iLoader X for rootshell (`iloaderx update`) |
+| [`iLoaderX.ipa`](https://github.com/iamgasgass/iLoaderX/releases/download/v1.6.0/iLoaderX.ipa) | SideStore, AltStore, LiveContainer, Sideloadly · 18.4 MB · SHA-256 `a1e47232425d3515535b07455898ae2caa94156f90500ca17e5b85d872edc925` |
+| [`iLoaderX.tipa`](https://github.com/iamgasgass/iLoaderX/releases/download/v1.6.0/iLoaderX.tipa) | TrollStore |
+| [`iloaderx.wasm`](https://github.com/iamgasgass/iLoaderX/releases/download/v1.6.0/iloaderx.wasm) | iLoader X for rootshell (`iloaderx update`) |
 
-Release page: <https://github.com/iamgasgass/iLoaderX/releases/tag/v1.5.0>
+Release page: <https://github.com/iamgasgass/iLoaderX/releases/tag/v1.6.0>
 <!-- release:latest:end -->
 
 Each release has `iLoaderX.ipa`, `iLoaderX.tipa` and `iloaderx.wasm` (+ `.sha256`):
