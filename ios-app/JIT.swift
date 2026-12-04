@@ -371,6 +371,10 @@ final class JITSession: @unchecked Sendable {
     private var process: DebugServerSession.RunningProcess?
     /// How many relaunches this session has followed.
     private var relaunchesFollowed = 0
+    /// A second debugserver connection on the same tunnel, opened (and its
+    /// process list read once) while the app runs, so a relaunch is followed
+    /// at once: opening one when the app ends took 2.3 s on an iPhone 14 Pro.
+    private var spare: DebugServerSession?
     /// More than this many in one session, and it's let go.
     private static let largestRelaunches = 8
     /// How long a relaunched copy is looked for: LiveContainer's starts in
@@ -508,6 +512,8 @@ final class JITSession: @unchecked Sendable {
         }
         connection.startDebugHeartbeat(deviceIP: deviceIP)
         report(.phase(.attached))
+        if process != nil { prepareSpare(connection) }
+        defer { spare?.close(); spare = nil }
         while true {
             let end: ServeEnd
             do {
@@ -661,11 +667,17 @@ final class JITSession: @unchecked Sendable {
         guard let process, relaunchesFollowed < Self.largestRelaunches else { return nil }
         let oldPID = process.pid
         log("JIT: \(name) relaunched itself to open an app (exit status 45). Looking for the new copy …")
+        let started = Date()
         let fresh: DebugServerSession
-        do {
-            fresh = try connection.openDebugSession()
-        } catch {
-            throw Failure.debugger(error)
+        if let spare {
+            fresh = spare
+            self.spare = nil
+        } else {
+            do {
+                fresh = try connection.openDebugSession()
+            } catch {
+                throw Failure.debugger(error)
+            }
         }
         let deadline = Date().addingTimeInterval(Self.relaunchWait)
         var found: DebugServerSession.RunningProcess?
@@ -695,8 +707,23 @@ final class JITSession: @unchecked Sendable {
         lock.unlock()
         self.process = found
         old.close()
-        log("JIT: attached to the new copy of \(name) (PID \(found.pid)), which opens the app with JIT.")
+        log("JIT: attached to the new copy of \(name) (PID \(found.pid)) \(String(format: "%.2f", Date().timeIntervalSince(started))) s after the old one ended; it opens the app with JIT.")
+        // Ready for its own relaunch.
+        prepareSpare(connection)
         return fresh
+    }
+
+    /// Opens the spare connection and reads the process list once on it, so
+    /// DVT's device info is open by the time a relaunch has to be followed.
+    private func prepareSpare(_ connection: DeviceConnection) {
+        guard spare == nil else { return }
+        do {
+            let session = try connection.openDebugSession()
+            _ = try? session.runningProcesses()
+            spare = session
+        } catch {
+            log("JIT: couldn't open a spare debugger connection (\(error)); a relaunch is followed by opening one then.")
+        }
     }
 
     /// Continues the app and waits until it stops. What it prints comes as O
