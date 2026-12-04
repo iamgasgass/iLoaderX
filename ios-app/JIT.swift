@@ -157,12 +157,9 @@ enum JITApps {
             // Without TXM, being debugged is all an app needs.
             guard preparesRegions else { return .detach }
             if let known = knownProtocol(forBundleID: bundleID) { return known }
-            // As StikDebug does: only an app it has a script for keeps the
-            // debugger attached; any other is attached and let go at once.
-            // Kept attached, an app that never makes JIT calls runs with every
-            // exception going through the debugger, slowly, and stops when
-            // iLoader X is suspended.
-            return knownProtocol(forName: appName) ?? .detach
+            // An app that isn't on the list most likely makes the universal
+            // calls, which apps written for iOS 26 make.
+            return knownProtocol(forName: appName) ?? .universal
         case .detach:
             return .detach
         case .universal:

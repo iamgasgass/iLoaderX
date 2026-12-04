@@ -105,7 +105,7 @@ struct JITResolutionTests {
         #expect(!JITDevice.preparesRegions(model: "arm64", osMajorVersion: 26))
     }
 
-    @Test("Auto gives known apps their own way, and the rest attach and detach, as StikDebug does")
+    @Test("Auto gives known apps their own way, and the rest the universal calls")
     func automatic() {
         func resolve(_ name: String, txm: Bool = true) -> JITProtocol {
             JITApps.resolve(.automatic, appName: name, preparesRegions: txm)
@@ -119,14 +119,14 @@ struct JITResolutionTests {
         #expect(resolve("ARMSX2 iOS") == .legacy(regions: 1))
         #expect(resolve("maciOS") == .legacy(regions: 3))
         #expect(resolve("Geode") == .geode)
-        #expect(resolve("Some new emulator") == .detach)
+        #expect(resolve("Some new emulator") == .universal)
         // LiveContainer hands StikDebug universal.js on a TXM iPhone.
         #expect(resolve("LiveContainer") == .universal)
         #expect(resolve("LiveContainer", txm: false) == .detach)
         #expect(JITApps.resolve(.automatic, appName: "LC", bundleID: "com.kdt.livecontainer.PG7W7FQLXD",
                                 preparesRegions: true) == .universal)
         #expect(JITApps.resolve(.automatic, appName: "Other", bundleID: "com.example.other",
-                                preparesRegions: true) == .detach)
+                                preparesRegions: true) == .universal)
     }
 
     @Test("A mode picked for an app wins")
