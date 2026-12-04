@@ -1509,4 +1509,17 @@ let turkishStrings: [String: String] = [
         "Simgeler",
     "The look of the tool tiles and app tiles inside iLoader X: iLoader X's garnet glass, or siboot X's white glyphs on a garnet pattern. The apps' own icons stay the same.":
         "iLoader X içindeki araç ve uygulama karolarının görünümü: iLoader X'in lal rengi camı ya da siboot X'in lal rengi desen üzerindeki beyaz simgeleri. Uygulamaların kendi simgeleri aynı kalır.",
+    // Settings › Appearance
+    "Appearance":
+        "Görünüm",
+    "System":
+        "Sistem",
+    "Light":
+        "Açık",
+    "Dark":
+        "Koyu",
+    "Black background":
+        "Siyah arka plan",
+    "Dark mode on pure black, for OLED screens.":
+        "OLED ekranlar için koyu mod saf siyah üzerinde.",
 ]

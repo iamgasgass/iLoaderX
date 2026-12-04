@@ -30,7 +30,7 @@ No computer: <a href="https://iamgasgass.github.io/iLoaderX/install.html">iamgas
 ---
 
 iLoader X is a fork of **[SideInstaller by FrizzleM](https://github.com/FrizzleM/SideInstaller)**
-(version 2.4.0, commit `9427f13`; first forked at 2.1.1, `141d7ee`), redistributed in source form under its
+(version 2.4.1, commit `cb569d9`; first forked at 2.1.1, `141d7ee`), redistributed in source form under its
 [licence](LICENSE.md). Everything that does the work (on-device pairing,
 provisioning, signing and installing SideStore, LiveContainer and other IPAs)
 is SideInstaller's; iLoader X gives it its own name, bundle ID, icon and garnet look.
@@ -266,7 +266,7 @@ image; `pages.yml` publishes `site/` to GitHub Pages (Settings › Pages › Sou
 
 ## What this fork changes
 
-Compared with SideInstaller 2.4.0 (`9427f13`), as its licence asks:
+Compared with SideInstaller 2.4.1 (`cb569d9`), as its licence asks:
 
 - **Name**: “iLoader X” everywhere the app shows its name, in all ten languages
   (product/target `iLoaderX`, `iLoaderXTests`, `iLoaderXLiveActivity`; the
@@ -304,6 +304,11 @@ Compared with SideInstaller 2.4.0 (`9427f13`), as its licence asks:
 - **SideInstaller 2.4.0** (a **My apps** tab between Install and Tools: the apps iLoader X installed,
   their days left, Refresh on each and Refresh all) merged in the same way, its text saying
   iLoader X in all ten languages.
+- **SideInstaller 2.4.1** (Apple IDs with capital letters, every custom IPA kept, the device IP kept,
+  iLoader X in My apps after installing itself) merged in the same way.
+- **Settings › Appearance**, as siboot X's: System, Light or Dark, and **Black background** (dark
+  mode on pure black, for OLED screens). The light look is iLoader X's garnet on a pale rose page,
+  with siboot X's colours (`ios-app/Appearance.swift`, `Theme`).
 - **iLoader X for rootshell** (`rootshell/`): BariStore (MIT) forked into the project at
   `ec02e6f` and brought up to 1.2.3 (`25f161c`: Local Network asked before pairing, Location
   While Using App, iOS's stops explained). Renamed (`iloaderx` command, `~/.iloaderx`,

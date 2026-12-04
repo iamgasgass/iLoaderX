@@ -162,7 +162,7 @@ struct RootView: View {
         // can show how many there are.
         .task { await sourcesManager.checkAtLaunch(apps: appsManager) }
         .tint(Theme.accent)
-        .preferredColorScheme(.dark)
+        .appAppearance()
         // A swipe down is a cancel; the sign-in closing it is not.
         .sheet(isPresented: Binding(
             get: { signInSheet != nil },

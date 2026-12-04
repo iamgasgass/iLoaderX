@@ -1547,4 +1547,17 @@ let koreanStrings: [String: String] = [
         "아이콘",
     "The look of the tool tiles and app tiles inside iLoader X: iLoader X's garnet glass, or siboot X's white glyphs on a garnet pattern. The apps' own icons stay the same.":
         "iLoader X 안의 도구 및 앱 타일 모양: iLoader X의 가닛 글래스, 또는 가닛 패턴 위 흰색 글리프의 siboot X. 각 앱의 고유 아이콘은 그대로입니다.",
+    // Settings › Appearance
+    "Appearance":
+        "화면 모드",
+    "System":
+        "시스템",
+    "Light":
+        "라이트",
+    "Dark":
+        "다크",
+    "Black background":
+        "검은색 배경",
+    "Dark mode on pure black, for OLED screens.":
+        "OLED 화면을 위해 다크 모드를 완전한 검은색으로 표시합니다.",
 ]

@@ -1545,4 +1545,17 @@ let japaneseStrings: [String: String] = [
         "アイコン",
     "The look of the tool tiles and app tiles inside iLoader X: iLoader X's garnet glass, or siboot X's white glyphs on a garnet pattern. The apps' own icons stay the same.":
         "iLoader X 内のツールとアプリのタイルの見た目：iLoader X のガーネットのガラス、または siboot X のガーネット柄に白いグリフ。各アプリ自身のアイコンは変わりません。",
+    // Settings › Appearance
+    "Appearance":
+        "外観",
+    "System":
+        "システム",
+    "Light":
+        "ライト",
+    "Dark":
+        "ダーク",
+    "Black background":
+        "黒い背景",
+    "Dark mode on pure black, for OLED screens.":
+        "有機 EL 画面向けに、ダークモードを純粋な黒で表示します。",
 ]

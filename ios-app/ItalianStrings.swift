@@ -1585,4 +1585,17 @@ let italianStrings: [String: String] = [
         "Icone",
     "The look of the tool tiles and app tiles inside iLoader X: iLoader X's garnet glass, or siboot X's white glyphs on a garnet pattern. The apps' own icons stay the same.":
         "L'aspetto dei riquadri degli strumenti e delle app dentro iLoader X: il vetro granata di iLoader X, oppure i glifi bianchi su motivo granata di siboot X. Le icone delle app restano le stesse.",
+    // Settings › Appearance
+    "Appearance":
+        "Aspetto",
+    "System":
+        "Sistema",
+    "Light":
+        "Chiaro",
+    "Dark":
+        "Scuro",
+    "Black background":
+        "Sfondo nero",
+    "Dark mode on pure black, for OLED screens.":
+        "Modalità scura su nero puro, per schermi OLED.",
 ]

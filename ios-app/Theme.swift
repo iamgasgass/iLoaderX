@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// The app's shared visual language: iLoader X's garnet. A ramp of
 /// near-black garnets, three reds with a job each, and the cards, buttons and
@@ -14,23 +15,30 @@ import SwiftUI
 enum Theme {
     // MARK: Ramp
 
+    // Each colour has a dark value, a light one (Settings › Appearance ›
+    // Light, or the system's light mode under System) and, for the page and
+    // its surfaces, a black one (Black background), all siboot X's.
+
     /// The page behind everything: a garnet so deep it reads as black until a
-    /// card sits on it.
-    static let page = Color(red: 20 / 255, green: 6 / 255, blue: 10 / 255)
+    /// card sits on it; a pale rose in light mode; black on OLED.
+    static let page = dynamic(dark: (20, 6, 10), light: (248, 241, 243), black: (0, 0, 0))
     /// A card on the page.
-    static let card = Color(red: 33 / 255, green: 12 / 255, blue: 17 / 255)
+    static let card = dynamic(dark: (33, 12, 17), light: (255, 255, 255), black: (14, 7, 9))
     /// One step above a card: popups, which float over the dimmed app.
-    static let raised = Color(red: 46 / 255, green: 18 / 255, blue: 24 / 255)
+    static let raised = dynamic(dark: (46, 18, 24), light: (255, 255, 255), black: (21, 10, 13))
     /// The pale rose that controls and edges are drawn in, faintly, so they
-    /// stay in the ramp's hue instead of greying it.
-    static let ice = Color(red: 250 / 255, green: 204 / 255, blue: 212 / 255)
+    /// stay in the ramp's hue instead of greying it; the deep garnet in light
+    /// mode.
+    static let ice = dynamic(dark: (250, 204, 212), light: (112, 14, 34))
     /// A control's fill, a step up from whatever it sits on.
-    static let control = ice.opacity(0.07)
+    static let control = dynamic(dark: (250, 204, 212, 0.07), light: (112, 14, 34, 0.06))
     /// The edge of a card or control.
-    static let hairline = ice.opacity(0.1)
+    static let hairline = dynamic(dark: (250, 204, 212, 0.1), light: (112, 14, 34, 0.1))
     /// Captions, meta and quiet icons: a warm mauve grey, at least 4.5:1 on a
     /// popup and more on a card.
-    static let muted = Color(red: 176 / 255, green: 140 / 255, blue: 148 / 255)
+    static let muted = dynamic(dark: (176, 140, 148), light: (123, 90, 98))
+    /// The garnet wash at the top of every page.
+    static let wash = dynamic(dark: (112, 14, 34, 0.4), light: (172, 26, 50, 0.1), black: (112, 14, 34, 0.22))
 
     // MARK: Colour
 
@@ -41,15 +49,42 @@ enum Theme {
     /// reads at 7:1.
     static let blue = Color(red: 172 / 255, green: 26 / 255, blue: 50 / 255)
     /// The light garnet drawn on the dark: progress, the selection, links and
-    /// a card's label icon. At least 6:1 on every surface above.
-    static let accent = Color(red: 255 / 255, green: 112 / 255, blue: 130 / 255)
+    /// a card's label icon. At least 6:1 on every surface above. The garnet
+    /// red in light mode.
+    static let accent = dynamic(dark: (255, 112, 130), light: (172, 26, 50))
     /// Done, connected, granted.
-    static let positive = Color(red: 76 / 255, green: 195 / 255, blue: 138 / 255)
+    static let positive = dynamic(dark: (76, 195, 138), light: (31, 157, 85))
     /// Something needs the user, or will soon.
-    static let warning = Color(red: 229 / 255, green: 161 / 255, blue: 64 / 255)
+    static let warning = dynamic(dark: (229, 161, 64), light: (178, 106, 0))
     /// Failed, missing, can't be undone: an orange red, kept apart from the
     /// garnet accent.
-    static let negative = Color(red: 255 / 255, green: 138 / 255, blue: 76 / 255)
+    static let negative = dynamic(dark: (255, 138, 76), light: (208, 52, 44))
+
+    // MARK: Appearance
+
+    typealias RGB = (Int, Int, Int)
+    typealias RGBA = (Int, Int, Int, Double)
+
+    private static func ui(_ c: RGBA) -> UIColor {
+        UIColor(red: CGFloat(c.0) / 255, green: CGFloat(c.1) / 255, blue: CGFloat(c.2) / 255, alpha: c.3)
+    }
+
+    /// A colour that follows Settings › Appearance: `light` in light mode,
+    /// `black` in dark mode on a black background (when it has one), `dark`
+    /// otherwise.
+    private static func dynamic(dark: RGBA, light: RGBA, black: RGBA? = nil) -> Color {
+        let d = ui(dark), l = ui(light), b = black.map(ui)
+        return Color(uiColor: UIColor { traits in
+            if traits.userInterfaceStyle == .light { return l }
+            if let b, traits.blackBackground { return b }
+            return d
+        })
+    }
+
+    private static func dynamic(dark: RGB, light: RGB, black: RGB? = nil) -> Color {
+        dynamic(dark: (dark.0, dark.1, dark.2, 1), light: (light.0, light.1, light.2, 1),
+                black: black.map { ($0.0, $0.1, $0.2, 1) })
+    }
 
     // MARK: Shape
 
@@ -88,7 +123,7 @@ struct AppBackground: View {
     var body: some View {
         Theme.page
             .overlay(alignment: .top) {
-                EllipticalGradient(colors: [Theme.navy.opacity(0.4), Theme.navy.opacity(0)],
+                EllipticalGradient(colors: [Theme.wash, Theme.wash.opacity(0)],
                                    center: .top, startRadiusFraction: 0, endRadiusFraction: 1)
                     .frame(height: 480)
             }

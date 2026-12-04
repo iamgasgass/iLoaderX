@@ -633,7 +633,7 @@ private struct EntitlementPicker: View {
                 ForEach(Entitlement.inGroup(group)) { entitlement in
                     row(entitlement)
                     if entitlement.id != Entitlement.inGroup(group).last?.id {
-                        Divider().overlay(Color.white.opacity(0.06))
+                        Divider().overlay(Theme.hairline)
                     }
                 }
             }

@@ -1533,4 +1533,17 @@ let chineseStrings: [String: String] = [
         "图标",
     "The look of the tool tiles and app tiles inside iLoader X: iLoader X's garnet glass, or siboot X's white glyphs on a garnet pattern. The apps' own icons stay the same.":
         "iLoader X 内工具和应用图块的外观：iLoader X 的石榴红玻璃风格，或 siboot X 的石榴红图案配白色图形。各应用自己的图标保持不变。",
+    // Settings › Appearance
+    "Appearance":
+        "外观",
+    "System":
+        "系统",
+    "Light":
+        "浅色",
+    "Dark":
+        "深色",
+    "Black background":
+        "黑色背景",
+    "Dark mode on pure black, for OLED screens.":
+        "深色模式使用纯黑背景，适合 OLED 屏幕。",
 ]

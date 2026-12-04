@@ -57,6 +57,7 @@ struct SettingsView: View {
             Form {
                 accountSection
                 languageSection
+                AppearanceSection()
                 AppIconSection()
                 IconStyleSection()
                 soundsSection

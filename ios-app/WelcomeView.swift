@@ -68,7 +68,7 @@ struct SetupView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .background(AppBackground())
-        .preferredColorScheme(.dark)
+        .appAppearance()
         .task {
             // A beat for the first page to be drawn where it starts from.
             try? await Task.sleep(for: .milliseconds(150))

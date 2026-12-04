@@ -1583,4 +1583,17 @@ let vietnameseStrings: [String: String] = [
         "Biểu tượng",
     "The look of the tool tiles and app tiles inside iLoader X: iLoader X's garnet glass, or siboot X's white glyphs on a garnet pattern. The apps' own icons stay the same.":
         "Giao diện các ô công cụ và ô ứng dụng trong iLoader X: kính màu đỏ lựu của iLoader X, hoặc ký hiệu trắng trên họa tiết đỏ lựu của siboot X. Biểu tượng riêng của các ứng dụng giữ nguyên.",
+    // Settings › Appearance
+    "Appearance":
+        "Giao diện",
+    "System":
+        "Hệ thống",
+    "Light":
+        "Sáng",
+    "Dark":
+        "Tối",
+    "Black background":
+        "Nền đen",
+    "Dark mode on pure black, for OLED screens.":
+        "Chế độ tối trên nền đen tuyền, cho màn hình OLED.",
 ]
