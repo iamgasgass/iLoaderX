@@ -47,7 +47,7 @@ window.ILOADERX_IT = {
   "ig.handoff": "Aprila in Safari sull'iPhone o iPad che vuoi configurare.",
   "ig.tos": "Ho letto e accetto i <a href=\"terms.html\" target=\"_blank\" rel=\"noopener\">Termini di servizio</a>",
   "ig.req": "Requisiti",
-  "ig.req.s": "iOS 27 o successivo, Wi-Fi e Modalità sviluppatore attiva (Impostazioni › Privacy e sicurezza › Modalità sviluppatore; se non c'è ancora, compare quando inizia l'abbinamento). Dai a iSH l'accesso alla posizione <b>Sempre</b>: tiene attivo siboot X mentre sei in Safari e in Impostazioni. Se hai problemi con iSH, prova <a href=\"https://apps.apple.com/app/id1543537943\" target=\"_blank\" rel=\"noopener\">a-Shell mini</a> o <a href=\"https://apps.apple.com/app/id1473805438\" target=\"_blank\" rel=\"noopener\">a-Shell</a>.",
+  "ig.req.s": "iOS 27 o successivo, Wi-Fi e Modalità sviluppatore attiva (Impostazioni › Privacy e sicurezza › Modalità sviluppatore; se non c'è ancora, compare quando inizia l'abbinamento). Usa iSH (consigliato) oppure a-Shell mini / a-Shell: ne basta uno. In iSH, dagli l'accesso alla posizione <b>Sempre</b>: tiene attivo siboot X mentre sei in Safari e in Impostazioni.",
   "ig.ish": "Apri iSH",
   "ig.ish.p": "E incolla questo comando mentre sei connesso a LocalDevVPN:",
   "ig.ish.s": "Premi Invio alla checklist, tocca <b>Consenti</b> per la rete locale, poi <b>Tap here to open siboot X</b>. Nella sua pagina: <b>Start pairing</b>, poi <b>Pair with siboot X</b> in Impostazioni › Privacy e sicurezza › Modalità sviluppatore, e <b>Install iLoader X</b>. Apri iLoader X e accedi con lo stesso account Apple: è già abbinato e firma con lo stesso certificato.",

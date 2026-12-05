@@ -37,6 +37,7 @@ jobs:
           python3 -c "import json; json.load(open('site/iloaderx.json'))"
           cp -R site _site
           cp site/index.html _site/404.html
+          python3 scripts/stamp_assets.py _site
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:

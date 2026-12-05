@@ -64,16 +64,19 @@
 
   // ---- copy ---------------------------------------------------------------
   $$("[data-copy]").forEach((btn) => btn.addEventListener("click", async () => {
-    const target = btn.dataset.copy ? document.getElementById(btn.dataset.copy) : btn.previousElementSibling;
+    const target = btn.dataset.copy ? document.getElementById(btn.dataset.copy)
+      : btn.closest(".cmd") ? btn.closest(".cmd").querySelector("code") : btn.previousElementSibling;
     const text = target ? target.textContent.trim() : "";
     try { await navigator.clipboard.writeText(text); } catch {
       const r = document.createRange(); r.selectNodeContents(target);
       const s = getSelection(); s.removeAllRanges(); s.addRange(r);
       try { document.execCommand("copy"); } catch {}
     }
-    const label = btn.textContent;
-    btn.textContent = t("copied", "Copied"); btn.classList.add("done");
-    setTimeout(() => { btn.textContent = label; btn.classList.remove("done"); }, 1500);
+    // A pill with an icon keeps it: only its label changes.
+    const holder = btn.querySelector("span") || btn;
+    const label = holder.textContent;
+    holder.textContent = t("copied", "Copied"); btn.classList.add("done");
+    setTimeout(() => { holder.textContent = label; btn.classList.remove("done"); }, 1500);
   }));
 
   // ---- install guide: terms gate, and the page's own device -----------------
