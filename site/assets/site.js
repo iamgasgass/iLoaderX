@@ -76,9 +76,40 @@
     setTimeout(() => { btn.textContent = label; btn.classList.remove("done"); }, 1500);
   }));
 
+  // ---- install guide: terms gate, and the page's own device -----------------
+  // The steps stay dimmed and inert until the terms are accepted, as on
+  // sideinstaller.net; the tick is remembered on this device.
+  const tos = document.getElementById("tosCheck");
+  const flow = document.getElementById("flow");
+  if (tos && flow) {
+    try { tos.checked = localStorage.getItem("tosAccepted") === "1"; } catch {}
+    const sync = () => {
+      const off = !tos.checked;
+      flow.classList.toggle("is-locked", off);
+      flow.setAttribute("aria-disabled", String(off));
+      if ("inert" in flow) flow.inert = off;
+      try { localStorage.setItem("tosAccepted", tos.checked ? "1" : "0"); } catch {}
+    };
+    tos.addEventListener("change", sync);
+    sync();
+  }
+  // Anything that isn't an iPhone or iPad gets the QR code for this page.
+  const handoff = document.getElementById("handoff");
+  if (handoff) {
+    const appleTouch = /iPhone|iPad|iPod/.test(navigator.userAgent)
+      || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    handoff.hidden = appleTouch;
+  }
+
   // ---- version ------------------------------------------------------------
   let version = null; // null: loading, "": none
+  let updated = "";
   function showVersion() {
+    $$("[data-version-line]").forEach((el) => {
+      el.textContent = version
+        ? t("version", "Version") + " " + version + (updated ? " · " + t("updated", "Updated") + " " + updated : "")
+        : version === "" ? t("noRelease", "No release yet") : "…";
+    });
     $$("[data-version]").forEach((el) => {
       el.textContent = version ? t("version", "Version") + " " + version : version === "" ? t("noRelease", "No release yet") : "…";
     });
@@ -87,7 +118,14 @@
     .then((r) => (r.ok ? r.json() : Promise.reject()))
     .then((r) => { version = String(r.tag_name || "").replace(/^v/i, ""); })
     .catch(() => fetch(SOURCE).then((r) => r.json()).then((s) => { version = s.apps[0].version || ""; }).catch(() => { version = ""; }))
-    .finally(showVersion);
+    .finally(() => {
+      // The date of the newest version on the source, as the page's "Updated".
+      fetch(SOURCE).then((r) => r.json()).then((src) => {
+        const v = (src.apps && src.apps[0] && src.apps[0].versions || [])[0];
+        if (v && v.date) updated = String(v.date).slice(0, 10);
+      }).catch(() => {}).finally(showVersion);
+      showVersion();
+    });
 
   // ---- install page tabs --------------------------------------------------
   const tabs = $$("[role=tab]");

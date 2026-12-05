@@ -81,8 +81,8 @@ only runs in rootshell 1.0.17 or earlier.
 
 ## Install
 
-**Install page: <https://iamgasgass.github.io/iLoaderX/>** — siboot X in iSH (no computer,
-recommended), the SideStore / AltStore source, LiveContainer, TrollStore or the IPA.
+**Install page: <https://iamgasgass.github.io/iLoaderX/install.html>** — siboot X in iSH (no computer,
+recommended) or a-Shell, and the IPA.
 
 | | |
 |---|---|
@@ -194,8 +194,10 @@ siboot X pairs, signs and installs iLoader X, and hands it the pairing and the c
 
 ### Already sideloading
 
-Use the [install page](https://iamgasgass.github.io/iLoaderX/install.html): the SideStore / AltStore
-source, LiveContainer, TrollStore or the plain IPA.
+Add the source `https://iamgasgass.github.io/iLoaderX/iloaderx.json` to SideStore or AltStore, or install
+[`iLoaderX.ipa`](https://github.com/iamgasgass/iLoaderX/releases/latest/download/iLoaderX.ipa) in
+LiveContainer or Sideloadly, or [`iLoaderX.tipa`](https://github.com/iamgasgass/iLoaderX/releases/latest/download/iLoaderX.tipa)
+with TrollStore.
 
 Already using BariStore? It installs iLoader X too, from `https://iamgasgass.github.io/iLoaderX/iloaderx.json`
 (it checks each IPA's SHA-256). Then in BariStore, Options › Apple ID › Certificates › **Export
@@ -289,8 +291,8 @@ Compared with SideInstaller 2.4.1 (`cb569d9`), as its licence asks:
   thanks, SideInstaller and BariStore first under Built with; in all ten languages.
 - **Install site and source**: `site/` replaces sideinstaller.net and `frizzlem.json`:
   Overview (`index.html`, with the app's Install screen drawn in CSS), Install
-  (`install.html`: siboot X in iSH or a-Shell, rootshell (outdated), Open Minis (discontinued),
-  already sideloading, IPA and TrollStore), Help (`help.html`: revoked certificates, BariStore,
+  (`install.html`: laid out as sideinstaller.net's install guide, with siboot X in iSH and a-Shell,
+  the terms to accept first, a QR code on a computer, and the Shortcuts), Help (`help.html`: revoked certificates, BariStore,
   siboot X, rootshell, Open Minis…), Terms, in English and Italian, dark garnet like the app; the source
   `iloaderx.json` carries each IPA's SHA-256.
 - **SideInstaller 2.2.0** (JIT, Sources, Shortcuts, ARMSX3 pairing, a current Mac for

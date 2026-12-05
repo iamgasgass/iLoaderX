@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Install iLoader X</title>
-<meta name="description" content="Install iLoader X on your iPhone: with siboot and no computer on iOS 27, or from SideStore, AltStore, LiveContainer or TrollStore.">
+<title>iLoader X install guide</title>
+<meta name="description" content="Install iLoader X on your iPhone with two free App Store apps and no computer: siboot X in iSH or a-Shell.">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#14060a">
 <meta property="og:title" content="Install iLoader X">
@@ -13,7 +13,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="assets/img/favicon-192.png">
 <link rel="apple-touch-icon" href="assets/img/app-icon.png">
 <link rel="stylesheet" href="assets/site.css">
-<script>document.documentElement.className = "js"; window.ILOADERX_TITLE = "Install iLoader X";</script>
+<script>document.documentElement.className = "js"; window.ILOADERX_TITLE = "iLoader X install guide";</script>
 <script src="assets/i18n-it.js" defer></script>
 <script src="assets/site.js" defer></script>
 </head>
@@ -33,211 +33,105 @@
   </div>
 </header>
 
-<main>
-  <section class="page-head">
-    <div class="wrap">
-      <p class="eyebrow rise" data-version>…</p>
-      <h1 class="headline rise" style="--i:1" data-i18n="inst.title">Install iLoader X</h1>
-      <p class="lead rise" style="--i:2" data-i18n="inst.lead">Open this page on the iPhone you're setting up. Pick how: with no computer at all, or from an app that already sideloads.</p>
-      <div class="tabs rise" style="--i:3" role="tablist" aria-label="How to install">
-        <button type="button" role="tab" aria-controls="sibootx" aria-selected="true" data-i18n="inst.tabx">siboot X (iSH)</button>
-        <button type="button" role="tab" aria-controls="rootshell" aria-selected="false" data-i18n="inst.tab0">rootshell</button>
-        <button type="button" role="tab" aria-controls="siboot" aria-selected="false" data-i18n="inst.tab1">Open Minis</button>
-        <button type="button" role="tab" aria-controls="apps" aria-selected="false" data-i18n="inst.tab2">Already sideloading</button>
-        <button type="button" role="tab" aria-controls="ipa" aria-selected="false" data-i18n="inst.tab3">IPA &amp; TrollStore</button>
-      </div>
+<main class="wrap wrap-narrow">
+
+  <header class="page-head inst-head">
+    <h1 class="display rise" data-i18n="ig.title">iLoader X install guide</h1>
+    <div class="page-actions rise" style="--i:1">
+      <a class="btn btn-secondary" data-href="ipa" href="https://github.com/iamgasgass/iLoaderX/releases/latest/download/iLoaderX.ipa" download rel="noopener">
+        <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#download"/></svg><span data-i18n="ig.ipa">Download .ipa</span>
+      </a>
     </div>
-  </section>
+    <p class="meta rise" style="--i:2" data-version-line>…</p>
+  </header>
 
-  <section class="section" style="padding-top:36px">
-    <div class="wrap">
+  <!-- Shown on anything that isn't an iPhone or iPad (assets/site.js). -->
+  <div class="card handoff" id="handoff" hidden>
+    <img class="qr" src="assets/img/qr-install.svg" width="112" height="112" alt="QR code for this page">
+    <div>
+      <h2 class="title" data-i18n="ig.handoff.t">This page installs onto the device it's opened on</h2>
+      <p data-i18n="ig.handoff">Open it in Safari on the iPhone or iPad you want to set up.</p>
+      <p class="meta">iamgasgass.github.io/iLoaderX/install.html</p>
+    </div>
+  </div>
 
-      <!-- siboot X: iOS 27, no computer, iSH (recommended) or a-Shell -->
-      <div class="panel" id="sibootx" role="tabpanel">
-        <p class="note" data-i18n="sx.lead"><a href="https://github.com/iamgasgass/sibootX">siboot X</a> (a fork of siboot by FrizzleM, MIT) runs in iSH, a free terminal on the App Store: it pairs this iPhone with itself, signs iLoader X with your own Apple account, installs it and hands it the pairing file and the certificate, so iLoader X is paired from its first launch and nothing is revoked. No computer. Confirmed on an iPhone in iSH.</p>
-        <div class="need">
-          <span class="chip"><b>iOS 27+</b></span>
-          <span class="chip" data-i18n="sb.need1">Wi-Fi</span>
-          <span class="chip" data-i18n="sb.need2">Developer Mode on</span>
-          <span class="chip" data-i18n="sb.need3">An Apple account</span>
+  <label class="gate rise" style="--i:3">
+    <input type="checkbox" id="tosCheck">
+    <span class="box" aria-hidden="true"><svg class="icon"><use href="assets/icons.svg#check"/></svg></span>
+    <span data-i18n="ig.tos">I have read and accept the <a href="terms.html" target="_blank" rel="noopener">Terms of Service</a></span>
+  </label>
+
+  <div class="flow" id="flow">
+
+    <section class="flow-step" id="apps">
+      <div class="flow-rail"><span class="node"><span>1</span></span></div>
+      <div>
+        <h2 data-i18n="ig.req">Requirements</h2>
+        <div class="flow-body">
+          <div class="app-links">
+            <a class="btn btn-secondary" href="https://apps.apple.com/app/id6755608044" target="_blank" rel="noopener">LocalDevVPN<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#external"/></svg></a>
+            <a class="btn btn-secondary" href="https://apps.apple.com/app/id1436902243" target="_blank" rel="noopener">iSH<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#external"/></svg></a>
+          </div>
+          <p class="small" data-i18n="ig.req.s">iOS 27 or later, Wi-Fi and Developer Mode on (Settings › Privacy &amp; Security › Developer Mode; if it isn't there yet, it appears once pairing starts). Give iSH Location access <b>Always</b>: it keeps siboot X running while you're in Safari and Settings. If facing bugs with iSH, try <a href="https://apps.apple.com/app/id1543537943" target="_blank" rel="noopener">a-Shell mini</a> or <a href="https://apps.apple.com/app/id1473805438" target="_blank" rel="noopener">a-Shell</a>.</p>
         </div>
-        <ol class="steps">
-          <li data-reveal><b class="t" data-i18n="sx.1t">Get the apps</b>
-            <p data-i18n="sx.1">Install <a href="https://apps.apple.com/app/id1436902243">iSH</a> and <a href="https://apps.apple.com/app/id6755608044">LocalDevVPN</a>, both free on the App Store. On Wi-Fi, open LocalDevVPN and tap <b>Connect</b>.</p></li>
-          <li data-reveal><b class="t" data-i18n="sx.2t">Developer Mode and location</b>
-            <p data-i18n="sx.2">Turn on Settings › Privacy &amp; Security › <b>Developer Mode</b> and restart (not listed yet? It appears once siboot X waits to pair). Set Settings › Privacy &amp; Security › Location Services › iSH to <b>Always</b>: it keeps siboot X running while you're in Safari and Settings; the location is never kept or sent.</p></li>
-          <li data-reveal><b class="t" data-i18n="sx.3t">Run siboot X in iSH</b>
-            <p data-i18n="sx.3">Paste this line into iSH and press Return. Press Return at the checklist, tap <b>Allow</b> when iSH asks for the local network, then tap <b>Tap here to open siboot X</b>: its page opens in Safari.</p>
-            <div class="cmd"><code>wget -qO- https://raw.githubusercontent.com/iamgasgass/sibootX/main/ish/install.sh | sh</code><button type="button" data-copy data-i18n="copy">Copy</button></div></li>
-          <li data-reveal><b class="t" data-i18n="sx.4t">Pair, the first time only</b>
-            <p data-i18n="sx.4">Tap <b>Start pairing</b>, open Settings › Privacy &amp; Security › Developer Mode, scroll to the bottom, tap <b>Pair with siboot X</b> and enter your passcode and the 6-digit code siboot X shows. Then go back to Safari. If it doesn't show, <b>Import pairing file</b> on the same popup still works.</p></li>
-          <li data-reveal><b class="t" data-i18n="sx.5t">Install iLoader X</b>
-            <p data-i18n="sx.5">It's the first app on the Install tab: tap <b>Install iLoader X</b> and sign in with your Apple account (siboot X keeps the sign-in Apple gives back, never the password). The first time, trust it in Settings › General › VPN &amp; Device Management.</p></li>
-          <li data-reveal><b class="t" data-i18n="sx.6t">Open iLoader X</b>
-            <p data-i18n="sx.6">Sign in with the same Apple account: iLoader X imports siboot X's certificate by itself and is already paired. With LocalDevVPN connected, tap Install SideStore or Install SideStore + LiveContainer.</p></li>
+      </div>
+    </section>
+
+    <section class="flow-step" id="pair">
+      <div class="flow-rail"><span class="node"><span>2</span></span></div>
+      <div>
+        <h2 data-i18n="ig.ish">Open iSH</h2>
+        <p data-i18n="ig.ish.p">And paste this command while connected to LocalDevVPN:</p>
+        <div class="flow-body">
+          <div class="cmd"><code>wget -qO- https://raw.githubusercontent.com/iamgasgass/sibootX/main/ish/install.sh | sh</code><button type="button" data-copy data-i18n="copy">Copy</button></div>
+          <p class="small" data-i18n="ig.ish.s">Press Return at the checklist, tap <b>Allow</b> for the local network, then <b>Tap here to open siboot X</b>. In its page: <b>Start pairing</b>, then <b>Pair with siboot X</b> in Settings › Privacy &amp; Security › Developer Mode, and <b>Install iLoader X</b>. Open iLoader X and sign in with the same Apple account: it's already paired and signs with the same certificate.</p>
+          <details class="alt-method">
+            <summary data-i18n="ig.ashell">Using a-Shell mini or a-Shell instead</summary>
+            <p class="small" data-i18n="ig.ashell.p">Paste this while connected to LocalDevVPN, then pair and install as above. Keep a-Shell open while siboot X works.</p>
+            <div class="cmd"><code>curl -fsSL https://raw.githubusercontent.com/iamgasgass/sibootX/main/ashell/install.sh | sh</code><button type="button" data-copy data-i18n="copy">Copy</button></div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <section class="block" id="shortcuts">
+    <h2 class="headline" data-i18n="sc.title">One tap from the Home Screen</h2>
+    <p class="lead" data-i18n="sc.lead">Two Shortcuts, made once in the Shortcuts app with iSH's <b>Run Command</b> action (a-Shell's is <b>Execute Command</b>). A minute each.</p>
+    <div class="shortcuts">
+      <div class="card shortcut">
+        <h3 class="title">siboot X</h3>
+        <p data-i18n="sc.1">Starts siboot X and opens its page in Safari. Add it to the Home Screen: ⓘ › Add to Home Screen.</p>
+        <ol class="sc-actions">
+          <li class="opt"><span data-i18n="sc.vpn">Connect LocalDevVPN</span> <small data-i18n="sc.opt">(optional)</small></li>
+          <li class="opt"><span data-i18n="sc.wait">Wait 3 seconds</span> <small data-i18n="sc.opt">(optional)</small></li>
+          <li><span data-i18n="sc.run">Run Command (iSH):</span> <code>sibootx</code></li>
         </ol>
-        <p class="note" style="margin-top:22px" data-i18n="sx.later">Later, type <code>sibootx</code> in iSH to open it again (its My apps refreshes what it installed), and <code>sibootx update</code> for the newest build.</p>
-        <p class="note" data-i18n="sx.ashell">In <a href="https://apps.apple.com/app/id1473805438">a-Shell</a> or a-Shell mini instead, with LocalDevVPN connected, paste this; then pair and install as above, keeping a-Shell open while siboot X works:</p>
-        <div class="cmd"><code>curl -fsSL https://raw.githubusercontent.com/iamgasgass/sibootX/main/ashell/install.sh | sh</code><button type="button" data-copy data-i18n="copy">Copy</button></div>
-        <p class="note warnline" data-i18n="sx.safe">Only run siboot X from <a href="https://github.com/iamgasgass/sibootX">iamgasgass/sibootX</a>: it asks for your Apple account. If the address in a line isn't iamgasgass/sibootX, it isn't siboot X.</p>
+        <a class="btn btn-primary" href="https://github.com/iamgasgass/sibootX/blob/main/ish/README.md#refreshing-from-shortcuts" target="_blank" rel="noopener" data-i18n="sc.btn1">Add to Home Screen</a>
       </div>
-
-      <!-- iLoader X for rootshell: only rootshell 1.0.17 or earlier (WebAssembly is off in a current one) -->
-      <div class="panel" id="rootshell" role="tabpanel" hidden>
-        <p class="note warnline" data-i18n="rs.old">Outdated: a current rootshell has WebAssembly turned off, so this works only in rootshell 1.0.17 or earlier. Otherwise use <a href="#sibootx" data-tab-link>siboot X in iSH</a>.</p>
-        <p class="note" data-i18n="rs.lead">iLoader X for rootshell runs inside rootshell, an App Store app: it pairs this iPhone with itself, signs with your Apple ID and installs iLoader X, already paired and with the same certificate, so nothing is revoked. No computer, and none of your 3 app slots.</p>
-        <div class="need">
-          <span class="chip"><b>iOS 27+</b></span>
-          <span class="chip" data-i18n="sb.need1">Wi-Fi</span>
-          <span class="chip" data-i18n="sb.need3">An Apple account</span>
-        </div>
-        <ol class="steps">
-          <li data-reveal><b class="t" data-i18n="rs.1t">Get the apps</b>
-            <p data-i18n="rs.1">Install <a href="https://apps.apple.com/app/id6755794662">rootshell</a> and <a href="https://apps.apple.com/app/id6755608044">LocalDevVPN</a>, both free on the App Store. On Wi-Fi, open LocalDevVPN and tap <b>Connect</b>.</p></li>
-          <li data-reveal><b class="t" data-i18n="rs.2t">Set up rootshell once</b>
-            <p data-i18n="rs.2">In rootshell › Settings › General turn on <b>Location Diary Mode</b> and <b>Terminal Notifications</b>; in Settings › Terminal turn on <b>Open Links from Programs</b>; when iOS asks, allow <b>Location: While Using App</b> and <b>Local Network</b> (pairing needs it: without it the pairing request fails with “no route”; turn it on in Settings › Privacy &amp; Security › Local Network › rootshell). Keep rootshell open in front while iLoader X starts, then switch to Safari. Turn on Developer Mode (Settings › Privacy &amp; Security): if it isn't listed, it appears once pairing starts.</p></li>
-          <li data-reveal><b class="t" data-i18n="rs.3t">Run iLoader X in rootshell</b>
-            <p data-i18n="rs.3">Paste this line into rootshell and press Return. iLoader X's store opens in Safari: pair there (Settings › Developer Mode › <b>Pair with iLoader X</b>, then the code) and sign in with your Apple account.</p>
-            <div class="cmd"><code>sh -c "$(curl -fsSL https://iamgasgass.github.io/iLoaderX/install.sh)"</code><button type="button" data-copy data-i18n="copy">Copy</button></div>
-            <p data-i18n="rs.3b">Later, type <code>iloaderx</code> in rootshell, or use a Shortcut:</p>
-            <div class="sc-links"><a class="btn btn-primary" href="#shortcuts" data-i18n="sc.btn1">Add to Home Screen</a><a class="btn btn-primary" href="#shortcuts" data-i18n="sc.btn2">Refresh shortcut</a></div></li>
-          <li data-reveal><b class="t" data-i18n="rs.4t">Install iLoader X</b>
-            <p data-i18n="rs.4">It's the first app under Featured. Installing it also hands it the pairing and the certificate. The first time, trust your Apple account in Settings › General › VPN &amp; Device Management.</p></li>
-          <li data-reveal><b class="t" data-i18n="rs.5t">Open iLoader X</b>
-            <p data-i18n="rs.5">Sign in with the same Apple account: iLoader X takes the certificate it was handed and is already paired. With LocalDevVPN connected, tap Install SideStore or Install SideStore + LiveContainer.</p></li>
+      <div class="card shortcut">
+        <h3 class="title" data-i18n="sc.2t">Refresh all</h3>
+        <p data-i18n="sc.2">Renews every app siboot X installed for another 7 days without opening its page; it answers in one line.</p>
+        <ol class="sc-actions">
+          <li><span data-i18n="sc.vpn">Connect LocalDevVPN</span></li>
+          <li><span data-i18n="sc.wait">Wait 3 seconds</span></li>
+          <li><span data-i18n="sc.run">Run Command (iSH):</span> <code>sibootx refresh</code></li>
         </ol>
-        <p class="note" style="margin-top:22px" data-i18n="rs.note">It refreshes iLoader X with your other apps every 7 days: <b>Refresh all</b> on its page, or this line in rootshell (a Shortcut can run it). <code>iloaderx</code> opens the store again; <code>iloaderx update</code> updates it.</p>
-        <div class="cmd"><code>iloaderx refresh</code><button type="button" data-copy data-i18n="copy">Copy</button></div>
-        <p class="note" data-i18n="rs.bari">Already using <a href="https://barismd.github.io/BariStore/">BariStore</a>? iLoader X for rootshell is a fork of it (MIT). BariStore installs iLoader X too, from <code>https://iamgasgass.github.io/iLoaderX/iloaderx.json</code>; then share its certificate to iLoader X (<a href="help.html#baristore">how</a>).</p>
-      </div>
-
-      <!-- siboot X in Open Minis: discontinued -->
-      <div class="panel" id="siboot" role="tabpanel" hidden>
-        <p class="note warnline" data-i18n="sb.gone">Apple has removed Open Minis from the App Store: this way is only for iPhones that still have it (1.16 or later). Otherwise use <a href="#sibootx" data-tab-link>siboot X in iSH</a>.</p>
-        <div class="need">
-          <span class="chip"><b>iOS 27+</b></span>
-          <span class="chip" data-i18n="sb.need1">Wi-Fi</span>
-          <span class="chip" data-i18n="sb.need2">Developer Mode on</span>
-          <span class="chip" data-i18n="sb.need3">An Apple account</span>
-        </div>
-        <ol class="steps">
-          <li data-reveal><b class="t" data-i18n="sb.1t">Connect LocalDevVPN</b>
-            <p data-i18n="sb.1">On Wi-Fi, open <a href="https://apps.apple.com/app/id6755608044">LocalDevVPN</a> and tap <b>Connect</b>.</p></li>
-          <li data-reveal><b class="t" data-i18n="sb.3t">Run siboot X in Open Minis</b>
-            <p data-i18n="sb.3">In Open Minis tap the console icon at the top right, then Shell Terminal, and run:</p>
-            <div class="cmd"><code>wget -qO- https://raw.githubusercontent.com/iamgasgass/sibootX/main/minis/install.sh | sh</code><button type="button" data-copy data-i18n="copy">Copy</button></div>
-            <p data-i18n="sb.3b">siboot X pairs the iPhone (<b>Pair with siboot X</b> in Settings › Privacy &amp; Security › Developer Mode), asks for your Apple account, installs iLoader X and hands it the pairing and the certificate. Keep Minis open until it says it's done; the first time, trust your Apple account in Settings › General › VPN &amp; Device Management.</p></li>
-          <li data-reveal><b class="t" data-i18n="sb.4t">Open iLoader X</b>
-            <p data-i18n="sb.4">Sign in with the same Apple account: it is already paired and signs with the same certificate. With LocalDevVPN connected, tap Install SideStore or Install SideStore + LiveContainer.</p></li>
-        </ol>
-      </div>
-
-      <!-- From an app that already sideloads -->
-      <div class="panel" id="apps" role="tabpanel" hidden>
-        <p class="note" data-i18n="ap.lead">Add iLoader X's source once: the app installs from it and shows each update.</p>
-        <div class="actions" style="margin-top:18px">
-          <a class="action primary" data-href="sidestore">
-            <img src="assets/img/sidestore.png" alt="">
-            <span><b data-i18n="ap.ss">Add to SideStore</b><small data-i18n="ap.ss.s">Adds the source; install and refresh iLoader X from it</small></span>
-            <svg class="icon go"><use href="assets/icons.svg#arrow"/></svg></a>
-          <a class="action" data-href="altstore">
-            <img src="assets/img/altstore.png" alt="">
-            <span><b data-i18n="ap.as">Add to AltStore</b><small data-i18n="ap.as.s">The same source, for AltStore Classic and PAL</small></span>
-            <svg class="icon go"><use href="assets/icons.svg#arrow"/></svg></a>
-          <a class="action" data-href="livecontainer">
-            <img src="assets/img/livecontainer.png" alt="">
-            <span><b data-i18n="ap.lc">Install in LiveContainer</b><small data-i18n="ap.lc.s">Runs inside LiveContainer, without an App ID of its own</small></span>
-            <svg class="icon go"><use href="assets/icons.svg#arrow"/></svg></a>
-        </div>
-        <p class="note" style="margin-top:22px" data-i18n="ap.manual">Or add the source by hand (Sources › +):</p>
-        <div class="cmd"><code data-text="source">https://iamgasgass.github.io/iLoaderX/iloaderx.json</code><button type="button" data-copy data-i18n="copy">Copy</button></div>
-      </div>
-
-      <!-- IPA and TrollStore -->
-      <div class="panel" id="ipa" role="tabpanel" hidden>
-        <p class="note" data-i18n="ipa.lead">iLoader X is an unsigned IPA: a signing app signs it with your certificate when it installs it.</p>
-        <div class="actions" style="margin-top:18px">
-          <a class="action primary" data-href="trollstore">
-            <span class="glyph"><svg class="icon"><use href="assets/icons.svg#star"/></svg></span>
-            <span><b data-i18n="ipa.ts">Install with TrollStore</b><small data-i18n="ipa.ts.s">iLoaderX.tipa: permanent, on the iOS versions TrollStore supports</small></span>
-            <svg class="icon go"><use href="assets/icons.svg#arrow"/></svg></a>
-          <a class="action" data-href="ipa">
-            <span class="glyph"><svg class="icon"><use href="assets/icons.svg#download"/></svg></span>
-            <span><b data-i18n="ipa.dl">Download iLoaderX.ipa</b><small data-i18n="ipa.dl.s">For Sideloadly, iLoader, Feather, KSign…</small></span>
-            <svg class="icon go"><use href="assets/icons.svg#arrow"/></svg></a>
-          <a class="action" href="https://github.com/iamgasgass/iLoaderX/releases">
-            <span class="glyph"><svg class="icon"><use href="assets/icons.svg#github"/></svg></span>
-            <span><b data-i18n="ipa.all">All releases</b><small data-i18n="ipa.all.s">Older versions and release notes, on GitHub</small></span>
-            <svg class="icon go"><use href="assets/icons.svg#external"/></svg></a>
-        </div>
+        <a class="btn btn-primary" href="https://github.com/iamgasgass/sibootX/blob/main/ish/README.md#refreshing-from-shortcuts" target="_blank" rel="noopener" data-i18n="sc.btn2">Refresh shortcut</a>
       </div>
     </div>
+    <p class="small sc-note" data-i18n="sc.note">In a-Shell: <b>Execute Command</b> with the same command, and under Show More <b>Open the app to execute the commands?</b> on (<a href="https://github.com/iamgasgass/sibootX/blob/main/ashell/README.md#refreshing-from-shortcuts" target="_blank" rel="noopener">how</a>). To keep 7-day apps going by itself: Shortcuts › Automation › Time of Day, Daily, Run Immediately, Run Shortcut <b>Refresh all</b>.</p>
   </section>
 
-  <section class="section" id="shortcuts">
-    <div class="wrap">
-      <div class="section-head" data-reveal>
-        <p class="eyebrow">rootshell</p>
-        <h2 class="headline" data-i18n="sc.title">One tap from the Home Screen</h2>
-        <p class="lead" data-i18n="sc.lead">For iLoader X for rootshell (rootshell 1.0.17 or earlier): two Shortcuts, made once in the Shortcuts app with rootshell's <b>Open Local Shell</b> action (Directory left empty). A minute each.</p>
-      </div>
-      <div class="shortcuts">
-        <div class="card shortcut" data-reveal>
-          <h3 class="title">iLoader X</h3>
-          <p data-i18n="sc.1">Starts iLoader X for rootshell and opens the store in Safari. Add it to the Home Screen: ⓘ › Add to Home Screen.</p>
-          <ol class="sc-actions">
-            <li class="opt"><span data-i18n="sc.vpn">Connect LocalDevVPN</span> <small data-i18n="sc.opt">(optional)</small></li>
-            <li class="opt"><span data-i18n="sc.wait">Wait 1 second</span> <small data-i18n="sc.opt">(optional)</small></li>
-            <li><span data-i18n="sc.open">Open Local Shell:</span> <code>iloaderx</code></li>
-          </ol>
-          <a class="btn btn-primary" href="https://github.com/iamgasgass/iLoaderX/blob/main/rootshell/docs/shortcut.md#iloader-x-on-the-home-screen" target="_blank" rel="noopener" data-i18n="sc.btn1">Add to Home Screen</a>
-        </div>
-        <div class="card shortcut" data-reveal style="--i:1">
-          <h3 class="title" data-i18n="sc.2t">Refresh all</h3>
-          <p data-i18n="sc.2">Renews every app for another 7 days without opening the store; a notification says how it went.</p>
-          <ol class="sc-actions">
-            <li><span data-i18n="sc.vpn">Connect LocalDevVPN</span></li>
-            <li><span data-i18n="sc.wait">Wait 1 second</span></li>
-            <li><span data-i18n="sc.open">Open Local Shell:</span> <code>iloaderx refresh</code></li>
-          </ol>
-          <a class="btn btn-primary" href="https://github.com/iamgasgass/iLoaderX/blob/main/rootshell/docs/shortcut.md#refresh-all" target="_blank" rel="noopener" data-i18n="sc.btn2">Refresh shortcut</a>
-        </div>
-      </div>
-      <div class="card sc-cmds" data-reveal>
-        <table>
-          <tr><td><code>iloaderx</code></td><td data-i18n="cmd.1">Opens the store in Safari.</td></tr>
-          <tr><td><code>iloaderx refresh</code></td><td data-i18n="cmd.2">Refreshes all apps (iLoader X included), without opening the store.</td></tr>
-          <tr><td><code>iloaderx update</code></td><td data-i18n="cmd.3">Updates iLoader X for rootshell.</td></tr>
-          <tr><td><code>iloaderx log</code></td><td data-i18n="cmd.4">Prints the log, to share when something goes wrong.</td></tr>
-        </table>
-        <p class="note" data-i18n="sc.quit">iLoader X for rootshell runs in its rootshell tab and quits after 3 minutes without use, or with ⏻ on its page.</p>
-      </div>
+  <div class="block">
+    <div class="card stuck">
+      <h2 class="title" data-i18n="ig.stuck">Stuck?</h2>
+      <p data-i18n="ig.stuck.p">Answers to the common questions, and where to ask the rest.</p>
+      <a class="btn btn-secondary" href="help.html" data-i18n="ig.help">Open Help</a>
     </div>
-  </section>
+  </div>
 
-  <section class="section alt" id="first-run">
-    <div class="wrap split">
-      <div class="section-head sticky-head" data-reveal>
-        <p class="eyebrow" data-i18n="fr.eyebrow">After the install</p>
-        <h2 class="headline" data-i18n="fr.title">First run</h2>
-        <p class="lead" data-i18n="fr.lead">The app walks you through it; this is what to expect.</p>
-      </div>
-      <ol class="steps">
-        <li data-reveal><b class="t" data-i18n="fr.1t">Connect LocalDevVPN</b><p data-i18n="fr.1">Get <a href="https://apps.apple.com/app/id6755608044">LocalDevVPN</a> from the App Store and connect it: iLoader X works through it.</p></li>
-        <li data-reveal><b class="t" data-i18n="fr.2t">Pair</b><p data-i18n="fr.2">On iOS 27 the iPhone pairs with itself: type the code into Settings › Privacy &amp; Security › Developer Mode. On iOS 17.4 to 26, import a pairing file made on a computer.</p></li>
-        <li data-reveal><b class="t" data-i18n="fr.3t">Sign in and install</b><p data-i18n="fr.3">Sign in with your Apple ID, then pick SideStore, LiveContainer or your own IPA under Install.</p></li>
-      </ol>
-    </div>
-  </section>
-
-  <section class="section">
-    <div class="wrap">
-      <div class="warn" data-reveal>
-        <svg class="icon"><use href="assets/icons.svg#alert"/></svg>
-        <div><b data-i18n="warn.b">Not the official SideInstaller</b><br><span data-i18n="warn.s">iLoader X is a fork of <a href="https://github.com/FrizzleM/SideInstaller">SideInstaller by FrizzleM</a>, with its own name, bundle ID and icon, and isn't affiliated with FrizzleM. Only install iLoader X from this page or from github.com/iamgasgass/iLoaderX: a copy from anywhere else may have been changed to steal your Apple ID.</span></div>
-      </div>
-    </div>
-  </section>
 </main>
 
 <footer class="foot">

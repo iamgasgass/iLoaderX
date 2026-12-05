@@ -297,3 +297,63 @@ code, .mono { font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, monos
 .sc-cmds .note { margin: 12px 0 0; }
 @media (max-width: 720px) { .shortcuts { grid-template-columns: minmax(0, 1fr); } .sc-cmds td:first-child { white-space: normal; } }
 .note code { overflow-wrap: anywhere; word-break: break-all; }
+
+/* ---- install guide: one column, numbered steps on a rail (as sideinstaller.net lays it out) ---- */
+.wrap-narrow { max-width: 800px; }
+.wrap-narrow > .page-head { padding-left: 0; padding-right: 0; }
+.inst-head .display { font-size: clamp(38px, 6.4vw, 60px); }
+.page-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+.meta { font: 400 13px/1.4 ui-monospace, "SF Mono", Menlo, monospace; color: var(--faint); font-variant-numeric: tabular-nums; margin: 16px 0 0; }
+.small { font-size: 15px; line-height: 1.5; color: var(--dim); margin: 0; }
+.small b { color: var(--text); font-weight: 600; }
+
+.handoff { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 24px; margin-top: 36px; }
+.handoff[hidden] { display: none; }
+.handoff .qr { width: 112px; height: 112px; border-radius: 12px; background: #fff; image-rendering: pixelated; }
+.handoff .meta { color: var(--text); }
+@media (max-width: 519px) { .handoff { grid-template-columns: minmax(0, 1fr); } }
+
+.gate { display: flex; align-items: center; gap: 16px; margin-top: 36px; padding: 20px 24px; cursor: pointer;
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); -webkit-user-select: none; user-select: none; }
+.gate input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.gate .box { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 8px;
+  background: rgba(255,255,255,.06); box-shadow: inset 0 0 0 1px var(--line-2); color: #fff; transition: background-color .15s, box-shadow .15s; }
+.gate .box .icon { width: 15px; height: 15px; opacity: 0; transform: scale(.6); transition: opacity .15s, transform .15s; }
+.gate input:checked ~ .box { background: var(--garnet); box-shadow: none; }
+.gate input:checked ~ .box .icon { opacity: 1; transform: none; }
+.gate input:focus-visible ~ .box { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+.flow { margin-top: 48px; transition: opacity .3s; }
+.flow.is-locked { opacity: .45; pointer-events: none; }
+.flow-step { display: grid; grid-template-columns: 28px minmax(0, 1fr); column-gap: 20px; padding-bottom: 56px; }
+.flow-step:last-of-type { padding-bottom: 0; }
+.flow-rail { position: relative; }
+.flow-rail::after { content: ""; position: absolute; left: 13.5px; top: 40px; bottom: -48px; width: 1px; background: var(--line); }
+.flow-step:last-of-type .flow-rail::after { display: none; }
+.node { display: grid; place-items: center; width: 28px; height: 28px; margin-top: 4px; border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--accent); color: var(--text); font: 500 13px/1 ui-monospace, "SF Mono", Menlo, monospace; }
+.flow-step h2 { font-size: clamp(24px, 3vw, 32px); line-height: 1.15; font-weight: 650; letter-spacing: -.02em; margin: 0; }
+.flow-step h2 + p { margin: 8px 0 0; max-width: 38rem; color: var(--dim); }
+.flow-body { margin-top: 24px; }
+.flow-body > * + * { margin-top: 16px; }
+.app-links { display: flex; flex-wrap: wrap; gap: 12px; }
+.app-links .btn .icon { width: 15px; height: 15px; opacity: .7; }
+.alt-method { border-top: 1px solid var(--line); padding-top: 4px; }
+.alt-method > summary { cursor: pointer; padding: 12px 0; color: var(--text); font-weight: 600; list-style: none; }
+.alt-method > summary::-webkit-details-marker { display: none; }
+.alt-method > summary::after { content: "›"; display: inline-block; margin-left: 8px; color: var(--dim); transition: transform .2s; }
+.alt-method[open] > summary::after { transform: rotate(90deg); }
+.alt-method > * + * { margin-top: 12px; }
+@media (max-width: 599px) {
+  .flow-step { grid-template-columns: minmax(0, 1fr); padding-bottom: 48px; }
+  .flow-rail { margin-bottom: 12px; }
+  .flow-rail::after { display: none; }
+  .node { margin-top: 0; }
+}
+
+.block { margin-top: clamp(56px, 8vw, 96px); }
+.block > .headline { font-size: clamp(28px, 3.4vw, 40px); }
+.block > .lead { margin: 10px 0 28px; font-size: 18px; }
+.sc-note { margin-top: 18px; }
+.stuck .btn { margin-top: 18px; }
+.wrap-narrow + .foot, main.wrap-narrow { padding-bottom: 72px; }
