@@ -100,30 +100,64 @@
 
   <section class="block" id="shortcuts">
     <h2 class="headline" data-i18n="sc.title">One tap from the Home Screen</h2>
-    <p class="lead" data-i18n="sc.lead">Two Shortcuts, made once in the Shortcuts app with iSH's <b>Run Command</b> action (a-Shell's is <b>Execute Command</b>). A minute each.</p>
-    <div class="shortcuts">
-      <div class="card shortcut">
-        <h3 class="title">siboot X</h3>
-        <p data-i18n="sc.1">Starts siboot X and opens its page in Safari. Add it to the Home Screen: ⓘ › Add to Home Screen.</p>
+    <p class="lead" data-i18n="sc.lead">Made once in the Shortcuts app, with a-Shell's Execute Command.</p>
+    <div class="sctabs" role="tablist" aria-label="Shortcuts">
+      <button type="button" role="tab" aria-selected="true" aria-controls="sc-home" data-sc="home" data-i18n="sc.tab1">Home Screen</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="sc-refresh" data-sc="refresh" data-i18n="sc.tab2">Refresh all</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="sc-auto" data-sc="auto" data-i18n="sc.tab3">Refresh by itself</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="sc-jit" data-sc="jit" data-i18n="sc.tab4">Open with JIT</button>
+    </div>
+    <div class="sccards" id="sccards">
+      <div class="card shortcut" id="sc-home" data-sc="home">
+        <h3 class="title" data-i18n="sc.home.t">siboot X on the Home Screen</h3>
+        <p data-i18n="sc.home.p">Opens siboot X's page.</p>
         <ol class="sc-actions">
           <li class="opt"><span data-i18n="sc.vpn">Connect LocalDevVPN</span> <small data-i18n="sc.opt">(optional)</small></li>
-          <li class="opt"><span data-i18n="sc.wait">Wait 3 seconds</span> <small data-i18n="sc.opt">(optional)</small></li>
-          <li><span data-i18n="sc.run">Run Command (iSH):</span> <code>sibootx</code></li>
+          <li class="opt"><span data-i18n="sc.wait1">Wait 1 second</span> <small data-i18n="sc.with1">(with step 1)</small></li>
+          <li><span data-i18n="sc.exec">Execute Command:</span> <code>sibootx</code><span data-i18n="sc.yes">, Open the app: Yes</span></li>
         </ol>
-        <a class="btn btn-primary" href="https://github.com/iamgasgass/sibootX/blob/main/ish/README.md#refreshing-from-shortcuts" target="_blank" rel="noopener" data-i18n="sc.btn1">Add to Home Screen</a>
+        <p data-i18n="sc.home.n">Name it siboot X, then ⓘ › Add to Home Screen.</p>
+        <div class="links"><a class="btn btn-sm btn-primary" href="shortcuts://" data-i18n="sc.open">Open Shortcuts</a>
+          <a class="btn btn-sm btn-secondary" href="https://github.com/iamgasgass/sibootX/blob/main/ashell/README.md#refreshing-from-shortcuts" target="_blank" rel="noopener" data-i18n="sc.guide">Full guide</a></div>
       </div>
-      <div class="card shortcut">
-        <h3 class="title" data-i18n="sc.2t">Refresh all</h3>
-        <p data-i18n="sc.2">Renews every app siboot X installed for another 7 days without opening its page; it answers in one line.</p>
+      <div class="card shortcut" id="sc-refresh" data-sc="refresh">
+        <h3 class="title" data-i18n="sc.tab2">Refresh all</h3>
+        <p data-i18n="sc.ref.p">Renews every app siboot X installed for 7 more days, keeping its data.</p>
         <ol class="sc-actions">
           <li><span data-i18n="sc.vpn">Connect LocalDevVPN</span></li>
-          <li><span data-i18n="sc.wait">Wait 3 seconds</span></li>
-          <li><span data-i18n="sc.run">Run Command (iSH):</span> <code>sibootx refresh</code></li>
+          <li><span data-i18n="sc.wait3">Wait 3 seconds</span></li>
+          <li><span data-i18n="sc.exec">Execute Command:</span> <code>sibootx refresh</code><span data-i18n="sc.yes">, Open the app: Yes</span></li>
+          <li class="opt"><span data-i18n="sc.show">Show Result</span> <small data-i18n="sc.opt">(optional)</small></li>
         </ol>
-        <a class="btn btn-primary" href="https://github.com/iamgasgass/sibootX/blob/main/ish/README.md#refreshing-from-shortcuts" target="_blank" rel="noopener" data-i18n="sc.btn2">Refresh shortcut</a>
+        <p data-i18n="sc.ref.n">a-Shell comes to the front (in the background its commands get no network) and siboot X answers in one line.</p>
+        <div class="links"><a class="btn btn-sm btn-primary" href="shortcuts://" data-i18n="sc.open">Open Shortcuts</a>
+          <a class="btn btn-sm btn-secondary" href="https://github.com/iamgasgass/sibootX/blob/main/ashell/README.md#refreshing-from-shortcuts" target="_blank" rel="noopener" data-i18n="sc.guide">Full guide</a></div>
+      </div>
+      <div class="card shortcut" id="sc-auto" data-sc="auto">
+        <h3 class="title" data-i18n="sc.tab3">Refresh by itself</h3>
+        <p data-i18n="sc.auto.p">Runs Refresh all every day. Make Refresh all first.</p>
+        <ol class="sc-actions">
+          <li><span data-i18n="sc.auto.1">Automation › New Automation: Time of Day, Daily, Run Immediately</span></li>
+          <li><span data-i18n="sc.auto.2">Get Network Details: Wi-Fi, Network Name</span></li>
+          <li><span data-i18n="sc.auto.3">If Network Details has any value</span></li>
+          <li><span data-i18n="sc.auto.4">Inside the If: Run Shortcut: Refresh all</span></li>
+        </ol>
+        <div class="links"><a class="btn btn-sm btn-primary" href="shortcuts://" data-i18n="sc.open">Open Shortcuts</a>
+          <a class="btn btn-sm btn-secondary" href="https://github.com/iamgasgass/sibootX/blob/main/ashell/README.md#refreshing-from-shortcuts" target="_blank" rel="noopener" data-i18n="sc.guide">Full guide</a></div>
+      </div>
+      <div class="card shortcut" id="sc-jit" data-sc="jit">
+        <h3 class="title" data-i18n="sc.jit.t">Open an app with JIT</h3>
+        <p data-i18n="sc.jit.p">Starts an app with JIT. siboot X's Settings › Shortcuts gives the command for each app.</p>
+        <ol class="sc-actions">
+          <li><span data-i18n="sc.vpn">Connect LocalDevVPN</span></li>
+          <li><span data-i18n="sc.wait3">Wait 3 seconds</span></li>
+          <li><span data-i18n="sc.exec">Execute Command:</span> <code>sibootx openjit</code> <span data-i18n="sc.jit.id">and the app's identifier, Open the app: Yes</span></li>
+        </ol>
+        <p data-i18n="sc.jit.n">Name it after the app, then ⓘ › Add to Home Screen.</p>
+        <div class="links"><a class="btn btn-sm btn-primary" href="shortcuts://" data-i18n="sc.open">Open Shortcuts</a>
+          <a class="btn btn-sm btn-secondary" href="https://github.com/iamgasgass/sibootX/blob/main/ashell/README.md" target="_blank" rel="noopener" data-i18n="sc.guide">Full guide</a></div>
       </div>
     </div>
-    <p class="small sc-note" data-i18n="sc.note">In a-Shell: <b>Execute Command</b> with the same command, and under Show More <b>Open the app to execute the commands?</b> on (<a href="https://github.com/iamgasgass/sibootX/blob/main/ashell/README.md#refreshing-from-shortcuts" target="_blank" rel="noopener">how</a>). To keep 7-day apps going by itself: Shortcuts › Automation › Time of Day, Daily, Run Immediately, Run Shortcut <b>Refresh all</b>.</p>
   </section>
 
   <div class="block">
@@ -134,12 +168,16 @@
     </div>
   </div>
 
-  <div class="block warn-block">
-    <div class="warn">
-      <svg class="icon"><use href="assets/icons.svg#alert"/></svg>
-      <div><b data-i18n="warn.b">Not the official SideInstaller</b><br><span data-i18n="warn.s">iLoader X is a fork of <a href="https://github.com/FrizzleM/SideInstaller">SideInstaller by FrizzleM</a>, with its own name, bundle ID and icon, and isn't affiliated with FrizzleM. Only install iLoader X from this page or from github.com/iamgasgass/iLoaderX: a copy from anywhere else may have been changed to steal your Apple ID.</span></div>
-    </div>
-  </div>
+  <section class="block" id="safety">
+    <h2 class="headline" data-i18n="sf.title">Safety</h2>
+    <ul class="checks">
+      <li><b data-i18n="sf.1t">Your password stays on your device</b><span data-i18n="sf.1">It is never saved or sent: Apple's sign-in turns it into a one-time proof. siboot X keeps only the sign-in Apple gives back; iLoader X keeps the password in the iPhone's keychain.</span></li>
+      <li><b data-i18n="sf.2t">No iLoader X server</b><span data-i18n="sf.2">No accounts, no analytics. siboot X and iLoader X talk only to Apple, an anisette server and GitHub, where the apps come from.</span></li>
+      <li><b data-i18n="sf.3t">The anisette server never sees your Apple ID</b><span data-i18n="sf.3">It only supplies device-identity data. You can choose your own.</span></li>
+      <li><b data-i18n="sf.4t">Your keys stay with you</b><span data-i18n="sf.4">The pairing record and signing key stay on the iPhone: in siboot X's folder in iSH or a-Shell, and in iLoader X, which gets them handed over.</span></li>
+      <li><b data-i18n="sf.5t">Open source</b><span data-i18n="sf.5">iLoader X is under the SideInstaller License, siboot X is MIT licensed, a-Shell is BSD and iSH is GPL.</span></li>
+    </ul>
+  </section>
 
 </main>
 

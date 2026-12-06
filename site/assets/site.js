@@ -104,6 +104,42 @@
     handoff.hidden = appleTouch;
   }
 
+  // ---- Shortcuts: a pill shows its card; swiping the cards moves the pill ----
+  const sccards = document.getElementById("sccards");
+  const sctabs = $$(".sctabs [data-sc]");
+  if (sccards && sctabs.length) {
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const select = (name) => {
+      sctabs.forEach((b) => b.setAttribute("aria-selected", String(b.dataset.sc === name)));
+      const tab = sctabs.find((b) => b.dataset.sc === name);
+      if (tab) tab.scrollIntoView({ block: "nearest", inline: "nearest" });
+    };
+    let picking = false, settle;
+    sctabs.forEach((b) => b.addEventListener("click", () => {
+      const card = sccards.querySelector(`.shortcut[data-sc="${b.dataset.sc}"]`);
+      if (!card) return;
+      select(b.dataset.sc);
+      picking = true;
+      clearTimeout(settle);
+      settle = setTimeout(() => { picking = false; }, 700);
+      sccards.scrollTo({ left: card.offsetLeft - parseFloat(getComputedStyle(sccards).paddingLeft), behavior: still ? "auto" : "smooth" });
+    }));
+    let frame = 0;
+    sccards.addEventListener("scroll", () => {
+      if (picking || frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        const cards = [...sccards.querySelectorAll(".shortcut")];
+        const at = sccards.scrollLeft + parseFloat(getComputedStyle(sccards).paddingLeft);
+        // At the end the last card counts, though it can't reach the start.
+        const end = sccards.scrollLeft + sccards.clientWidth >= sccards.scrollWidth - 2;
+        let best = cards[0];
+        for (const c of cards) if (Math.abs(c.offsetLeft - at) < Math.abs(best.offsetLeft - at)) best = c;
+        select(end ? cards[cards.length - 1].dataset.sc : best.dataset.sc);
+      });
+    }, { passive: true });
+  }
+
   // ---- version ------------------------------------------------------------
   let version = null; // null: loading, "": none
   let updated = "";

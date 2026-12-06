@@ -375,3 +375,28 @@ code, .mono { font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, monos
 .stuck { margin-bottom: 8px; }
 .warn-block { margin-top: 40px; margin-bottom: 24px; }
 .alt-method > summary.btn { white-space: normal; text-align: left; line-height: 1.25; height: auto; min-height: 44px; padding-top: 11px; padding-bottom: 11px; }
+
+/* Shortcuts, as BariStore's site has them: pills side by side pick a card;
+   the cards scroll sideways (swipe) and the pill follows. */
+.sctabs { display: flex; gap: 8px; margin-top: 24px; overflow-x: auto; scrollbar-width: none; }
+.sctabs::-webkit-scrollbar { display: none; }
+.sctabs button { flex: none; border: 1px solid var(--line-2); cursor: pointer; font: inherit; font-weight: 600; font-size: 15px;
+  padding: 9px 16px; border-radius: 999px; background: rgba(255,255,255,.06); color: var(--text); transition: background .2s, color .2s, border-color .2s; }
+.sctabs button[aria-selected="true"] { background: var(--garnet); border-color: var(--garnet); color: #fff; }
+.sccards { display: flex; align-items: stretch; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory;
+  margin: 14px -20px 0; padding: 4px 20px 16px; scroll-padding: 0 20px; scrollbar-width: none; }
+.sccards::-webkit-scrollbar { display: none; }
+.sccards .shortcut { flex: none; width: min(420px, calc(100vw - 56px)); scroll-snap-align: start; padding: 22px; gap: 12px; }
+.sccards .shortcut > p { margin: 0; font-size: 15px; }
+.sccards .sc-actions { gap: 6px; }
+.sccards .sc-actions code { white-space: nowrap; }
+.sccards .links { display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto; padding-top: 6px; }
+.sccards .links .btn { margin: 0; }
+
+/* Safety: BariStore's ticked list. */
+.checks { list-style: none; padding: 0; margin: 24px 0 0; display: grid; gap: 14px; max-width: 40rem; }
+.checks li { padding-left: 32px; position: relative; color: var(--dim); font-size: 15px; }
+.checks li b { color: var(--text); display: block; font-size: 16px; }
+.checks li::before { content: ""; position: absolute; left: 0; top: 2px; width: 20px; height: 20px; border-radius: 50%;
+  background: var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='m6 10.5 2.6 2.5L14 7.5' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+#safety { margin-bottom: 24px; }
