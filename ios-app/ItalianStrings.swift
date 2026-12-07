@@ -1608,8 +1608,6 @@ let italianStrings: [String: String] = [
 
     // MARK: - Tools › Pairing › This iPhone; My apps › App IDs
 
-    "This iPhone":
-        "Questo iPhone",
     "Model":
         "Modello",
     "Not paired yet.":

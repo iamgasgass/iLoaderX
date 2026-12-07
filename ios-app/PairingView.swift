@@ -88,7 +88,7 @@ struct PairingView: View {
     private var pairingFileCard: some View {
         PanelCard {
             VStack(alignment: .leading, spacing: 16) {
-                sectionTitle(L("This iPhone"), systemImage: "iphone")
+                sectionTitle(L("Pairing file"), systemImage: "lock.doc")
 
                 if manager.pairingFileExists {
                     DeviceDetailsRows(rows: deviceRows)

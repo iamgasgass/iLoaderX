@@ -1570,8 +1570,6 @@ let koreanStrings: [String: String] = [
 
     // MARK: - Tools › Pairing › This iPhone; My apps › App IDs
 
-    "This iPhone":
-        "이 iPhone",
     "Model":
         "모델",
     "Not paired yet.":

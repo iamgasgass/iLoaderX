@@ -1606,8 +1606,6 @@ let vietnameseStrings: [String: String] = [
 
     // MARK: - Tools › Pairing › This iPhone; My apps › App IDs
 
-    "This iPhone":
-        "iPhone này",
     "Model":
         "Kiểu máy",
     "Not paired yet.":

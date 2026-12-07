@@ -1556,8 +1556,6 @@ let chineseStrings: [String: String] = [
 
     // MARK: - Tools › Pairing › This iPhone; My apps › App IDs
 
-    "This iPhone":
-        "这台 iPhone",
     "Model":
         "型号",
     "Not paired yet.":

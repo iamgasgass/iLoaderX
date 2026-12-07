@@ -1611,8 +1611,6 @@ let spanishStrings: [String: String] = [
 
     // MARK: - Tools › Pairing › This iPhone; My apps › App IDs
 
-    "This iPhone":
-        "Este iPhone",
     "Model":
         "Modelo",
     "Not paired yet.":

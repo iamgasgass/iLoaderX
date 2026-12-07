@@ -1568,8 +1568,6 @@ let japaneseStrings: [String: String] = [
 
     // MARK: - Tools › Pairing › This iPhone; My apps › App IDs
 
-    "This iPhone":
-        "このiPhone",
     "Model":
         "モデル",
     "Not paired yet.":

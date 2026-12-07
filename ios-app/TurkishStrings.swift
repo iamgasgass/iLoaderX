@@ -1532,8 +1532,6 @@ let turkishStrings: [String: String] = [
 
     // MARK: - Tools › Pairing › This iPhone; My apps › App IDs
 
-    "This iPhone":
-        "Bu iPhone",
     "Model":
         "Model",
     "Not paired yet.":

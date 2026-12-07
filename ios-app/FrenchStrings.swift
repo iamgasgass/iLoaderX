@@ -1611,8 +1611,6 @@ let frenchStrings: [String: String] = [
 
     // MARK: - Tools › Pairing › This iPhone; My apps › App IDs
 
-    "This iPhone":
-        "Cet iPhone",
     "Model":
         "Modèle",
     "Not paired yet.":
