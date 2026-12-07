@@ -1567,4 +1567,37 @@ let koreanStrings: [String: String] = [
         "검은색 배경",
     "Dark mode on pure black, for OLED screens.":
         "OLED 화면을 위해 다크 모드를 완전한 검은색으로 표시합니다.",
+
+    // MARK: - Tools › Pairing › This iPhone; My apps › App IDs
+
+    "This iPhone":
+        "이 iPhone",
+    "Model":
+        "모델",
+    "Not paired yet.":
+        "아직 페어링되지 않았습니다.",
+    "App IDs":
+        "App ID",
+    "Extension":
+        "확장 프로그램",
+    "Under %@":
+        "%@ 아래",
+    "Each app you install, and each extension it keeps, takes an App ID.":
+        "설치하는 각 앱과 앱이 유지하는 각 확장 프로그램은 App ID를 하나씩 사용합니다.",
+    "%1$d of %2$d left":
+        "%2$d개 중 %1$d개 남음",
+    "No App IDs yet.":
+        "아직 App ID가 없습니다.",
+    "Each app and each of its extensions needs one. They free up 7 days after they were made.":
+        "각 앱과 각 확장 프로그램마다 하나씩 필요합니다. 생성 후 7일이 지나면 해제됩니다.",
+    "Each app and each of its extensions needs one.":
+        "각 앱과 각 확장 프로그램마다 하나씩 필요합니다.",
+    "Not on this iPhone":
+        "이 iPhone에 없음",
+    "until %@":
+        "%@까지",
+    "Reading the App IDs":
+        "App ID를 읽는 중",
+    "Load App IDs":
+        "App ID 불러오기",
 ]

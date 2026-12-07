@@ -84,7 +84,7 @@ struct RootView: View {
             ContentView()
                 .tabItem { Label(L("Install"), systemImage: "square.and.arrow.down") }
                 .tag(Page.install)
-            MyAppsView(manager: appsManager)
+            MyAppsView(manager: appsManager, entitlements: entitlementsManager)
                 .tabItem { Label(L("My apps"), systemImage: "square.grid.2x2") }
                 .tag(Page.myApps)
             ToolsView(pairingManager: pairingManager,

@@ -1529,4 +1529,37 @@ let turkishStrings: [String: String] = [
         "Siyah arka plan",
     "Dark mode on pure black, for OLED screens.":
         "OLED ekranlar için koyu mod saf siyah üzerinde.",
+
+    // MARK: - Tools › Pairing › This iPhone; My apps › App IDs
+
+    "This iPhone":
+        "Bu iPhone",
+    "Model":
+        "Model",
+    "Not paired yet.":
+        "Henüz eşleştirilmedi.",
+    "App IDs":
+        "App ID'ler",
+    "Extension":
+        "Uzantı",
+    "Under %@":
+        "%@ altında",
+    "Each app you install, and each extension it keeps, takes an App ID.":
+        "Yüklediğiniz her uygulama ve tuttuğu her uzantı bir App ID kullanır.",
+    "%1$d of %2$d left":
+        "%2$d içinden %1$d kaldı",
+    "No App IDs yet.":
+        "Henüz App ID yok.",
+    "Each app and each of its extensions needs one. They free up 7 days after they were made.":
+        "Her uygulama ve her uzantısı için bir tane gerekir. Oluşturulduktan 7 gün sonra serbest kalırlar.",
+    "Each app and each of its extensions needs one.":
+        "Her uygulama ve her uzantısı için bir tane gerekir.",
+    "Not on this iPhone":
+        "Bu iPhone'da değil",
+    "until %@":
+        "%@ tarihine kadar",
+    "Reading the App IDs":
+        "App ID'ler okunuyor",
+    "Load App IDs":
+        "App ID'leri yükle",
 ]

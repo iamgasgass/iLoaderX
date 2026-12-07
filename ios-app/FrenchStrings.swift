@@ -1608,4 +1608,37 @@ let frenchStrings: [String: String] = [
         "Fond noir",
     "Dark mode on pure black, for OLED screens.":
         "Mode sombre sur noir pur, pour les écrans OLED.",
+
+    // MARK: - Tools › Pairing › This iPhone; My apps › App IDs
+
+    "This iPhone":
+        "Cet iPhone",
+    "Model":
+        "Modèle",
+    "Not paired yet.":
+        "Pas encore associé.",
+    "App IDs":
+        "App ID",
+    "Extension":
+        "Extension",
+    "Under %@":
+        "Sous %@",
+    "Each app you install, and each extension it keeps, takes an App ID.":
+        "Chaque app que vous installez, et chaque extension qu'elle garde, prend un App ID.",
+    "%1$d of %2$d left":
+        "%1$d sur %2$d restants",
+    "No App IDs yet.":
+        "Aucun App ID pour l'instant.",
+    "Each app and each of its extensions needs one. They free up 7 days after they were made.":
+        "Chaque app et chacune de ses extensions en demande un. Ils se libèrent 7 jours après leur création.",
+    "Each app and each of its extensions needs one.":
+        "Chaque app et chacune de ses extensions en demande un.",
+    "Not on this iPhone":
+        "Pas sur cet iPhone",
+    "until %@":
+        "jusqu'au %@",
+    "Reading the App IDs":
+        "Lecture des App ID",
+    "Load App IDs":
+        "Charger les App ID",
 ]

@@ -35,6 +35,9 @@ struct AppIdInfo {
     /// The reverse-DNS bundle identifier.
     identifier: String,
     name: String,
+    /// When Apple frees the App ID, in Unix seconds; 0 when it gives no date
+    /// (a paid team's App IDs don't expire). A free team's last 7 days.
+    expires: i64,
 }
 
 /// What Apple said about one capability.
@@ -44,6 +47,16 @@ struct CapabilityResult {
     ok: bool,
     /// Apple's message when `ok` is false, trimmed to something displayable.
     error: String,
+}
+
+/// `date` in Unix seconds, 0 for none (or one before 1970).
+fn unix_seconds(date: Option<&plist::Date>) -> i64 {
+    date.and_then(|d| {
+        std::time::SystemTime::from(*d)
+            .duration_since(std::time::UNIX_EPOCH)
+            .ok()
+    })
+    .map_or(0, |d| d.as_secs() as i64)
 }
 
 /// List the team's App IDs as a JSON array of `AppIdInfo`.
@@ -76,6 +89,7 @@ pub unsafe fn appid_list(
                     app_id_id: a.app_id_id.clone(),
                     identifier: a.identifier.clone(),
                     name: a.name.clone(),
+                    expires: unix_seconds(a.expiration_date.as_ref()),
                 })
                 .collect();
             serde_json::to_string(&infos).map_err(|e| format!("serialize app IDs: {e}"))
@@ -304,5 +318,18 @@ fn summarize_apple_error(status: u16, body: &str) -> String {
         // Truncate long bodies such as HTML error pages.
         let short: String = trimmed.chars().take(200).collect();
         format!("HTTP {status}: {short}")
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::unix_seconds;
+    use std::time::{Duration, UNIX_EPOCH};
+
+    #[test]
+    fn an_app_ids_expiry_in_unix_seconds() {
+        let when = UNIX_EPOCH + Duration::from_secs(1_796_000_000);
+        assert_eq!(unix_seconds(Some(&plist::Date::from(when))), 1_796_000_000);
+        assert_eq!(unix_seconds(None), 0, "a paid team's App IDs have none");
     }
 }

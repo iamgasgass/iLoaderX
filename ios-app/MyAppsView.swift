@@ -67,27 +67,48 @@ enum MyApps {
 /// iPhone, with how long each has left, refreshed one at a time or all
 /// together. It's Tools › Sideloaded apps' list cut to iLoader X's own,
 /// from the same manager, so both pages show the same read and the same
-/// refresh.
+/// refresh. With an Apple ID saved, a second tab lists the team's App IDs
+/// (siboot X's My Apps › App IDs).
 struct MyAppsView: View {
     /// Observed so labels redraw when the language changes.
     @EnvironmentObject private var loc: Localizer
     /// Observed for `installProgress` during a refresh.
     @Environment(Engine.self) private var engine
     @ObservedObject var manager: SideloadedAppsManager
+    /// Tools › Entitlements' manager, which reads the App IDs.
+    @ObservedObject var entitlements: EntitlementsManager
 
     @State private var showSettings = false
     @State private var confirmRefresh = false
+    @State private var tab: Tab = .apps
+
+    /// My apps › My apps | App IDs.
+    private enum Tab: Hashable { case apps, appIDs }
+
+    /// The App IDs are the team's: the tab shows with an Apple ID saved.
+    private var showsTabs: Bool { !engine.normalizedAppleID.isEmpty }
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 16) {
                     header.cascadeItem(0)
-                    actions.cascadeItem(1)
-                    list
+                    if showsTabs {
+                        tabPicker.cascadeItem(1)
+                    }
+                    if showsTabs && tab == .appIDs {
+                        AppIDsSection(manager: entitlements, apps: manager)
+                            .cascadeItem(2)
+                    } else {
+                        actions.cascadeItem(showsTabs ? 2 : 1)
+                        list
+                    }
                 }
                 .padding(20)
                 .pageColumn()
+                .animation(.smooth(duration: 0.3), value: tab)
+                .animation(.smooth(duration: 0.35), value: entitlements.apps)
+                .animation(.smooth(duration: 0.3), value: entitlements.isWorking)
                 .animation(.smooth(duration: 0.35), value: manager.entries)
                 .animation(.smooth(duration: 0.3), value: manager.isWorking)
                 .animation(.smooth(duration: 0.35), value: manager.jobs)
@@ -126,6 +147,17 @@ struct MyAppsView: View {
                     .transition(.opacity)
             }
         }
+    }
+
+    // MARK: My apps | App IDs
+
+    private var tabPicker: some View {
+        Picker(L("My apps"), selection: $tab) {
+            Text(L("My apps")).tag(Tab.apps)
+            Text(L("App IDs")).tag(Tab.appIDs)
+        }
+        .pickerStyle(.segmented)
+        .labelsHidden()
     }
 
     // MARK: Actions
@@ -205,11 +237,11 @@ struct MyAppsView: View {
         if manager.hasLoaded && mine.isEmpty && !manager.isWorking {
             emptyState
                 .transition(.cardAppear)
-                .cascadeItem(2)
+                .cascadeItem(showsTabs ? 3 : 2)
         } else if !mine.isEmpty {
             // Enumerated so rows redraw on a language change.
             ForEach(Array(mine.enumerated()), id: \.element.id) { idx, status in
-                row(status).cascadeItem(2 + idx)
+                row(status).cascadeItem((showsTabs ? 3 : 2) + idx)
             }
         }
     }

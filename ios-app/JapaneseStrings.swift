@@ -1565,4 +1565,37 @@ let japaneseStrings: [String: String] = [
         "黒い背景",
     "Dark mode on pure black, for OLED screens.":
         "有機 EL 画面向けに、ダークモードを純粋な黒で表示します。",
+
+    // MARK: - Tools › Pairing › This iPhone; My apps › App IDs
+
+    "This iPhone":
+        "このiPhone",
+    "Model":
+        "モデル",
+    "Not paired yet.":
+        "まだペアリングされていません。",
+    "App IDs":
+        "App ID",
+    "Extension":
+        "拡張機能",
+    "Under %@":
+        "%@ の下",
+    "Each app you install, and each extension it keeps, takes an App ID.":
+        "インストールする各App、およびそれが保持する各拡張機能は、App IDを1つ使います。",
+    "%1$d of %2$d left":
+        "残り %1$d / %2$d",
+    "No App IDs yet.":
+        "App IDはまだありません。",
+    "Each app and each of its extensions needs one. They free up 7 days after they were made.":
+        "各Appとその各拡張機能に1つずつ必要です。作成から7日後に解放されます。",
+    "Each app and each of its extensions needs one.":
+        "各Appとその各拡張機能に1つずつ必要です。",
+    "Not on this iPhone":
+        "このiPhoneにはありません",
+    "until %@":
+        "%@ まで",
+    "Reading the App IDs":
+        "App IDを読み込み中",
+    "Load App IDs":
+        "App IDを読み込む",
 ]

@@ -73,10 +73,29 @@ struct AppIdentifier: Identifiable, Decodable, Equatable {
     /// The reverse-DNS bundle identifier.
     let identifier: String
     let name: String
+    /// When Apple frees it (a free team's, 7 days after it was made); nil
+    /// when Apple gives no date (a paid team's).
+    let expires: Date?
 
     enum CodingKeys: String, CodingKey {
         case appIdId = "app_id_id"
-        case identifier, name
+        case identifier, name, expires
+    }
+
+    init(appIdId: String, identifier: String, name: String, expires: Date? = nil) {
+        self.appIdId = appIdId
+        self.identifier = identifier
+        self.name = name
+        self.expires = expires
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        appIdId = try c.decode(String.self, forKey: .appIdId)
+        identifier = try c.decode(String.self, forKey: .identifier)
+        name = try c.decode(String.self, forKey: .name)
+        let seconds = try c.decodeIfPresent(Int64.self, forKey: .expires) ?? 0
+        expires = seconds > 0 ? Date(timeIntervalSince1970: TimeInterval(seconds)) : nil
     }
 
     var id: String { appIdId }

@@ -1605,4 +1605,37 @@ let italianStrings: [String: String] = [
         "Sfondo nero",
     "Dark mode on pure black, for OLED screens.":
         "Modalità scura su nero puro, per schermi OLED.",
+
+    // MARK: - Tools › Pairing › This iPhone; My apps › App IDs
+
+    "This iPhone":
+        "Questo iPhone",
+    "Model":
+        "Modello",
+    "Not paired yet.":
+        "Non ancora abbinato.",
+    "App IDs":
+        "App ID",
+    "Extension":
+        "Estensione",
+    "Under %@":
+        "Sotto %@",
+    "Each app you install, and each extension it keeps, takes an App ID.":
+        "Ogni app che installi, e ogni estensione che tiene, usa un App ID.",
+    "%1$d of %2$d left":
+        "%1$d di %2$d rimasti",
+    "No App IDs yet.":
+        "Ancora nessun App ID.",
+    "Each app and each of its extensions needs one. They free up 7 days after they were made.":
+        "Ne serve uno per ogni app e per ciascuna delle sue estensioni. Si liberano 7 giorni dopo essere stati creati.",
+    "Each app and each of its extensions needs one.":
+        "Ne serve uno per ogni app e per ciascuna delle sue estensioni.",
+    "Not on this iPhone":
+        "Non su questo iPhone",
+    "until %@":
+        "fino al %@",
+    "Reading the App IDs":
+        "Lettura degli App ID",
+    "Load App IDs":
+        "Carica App ID",
 ]

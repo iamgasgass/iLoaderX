@@ -1553,4 +1553,37 @@ let chineseStrings: [String: String] = [
         "黑色背景",
     "Dark mode on pure black, for OLED screens.":
         "深色模式使用纯黑背景，适合 OLED 屏幕。",
+
+    // MARK: - Tools › Pairing › This iPhone; My apps › App IDs
+
+    "This iPhone":
+        "这台 iPhone",
+    "Model":
+        "型号",
+    "Not paired yet.":
+        "尚未配对。",
+    "App IDs":
+        "App ID",
+    "Extension":
+        "扩展",
+    "Under %@":
+        "位于 %@ 之下",
+    "Each app you install, and each extension it keeps, takes an App ID.":
+        "你安装的每个 App，以及它保留的每个扩展，都会占用一个 App ID。",
+    "%1$d of %2$d left":
+        "剩余 %1$d / %2$d",
+    "No App IDs yet.":
+        "还没有 App ID。",
+    "Each app and each of its extensions needs one. They free up 7 days after they were made.":
+        "每个 App 及其每个扩展都需要一个。它们在创建 7 天后释放。",
+    "Each app and each of its extensions needs one.":
+        "每个 App 及其每个扩展都需要一个。",
+    "Not on this iPhone":
+        "不在这台 iPhone 上",
+    "until %@":
+        "至 %@",
+    "Reading the App IDs":
+        "正在读取 App ID",
+    "Load App IDs":
+        "载入 App ID",
 ]

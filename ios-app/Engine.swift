@@ -400,6 +400,9 @@ final class Engine {
     /// The connected iPhone's UDID and name, from the lockdown handshake.
     private(set) var deviceUDID: String?
     private(set) var deviceName: String?
+    /// This iPhone as lockdown last described it (name, model, iOS, UDID),
+    /// kept between launches for Tools › Pairing's This iPhone.
+    private(set) var deviceDetails: DeviceDetails? = DeviceDetails.saved
 
     /// The current contextual instruction card (nil = none).
     var guide: Guide?
@@ -1078,6 +1081,7 @@ final class Engine {
         deviceSummary = device.summary
         deviceUDID = device.udid
         deviceName = device.name
+        keepDeviceDetails(device.details)
         pairingStatus = L("connected")
         setStep(.connect, .done)
     }
@@ -1087,6 +1091,15 @@ final class Engine {
         let summary: String
         let udid: String?
         let name: String?
+        let details: DeviceDetails
+    }
+
+    /// Keeps what lockdown said about this iPhone, for Tools › Pairing.
+    @MainActor
+    private func keepDeviceDetails(_ details: DeviceDetails) {
+        guard details != deviceDetails else { return }
+        deviceDetails = details
+        details.save()
     }
 
     private func performConnect(ip: String, pairingPath path: String) throws -> ConnectedDevice {
@@ -1116,7 +1129,8 @@ final class Engine {
         }
         return ConnectedDevice(summary: summary,
                                udid: dict["UniqueDeviceID"],
-                               name: dict["DeviceName"])
+                               name: dict["DeviceName"],
+                               details: DeviceDetails(lockdown: dict))
     }
 
     // MARK: Step 4 — Apple ID sign-in
@@ -3507,6 +3521,7 @@ final class Engine {
         deviceSummary = device.summary
         deviceUDID = device.udid
         deviceName = device.name
+        keepDeviceDetails(device.details)
         pairingStatus = L("connected")
     }
 
@@ -4777,4 +4792,58 @@ struct TwoFactorPhase: Equatable {
     var answer: TwoFactorAnswer?
 
     var isAsking: Bool { answer == nil }
+}
+
+// MARK: - This iPhone
+
+/// This iPhone as lockdown describes it, shown in Tools › Pairing (as
+/// siboot X's Tools › Pairing › This iPhone shows it): name, model, iOS and
+/// UDID. Saved, so the page shows them before the next connection.
+struct DeviceDetails: Codable, Equatable {
+    var name: String?
+    /// The model identifier, e.g. iPhone15,2.
+    var model: String?
+    var ios: String?
+    var build: String?
+    var udid: String?
+
+    private static let key = "lastDeviceDetails"
+
+    init(name: String? = nil, model: String? = nil, ios: String? = nil, build: String? = nil, udid: String? = nil) {
+        self.name = name
+        self.model = model
+        self.ios = ios
+        self.build = build
+        self.udid = udid
+    }
+
+    /// From lockdown's values (`DeviceConnection.deviceInfo`).
+    init(lockdown values: [String: String]) {
+        func value(_ key: String) -> String? {
+            values[key].flatMap { $0.isEmpty ? nil : $0 }
+        }
+        self.init(name: value("DeviceName"), model: value("ProductType"), ios: value("ProductVersion"),
+                  build: value("BuildVersion"), udid: value("UniqueDeviceID"))
+    }
+
+    static func saved(_ defaults: UserDefaults) -> DeviceDetails? {
+        defaults.data(forKey: key).flatMap { try? JSONDecoder().decode(DeviceDetails.self, from: $0) }
+    }
+
+    static var saved: DeviceDetails? { saved(.standard) }
+
+    func save(_ defaults: UserDefaults = .standard) {
+        if let data = try? JSONEncoder().encode(self) { defaults.set(data, forKey: Self.key) }
+    }
+
+    /// This iPhone's model identifier, e.g. iPhone15,2, read locally: what
+    /// the page shows before lockdown has said.
+    static var localModel: String? {
+        var info = utsname()
+        uname(&info)
+        let model = withUnsafeBytes(of: &info.machine) { raw in
+            String(decoding: raw.prefix { $0 != 0 }, as: UTF8.self)
+        }
+        return model.isEmpty ? nil : model
+    }
 }

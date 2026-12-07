@@ -29,6 +29,7 @@ struct PairingView: View {
             .animation(.smooth(duration: 0.35), value: manager.pairingFileExists)
             .animation(.smooth(duration: 0.35), value: manager.targets)
             .animation(.smooth(duration: 0.3), value: engine.deviceSummary)
+            .animation(.smooth(duration: 0.3), value: engine.deviceDetails)
             .animation(.smooth(duration: 0.3), value: engine.vpnConnected)
             .animation(.smooth(duration: 0.3), value: engine.wifiConnected)
         }
@@ -80,12 +81,22 @@ struct PairingView: View {
         }
     }
 
-    // MARK: Pairing file (generate, import, export)
+    // MARK: This iPhone, and its pairing file (generate, import, export)
 
+    /// This iPhone as siboot X's Tools › Pairing shows it (name, model, iOS,
+    /// UDID), then what makes, brings in and shares its pairing file.
     private var pairingFileCard: some View {
         PanelCard {
             VStack(alignment: .leading, spacing: 16) {
-                sectionTitle(L("Pairing file"), systemImage: "lock.doc")
+                sectionTitle(L("This iPhone"), systemImage: "iphone")
+
+                if manager.pairingFileExists {
+                    DeviceDetailsRows(rows: deviceRows)
+                } else {
+                    Text(L("Not paired yet."))
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
 
                 // This page is only reachable on iOS 27+; the Tools row is hidden
                 // on older iOS.
@@ -134,6 +145,21 @@ struct PairingView: View {
                 }
             }
         }
+    }
+
+    /// What lockdown said at the last connection; until then, what this
+    /// iPhone and its pairing file tell.
+    private var deviceRows: [(String, String)] {
+        let saved = engine.deviceDetails
+        let dash = "—"
+        let udid = saved?.udid ?? engine.deviceUDID
+            ?? PairingFileKind.of(path: PairingController.pairingFilePath()).udid
+        return [
+            (L("Name"), saved?.name ?? engine.deviceName ?? dash),
+            (L("Model"), saved?.model ?? DeviceDetails.localModel ?? dash),
+            ("iOS", saved?.ios ?? UIDevice.current.systemVersion),
+            ("UDID", udid ?? dash),
+        ]
     }
 
     // MARK: Install into an app
@@ -290,6 +316,41 @@ struct PairingView: View {
 
     private func sectionTitle(_ title: String, systemImage: String) -> some View {
         SectionTitle(title: title, systemImage: systemImage)
+    }
+}
+
+// MARK: - This iPhone's rows
+
+/// Label and value rows in one rounded box, as siboot X lists This iPhone:
+/// the label on the left, the value on the right, wrapping when long (the
+/// UDID). Values can be selected and copied.
+struct DeviceDetailsRows: View {
+    let rows: [(String, String)]
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: Theme.controlRadius, style: .continuous)
+        VStack(spacing: 0) {
+            ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
+                if index > 0 {
+                    Rectangle().fill(Theme.hairline).frame(height: 1)
+                }
+                HStack(alignment: .firstTextBaseline, spacing: 12) {
+                    Text(row.0)
+                        .foregroundStyle(.secondary)
+                    Spacer(minLength: 12)
+                    Text(row.1)
+                        .multilineTextAlignment(.trailing)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .textSelection(.enabled)
+                }
+                .font(.subheadline)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 12)
+                .accessibilityElement(children: .combine)
+            }
+        }
+        .background(shape.fill(Theme.control))
+        .overlay(shape.strokeBorder(Theme.hairline, lineWidth: 1))
     }
 }
 

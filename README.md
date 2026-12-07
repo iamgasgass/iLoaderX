@@ -310,6 +310,12 @@ Compared with SideInstaller 2.4.2 (`7a8265a`), as its licence asks:
   Pairing, the certificate iLoader X itself is signed with is marked before a revoke, disk image
   mirrors on raw.githubusercontent.com and jsDelivr, IPAs with setuid or read-only files extract)
   merged in the same way, its text saying iLoader X in all ten languages.
+- **Tools › Pairing › This iPhone**, as siboot X's: name, model, iOS and UDID, from lockdown at the
+  last connection (kept between launches), then Pair again, Import and Export. **My apps › App IDs**,
+  as siboot X's (after BariStore 1.3.4's): the team's App IDs soonest to expire first, each named
+  after the app that holds it (an extension under its app), "Not on this iPhone" when none does, the
+  day it frees up and how many of a free Apple ID's 10 are left; Reload, and Capabilities opens
+  Tools › Entitlements (`ios-app/AppIDsView.swift`, its expiry from `rust-core/src/entitlements.rs`).
 - **Settings › Appearance**, as siboot X's: System, Light or Dark, and **Black background** (dark
   mode on pure black, for OLED screens). The light look is iLoader X's garnet on a pale rose page,
   with siboot X's colours (`ios-app/Appearance.swift`, `Theme`).

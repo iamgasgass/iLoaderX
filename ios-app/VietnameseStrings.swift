@@ -1603,4 +1603,37 @@ let vietnameseStrings: [String: String] = [
         "Nền đen",
     "Dark mode on pure black, for OLED screens.":
         "Chế độ tối trên nền đen tuyền, cho màn hình OLED.",
+
+    // MARK: - Tools › Pairing › This iPhone; My apps › App IDs
+
+    "This iPhone":
+        "iPhone này",
+    "Model":
+        "Kiểu máy",
+    "Not paired yet.":
+        "Chưa ghép đôi.",
+    "App IDs":
+        "App ID",
+    "Extension":
+        "Tiện ích mở rộng",
+    "Under %@":
+        "Thuộc %@",
+    "Each app you install, and each extension it keeps, takes an App ID.":
+        "Mỗi ứng dụng bạn cài, và mỗi tiện ích mở rộng nó giữ lại, chiếm một App ID.",
+    "%1$d of %2$d left":
+        "Còn %1$d/%2$d",
+    "No App IDs yet.":
+        "Chưa có App ID.",
+    "Each app and each of its extensions needs one. They free up 7 days after they were made.":
+        "Mỗi ứng dụng và mỗi tiện ích mở rộng của nó cần một App ID. Chúng được giải phóng 7 ngày sau khi tạo.",
+    "Each app and each of its extensions needs one.":
+        "Mỗi ứng dụng và mỗi tiện ích mở rộng của nó cần một App ID.",
+    "Not on this iPhone":
+        "Không có trên iPhone này",
+    "until %@":
+        "đến %@",
+    "Reading the App IDs":
+        "Đang đọc App ID",
+    "Load App IDs":
+        "Tải App ID",
 ]
