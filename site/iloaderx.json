@@ -21,6 +21,15 @@
       "screenshotURLs": [],
       "versions": [
         {
+          "version": "1.6.2",
+          "date": "2026-12-07T13:03:58Z",
+          "downloadURL": "https://github.com/iamgasgass/iLoaderX/releases/download/v1.6.2/iLoaderX.ipa",
+          "localizedDescription": "**SideInstaller 2.4.2 merged in**\n\n- **SideStore's certificate opens** when SideStore hands it over with the wrong password (\"MAC tag mismatch\"): the empty password, then the team's machine identifiers and serials, are tried too.\n- **Tools › Pairing imports a pairing file**, as the Install tab's Advanced section does.\n- **iLoader X's own certificate is marked**: when one has to be revoked, the certificate this copy is signed with is marked, listed last and explained (revoking it stops iLoader X from opening until it's installed again). Tools › Certificates marks it too.\n- **The developer disk image downloads when github.com doesn't answer**: from raw.githubusercontent.com, then jsDelivr.\n- **IPAs whose files carry setuid, setgid or read-only modes install** instead of stopping at \"Sign the app\" with \"Operation not permitted\".\n- **iLoader X for rootshell removed**: `iloaderx.wasm` is no longer on releases. In rootshell 1.0.17 or earlier, install iLoader X with siboot X for rootshell (README › In rootshell (outdated)); on a current iPhone, with siboot X in iSH (recommended) or a-Shell.\n- About: BariStore by barismd is credited for siboot X, as siboot X credits it: the a-Shell and rootshell engine siboot X installs iLoader X with.\n- Every new string translated in all nine languages.\n\nIncludes 1.6.1's JIT for LiveContainer and its multitask windows.",
+          "size": 19361104,
+          "sha256": "4011f06cfa80ea1846c89d055801e13df26dbdb80c401dcd6cc61c198a899525",
+          "minOSVersion": "17.4"
+        },
+        {
           "version": "1.6.1",
           "date": "2026-12-04T23:16:59Z",
           "downloadURL": "https://github.com/iamgasgass/iLoaderX/releases/download/v1.6.1/iLoaderX.ipa",
@@ -120,11 +129,11 @@
           "sha256": "ceff0b8fd4ea29d4e032e47995b6eada8d25b68a7d54524eb92ca12be246d6de"
         }
       ],
-      "version": "1.6.1",
-      "versionDate": "2026-12-04T23:16:59Z",
-      "versionDescription": "**JIT, rebuilt to work like StikDebug**\n\n- **LiveContainer**: on an iPhone with TXM (iOS 26+, A15 and later; all on iOS 27) LiveContainer gets the universal calls, as LiveContainer's own universal.js asks of StikDebug. When LiveContainer relaunches itself to open an app, iLoader X finds the new copy and attaches to it, so the app gets its JIT memory.\n- **Multitask windows**: every app LiveContainer opens in a multitask window (its own LiveProcess) is found and attached to as well, each with its own session.\n- **Stays alive**: during a JIT session iLoader X keeps running behind the app as StikDebug does: silent audio taken back every 2 s, background location and a background task. Allow iLoader X's location for it.\n- **Attach**: more tolerant, as StikDebug: an error is tried again once, other answers are gone on from.\n- **JIT menu**: Auto, Universal, Legacy, maciOS and Geode. Auto gives known apps their own way and the rest Universal; on an iPhone without TXM every app is attached and let go, with no menu.\n- The log tells what the iPhone needs (TXM), each process followed and each JIT region prepared.\n\nIncludes 1.6.0's Appearance and SideInstaller 2.4.1.",
-      "downloadURL": "https://github.com/iamgasgass/iLoaderX/releases/download/v1.6.1/iLoaderX.ipa",
-      "size": 19345437,
+      "version": "1.6.2",
+      "versionDate": "2026-12-07T13:03:58Z",
+      "versionDescription": "**SideInstaller 2.4.2 merged in**\n\n- **SideStore's certificate opens** when SideStore hands it over with the wrong password (\"MAC tag mismatch\"): the empty password, then the team's machine identifiers and serials, are tried too.\n- **Tools › Pairing imports a pairing file**, as the Install tab's Advanced section does.\n- **iLoader X's own certificate is marked**: when one has to be revoked, the certificate this copy is signed with is marked, listed last and explained (revoking it stops iLoader X from opening until it's installed again). Tools › Certificates marks it too.\n- **The developer disk image downloads when github.com doesn't answer**: from raw.githubusercontent.com, then jsDelivr.\n- **IPAs whose files carry setuid, setgid or read-only modes install** instead of stopping at \"Sign the app\" with \"Operation not permitted\".\n- **iLoader X for rootshell removed**: `iloaderx.wasm` is no longer on releases. In rootshell 1.0.17 or earlier, install iLoader X with siboot X for rootshell (README › In rootshell (outdated)); on a current iPhone, with siboot X in iSH (recommended) or a-Shell.\n- About: BariStore by barismd is credited for siboot X, as siboot X credits it: the a-Shell and rootshell engine siboot X installs iLoader X with.\n- Every new string translated in all nine languages.\n\nIncludes 1.6.1's JIT for LiveContainer and its multitask windows.",
+      "downloadURL": "https://github.com/iamgasgass/iLoaderX/releases/download/v1.6.2/iLoaderX.ipa",
+      "size": 19361104,
       "appPermissions": {
         "entitlements": [],
         "privacy": {
