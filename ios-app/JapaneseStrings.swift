@@ -1440,14 +1440,14 @@ let japaneseStrings: [String: String] = [
         "デバッガは %@ にアタッチできませんでした（%@）。デバッガがアタッチできるように署名する SideStore か iLoader X で再インストールしてください。",
     "The debugger lost %@ (%@). Open it with JIT again.": "デバッガが %@ を見失いました（%@）。もう一度 JIT で開いてください。",
     "Universal": "ユニバーサル",
-    "The a-Shell and rootshell engine: siboot X runs on it in a-Shell, and iLoader X for rootshell is a fork of it.":
-        "a-Shell と rootshell のエンジン：siboot X は a-Shell でこれの上で動き、iLoader X for rootshell はそのフォークです。",
-    "For BariStore, the a-Shell and rootshell engine siboot X and iLoader X for rootshell are built on.":
-        "siboot X と iLoader X for rootshell の土台となった a-Shell と rootshell のエンジン、BariStore に。",
-    "The a-Shell and rootshell engine: siboot X installs iLoader X with it from a-Shell, and iLoader X for rootshell is a fork of it. By barismd, MIT.":
-        "a-Shell と rootshell のエンジン：siboot X はこれを使って a-Shell から iLoader X をインストールし、iLoader X for rootshell はそのフォークです。barismd 作、MIT。",
-    "The certificate iLoader X for rootshell left couldn't be opened: its password belongs to an earlier install. Nothing was changed. To sign with the same certificate, install iLoader X again from iLoader X for rootshell, or export its certificate there and import it in Tools › Certificates.":
-        "iLoader X for rootshell が残した証明書を開けませんでした：そのパスワードは以前のインストールのものです。何も変更されていません。同じ証明書で署名するには、iLoader X for rootshell から iLoader X を再インストールするか、そこで証明書を書き出して「ツール › 証明書」で読み込んでください。",
+    "The a-Shell and rootshell engine of siboot X, which installs iLoader X with no computer.":
+        "コンピュータなしで iLoader X をインストールする siboot X の、a-Shell と rootshell のエンジン。",
+    "For BariStore, the a-Shell and rootshell engine siboot X is built on.":
+        "siboot X の土台となった a-Shell と rootshell のエンジン、BariStore に。",
+    "The a-Shell and rootshell engine siboot X installs iLoader X with. By barismd, MIT.":
+        "siboot X が iLoader X をインストールするのに使う a-Shell と rootshell のエンジン。barismd 作、MIT。",
+    "The certificate siboot X left couldn't be opened: its password belongs to an earlier install. Nothing was changed. To sign with the same certificate, install iLoader X again with siboot X, or export its certificate there and import it in Tools › Certificates.":
+        "siboot X が残した証明書を開けませんでした：そのパスワードは以前のインストールのものです。何も変更されていません。同じ証明書で署名するには、siboot X で iLoader X を再インストールするか、そこで証明書を書き出して「ツール › 証明書」で読み込んでください。",
     "For SideInstaller, the base iLoader X is built on.":
         "iLoader X の土台となった SideInstaller に。",
     "The app iLoader X is a fork of: pairing, signing and installing on the device. By FrizzleM, SideInstaller License.":

@@ -49,7 +49,6 @@ latest = f"""### Latest: iLoader X {version} ({date})
 |---|---|
 | [`iLoaderX.ipa`]({dl}/iLoaderX.ipa) | SideStore, AltStore, LiveContainer, Sideloadly · {size / 1048576:.1f} MB · SHA-256 `{sha}` |
 | [`iLoaderX.tipa`]({dl}/iLoaderX.tipa) | TrollStore |
-| [`iloaderx.wasm`]({dl}/iloaderx.wasm) | iLoader X for rootshell (`iloaderx update`) |
 
 Release page: <https://github.com/{REPO}/releases/tag/v{version}>"""
 

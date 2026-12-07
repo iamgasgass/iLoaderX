@@ -1474,14 +1474,14 @@ let vietnameseStrings: [String: String] = [
     "The debugger lost %@ (%@). Open it with JIT again.":
         "Trình gỡ lỗi đã mất kết nối với %@ (%@). Hãy mở lại nó bằng JIT.",
     "Universal": "Phổ quát",
-    "The a-Shell and rootshell engine: siboot X runs on it in a-Shell, and iLoader X for rootshell is a fork of it.":
-        "Bộ máy cho a-Shell và rootshell: siboot X chạy trên nó trong a-Shell, và iLoader X cho rootshell là bản fork của nó.",
-    "For BariStore, the a-Shell and rootshell engine siboot X and iLoader X for rootshell are built on.":
-        "Vì BariStore, bộ máy cho a-Shell và rootshell mà siboot X và iLoader X cho rootshell được xây dựng trên đó.",
-    "The a-Shell and rootshell engine: siboot X installs iLoader X with it from a-Shell, and iLoader X for rootshell is a fork of it. By barismd, MIT.":
-        "Bộ máy cho a-Shell và rootshell: siboot X dùng nó để cài iLoader X từ a-Shell, và iLoader X cho rootshell là bản fork của nó. Của barismd, MIT.",
-    "The certificate iLoader X for rootshell left couldn't be opened: its password belongs to an earlier install. Nothing was changed. To sign with the same certificate, install iLoader X again from iLoader X for rootshell, or export its certificate there and import it in Tools › Certificates.":
-        "Không thể mở chứng chỉ mà iLoader X cho rootshell để lại: mật khẩu của nó thuộc về một lần cài đặt trước. Không có gì bị thay đổi. Để ký bằng cùng chứng chỉ, hãy cài lại iLoader X từ iLoader X cho rootshell, hoặc xuất chứng chỉ ở đó rồi nhập vào Công cụ › Chứng chỉ.",
+    "The a-Shell and rootshell engine of siboot X, which installs iLoader X with no computer.":
+        "Bộ máy cho a-Shell và rootshell của siboot X, công cụ cài iLoader X không cần máy tính.",
+    "For BariStore, the a-Shell and rootshell engine siboot X is built on.":
+        "Vì BariStore, bộ máy cho a-Shell và rootshell mà siboot X được xây dựng trên đó.",
+    "The a-Shell and rootshell engine siboot X installs iLoader X with. By barismd, MIT.":
+        "Bộ máy cho a-Shell và rootshell mà siboot X dùng để cài iLoader X. Của barismd, MIT.",
+    "The certificate siboot X left couldn't be opened: its password belongs to an earlier install. Nothing was changed. To sign with the same certificate, install iLoader X again with siboot X, or export its certificate there and import it in Tools › Certificates.":
+        "Không thể mở chứng chỉ mà siboot X để lại: mật khẩu của nó thuộc về một lần cài đặt trước. Không có gì bị thay đổi. Để ký bằng cùng chứng chỉ, hãy cài lại iLoader X bằng siboot X, hoặc xuất chứng chỉ ở đó rồi nhập vào Công cụ › Chứng chỉ.",
     "For SideInstaller, the base iLoader X is built on.":
         "Vì SideInstaller, nền tảng mà iLoader X được xây dựng.",
     "The app iLoader X is a fork of: pairing, signing and installing on the device. By FrizzleM, SideInstaller License.":

@@ -353,17 +353,17 @@ final class CertManager: ObservableObject {
     /// How an import ended, for whoever started it.
     enum ImportOutcome { case imported, notOnTeam, wrongPassword, failed }
 
-    /// The certificate iLoader X for rootshell (`rootshell/`, its
-    /// `install::place_certificate`) leaves in this container when it
-    /// installs iLoader X, and the password it leaves in UserDefaults: the
-    /// certificate it signed iLoader X with.
+    /// The certificate siboot X (github.com/iamgasgass/sibootX, its
+    /// `handoff.py`) leaves in this container when it installs iLoader X,
+    /// and the password it leaves in UserDefaults: the certificate it signed
+    /// iLoader X with.
     static var handoffCertificateURL: URL {
         FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("handoff_certificate.p12")
     }
     static let handoffCertificatePasswordKey = "handoffCertificatePassword"
-    /// The password as a file beside the .p12 (iLoader X for rootshell 1.2.3
-    /// and later): read first, since UserDefaults can hand back an earlier
+    /// The password as a file beside the .p12 (siboot X
+    /// writes it): read first, since UserDefaults can hand back an earlier
     /// install's password that iOS's preferences daemon still has cached.
     static var handoffCertificatePasswordURL: URL {
         handoffCertificateURL.deletingPathExtension().appendingPathExtension("password")
@@ -401,7 +401,7 @@ final class CertManager: ObservableObject {
     /// Tried this launch already, so a failure doesn't come back as a popup.
     private var triedHandoffCertificate = false
 
-    /// Imports the certificate iLoader X for rootshell handed over, once an
+    /// Imports the certificate siboot X handed over, once an
     /// Apple ID is saved: from then on both sign with one certificate, which
     /// is all a free Apple ID has room for. Removed once imported, or when it
     /// isn't this Apple ID's; kept after any other failure, for the next
@@ -417,15 +417,15 @@ final class CertManager: ObservableObject {
         triedHandoffCertificate = true
         guard !passwords.isEmpty, LinkedCertificate.isPlausibleArchive(data) else {
             Self.removeHandedOverCertificate()
-            engine.log("Certificates: the certificate iLoader X for rootshell left has no password or isn't a .p12; it is removed.")
+            engine.log("Certificates: the certificate siboot X left has no password or isn't a .p12; it is removed.")
             return
         }
-        engine.log("Certificates: iLoader X for rootshell left the certificate it signs with; importing it (\(passwords.count) password(s) to try).")
+        engine.log("Certificates: siboot X left the certificate it signs with; importing it (\(passwords.count) password(s) to try).")
         let candidates = passwords.map {
             ImportCandidate(certificate: LinkedCertificate(data: data, password: $0, fromSideStore: false),
-                            source: "iLoader X for rootshell")
+                            source: "siboot X")
         }
-        runImport(candidates, title: "iLoader X for rootshell", retryInstall: false,
+        runImport(candidates, title: "siboot X", retryInstall: false,
                   notOnTeam: L("That certificate isn't one of this Apple ID's: it has been revoked, or it belongs to another Apple ID (BariStore or the app it came from may be signed in with a different one). Nothing was changed."),
                   passOverWrongPassword: true) { [weak self] outcome in
             switch outcome {
@@ -436,7 +436,7 @@ final class CertManager: ObservableObject {
                 // Left by an earlier install whose password is gone: it can
                 // never open, so it goes, and the popup doesn't come back.
                 Self.removeHandedOverCertificate()
-                self?.lastError = L("The certificate iLoader X for rootshell left couldn't be opened: its password belongs to an earlier install. Nothing was changed. To sign with the same certificate, install iLoader X again from iLoader X for rootshell, or export its certificate there and import it in Tools › Certificates.")
+                self?.lastError = L("The certificate siboot X left couldn't be opened: its password belongs to an earlier install. Nothing was changed. To sign with the same certificate, install iLoader X again with siboot X, or export its certificate there and import it in Tools › Certificates.")
                 self?.engine.log("Certificates: the handed-over certificate's password didn't open it; its file is removed.")
             case .failed:
                 break

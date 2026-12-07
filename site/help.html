@@ -55,7 +55,7 @@
           <ol><li><b>BariStore → iLoader X:</b> in BariStore, Options › Apple ID › Certificates › Export BariStore's certificate (.p12), share it to iLoader X (or Tools › Certificates › Import a certificate (.p12)) and type the password BariStore shows.</li>
           <li><b>iLoader X → BariStore:</b> Tools › Certificates › Export, type a password, tap <b>Export for BariStore</b> (BariStore imports only that AES format), then in BariStore Options › Apple ID › Certificates › Import.</li>
           <li><b>Pairing:</b> BariStore's Options › Pairing › Export pairing file opens in iLoader X, so it needn't pair again.</li>
-          <li><b>Refreshing:</b> BariStore refreshes iLoader X with your other apps (Refresh all, or <code>baristore refresh</code> in rootshell).</li></ol></div>
+          <li><b>Refreshing:</b> BariStore refreshes iLoader X with your other apps (Refresh all).</li></ol></div>
       </details>
       <details id="openminis" data-reveal>
         <summary data-i18n="q.minis">Open Minis isn't on the App Store any more</summary>
@@ -63,15 +63,7 @@
       </details>
       <details id="sibootx" data-reveal>
         <summary data-i18n="q.sibootx">What is siboot X, and why iSH?</summary>
-        <div class="a" data-i18n="a.sibootx"><p><a href="https://github.com/iamgasgass/sibootX">siboot X</a> is a fork of siboot by FrizzleM that installs iLoader X: it pairs the iPhone with itself, signs iLoader X with your Apple account and hands it the pairing file and the certificate. It runs in iSH (recommended, confirmed on an iPhone), a-Shell or a-Shell mini. Open Minis left the App Store, and a current rootshell has turned WebAssembly off, so iLoader X for rootshell and siboot X run there only in rootshell 1.0.17 or earlier. Run it only from iamgasgass/sibootX.</p></div>
-      </details>
-      <details id="rspair" data-reveal>
-        <summary data-i18n="q.rspair">Pairing with rootshell doesn't work</summary>
-        <div class="a" data-i18n="a.rspair"><p>A current rootshell has turned WebAssembly off, so iLoader X for rootshell runs only in rootshell 1.0.17 or earlier: otherwise use <a href="install.html#pair">siboot X in iSH</a>. In an older rootshell, update first: run <code>iloaderx</code> again (or the install line), it updates itself.</p>
-          <ol><li>Settings › Privacy &amp; Security › <b>Local Network</b> › turn on <b>rootshell</b>. Without it the pairing announcement fails (“no route”) and the iPhone never shows “Pair with iLoader X”.</li>
-          <li>Settings › Privacy &amp; Security › Location Services › rootshell › <b>While Using the App</b>, and Location Diary Mode on in rootshell.</li>
-          <li>Start <code>iloaderx</code> with rootshell in front, Wi-Fi and LocalDevVPN connected. If the page says iLoader X was stopped, open rootshell and run <code>iloaderx</code> again.</li>
-          <li>Then Settings › Privacy &amp; Security › Developer Mode › <b>Pair with iLoader X</b> and enter the code shown. Still stuck? Run <code>iloaderx log</code> and attach it to an issue.</li></ol></div>
+        <div class="a" data-i18n="a.sibootx"><p><a href="https://github.com/iamgasgass/sibootX">siboot X</a> is a fork of siboot by FrizzleM that installs iLoader X: it pairs the iPhone with itself, signs iLoader X with your Apple account and hands it the pairing file and the certificate. It runs in iSH (recommended, confirmed on an iPhone), a-Shell or a-Shell mini. Open Minis left the App Store. Run it only from iamgasgass/sibootX.</p></div>
       </details>
       <details id="pairing" data-reveal>
         <summary data-i18n="q.pair">How do I pair on iOS 17.4 to 26?</summary>
@@ -79,7 +71,7 @@
       </details>
       <details id="mobiledata" data-reveal>
         <summary data-i18n="q.mobile">Can I use it on mobile data, without Wi-Fi?</summary>
-        <div class="a" data-i18n="a.mobile"><p>In the app, yes: <b>Mobile Data Mode</b> (beta) asks you to turn Airplane Mode on while iLoader X connects through LocalDevVPN, and off again when it needs the internet. It tells you when. Wi-Fi stays the stable way. iLoader X for rootshell still needs Wi-Fi.</p></div>
+        <div class="a" data-i18n="a.mobile"><p>In the app, yes: <b>Mobile Data Mode</b> (beta) asks you to turn Airplane Mode on while iLoader X connects through LocalDevVPN, and off again when it needs the internet. It tells you when. Wi-Fi stays the stable way.</p></div>
       </details>
       <details id="free" data-reveal>
         <summary data-i18n="q.free">What are the limits of a free Apple ID?</summary>

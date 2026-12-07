@@ -1428,14 +1428,14 @@ let chineseStrings: [String: String] = [
         "调试器无法附加到 %@（%@）。请用 SideStore 或 iLoader X 重新安装它，它们签名的应用可以被调试器附加。",
     "The debugger lost %@ (%@). Open it with JIT again.": "调试器与 %@ 断开了（%@）。请再次用 JIT 打开它。",
     "Universal": "通用",
-    "The a-Shell and rootshell engine: siboot X runs on it in a-Shell, and iLoader X for rootshell is a fork of it.":
-        "a-Shell 和 rootshell 的引擎：siboot X 在 a-Shell 中基于它运行，iLoader X for rootshell 是它的分支。",
-    "For BariStore, the a-Shell and rootshell engine siboot X and iLoader X for rootshell are built on.":
-        "感谢 BariStore，siboot X 和 iLoader X for rootshell 所基于的 a-Shell 与 rootshell 引擎。",
-    "The a-Shell and rootshell engine: siboot X installs iLoader X with it from a-Shell, and iLoader X for rootshell is a fork of it. By barismd, MIT.":
-        "a-Shell 和 rootshell 的引擎：siboot X 用它在 a-Shell 中安装 iLoader X，iLoader X for rootshell 是它的分支。作者 barismd，MIT。",
-    "The certificate iLoader X for rootshell left couldn't be opened: its password belongs to an earlier install. Nothing was changed. To sign with the same certificate, install iLoader X again from iLoader X for rootshell, or export its certificate there and import it in Tools › Certificates.":
-        "无法打开 iLoader X for rootshell 留下的证书：其密码属于之前的一次安装。未做任何更改。要使用同一证书签名，请从 iLoader X for rootshell 重新安装 iLoader X，或在那里导出其证书并在“工具 › 证书”中导入。",
+    "The a-Shell and rootshell engine of siboot X, which installs iLoader X with no computer.":
+        "siboot X 的 a-Shell 与 rootshell 引擎，siboot X 无需电脑即可安装 iLoader X。",
+    "For BariStore, the a-Shell and rootshell engine siboot X is built on.":
+        "感谢 BariStore，siboot X 所基于的 a-Shell 与 rootshell 引擎。",
+    "The a-Shell and rootshell engine siboot X installs iLoader X with. By barismd, MIT.":
+        "siboot X 用来安装 iLoader X 的 a-Shell 与 rootshell 引擎。作者 barismd，MIT。",
+    "The certificate siboot X left couldn't be opened: its password belongs to an earlier install. Nothing was changed. To sign with the same certificate, install iLoader X again with siboot X, or export its certificate there and import it in Tools › Certificates.":
+        "无法打开 siboot X 留下的证书：其密码属于之前的一次安装。未做任何更改。要使用同一证书签名，请用 siboot X 重新安装 iLoader X，或在那里导出其证书并在“工具 › 证书”中导入。",
     "For SideInstaller, the base iLoader X is built on.":
         "感谢 SideInstaller，iLoader X 构建于其上。",
     "The app iLoader X is a fork of: pairing, signing and installing on the device. By FrizzleM, SideInstaller License.":

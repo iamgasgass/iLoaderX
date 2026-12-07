@@ -1442,14 +1442,14 @@ let koreanStrings: [String: String] = [
         "디버거가 %@ 앱에 연결하지 못했습니다(%@). 디버거가 연결할 수 있게 서명하는 SideStore나 iLoader X로 다시 설치하세요.",
     "The debugger lost %@ (%@). Open it with JIT again.": "디버거가 %@ 앱과의 연결을 잃었습니다(%@). JIT로 다시 여세요.",
     "Universal": "유니버설",
-    "The a-Shell and rootshell engine: siboot X runs on it in a-Shell, and iLoader X for rootshell is a fork of it.":
-        "a-Shell과 rootshell 엔진: siboot X는 a-Shell에서 이 위에서 실행되며, iLoader X for rootshell은 이를 포크한 것입니다.",
-    "For BariStore, the a-Shell and rootshell engine siboot X and iLoader X for rootshell are built on.":
-        "siboot X와 iLoader X for rootshell의 기반이 된 a-Shell 및 rootshell 엔진, BariStore에 감사드립니다.",
-    "The a-Shell and rootshell engine: siboot X installs iLoader X with it from a-Shell, and iLoader X for rootshell is a fork of it. By barismd, MIT.":
-        "a-Shell과 rootshell 엔진: siboot X는 이를 사용해 a-Shell에서 iLoader X를 설치하며, iLoader X for rootshell은 이를 포크한 것입니다. barismd 제작, MIT.",
-    "The certificate iLoader X for rootshell left couldn't be opened: its password belongs to an earlier install. Nothing was changed. To sign with the same certificate, install iLoader X again from iLoader X for rootshell, or export its certificate there and import it in Tools › Certificates.":
-        "iLoader X for rootshell이 남긴 인증서를 열 수 없습니다: 암호가 이전 설치의 것입니다. 변경된 사항은 없습니다. 같은 인증서로 서명하려면 iLoader X for rootshell에서 iLoader X를 다시 설치하거나, 거기서 인증서를 내보낸 뒤 도구 › 인증서에서 가져오세요.",
+    "The a-Shell and rootshell engine of siboot X, which installs iLoader X with no computer.":
+        "컴퓨터 없이 iLoader X를 설치하는 siboot X의 a-Shell 및 rootshell 엔진.",
+    "For BariStore, the a-Shell and rootshell engine siboot X is built on.":
+        "siboot X의 기반이 된 a-Shell 및 rootshell 엔진, BariStore에 감사드립니다.",
+    "The a-Shell and rootshell engine siboot X installs iLoader X with. By barismd, MIT.":
+        "siboot X가 iLoader X를 설치하는 데 쓰는 a-Shell 및 rootshell 엔진. barismd 제작, MIT.",
+    "The certificate siboot X left couldn't be opened: its password belongs to an earlier install. Nothing was changed. To sign with the same certificate, install iLoader X again with siboot X, or export its certificate there and import it in Tools › Certificates.":
+        "siboot X가 남긴 인증서를 열 수 없습니다: 암호가 이전 설치의 것입니다. 변경된 사항은 없습니다. 같은 인증서로 서명하려면 siboot X로 iLoader X를 다시 설치하거나, 거기서 인증서를 내보낸 뒤 도구 › 인증서에서 가져오세요.",
     "For SideInstaller, the base iLoader X is built on.":
         "iLoader X의 기반이 된 SideInstaller에 감사드립니다.",
     "The app iLoader X is a fork of: pairing, signing and installing on the device. By FrizzleM, SideInstaller License.":

@@ -81,10 +81,10 @@ struct AboutView: View {
                          title: "Based on SideInstaller by FrizzleM",
                          detail: L("iLoader X is a fork of it, with its own name, bundle ID and icon."),
                          urlString: "https://github.com/FrizzleM/SideInstaller")
-                // Required by BariStore's MIT licence: credit and link.
+                // BariStore (MIT), credited as siboot X credits it.
                 AboutRow(systemImage: "terminal",
-                         title: "Based on BariStore by barismd",
-                         detail: L("The a-Shell and rootshell engine: siboot X runs on it in a-Shell, and iLoader X for rootshell is a fork of it."),
+                         title: "BariStore by barismd",
+                         detail: L("The a-Shell and rootshell engine of siboot X, which installs iLoader X with no computer."),
                          urlString: "https://github.com/barismd/BariStore")
                 AboutRow(systemImage: "exclamationmark.bubble",
                          title: L("Report a problem"),
@@ -110,7 +110,7 @@ struct AboutView: View {
                          urlString: "https://github.com/FrizzleM")
                 AboutRow(systemImage: "terminal",
                          title: "barismd",
-                         detail: L("For BariStore, the a-Shell and rootshell engine siboot X and iLoader X for rootshell are built on."),
+                         detail: L("For BariStore, the a-Shell and rootshell engine siboot X is built on."),
                          urlString: "https://github.com/barismd")
                 AboutRow(systemImage: "hammer",
                          title: "jkcoxson",
@@ -163,7 +163,7 @@ struct AboutView: View {
                          urlString: "https://github.com/FrizzleM/SideInstaller")
                 AboutRow(systemImage: "terminal",
                          title: "BariStore",
-                         detail: L("The a-Shell and rootshell engine: siboot X installs iLoader X with it from a-Shell, and iLoader X for rootshell is a fork of it. By barismd, MIT."),
+                         detail: L("The a-Shell and rootshell engine siboot X installs iLoader X with. By barismd, MIT."),
                          urlString: "https://github.com/barismd/BariStore")
                 AboutRow(systemImage: "shippingbox",
                          title: "SideStore",

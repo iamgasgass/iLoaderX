@@ -1483,14 +1483,14 @@ let frenchStrings: [String: String] = [
     "The debugger lost %@ (%@). Open it with JIT again.":
         "Le débogueur a perdu %@ (%@). Rouvrez-la avec le JIT.",
     "Universal": "Universel",
-    "The a-Shell and rootshell engine: siboot X runs on it in a-Shell, and iLoader X for rootshell is a fork of it.":
-        "Le moteur pour a-Shell et rootshell : siboot X tourne dessus dans a-Shell, et iLoader X pour rootshell en est un fork.",
-    "For BariStore, the a-Shell and rootshell engine siboot X and iLoader X for rootshell are built on.":
-        "Pour BariStore, le moteur pour a-Shell et rootshell sur lequel reposent siboot X et iLoader X pour rootshell.",
-    "The a-Shell and rootshell engine: siboot X installs iLoader X with it from a-Shell, and iLoader X for rootshell is a fork of it. By barismd, MIT.":
-        "Le moteur pour a-Shell et rootshell : siboot X s'en sert pour installer iLoader X depuis a-Shell, et iLoader X pour rootshell en est un fork. Par barismd, MIT.",
-    "The certificate iLoader X for rootshell left couldn't be opened: its password belongs to an earlier install. Nothing was changed. To sign with the same certificate, install iLoader X again from iLoader X for rootshell, or export its certificate there and import it in Tools › Certificates.":
-        "Le certificat laissé par iLoader X pour rootshell n'a pas pu être ouvert : son mot de passe appartient à une installation précédente. Rien n'a été modifié. Pour signer avec le même certificat, réinstallez iLoader X depuis iLoader X pour rootshell, ou exportez-y son certificat et importez-le dans Outils › Certificats.",
+    "The a-Shell and rootshell engine of siboot X, which installs iLoader X with no computer.":
+        "Le moteur pour a-Shell et rootshell de siboot X, qui installe iLoader X sans ordinateur.",
+    "For BariStore, the a-Shell and rootshell engine siboot X is built on.":
+        "Pour BariStore, le moteur pour a-Shell et rootshell sur lequel repose siboot X.",
+    "The a-Shell and rootshell engine siboot X installs iLoader X with. By barismd, MIT.":
+        "Le moteur pour a-Shell et rootshell avec lequel siboot X installe iLoader X. Par barismd, MIT.",
+    "The certificate siboot X left couldn't be opened: its password belongs to an earlier install. Nothing was changed. To sign with the same certificate, install iLoader X again with siboot X, or export its certificate there and import it in Tools › Certificates.":
+        "Le certificat laissé par siboot X n'a pas pu être ouvert : son mot de passe appartient à une installation précédente. Rien n'a été modifié. Pour signer avec le même certificat, réinstallez iLoader X avec siboot X, ou exportez-y son certificat et importez-le dans Outils › Certificats.",
     "For SideInstaller, the base iLoader X is built on.":
         "Pour SideInstaller, la base sur laquelle iLoader X est construit.",
     "The app iLoader X is a fork of: pairing, signing and installing on the device. By FrizzleM, SideInstaller License.":
