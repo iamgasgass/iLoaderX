@@ -1468,12 +1468,12 @@ let portugueseStrings: [String: String] = [
     "The debugger lost %@ (%@). Open it with JIT again.":
         "O depurador perdeu %@ (%@). Abra-o com JIT de novo.",
     "Universal": "Universal",
-    "iLoader X for rootshell is a fork of it: pairing, signing and installing from rootshell, with no computer.":
-        "O iLoader X para rootshell é um fork dele: pareamento, assinatura e instalação pelo rootshell, sem computador.",
-    "For BariStore, the base iLoader X for rootshell is built on.":
-        "Pelo BariStore, a base sobre a qual o iLoader X para rootshell é construído.",
-    "The store iLoader X for rootshell is a fork of: it installs iLoader X paired and with its certificate, from rootshell. By barismd, MIT.":
-        "A loja da qual o iLoader X para rootshell é um fork: instala o iLoader X já pareado e com o certificado, pelo rootshell. Por barismd, MIT.",
+    "The a-Shell and rootshell engine: siboot X runs on it in a-Shell, and iLoader X for rootshell is a fork of it.":
+        "O motor para a-Shell e rootshell: o siboot X roda sobre ele no a-Shell, e o iLoader X para rootshell é um fork dele.",
+    "For BariStore, the a-Shell and rootshell engine siboot X and iLoader X for rootshell are built on.":
+        "Pelo BariStore, o motor para a-Shell e rootshell sobre o qual o siboot X e o iLoader X para rootshell são construídos.",
+    "The a-Shell and rootshell engine: siboot X installs iLoader X with it from a-Shell, and iLoader X for rootshell is a fork of it. By barismd, MIT.":
+        "O motor para a-Shell e rootshell: o siboot X o usa para instalar o iLoader X pelo a-Shell, e o iLoader X para rootshell é um fork dele. Por barismd, MIT.",
     "The certificate iLoader X for rootshell left couldn't be opened: its password belongs to an earlier install. Nothing was changed. To sign with the same certificate, install iLoader X again from iLoader X for rootshell, or export its certificate there and import it in Tools › Certificates.":
         "Não foi possível abrir o certificado deixado pelo iLoader X para rootshell: a senha pertence a uma instalação anterior. Nada foi alterado. Para assinar com o mesmo certificado, instale o iLoader X novamente pelo iLoader X para rootshell, ou exporte o certificado lá e importe-o em Ferramentas › Certificados.",
     "For SideInstaller, the base iLoader X is built on.":

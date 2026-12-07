@@ -1338,12 +1338,12 @@ let turkishStrings: [String: String] = [
     "The debugger lost %@ (%@). Open it with JIT again.":
         "Hata ayıklayıcı %@ ile bağlantıyı kaybetti (%@). Onu yeniden JIT ile aç.",
     "Universal": "Evrensel",
-    "iLoader X for rootshell is a fork of it: pairing, signing and installing from rootshell, with no computer.":
-        "rootshell için iLoader X onun bir çatalıdır: bilgisayar olmadan rootshell'den eşleştirme, imzalama ve yükleme.",
-    "For BariStore, the base iLoader X for rootshell is built on.":
-        "rootshell için iLoader X'in üzerine kurulduğu BariStore için.",
-    "The store iLoader X for rootshell is a fork of: it installs iLoader X paired and with its certificate, from rootshell. By barismd, MIT.":
-        "rootshell için iLoader X'in çatallandığı mağaza: iLoader X'i rootshell'den eşleştirilmiş ve sertifikasıyla yükler. barismd tarafından, MIT.",
+    "The a-Shell and rootshell engine: siboot X runs on it in a-Shell, and iLoader X for rootshell is a fork of it.":
+        "a-Shell ve rootshell motoru: siboot X a-Shell'de onun üzerinde çalışır, rootshell için iLoader X de onun bir çatalıdır.",
+    "For BariStore, the a-Shell and rootshell engine siboot X and iLoader X for rootshell are built on.":
+        "siboot X'in ve rootshell için iLoader X'in üzerine kurulduğu a-Shell ve rootshell motoru BariStore için.",
+    "The a-Shell and rootshell engine: siboot X installs iLoader X with it from a-Shell, and iLoader X for rootshell is a fork of it. By barismd, MIT.":
+        "a-Shell ve rootshell motoru: siboot X onunla iLoader X'i a-Shell'den yükler, rootshell için iLoader X de onun bir çatalıdır. barismd tarafından, MIT.",
     "The certificate iLoader X for rootshell left couldn't be opened: its password belongs to an earlier install. Nothing was changed. To sign with the same certificate, install iLoader X again from iLoader X for rootshell, or export its certificate there and import it in Tools › Certificates.":
         "rootshell için iLoader X'in bıraktığı sertifika açılamadı: parolası önceki bir yüklemeye ait. Hiçbir şey değiştirilmedi. Aynı sertifikayla imzalamak için iLoader X'i rootshell için iLoader X'ten yeniden yükleyin ya da sertifikayı orada dışa aktarıp Araçlar › Sertifikalar'da içe aktarın.",
     "For SideInstaller, the base iLoader X is built on.":

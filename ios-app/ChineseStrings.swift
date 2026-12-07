@@ -1428,12 +1428,12 @@ let chineseStrings: [String: String] = [
         "调试器无法附加到 %@（%@）。请用 SideStore 或 iLoader X 重新安装它，它们签名的应用可以被调试器附加。",
     "The debugger lost %@ (%@). Open it with JIT again.": "调试器与 %@ 断开了（%@）。请再次用 JIT 打开它。",
     "Universal": "通用",
-    "iLoader X for rootshell is a fork of it: pairing, signing and installing from rootshell, with no computer.":
-        "iLoader X for rootshell 是它的分支：在 rootshell 中完成配对、签名和安装，无需电脑。",
-    "For BariStore, the base iLoader X for rootshell is built on.":
-        "感谢 BariStore，iLoader X for rootshell 构建于其上。",
-    "The store iLoader X for rootshell is a fork of: it installs iLoader X paired and with its certificate, from rootshell. By barismd, MIT.":
-        "iLoader X for rootshell 所分支的商店：在 rootshell 中安装已配对并带有证书的 iLoader X。作者 barismd，MIT。",
+    "The a-Shell and rootshell engine: siboot X runs on it in a-Shell, and iLoader X for rootshell is a fork of it.":
+        "a-Shell 和 rootshell 的引擎：siboot X 在 a-Shell 中基于它运行，iLoader X for rootshell 是它的分支。",
+    "For BariStore, the a-Shell and rootshell engine siboot X and iLoader X for rootshell are built on.":
+        "感谢 BariStore，siboot X 和 iLoader X for rootshell 所基于的 a-Shell 与 rootshell 引擎。",
+    "The a-Shell and rootshell engine: siboot X installs iLoader X with it from a-Shell, and iLoader X for rootshell is a fork of it. By barismd, MIT.":
+        "a-Shell 和 rootshell 的引擎：siboot X 用它在 a-Shell 中安装 iLoader X，iLoader X for rootshell 是它的分支。作者 barismd，MIT。",
     "The certificate iLoader X for rootshell left couldn't be opened: its password belongs to an earlier install. Nothing was changed. To sign with the same certificate, install iLoader X again from iLoader X for rootshell, or export its certificate there and import it in Tools › Certificates.":
         "无法打开 iLoader X for rootshell 留下的证书：其密码属于之前的一次安装。未做任何更改。要使用同一证书签名，请从 iLoader X for rootshell 重新安装 iLoader X，或在那里导出其证书并在“工具 › 证书”中导入。",
     "For SideInstaller, the base iLoader X is built on.":

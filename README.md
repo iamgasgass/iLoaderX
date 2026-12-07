@@ -41,9 +41,10 @@ iOS 27, that is **[siboot X](https://github.com/iamgasgass/sibootX)** (a fork of
 [iSH](https://apps.apple.com/app/id1436902243), a free terminal on the App Store, pairs the iPhone with
 itself and installs iLoader X already paired and signing with the same certificate.
 
-This repository also carries **iLoader X for rootshell** ([`rootshell/`](rootshell)), a fork of
-**[BariStore by barismd](https://github.com/barismd/BariStore)** (MIT, with its fixes up to 1.2.3,
-`25f161c`) that does the same in rootshell. A current rootshell has WebAssembly turned off, so it
+**[BariStore by barismd](https://github.com/barismd/BariStore)** (MIT) is the a-Shell and rootshell
+engine: siboot X runs on it in a-Shell, and this repository carries **iLoader X for rootshell**
+([`rootshell/`](rootshell)), a fork of it (with its fixes up to 1.2.3, `25f161c`) that does the same
+in rootshell. A current rootshell has WebAssembly turned off, so it
 only runs in rootshell 1.0.17 or earlier.
 
 > [!IMPORTANT]
@@ -288,7 +289,9 @@ Compared with SideInstaller 2.4.2 (`7a8265a`), as its licence asks:
 - **About**: links this fork's source; Support the project opens PayPal.me/iamgasgass (no
   Discord or crypto wallets). Credits, as both licences ask: “Based on SideInstaller by
   FrizzleM” and “Based on BariStore by barismd” under Links, FrizzleM and barismd in Special
-  thanks, SideInstaller and BariStore first under Built with; in all ten languages.
+  thanks, SideInstaller and BariStore first under Built with; BariStore as siboot X credits it,
+  the a-Shell and rootshell engine (siboot X runs on it in a-Shell, iLoader X for rootshell is a
+  fork of it); in all ten languages.
 - **Install site and source**: `site/` replaces sideinstaller.net and `frizzlem.json`:
   Overview (`index.html`, with the app's Install screen drawn in CSS), Install
   (`install.html`: laid out as sideinstaller.net's install guide, with siboot X in iSH and a-Shell,

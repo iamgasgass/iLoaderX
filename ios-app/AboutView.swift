@@ -84,7 +84,7 @@ struct AboutView: View {
                 // Required by BariStore's MIT licence: credit and link.
                 AboutRow(systemImage: "terminal",
                          title: "Based on BariStore by barismd",
-                         detail: L("iLoader X for rootshell is a fork of it: pairing, signing and installing from rootshell, with no computer."),
+                         detail: L("The a-Shell and rootshell engine: siboot X runs on it in a-Shell, and iLoader X for rootshell is a fork of it."),
                          urlString: "https://github.com/barismd/BariStore")
                 AboutRow(systemImage: "exclamationmark.bubble",
                          title: L("Report a problem"),
@@ -110,7 +110,7 @@ struct AboutView: View {
                          urlString: "https://github.com/FrizzleM")
                 AboutRow(systemImage: "terminal",
                          title: "barismd",
-                         detail: L("For BariStore, the base iLoader X for rootshell is built on."),
+                         detail: L("For BariStore, the a-Shell and rootshell engine siboot X and iLoader X for rootshell are built on."),
                          urlString: "https://github.com/barismd")
                 AboutRow(systemImage: "hammer",
                          title: "jkcoxson",
@@ -163,7 +163,7 @@ struct AboutView: View {
                          urlString: "https://github.com/FrizzleM/SideInstaller")
                 AboutRow(systemImage: "terminal",
                          title: "BariStore",
-                         detail: L("The store iLoader X for rootshell is a fork of: it installs iLoader X paired and with its certificate, from rootshell. By barismd, MIT."),
+                         detail: L("The a-Shell and rootshell engine: siboot X installs iLoader X with it from a-Shell, and iLoader X for rootshell is a fork of it. By barismd, MIT."),
                          urlString: "https://github.com/barismd/BariStore")
                 AboutRow(systemImage: "shippingbox",
                          title: "SideStore",

@@ -1440,12 +1440,12 @@ let japaneseStrings: [String: String] = [
         "デバッガは %@ にアタッチできませんでした（%@）。デバッガがアタッチできるように署名する SideStore か iLoader X で再インストールしてください。",
     "The debugger lost %@ (%@). Open it with JIT again.": "デバッガが %@ を見失いました（%@）。もう一度 JIT で開いてください。",
     "Universal": "ユニバーサル",
-    "iLoader X for rootshell is a fork of it: pairing, signing and installing from rootshell, with no computer.":
-        "iLoader X for rootshell はそのフォークです：コンピュータなしで rootshell からペアリング、署名、インストール。",
-    "For BariStore, the base iLoader X for rootshell is built on.":
-        "iLoader X for rootshell の土台となった BariStore に。",
-    "The store iLoader X for rootshell is a fork of: it installs iLoader X paired and with its certificate, from rootshell. By barismd, MIT.":
-        "iLoader X for rootshell のフォーク元のストア：rootshell からペアリング済み・証明書付きで iLoader X をインストール。barismd 作、MIT。",
+    "The a-Shell and rootshell engine: siboot X runs on it in a-Shell, and iLoader X for rootshell is a fork of it.":
+        "a-Shell と rootshell のエンジン：siboot X は a-Shell でこれの上で動き、iLoader X for rootshell はそのフォークです。",
+    "For BariStore, the a-Shell and rootshell engine siboot X and iLoader X for rootshell are built on.":
+        "siboot X と iLoader X for rootshell の土台となった a-Shell と rootshell のエンジン、BariStore に。",
+    "The a-Shell and rootshell engine: siboot X installs iLoader X with it from a-Shell, and iLoader X for rootshell is a fork of it. By barismd, MIT.":
+        "a-Shell と rootshell のエンジン：siboot X はこれを使って a-Shell から iLoader X をインストールし、iLoader X for rootshell はそのフォークです。barismd 作、MIT。",
     "The certificate iLoader X for rootshell left couldn't be opened: its password belongs to an earlier install. Nothing was changed. To sign with the same certificate, install iLoader X again from iLoader X for rootshell, or export its certificate there and import it in Tools › Certificates.":
         "iLoader X for rootshell が残した証明書を開けませんでした：そのパスワードは以前のインストールのものです。何も変更されていません。同じ証明書で署名するには、iLoader X for rootshell から iLoader X を再インストールするか、そこで証明書を書き出して「ツール › 証明書」で読み込んでください。",
     "For SideInstaller, the base iLoader X is built on.":
