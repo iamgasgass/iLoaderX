@@ -51,10 +51,11 @@ the a-Shell and rootshell engine, as siboot X credits it.
 
 > [!NOTE]
 > Apple removed Open Minis, the app iLoader X was first installed from (with siboot), from the App
-> Store. iLoader X goes on in
+> Store, and a current rootshell has turned WebAssembly off. iLoader X goes on in
 > [iSH](https://apps.apple.com/app/id1436902243) with
 > [siboot X](#with-siboot-x-in-ish-recommended), the recommended way (or in
-> [a-Shell](#with-siboot-x-in-a-shell-or-a-shell-mini)). Still on Open Minis?
+> [a-Shell](#with-siboot-x-in-a-shell-or-a-shell-mini)). Still on rootshell 1.0.17 or earlier, or on
+> Open Minis? [rootshell (outdated)](#in-rootshell-outdated) ·
 > [Open Minis (discontinued)](#in-open-minis-discontinued).
 
 > [!CAUTION]
@@ -146,6 +147,36 @@ curl -fsSL https://raw.githubusercontent.com/iamgasgass/sibootX/main/ashell/inst
 Then as in iSH, from step 5: **Start pairing**, **Pair with siboot X** in Settings, install and open
 iLoader X. Keep a-Shell open while siboot X works: iOS stops it in the background.
 
+### In rootshell (outdated)
+
+A current rootshell has WebAssembly turned off, so this works only in **rootshell 1.0.17 or earlier**.
+There, **siboot X for rootshell** ([`rootshell/`](https://github.com/iamgasgass/sibootX/tree/main/rootshell#readme), on
+[BariStore](https://github.com/barismd/BariStore)'s engine by barismd, MIT) installs iLoader X paired and with its
+certificate:
+
+1. Developer Mode on, LocalDevVPN connected on Wi-Fi.
+2. In rootshell's Settings › General, turn on **Location Diary Mode** and **Terminal Notifications**;
+   in Settings › Terminal, **Open Links from Programs**. **Allow** Local Network when rootshell asks
+   (without it pairing fails with "no route").
+3. Paste this into rootshell and press Return; siboot X's page opens in Safari, where you pair
+   (**Start pairing**, then **Pair with siboot X** in Settings › Developer Mode), sign in and install
+   **iLoader X**, the first app on the Install tab:
+
+   ```sh
+   sh -c "$(curl -fsSL https://raw.githubusercontent.com/iamgasgass/sibootX/main/rootshell/install.sh)"
+   ```
+
+4. **Open iLoader X** and sign in with the same Apple Account: it is already paired and imports the
+   certificate.
+
+| Command | |
+|---|---|
+| `sibootx` | Opens siboot X in Safari. |
+| `sibootx update` | Updates siboot X for rootshell. |
+| `sibootx log` | Prints the log, to share when something goes wrong. |
+
+More: [siboot X for rootshell](https://github.com/iamgasgass/sibootX/tree/main/rootshell#readme).
+
 ### In Open Minis (discontinued)
 
 Apple removed [Open Minis](https://apps.apple.com/app/id6759188481) from the App Store. Where it's still
@@ -175,6 +206,8 @@ pairing file** opens in iLoader X too.
 |---|---|
 | iOS 27+ in iSH with siboot X | ✅ Recommended: pairing and installing confirmed on an iPhone |
 | iOS 27+ in a-Shell or a-Shell mini with siboot X | ✅ Yes |
+| iOS 27+ in rootshell 1.0.17 or earlier | ⚠️ Outdated: siboot X |
+| iOS 27+ in a current rootshell | ❌ No: rootshell turned WebAssembly off |
 | iOS 27+ in Open Minis 1.16+ | ⚠️ Discontinued: works only where it is still installed |
 | iOS 17.4 – 26 | Install the IPA another way (SideStore, AltStore, LiveContainer, TrollStore); pair with a pairing file made on a computer |
 
@@ -285,16 +318,16 @@ Compared with SideInstaller 2.4.2 (`7a8265a`), as its licence asks:
   in (`CertManager.importHandedOverCertificate`, trying each password, since iOS can hand back a
   cached one), so the two never revoke each other's.
 - **iLoader X for rootshell removed**: the `rootshell/` fork of BariStore, its CI jobs,
-  `iloaderx.wasm` and `site/install.sh` are gone (a current rootshell has WebAssembly off); use
-  siboot X in iSH or a-Shell.
+  `iloaderx.wasm` and `site/install.sh` are gone (a current rootshell has WebAssembly off). In
+  rootshell 1.0.17 or earlier, siboot X for rootshell installs iLoader X instead.
 - **BariStore compatibility**: Certificates › **Import a certificate (.p12)** (and `.p12` files
   opened in the app) to sign with BariStore's certificate; **Export for BariStore** writes the
   PBES2/AES-256 archive it imports (`p12::ArchiveFormat::Modern`, `si_cert_export_format`);
   `.plist` pairing files (BariStore's export) open in the app. Tests:
   `reads_a_baristore_export_with_its_password` (an archive made with BariStore's own `pkcs12`)
   and `exports_a_modern_archive_for_baristore`.
-- **How to use it**: siboot X in iSH first (recommended), then a-Shell; Open Minis (gone from the
-  App Store) for where it still runs.
+- **How to use it**: siboot X in iSH first (recommended), then a-Shell; rootshell (WebAssembly is off
+  in a current one) and Open Minis (gone from the App Store) for where they still run.
 - **Removed** what only the official SideInstaller publishes: the
   sideinstaller.net pages, the AltSource (`frizzlem.json`), the DNS profile, and
   the release/signing/Pages workflows. Added `build.yml`, `checks.yml`, `pages.yml` and
