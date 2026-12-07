@@ -318,6 +318,10 @@ let spanishStrings: [String: String] = [
     "iLoader X can export only the certificate it signs with, and none of these is it: a certificate's private key stays on the device that asked Apple for it.":
         "iLoader X solo puede exportar el certificado con el que firma, y ninguno de estos lo es: la clave privada de un certificado se queda en el dispositivo que se lo pidió a Apple.",
     "iLoader X signs with this one": "iLoader X firma con este",
+    "SideInstaller can export only the certificate it signs with, and none of these is it: a certificate's private key stays on the device that asked Apple for it.":
+        "SideInstaller solo puede exportar el certificado con el que firma, y ninguno de estos lo es: la clave privada de un certificado se queda en el dispositivo que se lo pidió a Apple.",
+    "SideInstaller signs with this one": "SideInstaller firma con este",
+    "iLoader X itself is signed with this one": "El propio iLoader X está firmado con este",
 
     // MARK: - SideStore's certificate (sidestore://certificate)
 
@@ -1005,6 +1009,9 @@ let spanishStrings: [String: String] = [
     "Every app already signed with the certificate you pick will stop launching, on every device — including apps installed by AltStore, SideStore, or a computer. This can't be undone. The install retries straight afterwards.":
         "Todas las apps ya firmadas con el certificado que elijas dejarán de abrirse, en todos los dispositivos, incluidas las instaladas con AltStore, SideStore o desde un ordenador. Esto no se puede deshacer. La instalación se reintenta justo después.",
     " (expired)": " (caducado)",
+    " (signed iLoader X)": " (firmó iLoader X)",
+    "Revoking the certificate iLoader X itself is signed with stops it from opening too, until it's installed again.":
+        "Revocar el certificado con el que está firmado el propio iLoader X hace que este tampoco se abra hasta que se vuelva a instalar.",
 
     "Couldn't register this device": "No se ha podido registrar este dispositivo",
     "Your Apple ID has hit its limit of registered devices. Free accounts can only register a handful of devices per year and can't remove old ones until the year resets.":

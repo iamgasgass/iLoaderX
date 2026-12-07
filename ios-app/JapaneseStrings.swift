@@ -312,6 +312,10 @@ let japaneseStrings: [String: String] = [
     "iLoader X can export only the certificate it signs with, and none of these is it: a certificate's private key stays on the device that asked Apple for it.":
         "iLoader X が書き出せるのは署名に使っている証明書だけですが、この中にはありません。証明書の秘密鍵は、それを Apple に要求したデバイスにしかありません。",
     "iLoader X signs with this one": "iLoader X はこの証明書で署名します",
+    "SideInstaller can export only the certificate it signs with, and none of these is it: a certificate's private key stays on the device that asked Apple for it.":
+        "SideInstaller が書き出せるのは署名に使っている証明書だけですが、この中にはありません。証明書の秘密鍵は、それを Apple に要求したデバイスにしかありません。",
+    "SideInstaller signs with this one": "SideInstaller はこの証明書で署名します",
+    "iLoader X itself is signed with this one": "iLoader X 自体がこの証明書で署名されています",
 
     // MARK: - SideStore's certificate (sidestore://certificate)
 
@@ -915,6 +919,9 @@ let japaneseStrings: [String: String] = [
     "Every app already signed with the certificate you pick will stop launching, on every device — including apps installed by AltStore, SideStore, or a computer. This can't be undone. The install retries straight afterwards.":
         "選択した証明書で署名済みのすべてのアプリが、AltStore、SideStore、パソコンでインストールしたものも含め、すべてのデバイスで起動できなくなります。この操作は取り消せません。失効後、インストールは自動的に再試行されます。",
     " (expired)": "（期限切れ）",
+    " (signed iLoader X)": "（iLoader X の署名に使用）",
+    "Revoking the certificate iLoader X itself is signed with stops it from opening too, until it's installed again.":
+        "iLoader X 自体の署名に使われている証明書を失効させると、再インストールするまで iLoader X も開けなくなります。",
 
     "Couldn't register this device": "このデバイスを登録できませんでした",
     "Your Apple ID has hit its limit of registered devices. Free accounts can only register a handful of devices per year and can't remove old ones until the year resets.":

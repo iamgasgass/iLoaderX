@@ -317,6 +317,10 @@ let vietnameseStrings: [String: String] = [
     "iLoader X can export only the certificate it signs with, and none of these is it: a certificate's private key stays on the device that asked Apple for it.":
         "iLoader X chỉ có thể xuất chứng chỉ mà nó dùng để ký, và không chứng chỉ nào ở đây là nó: khóa riêng của một chứng chỉ nằm trên thiết bị đã yêu cầu nó từ Apple.",
     "iLoader X signs with this one": "iLoader X ký bằng chứng chỉ này",
+    "SideInstaller can export only the certificate it signs with, and none of these is it: a certificate's private key stays on the device that asked Apple for it.":
+        "SideInstaller chỉ có thể xuất chứng chỉ mà nó dùng để ký, và không chứng chỉ nào ở đây là nó: khóa riêng của một chứng chỉ nằm trên thiết bị đã yêu cầu nó từ Apple.",
+    "SideInstaller signs with this one": "SideInstaller ký bằng chứng chỉ này",
+    "iLoader X itself is signed with this one": "Chính iLoader X được ký bằng chứng chỉ này",
 
     // MARK: - SideStore's certificate (sidestore://certificate)
 
@@ -1001,6 +1005,9 @@ let vietnameseStrings: [String: String] = [
     "Every app already signed with the certificate you pick will stop launching, on every device — including apps installed by AltStore, SideStore, or a computer. This can't be undone. The install retries straight afterwards.":
         "Mọi ứng dụng đã ký bằng chứng chỉ bạn chọn sẽ không mở được nữa, trên mọi thiết bị — kể cả ứng dụng cài bằng AltStore, SideStore hoặc từ máy tính. Không thể hoàn tác. Quá trình cài đặt sẽ thử lại ngay sau đó.",
     " (expired)": " (đã hết hạn)",
+    " (signed iLoader X)": " (đã ký iLoader X)",
+    "Revoking the certificate iLoader X itself is signed with stops it from opening too, until it's installed again.":
+        "Thu hồi chứng chỉ đã dùng để ký chính iLoader X sẽ khiến iLoader X cũng không mở được nữa, cho đến khi được cài lại.",
 
     "Couldn't register this device": "Không thể đăng ký thiết bị này",
     "Your Apple ID has hit its limit of registered devices. Free accounts can only register a handful of devices per year and can't remove old ones until the year resets.":

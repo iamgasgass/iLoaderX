@@ -285,6 +285,10 @@ let turkishStrings: [String: String] = [
     "iLoader X can export only the certificate it signs with, and none of these is it: a certificate's private key stays on the device that asked Apple for it.":
         "iLoader X yalnızca imzaladığı sertifikayı dışa aktarabilir ve bunların hiçbiri o değil: bir sertifikanın özel anahtarı, Apple'dan onu isteyen cihazda kalır.",
     "iLoader X signs with this one": "iLoader X bununla imzalıyor",
+    "SideInstaller can export only the certificate it signs with, and none of these is it: a certificate's private key stays on the device that asked Apple for it.":
+        "SideInstaller yalnızca imzaladığı sertifikayı dışa aktarabilir ve bunların hiçbiri o değil: bir sertifikanın özel anahtarı, Apple'dan onu isteyen cihazda kalır.",
+    "SideInstaller signs with this one": "SideInstaller bununla imzalıyor",
+    "iLoader X itself is signed with this one": "iLoader X'ın kendisi bununla imzalanmış",
 
     // MARK: - SideStore's certificate (sidestore://certificate)
 
@@ -890,6 +894,9 @@ let turkishStrings: [String: String] = [
     "Every app already signed with the certificate you pick will stop launching, on every device — including apps installed by AltStore, SideStore, or a computer. This can't be undone. The install retries straight afterwards.":
         "Seçtiğin sertifikayla imzalanmış her uygulama, her cihazda açılmayı bırakır — AltStore, SideStore veya bilgisayarla yüklenenler dahil. Bu geri alınamaz. Yükleme hemen ardından yeniden dener.",
     " (expired)": " (süresi dolmuş)",
+    " (signed iLoader X)": " (iLoader X'ı imzaladı)",
+    "Revoking the certificate iLoader X itself is signed with stops it from opening too, until it's installed again.":
+        "iLoader X'ın kendisinin imzalandığı sertifikayı iptal etmek, yeniden yüklenene kadar onun da açılmasını engeller.",
     "Couldn't register this device": "Bu cihaz kaydedilemedi",
     "Your Apple ID has hit its limit of registered devices. Free accounts can only register a handful of devices per year and can't remove old ones until the year resets.":
         "Apple kimliğin kayıtlı cihaz sınırına ulaştı. Ücretsiz hesaplar yılda yalnızca birkaç cihaz kaydedebilir ve yıl sıfırlanana kadar eskileri kaldıramaz.",
