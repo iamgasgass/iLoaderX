@@ -7,7 +7,7 @@
 **Install SideStore and LiveContainer directly on your iPhone. No PC required.**
 
 <!-- release:line:start -->
-**Version 1.6.2** (2026-12-07) · Bundle ID `com.iamgasgass.iloaderx` · iOS 17.4+ (iOS 27 pairs with itself) · built with Xcode 27.2 / iOS 27.2 SDK
+**Version 1.6.3** (2026-12-07) · Bundle ID `com.iamgasgass.iloaderx` · iOS 17.4+ (iOS 27 pairs with itself) · built with Xcode 27.2 / iOS 27.2 SDK
 <!-- release:line:end -->
 
 [![Install](https://img.shields.io/badge/Install-iLoader%20X-AC1A32?style=for-the-badge)](https://iamgasgass.github.io/iLoaderX/)
@@ -346,27 +346,22 @@ Compared with SideInstaller 2.4.2 (`7a8265a`), as its licence asks:
 ## Releases
 
 <!-- release:latest:start -->
-### Latest: iLoader X 1.6.2 (2026-12-07)
+### Latest: iLoader X 1.6.3 (2026-12-07)
 
-**SideInstaller 2.4.2 merged in**
+**More about this iPhone, and App IDs, as siboot X has them**
 
-- **SideStore's certificate opens** when SideStore hands it over with the wrong password ("MAC tag mismatch"): the empty password, then the team's machine identifiers and serials, are tried too.
-- **Tools › Pairing imports a pairing file**, as the Install tab's Advanced section does.
-- **iLoader X's own certificate is marked**: when one has to be revoked, the certificate this copy is signed with is marked, listed last and explained (revoking it stops iLoader X from opening until it's installed again). Tools › Certificates marks it too.
-- **The developer disk image downloads when github.com doesn't answer**: from raw.githubusercontent.com, then jsDelivr.
-- **IPAs whose files carry setuid, setgid or read-only modes install** instead of stopping at "Sign the app" with "Operation not permitted".
-- **iLoader X for rootshell removed**: `iloaderx.wasm` is no longer on releases. In rootshell 1.0.17 or earlier, install iLoader X with siboot X for rootshell (README › In rootshell (outdated)); on a current iPhone, with siboot X in iSH (recommended) or a-Shell.
-- About: BariStore by barismd is credited for siboot X, as siboot X credits it: the a-Shell and rootshell engine siboot X installs iLoader X with.
+- **Tools › Pairing**: the Pairing file card shows the iPhone's name, model, iOS and UDID, as it told iLoader X at the last connection (kept between launches), then Generate, Import and Export of the pairing file. "Not paired yet." without one.
+- **My apps › App IDs**: with an Apple ID saved, My apps has a second tab listing your team's App IDs, soonest to expire first: each named after the app that holds it (an extension under its app), "Not on this iPhone" when no app holds it, the day it frees up, and how many of a free Apple ID's 10 are left. Reload, and Capabilities opens Tools › Entitlements.
 - Every new string translated in all nine languages.
 
-Includes 1.6.1's JIT for LiveContainer and its multitask windows.
+Includes 1.6.2's SideInstaller 2.4.2.
 
 | File | |
 |---|---|
-| [`iLoaderX.ipa`](https://github.com/iamgasgass/iLoaderX/releases/download/v1.6.2/iLoaderX.ipa) | SideStore, AltStore, LiveContainer, Sideloadly · 18.5 MB · SHA-256 `4011f06cfa80ea1846c89d055801e13df26dbdb80c401dcd6cc61c198a899525` |
-| [`iLoaderX.tipa`](https://github.com/iamgasgass/iLoaderX/releases/download/v1.6.2/iLoaderX.tipa) | TrollStore |
+| [`iLoaderX.ipa`](https://github.com/iamgasgass/iLoaderX/releases/download/v1.6.3/iLoaderX.ipa) | SideStore, AltStore, LiveContainer, Sideloadly · 18.5 MB · SHA-256 `ce2345a80e57b9949d01baa65bcafeb26c5323023bc32c95564bd804db03506d` |
+| [`iLoaderX.tipa`](https://github.com/iamgasgass/iLoaderX/releases/download/v1.6.3/iLoaderX.tipa) | TrollStore |
 
-Release page: <https://github.com/iamgasgass/iLoaderX/releases/tag/v1.6.2>
+Release page: <https://github.com/iamgasgass/iLoaderX/releases/tag/v1.6.3>
 <!-- release:latest:end -->
 
 Each release has `iLoaderX.ipa` and `iLoaderX.tipa`:
