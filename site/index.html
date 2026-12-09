@@ -54,13 +54,14 @@
         </div>
       </div>
 
-      <!-- The app's Install screen, drawn here; the bar plays a run. -->
-      <div class="phone rise" style="--i:2" role="img" aria-label="iLoader X's Install screen on an iPhone" data-i18n-attr="aria-label:ph.label">
+      <!-- The app's Install and My apps screens, drawn here: the bar plays a run, then My apps shows
+           what it installed. -->
+      <div class="phone rise" style="--i:2" role="img" aria-label="iLoader X's Install and My apps screens on an iPhone" data-i18n-attr="aria-label:ph.label">
         <div class="ph" aria-hidden="true">
           <div class="ph-island"></div>
           <div class="ph-status"><span>9:41</span><span class="ph-sys"><s></s><i></i></span></div>
           <div class="ph-gear"><svg class="icon"><use href="assets/icons.svg#gear"/></svg></div>
-          <div class="ph-body">
+          <div class="ph-body ph-install">
             <img class="ph-logo" src="assets/img/app-icon.png" alt="">
             <div class="ph-name">iLoader X</div>
             <div class="ph-state"><i></i><span data-i18n="ph.tunnel">Tunnel connected</span></div>
@@ -77,8 +78,28 @@
             </div>
             <div class="ph-credit" data-i18n="ph.credit">an app by iamgasgass</div>
           </div>
+          <div class="ph-body ph-apps">
+            <img class="ph-logo" src="assets/img/myapps.png" alt="">
+            <div class="ph-name" data-i18n="ph.myapps">My apps</div>
+            <div class="ph-state"><i></i><span data-i18n="ph.count">2 apps</span></div>
+            <div class="ph-seg ph-pick"><span class="on" data-i18n="ph.myapps">My apps</span><span data-i18n="ph.appids">App IDs</span></div>
+            <div class="ph-btn"><svg class="icon"><use href="assets/icons.svg#refresh"/></svg><span data-i18n="ph.refreshall">Refresh all</span></div>
+            <div class="ph-btn ph-btn2" data-i18n="ph.reload">Reload</div>
+            <div class="ph-note" data-i18n="ph.seven">Apps on a free Apple ID last seven days. Refreshing one starts its seven days again.</div>
+            <div class="ph-app">
+              <img src="assets/img/sidestore.png" alt="">
+              <div class="ph-app-text"><b>SideStore</b><span class="ok"><svg class="icon"><use href="assets/icons.svg#clock"/></svg><span data-exp="6">Expires in 6 days</span></span></div>
+              <span class="ph-mini" data-i18n="ph.refresh">Refresh</span>
+            </div>
+            <div class="ph-app">
+              <img src="assets/img/app-icon.png" alt="">
+              <div class="ph-app-text"><b>iLoader X</b><span class="later"><svg class="icon"><use href="assets/icons.svg#clock"/></svg><span data-exp="4">Expires in 4 days</span></span></div>
+              <span class="ph-mini" data-i18n="ph.refresh">Refresh</span>
+            </div>
+          </div>
           <div class="ph-tabs">
             <span class="on"><svg class="icon"><use href="assets/icons.svg#install"/></svg><span data-i18n="nav.install">Install</span></span>
+            <span><svg class="icon"><use href="assets/icons.svg#grid"/></svg><span data-i18n="ph.myapps">My apps</span></span>
             <span><svg class="icon"><use href="assets/icons.svg#wrench"/></svg><span data-i18n="ph.tools">Tools</span></span>
             <span><svg class="icon"><use href="assets/icons.svg#info"/></svg><span data-i18n="ph.about">About</span></span>
           </div>

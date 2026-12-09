@@ -119,7 +119,8 @@ free one works).
 or [a-Shell mini](https://apps.apple.com/app/id1543537943), free terminals on the App Store. It pairs
 the iPhone with itself, signs iLoader X with your own Apple Account, installs it, and hands it the
 pairing file and the certificate it signed it with (`handoff_certificate.p12`, its password beside
-it), so iLoader X is paired from its first launch and both sign with one certificate.
+it), so iLoader X is paired from its first launch and both sign with one certificate. Pairing and
+installing are confirmed on an iPhone in a-Shell (siboot X 2.6.1, December 2026).
 
 1. **Turn on Developer Mode.** Settings › Privacy & Security › Developer Mode, then restart. Not
    there yet? It appears once siboot X is waiting to pair, so turn it on then.
@@ -236,7 +237,7 @@ pairing file** opens in iLoader X too.
 
 | | Works? |
 |---|---|
-| iOS 27+ in a-Shell or a-Shell mini with siboot X | ✅ Recommended |
+| iOS 27+ in a-Shell or a-Shell mini with siboot X | ✅ Recommended: pairing and installing confirmed on an iPhone |
 | iOS 27+ in iSH with siboot X | ✅ Yes: pairing and installing confirmed on an iPhone |
 | iOS 27+ in rootshell 1.0.17 or earlier | ⚠️ Outdated: siboot X |
 | iOS 27+ in a current rootshell | ❌ No: rootshell turned WebAssembly off |
@@ -320,8 +321,8 @@ Compared with SideInstaller 2.4.2 (`7a8265a`), as its licence asks:
   a-Shell and rootshell engine siboot X installs iLoader X with (Links, Special thanks, Built
   with); in all ten languages.
 - **Install site and source**: `site/` replaces sideinstaller.net and `frizzlem.json`:
-  Overview (`index.html`, with the app's Install screen drawn in CSS), Install
-  (`install.html`: laid out as sideinstaller.net's install guide, with siboot X in iSH and a-Shell,
+  Overview (`index.html`, with the app's Install and My apps screens drawn in CSS), Install
+  (`install.html`: laid out as sideinstaller.net's install guide, with siboot X in a-Shell and iSH,
   the terms to accept first, a QR code on a computer, and the Shortcuts), Help (`help.html`: revoked certificates, BariStore,
   siboot X, Open Minis…), Terms, in English and Italian, dark garnet like the app; the source
   `iloaderx.json` carries each IPA's SHA-256.

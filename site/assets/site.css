@@ -139,13 +139,29 @@ code, .mono { font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, monos
 .ph-bar i { display: block; height: 100%; width: 0; border-radius: 9px; background: linear-gradient(90deg, var(--garnet-2), var(--accent)); }
 .ph-step { margin-top: 7px; font-size: 11px; color: var(--dim); min-height: 1.4em; }
 .ph-credit { margin-top: auto; padding: 12px 0 8px; color: var(--faint); font-size: 10.5px; }
-.ph-tabs { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0 18px 22px; padding: 4px; border-radius: 99px; background: rgba(46,18,24,.9); border: 1px solid rgba(250,204,212,.08); font-size: 9.5px; text-align: center; }
+.ph-tabs { display: grid; grid-template-columns: repeat(4, 1fr); margin: 0 18px 22px; padding: 4px; border-radius: 99px; background: rgba(46,18,24,.9); border: 1px solid rgba(250,204,212,.08); font-size: 9.5px; text-align: center; }
 .ph-tabs span { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 5px 0; border-radius: 99px; color: #f3dfe3; }
 .ph-tabs .on { background: rgba(0,0,0,.35); color: var(--accent); }
 .ph-tabs .icon { width: 15px; height: 15px; }
-.js .phone .ph-bar i { animation: run 7s cubic-bezier(.5,.1,.4,1) infinite; }
-@keyframes run { 0% { width: 0; } 80%, 100% { width: 100%; } }
-@media (prefers-reduced-motion: reduce) { .js .phone .ph-bar i { animation: none; width: 62%; } }
+@media (prefers-reduced-motion: reduce) { .js .phone .ph-bar i { width: 62%; } }
+/* My apps, the second screen: the phone shows it after the run (site.js sets .ph.on-apps). */
+.ph-body { transition: opacity .45s ease; }
+.ph-apps { position: absolute; inset: 0 0 auto; padding-top: 74px; opacity: 0; pointer-events: none; }
+.ph.on-apps .ph-install { opacity: 0; }
+.ph.on-apps .ph-apps { opacity: 1; }
+.ph-tabs span { transition: background .3s, color .3s; }
+.ph-apps .ph-pick { align-self: stretch; margin-top: 12px; }
+.ph-btn2 { margin-top: 7px; background: rgba(255,255,255,.07); border: 1px solid rgba(250,204,212,.1); color: var(--accent); font-weight: 650; padding: 9px; }
+.ph-note { margin-top: 8px; color: var(--dim); font-size: 10px; line-height: 1.35; text-align: center; padding: 0 4px; }
+.ph-app { align-self: stretch; display: flex; align-items: center; gap: 9px; margin-top: 8px; padding: 9px 10px; border-radius: 14px; background: rgba(255,255,255,.04); border: 1px solid rgba(250,204,212,.08); }
+.ph-app img { width: 30px; height: 30px; border-radius: 8px; }
+.ph-app-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ph-app-text b { font-size: 12px; font-weight: 600; }
+.ph-app-text > span { display: flex; align-items: flex-start; gap: 4px; font-size: 9.5px; font-weight: 600; line-height: 1.25; }
+.ph-app-text .icon { width: 10px; height: 10px; flex: none; margin-top: 1px; }
+.ph-app-text .ok { color: #4cc38a; }
+.ph-app-text .later { color: #d6c256; }
+.ph-mini { padding: 4px 9px; border-radius: 99px; background: rgba(255,255,255,.08); color: var(--accent); font-size: 10px; font-weight: 650; }
 
 /* ---- sections ---- */
 .section { padding: clamp(64px, 9vw, 112px) 0; }

@@ -29,6 +29,17 @@
     });
     $$(".lang button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
     showVersion();
+    expiries();
+  }
+
+  // My apps on the phone: "Expires in 6 days — 15 Dec 2026", as the app writes it, counted from today.
+  function expiries() {
+    $$("[data-exp]").forEach((el) => {
+      const days = Number(el.dataset.exp);
+      const date = new Date(Date.now() + days * 864e5).toLocaleDateString(lang === "it" ? "it-IT" : "en-GB",
+        { day: "numeric", month: "short", year: "numeric" });
+      el.textContent = t("ph.exp", "Expires in %d days — %@").replace("%d", days).replace("%@", date);
+    });
   }
   $$(".lang button").forEach((b) => b.addEventListener("click", () => {
     lang = b.dataset.lang;
@@ -213,18 +224,31 @@
   }
 
   // ---- the phone's run ----------------------------------------------------
+  // Install plays a run (7 s), then My apps shows what it installed (4 s), and again.
   const pct = document.querySelector(".ph-run-head span");
   const stepEl = document.querySelector(".ph-step");
-  if (pct && stepEl && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  const bar = document.querySelector(".ph-bar i");
+  const ph = document.querySelector(".ph");
+  const phTabs = $$(".ph-tabs > span");
+  if (pct && stepEl && bar && ph && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
     const names = [
       ["ph.s1", "Connecting LocalDevVPN"], ["ph.s2", "Signing in"], ["ph.s3", "Pairing this iPhone"],
       ["ph.s4", "Downloading SideStore"], ["ph.s5", "Signing"], ["ph.s6", "Installing"], ["ph.s7", "Done"],
     ];
     const start = performance.now();
+    let shown = null;
     const tick = (now) => {
-      const p = Math.min(1, ((now - start) % 7000) / 5600);
+      const at = (now - start) % 11000;
+      const apps = at >= 7000;
+      if (apps !== shown) {
+        shown = apps;
+        ph.classList.toggle("on-apps", apps);
+        phTabs.forEach((s, i) => s.classList.toggle("on", i === (apps ? 1 : 0)));
+      }
+      const p = Math.min(1, at / 5600);
       const eased = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
       pct.textContent = Math.round(eased * 100) + "%";
+      bar.style.width = (eased * 100) + "%";
       const [key, en] = names[Math.min(names.length - 1, Math.floor(eased * (names.length - 1) + .001))];
       stepEl.textContent = t(key, en);
       requestAnimationFrame(tick);
