@@ -322,7 +322,7 @@ Compared with SideInstaller 2.4.2 (`7a8265a`), as its licence asks:
   with); in all ten languages.
 - **Install site and source**: `site/` replaces sideinstaller.net and `frizzlem.json`:
   Overview (`index.html`, with the app's Install and My apps screens drawn in CSS), Install
-  (`install.html`: laid out as sideinstaller.net's install guide, with siboot X in a-Shell and iSH,
+  (`install.html`: laid out as sideinstaller.net's install guide, with siboot X in a-Shell, iSH and Node.js Lab,
   the terms to accept first, a QR code on a computer, and the Shortcuts), Help (`help.html`: revoked certificates, BariStore,
   siboot X, Open Minis…), Terms, in English and Italian, dark garnet like the app; the source
   `iloaderx.json` carries each IPA's SHA-256.

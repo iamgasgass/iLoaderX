@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>iLoader X install guide</title>
-<meta name="description" content="Install iLoader X on your iPhone with two free App Store apps and no computer: siboot X in a-Shell or iSH.">
+<meta name="description" content="Install iLoader X on your iPhone with two free App Store apps and no computer: siboot X in a-Shell, iSH or Node.js Lab.">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#14060a">
 <meta property="og:title" content="Install iLoader X">
@@ -73,8 +73,9 @@
             <a class="btn btn-secondary" href="https://apps.apple.com/app/id1473805438" target="_blank" rel="noopener">a-Shell<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#external"/></svg></a>
             <a class="btn btn-secondary" href="https://apps.apple.com/app/id1543537943" target="_blank" rel="noopener">a-Shell mini<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#external"/></svg></a>
             <a class="btn btn-secondary" href="https://apps.apple.com/app/id1436902243" target="_blank" rel="noopener">iSH<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#external"/></svg></a>
+            <a class="btn btn-secondary" href="https://apps.apple.com/app/id1550710789" target="_blank" rel="noopener">Node.js Lab<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#external"/></svg></a>
           </div>
-          <p class="small" data-i18n="ig.req.s">iOS 27 or later, Wi-Fi and Developer Mode on (Settings › Privacy &amp; Security › Developer Mode; if it isn't there yet, it appears once pairing starts). Use a-Shell or a-Shell mini (recommended) or iSH: one of them is enough. In a-Shell, a Picture in Picture keeps siboot X running while you pair in Settings; in iSH, Location access <b>Always</b> does.</p>
+          <p class="small" data-i18n="ig.req.s">iOS 27 or later, Wi-Fi and Developer Mode on (Settings › Privacy &amp; Security › Developer Mode; if it isn't there yet, it appears once pairing starts). Use a-Shell or a-Shell mini (recommended), iSH or Node.js Lab: one of them is enough. In a-Shell and Node.js Lab, a Picture in Picture keeps siboot X running while you pair in Settings; in iSH, Location access <b>Always</b> does.</p>
         </div>
       </div>
     </section>
@@ -91,6 +92,12 @@
             <summary class="btn btn-secondary"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#terminal"/></svg><span data-i18n="ig.ishalt">Using iSH instead</span><svg class="icon chev" aria-hidden="true"><use href="assets/icons.svg#arrow"/></svg></summary>
             <p class="small" data-i18n="ig.ishalt.p">Give iSH Location access <b>Always</b> (it keeps siboot X running while you're in Safari and Settings), then paste this while connected to LocalDevVPN. Press Return at the checklist, tap <b>Allow</b> for the local network, then <b>Tap here to open siboot X</b>: its page opens in Safari. Then pair and install as above.</p>
             <div class="cmd"><code>wget -qO- https://raw.githubusercontent.com/iamgasgass/sibootX/main/ish/install.sh | sh</code><button type="button" class="btn btn-sm btn-secondary copy-btn" data-copy><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#copy"/></svg><span data-i18n="copy">Copy</span></button></div>
+          </details>
+          <details class="alt-method">
+            <summary class="btn btn-secondary"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#terminal"/></svg><span data-i18n="ig.nodelab">Using Node.js Lab instead</span><svg class="icon chev" aria-hidden="true"><use href="assets/icons.svg#arrow"/></svg></summary>
+            <p class="small" data-i18n="ig.nodelab.p">Download <b>app.js</b> and save it in Node.js Lab's root folder (Files › On My iPhone › Node.js Lab › root, the <b>Local</b> tab in Node.js Lab). With LocalDevVPN connected, open <b>app.js</b> in Node.js Lab and run it (▶): the first time it downloads siboot X, checks it against its SHA-256 and starts it. Tap <b>Allow</b> for the local network, then Node.js Lab's browser (🌐) within 10 minutes: siboot X's page opens. Then pair and install as above; a Picture in Picture keeps Node.js Lab running while you pair. Later, run <b>app.js</b> again; About › <b>Check for updates</b> gets the newest build.</p>
+            <div class="app-links"><a class="btn btn-secondary" href="https://raw.githubusercontent.com/iamgasgass/sibootX/main/nodelab/bin/app.js" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#download"/></svg>app.js</a>
+            <a class="btn btn-secondary" href="https://github.com/iamgasgass/sibootX/tree/main/nodelab#readme" target="_blank" rel="noopener"><span data-i18n="ig.nodelab.guide">Full guide</span><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#external"/></svg></a></div>
           </details>
         </div>
       </div>
@@ -174,7 +181,7 @@
       <li><b data-i18n="sf.1t">Your password stays on your device</b><span data-i18n="sf.1">It is never saved or sent: Apple's sign-in turns it into a one-time proof. siboot X keeps only the sign-in Apple gives back; iLoader X keeps the password in the iPhone's keychain.</span></li>
       <li><b data-i18n="sf.2t">No iLoader X server</b><span data-i18n="sf.2">No accounts, no analytics. siboot X and iLoader X talk only to Apple, an anisette server and GitHub, where the apps come from.</span></li>
       <li><b data-i18n="sf.3t">The anisette server never sees your Apple ID</b><span data-i18n="sf.3">It only supplies device-identity data. You can choose your own.</span></li>
-      <li><b data-i18n="sf.4t">Your keys stay with you</b><span data-i18n="sf.4">The pairing record and signing key stay on the iPhone: in siboot X's folder in a-Shell or iSH, and in iLoader X, which gets them handed over.</span></li>
+      <li><b data-i18n="sf.4t">Your keys stay with you</b><span data-i18n="sf.4">The pairing record and signing key stay on the iPhone: in siboot X's folder in a-Shell, iSH or Node.js Lab, and in iLoader X, which gets them handed over.</span></li>
       <li><b data-i18n="sf.5t">Open source</b><span data-i18n="sf.5">iLoader X is under the SideInstaller License, siboot X is MIT licensed, a-Shell is BSD and iSH is GPL.</span></li>
     </ul>
   </section>
