@@ -68,7 +68,7 @@ the a-Shell and rootshell engine, as siboot X credits it.
 > Store, and a current rootshell has turned WebAssembly off. iLoader X goes on in
 > [a-Shell or a-Shell mini](https://apps.apple.com/app/id1473805438) with
 > [siboot X](#with-siboot-x-in-a-shell-or-a-shell-mini-recommended), the recommended way (or in
-> [iSH](#with-siboot-x-in-ish)). Still on rootshell 1.0.17 or earlier, or on
+> [iSH](#with-siboot-x-in-ish) or [Node.js Lab](#with-siboot-x-in-nodejs-lab)). Still on rootshell 1.0.17 or earlier, or on
 > Open Minis? [rootshell (outdated)](#in-rootshell-outdated) ·
 > [Open Minis (discontinued)](#in-open-minis-discontinued).
 
@@ -94,12 +94,13 @@ the a-Shell and rootshell engine, as siboot X credits it.
 ## Install
 
 **Install page: <https://iamgasgass.github.io/iLoaderX/install.html>** — siboot X in a-Shell or a-Shell mini
-(no computer, recommended) or iSH, and the IPA.
+(no computer, recommended), iSH or Node.js Lab, and the IPA.
 
 | | |
 |---|---|
 | siboot X in a-Shell / a-Shell mini (iOS 27+, recommended) | `curl -fsSL https://raw.githubusercontent.com/iamgasgass/sibootX/main/ashell/install.sh \| sh` |
 | siboot X in iSH (iOS 27+) | `wget -qO- https://raw.githubusercontent.com/iamgasgass/sibootX/main/ish/install.sh \| sh` |
+| siboot X in Node.js Lab (iOS 27+) | [`app.js`](https://github.com/iamgasgass/sibootX/blob/main/nodelab/bin/app.js), saved in Node.js Lab's root folder and run |
 | AltStore / SideStore source | `https://iamgasgass.github.io/iLoaderX/iloaderx.json` |
 | Latest IPA (unsigned) | <https://github.com/iamgasgass/iLoaderX/releases/latest/download/iLoaderX.ipa> |
 
@@ -180,6 +181,26 @@ Store, the same way. Pairing and installing are confirmed on an iPhone in iSH (s
 Later, type `sibootx` in iSH to open it again (its **My apps** refreshes what it installed), and
 `sibootx update` for the newest build. Full walkthrough: [siboot X's README](https://github.com/iamgasgass/sibootX#how-to-use-it).
 
+### With siboot X in Node.js Lab
+
+siboot X also runs in [Node.js Lab](https://apps.apple.com/app/id1550710789), free on the App Store:
+the a-Shell version written again in JavaScript, with the same page and tools. Confirmed working on
+an iPhone (siboot X 2.6.1, December 2026).
+
+1. **Developer Mode** on, and **LocalDevVPN** connected on Wi-Fi.
+2. **Save [`app.js`](https://github.com/iamgasgass/sibootX/blob/main/nodelab/bin/app.js)** in Node.js
+   Lab's root folder: the Files app's On My iPhone › Node.js Lab › root, the **Local** tab in Node.js
+   Lab.
+3. **Run it.** Open `app.js` in Node.js Lab and run it (▶). The first time, it downloads siboot X (one
+   file, `sibootx.js`, checked against its SHA-256 before it runs) and starts it. Tap **Allow** when
+   Node.js Lab asks for the local network.
+4. **Open the page.** Tap Node.js Lab's browser (🌐) within 10 minutes: siboot X's page opens.
+5. **Pair, install and open iLoader X** as in a-Shell, from step 4: a Picture in Picture keeps Node.js
+   Lab running while you pair in Settings.
+
+Keep Node.js Lab open while siboot X works. Later, run `app.js` again; About › **Check for updates**
+gets the newest build. Full walkthrough: [siboot X for Node.js Lab](https://github.com/iamgasgass/sibootX/tree/main/nodelab#readme).
+
 ### In rootshell (outdated)
 
 A current rootshell has WebAssembly turned off, so this works only in **rootshell 1.0.17 or earlier**.
@@ -239,6 +260,7 @@ pairing file** opens in iLoader X too.
 |---|---|
 | iOS 27+ in a-Shell or a-Shell mini with siboot X | ✅ Recommended: pairing and installing confirmed on an iPhone |
 | iOS 27+ in iSH with siboot X | ✅ Yes: pairing and installing confirmed on an iPhone |
+| iOS 27+ in Node.js Lab with siboot X | ✅ Yes: confirmed on an iPhone |
 | iOS 27+ in rootshell 1.0.17 or earlier | ⚠️ Outdated: siboot X |
 | iOS 27+ in a current rootshell | ❌ No: rootshell turned WebAssembly off |
 | iOS 27+ in Open Minis 1.16+ | ⚠️ Discontinued: works only where it is still installed |
@@ -365,7 +387,7 @@ Compared with SideInstaller 2.4.2 (`7a8265a`), as its licence asks:
   `.plist` pairing files (BariStore's export) open in the app. Tests:
   `reads_a_baristore_export_with_its_password` (an archive made with BariStore's own `pkcs12`)
   and `exports_a_modern_archive_for_baristore`.
-- **How to use it**: siboot X in a-Shell or a-Shell mini first (recommended), then iSH; rootshell (WebAssembly is off
+- **How to use it**: siboot X in a-Shell or a-Shell mini first (recommended), then iSH and Node.js Lab; rootshell (WebAssembly is off
   in a current one) and Open Minis (gone from the App Store) for where they still run.
 - **Removed** what only the official SideInstaller publishes: the
   sideinstaller.net pages, the AltSource (`frizzlem.json`), the DNS profile, and
