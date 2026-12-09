@@ -31,9 +31,22 @@ No computer: <a href="https://iamgasgass.github.io/iLoaderX/install.html">iamgas
 
 iLoader X is a fork of **[SideInstaller by FrizzleM](https://github.com/FrizzleM/SideInstaller)**
 (version 2.4.2, commit `7a8265a`; first forked at 2.1.1, `141d7ee`), redistributed in source form under its
-[licence](LICENSE.md). Everything that does the work (on-device pairing,
-provisioning, signing and installing SideStore, LiveContainer and other IPAs)
-is SideInstaller's; iLoader X gives it its own name, bundle ID, icon and garnet look.
+[licence](LICENSE.md). It builds on SideInstaller's engine (on-device pairing, provisioning, signing and
+installing SideStore, LiveContainer and other IPAs), with every SideInstaller release merged in, and goes
+further:
+
+- **Installed with no computer** by [siboot X](https://github.com/iamgasgass/sibootX) on iOS 27, already
+  paired: it imports by itself the certificate siboot X signed it with, so the two never revoke each other's.
+- **BariStore compatibility**: it reads and writes BariStore's certificates (`.p12`, AES-256 included) and
+  pairing files.
+- **My apps › App IDs**: each App ID named after the app that holds it, the day it frees up, and how many of a
+  free account's 10 are left.
+- **A richer Tools › Pairing**, with the iPhone's name, model, iOS and UDID.
+- **Appearance**: Black background for OLED screens, its own Liquid Glass and iOS 6 icons, and siboot X's look
+  for its tiles.
+- **Every string translated** in all languages.
+
+Everything it changes is listed under [What this fork changes](#what-this-fork-changes).
 
 iLoader X is itself a sideloaded app, so something has to install it first. With no computer, on
 iOS 27, that is **[siboot X](https://github.com/iamgasgass/sibootX)** (a fork of
