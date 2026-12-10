@@ -232,7 +232,7 @@
   const phTabs = $$(".ph-tabs > span");
   if (pct && stepEl && bar && ph && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
     const names = [
-      ["ph.s1", "Connecting LocalDevVPN"], ["ph.s2", "Signing in"], ["ph.s3", "Pairing this iPhone"],
+      ["ph.s1", "Connecting through Loopback"], ["ph.s2", "Signing in"], ["ph.s3", "Pairing this iPhone"],
       ["ph.s4", "Downloading SideStore"], ["ph.s5", "Signing"], ["ph.s6", "Installing"], ["ph.s7", "Done"],
     ];
     const start = performance.now();

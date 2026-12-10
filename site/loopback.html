@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Loopback for WireGuard</title>
+<meta name="description" content="Loopback.conf: the WireGuard tunnel iLoader X reaches the iPhone through, now that LocalDevVPN is gone from the App Store.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#14060a">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/img/favicon-192.png">
+<link rel="apple-touch-icon" href="assets/img/app-icon.png">
+<link rel="stylesheet" href="assets/site.css">
+<script>document.documentElement.className = "js"; window.ILOADERX_TITLE = "Loopback for WireGuard";</script>
+<script src="assets/i18n-it.js" defer></script>
+<script src="assets/site.js" defer></script>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="index.html"><img src="assets/img/favicon-192.png" width="30" height="30" alt="">iLoader X</a>
+    <nav class="nav-links" id="navLinks" aria-label="Site">
+      <a href="index.html" data-i18n="nav.overview">Overview</a>
+      <a href="install.html" data-i18n="nav.install">Install</a>
+      <a href="help.html" data-i18n="nav.help">Help</a>
+      <a href="https://github.com/iamgasgass/iLoaderX" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+    <div class="lang" role="group" aria-label="Language"><button type="button" data-lang="en">EN</button><button type="button" data-lang="it">IT</button></div>
+    <button type="button" class="nav-menu" aria-label="Menu" aria-expanded="false" aria-controls="navLinks"><svg class="icon"><use href="assets/icons.svg#menu"/></svg></button>
+  </div>
+</header>
+
+<main class="wrap wrap-narrow">
+
+  <header class="page-head">
+    <h1 class="display rise">Loopback</h1>
+    <p class="lead rise" style="--i:1" data-i18n="lb.lead">iLoader X reaches your iPhone through a VPN that hands its connections back to it. LocalDevVPN did that, and it's gone from the App Store. Use WireGuard with Loopback.conf instead.</p>
+    <div class="page-actions rise" style="--i:2">
+      <a class="btn btn-primary" href="assets/Loopback.conf" download="Loopback.conf">
+        <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#download"/></svg><span data-i18n="lb.dl">Download Loopback.conf</span>
+      </a>
+      <a class="btn btn-secondary" href="https://apps.apple.com/app/id1441195209" target="_blank" rel="noopener">WireGuard<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#external"/></svg></a>
+    </div>
+  </header>
+
+  <section class="block" id="steps">
+    <h2 class="headline" data-i18n="lb.setup">Set it up</h2>
+    <div class="flow compact">
+      <section class="flow-step">
+        <div class="flow-rail"><span class="node"><span>1</span></span></div>
+        <div><p data-i18n="lb.1">Get <a href="https://apps.apple.com/app/id1441195209" target="_blank" rel="noopener">WireGuard</a> from the App Store. It's free.</p></div>
+      </section>
+      <section class="flow-step">
+        <div class="flow-rail"><span class="node"><span>2</span></span></div>
+        <div><p data-i18n="lb.2">Tap <b>Download Loopback.conf</b> above. Safari saves it in <b>Files › Downloads</b>. iLoader X's Settings › Loopback shares the same file.</p></div>
+      </section>
+      <section class="flow-step">
+        <div class="flow-rail"><span class="node"><span>3</span></span></div>
+        <div><p data-i18n="lb.3">In WireGuard, tap <b>+</b>, then <b>Create from file or archive</b>, and pick <b>Loopback.conf</b>. Allow the VPN configuration when iOS asks.</p></div>
+      </section>
+      <section class="flow-step">
+        <div class="flow-rail"><span class="node"><span>4</span></span></div>
+        <div><p data-i18n="lb.4">Turn on <b>Loopback</b> in WireGuard, then open iLoader X.</p></div>
+      </section>
+    </div>
+  </section>
+
+  <section class="block" id="notes">
+    <h2 class="headline" data-i18n="lb.know">Good to know</h2>
+    <ul class="checks">
+      <li><b data-i18n="lb.k1t">It works only while iLoader X is open</b><span data-i18n="lb.k1">WireGuard can't hand packets back by itself, so iLoader X answers it at 127.0.0.1:51820, the way SideStore's em_proxy does.</span></li>
+      <li><b data-i18n="lb.k2t">SideStore can use the same tunnel</b><span data-i18n="lb.k2">Loopback.conf is SideStore.conf with another name. In SideStore's settings, turn on <b>EMProxy (WireGuard) Server</b>.</span></li>
+      <li><b data-i18n="lb.k3t">Join Wi-Fi</b><span data-i18n="lb.k3">WireGuard stops in Airplane Mode, so Mobile Data Mode can't use it.</span></li>
+      <li><b data-i18n="lb.k4t">Still have LocalDevVPN?</b><span data-i18n="lb.k4">It keeps working where it's installed. Connect it instead of Loopback.</span></li>
+      <li><b data-i18n="lb.k5t">One app at a time answers WireGuard</b><span data-i18n="lb.k5">If iLoader X says another app answers it, swipe SideStore or siboot away in the App Switcher.</span></li>
+      <li><b data-i18n="lb.k6t">siboot X doesn't answer it yet</b><span data-i18n="lb.k6">siboot X, which installs iLoader X, still reaches the iPhone only through LocalDevVPN. Without LocalDevVPN, install iLoader X another way: the AltStore / SideStore source or the .ipa.</span></li>
+    </ul>
+  </section>
+
+  <div class="block">
+    <div class="band two">
+      <div class="card stuck">
+        <h2 class="title" data-i18n="lb.next">Next: install iLoader X</h2>
+        <p data-i18n="lb.next.p">siboot X in a-Shell, iSH or Node.js Lab, or the .ipa.</p>
+        <a class="btn btn-secondary" href="install.html" data-i18n="lb.guide">Install guide</a>
+      </div>
+      <div class="card stuck">
+        <h2 class="title" data-i18n="ig.stuck">Stuck?</h2>
+        <p data-i18n="ig.stuck.p">Answers to the common questions, and where to ask the rest.</p>
+        <a class="btn btn-secondary" href="help.html" data-i18n="ig.help">Open Help</a>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div>
+      <a class="brand" href="index.html"><img src="assets/img/favicon-192.png" width="30" height="30" alt="">iLoader X</a>
+      <p data-i18n="foot.credit">A fork of <a href="https://github.com/FrizzleM/SideInstaller">SideInstaller by FrizzleM</a>, under the SideInstaller License. Not the official SideInstaller.</p>
+    </div>
+    <nav aria-label="Footer">
+      <a href="index.html" data-i18n="nav.overview">Overview</a>
+      <a href="install.html" data-i18n="nav.install">Install</a>
+      <a href="terms.html" data-i18n="foot.terms">Terms</a>
+      <a href="https://github.com/iamgasgass/iLoaderX">GitHub</a>
+      <a href="https://paypal.me/iamgasgass" data-i18n="foot.support">Support the project</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

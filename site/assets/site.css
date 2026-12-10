@@ -206,7 +206,8 @@ code, .mono { font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, monos
 /* feature band */
 .band { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
 .band .card .icon { width: 26px; height: 26px; color: var(--accent); margin-bottom: 12px; }
-@media (max-width: 860px) { .band { grid-template-columns: 1fr; } }
+.band.two { grid-template-columns: repeat(2, 1fr); }
+@media (max-width: 860px) { .band, .band.two { grid-template-columns: 1fr; } }
 
 /* cta */
 .cta { text-align: center; padding: clamp(40px, 7vw, 72px) 24px; border-radius: 32px; border: 1px solid var(--line-2);
@@ -352,6 +353,17 @@ code, .mono { font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, monos
 .flow-step h2 + p { margin: 8px 0 0; max-width: 38rem; color: var(--dim); }
 .flow-body { margin-top: 24px; }
 .flow-body > * + * { margin-top: 16px; }
+/* A short list of steps, one line or two each (loopback.html). */
+.flow.compact { margin-top: 24px; }
+.flow.compact .flow-step { padding-bottom: 22px; }
+.flow.compact .flow-step:last-of-type { padding-bottom: 0; }
+.flow.compact .flow-rail::after { display: block; top: 34px; bottom: -16px; }
+.flow.compact .flow-step:last-of-type .flow-rail::after { display: none; }
+.flow.compact .flow-step p { margin: 2px 0 0; max-width: 38rem; }
+@media (max-width: 700px) {
+  .flow.compact .flow-step { grid-template-columns: 28px minmax(0, 1fr); column-gap: 14px; padding-bottom: 20px; }
+  .flow.compact .flow-rail { margin-bottom: 0; }
+}
 .app-links { display: flex; flex-wrap: wrap; gap: 12px; }
 .app-links .btn .icon { width: 15px; height: 15px; opacity: .7; }
 /* The other way, a pill like the Requirements' ones, opening its command. */
@@ -412,7 +424,8 @@ code, .mono { font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, monos
 /* Safety: BariStore's ticked list. */
 .checks { list-style: none; padding: 0; margin: 24px 0 0; display: grid; gap: 14px; max-width: 40rem; }
 .checks li { padding-left: 32px; position: relative; color: var(--dim); font-size: 15px; }
-.checks li b { color: var(--text); display: block; font-size: 16px; }
+.checks li > b { color: var(--text); display: block; font-size: 16px; }
+.checks li span b { color: var(--text); }
 .checks li::before { content: ""; position: absolute; left: 0; top: 2px; width: 20px; height: 20px; border-radius: 50%;
   background: var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='m6 10.5 2.6 2.5L14 7.5' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
 #safety { margin-bottom: 24px; }

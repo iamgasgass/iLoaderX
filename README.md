@@ -367,7 +367,7 @@ Compared with SideInstaller 2.5.0 (`e68ed76`), as its licence asks:
   Overview (`index.html`, with the app's Install and My apps screens drawn in CSS), Install
   (`install.html`: laid out as sideinstaller.net's install guide, with siboot X in a-Shell, iSH and Node.js Lab,
   the terms to accept first, a QR code on a computer, and the Shortcuts), Help (`help.html`: revoked certificates, BariStore,
-  siboot X, Open Minis…), Terms, in English and Italian, dark garnet like the app; the source
+  siboot X, Open Minis, LocalDevVPN…), Loopback (`loopback.html`: Loopback.conf for WireGuard), Terms, in English and Italian, dark garnet like the app; the source
   `iloaderx.json` carries each IPA's SHA-256.
 - **SideInstaller 2.2.0** (JIT, Sources, Shortcuts, ARMSX3 pairing, a current Mac for
   sign-in) merged in with all of the above kept: its default source is iLoader X's

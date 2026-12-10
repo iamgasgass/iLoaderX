@@ -65,13 +65,18 @@
         <summary data-i18n="q.sibootx">What is siboot X, and where does it run?</summary>
         <div class="a" data-i18n="a.sibootx"><p><a href="https://github.com/iamgasgass/sibootX">siboot X</a> is a fork of siboot by FrizzleM that installs iLoader X: it pairs the iPhone with itself, signs iLoader X with your Apple account and hands it the pairing file and the certificate. It runs in a-Shell or a-Shell mini (recommended), in iSH and in Node.js Lab, all confirmed on an iPhone. Open Minis left the App Store. Run it only from iamgasgass/sibootX.</p></div>
       </details>
+      <details id="localdevvpn" data-reveal>
+        <summary data-i18n="q.ldv">LocalDevVPN is gone from the App Store. What now?</summary>
+        <div class="a" data-i18n="a.ldv"><p>Use Loopback in WireGuard: get WireGuard from the App Store, add Loopback.conf to it and turn it on. iLoader X 1.7.0 answers it itself, so it works while iLoader X is open. If LocalDevVPN is still installed, it keeps working. siboot X doesn't answer WireGuard yet: without LocalDevVPN, install iLoader X another way (the AltStore / SideStore source, LiveContainer or TrollStore).</p>
+          <p><a href="loopback.html">Set up Loopback</a></p></div>
+      </details>
       <details id="pairing" data-reveal>
         <summary data-i18n="q.pair">How do I pair on iOS 17.4 to 26?</summary>
         <div class="a" data-i18n="a.pair"><p>Only iOS 27 pairs with itself. Below it, make a pairing file once on a computer with jitterbugpair or pymobiledevice3, then import it in iLoader X (Tools › Pairing). From iOS 26.4, use a remote pairing file.</p></div>
       </details>
       <details id="mobiledata" data-reveal>
         <summary data-i18n="q.mobile">Can I use it on mobile data, without Wi-Fi?</summary>
-        <div class="a" data-i18n="a.mobile"><p>In the app, yes: <b>Mobile Data Mode</b> (beta) asks you to turn Airplane Mode on while iLoader X connects through LocalDevVPN, and off again when it needs the internet. It tells you when. Wi-Fi stays the stable way.</p></div>
+        <div class="a" data-i18n="a.mobile"><p>In the app, yes: <b>Mobile Data Mode</b> (beta) asks you to turn Airplane Mode on while iLoader X connects through LocalDevVPN, and off again when it needs the internet. It tells you when. It needs LocalDevVPN: WireGuard stops in Airplane Mode, so Loopback can't do it. Wi-Fi stays the stable way.</p></div>
       </details>
       <details id="free" data-reveal>
         <summary data-i18n="q.free">What are the limits of a free Apple ID?</summary>
