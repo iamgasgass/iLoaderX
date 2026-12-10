@@ -57,10 +57,10 @@ enum SideBySideApp: String, CaseIterable, Identifiable {
     }
 
     /// What their iPhone needs for it. Each of iLoader X's own works
-    /// through LocalDevVPN with the pairing file this iPhone hands it, on any
-    /// iOS that pairing works on.
+    /// through the loopback (WireGuard) with the pairing file
+    /// this iPhone hands it, on any iOS that pairing works on.
     var requirement: String {
-        L("Needs LocalDevVPN on their iPhone")
+        L("Needs Loopback on their iPhone")
     }
 
     var requirementSymbol: String { "network" }
@@ -2863,15 +2863,15 @@ struct SideBySideView: View {
         case nil, .custom?:
             steps.append(L("Open %@.", manager.installedAppName ?? manager.runName))
         case .sideInstaller?:
-            steps.append(L("Get LocalDevVPN from the App Store and connect it: iLoader X works through it."))
+            steps.append(L("Get WireGuard from the App Store: iLoader X works through Loopback, and shows how to turn it on."))
             steps.append(manager.pairingLeftOutOn == nil
                          ? L("Open iLoader X. Its pairing file is already in place.")
                          : L("Open iLoader X and import a pairing file made on a computer."))
         case .sideStore?:
-            steps.append(L("Get LocalDevVPN from the App Store and connect it: SideStore works through it."))
+            steps.append(L("Get WireGuard from the App Store and add Loopback from iamgasgass.github.io/iLoaderX/loopback. In SideStore's settings, turn on EMProxy (WireGuard) Server: SideStore works through it."))
             steps.append(L("Open SideStore and sign in with the same Apple ID. Its pairing file is already in place."))
         case .liveContainer?:
-            steps.append(L("Get LocalDevVPN from the App Store and connect it: SideStore works through it."))
+            steps.append(L("Get WireGuard from the App Store and add Loopback from iamgasgass.github.io/iLoaderX/loopback. In SideStore's settings, turn on EMProxy (WireGuard) Server: SideStore works through it."))
             steps.append(L("Open LiveContainer, go to its Settings tab, and tap “Import Certificate From SideStore”."))
         case .altStore?:
             steps.append(L("Open AltStore and sign in with the same Apple ID."))

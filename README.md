@@ -30,7 +30,7 @@ No computer: <a href="https://iamgasgass.github.io/iLoaderX/install.html">iamgas
 ---
 
 iLoader X is a fork of **[SideInstaller by FrizzleM](https://github.com/FrizzleM/SideInstaller)**
-(version 2.4.2, commit `7a8265a`; first forked at 2.1.1, `141d7ee`), redistributed in source form under its
+(version 2.5.0, commit `e68ed76`; first forked at 2.1.1, `141d7ee`), redistributed in source form under its
 [licence](LICENSE.md). It builds on SideInstaller's engine (on-device pairing, provisioning, signing and
 installing SideStore, LiveContainer and other IPAs), with every SideInstaller release merged in, and goes
 further:
@@ -104,15 +104,18 @@ the a-Shell and rootshell engine, as siboot X credits it.
 | AltStore / SideStore source | `https://iamgasgass.github.io/iLoaderX/iloaderx.json` |
 | Latest IPA (unsigned) | <https://github.com/iamgasgass/iLoaderX/releases/latest/download/iLoaderX.ipa> |
 
-Then connect [LocalDevVPN](https://apps.apple.com/app/id6755608044), pair (iOS 27
-pairs with itself; iOS 17.4 – 26 imports a pairing file made on a computer), sign
-in with your Apple ID and install SideStore or LiveContainer from the Install tab.
+Then turn on [Loopback](#loopback) in [WireGuard](https://apps.apple.com/app/id1441195209)
+(or connect LocalDevVPN, where it's still installed), pair (iOS 27 pairs with itself; iOS 17.4 – 26
+imports a pairing file made on a computer), sign in with your Apple ID and install SideStore or
+LiveContainer from the Install tab.
 
 ## How to use it
 
-Every way without a computer needs **iOS 27 or later, Wi-Fi, Developer Mode on** and
-[LocalDevVPN](https://apps.apple.com/app/id6755608044) (free, App Store), and your Apple Account (a
-free one works).
+Every way without a computer needs **iOS 27 or later, Wi-Fi, Developer Mode on** and your Apple
+Account (a free one works). siboot X still reaches the iPhone through
+[LocalDevVPN](https://apps.apple.com/app/id6755608044), which was taken down from the App Store in
+December 2026: where it's still installed, it works as before. iLoader X itself also works with
+**Loopback in WireGuard** ([below](#loopback)), which siboot X doesn't answer yet.
 
 ### With siboot X in a-Shell or a-Shell mini (recommended)
 
@@ -242,6 +245,24 @@ wget -qO- https://raw.githubusercontent.com/iamgasgass/sibootX/main/minis/instal
 
 siboot X pairs, signs and installs iLoader X, and hands it the pairing and the certificate, as above.
 
+### Loopback
+
+iLoader X and siboot X reach the iPhone through a VPN that hands its connections to 10.7.0.1 back to
+it, so the iPhone takes them as a computer's. LocalDevVPN did that until it was taken down from the
+App Store (December 2026); where it's still installed, it works as before. Otherwise iLoader X uses
+**Loopback in WireGuard**: WireGuard can't hand packets back by itself, so iLoader X answers it, as
+its WireGuard server at 127.0.0.1:51820, the way SideStore's em_proxy does. That means:
+
+- Get [WireGuard](https://apps.apple.com/app/id1441195209) (free, App Store), download
+  [Loopback.conf](https://iamgasgass.github.io/iLoaderX/loopback.html), then in WireGuard tap **+** ›
+  **Create from file or archive**, pick it and turn Loopback on. iLoader X's Settings › Loopback
+  shares the same file.
+- It works only while iLoader X is open. SideStore can answer the same tunnel: in its settings,
+  turn on **EMProxy (WireGuard) Server**.
+- WireGuard stops in Airplane Mode, so Mobile Data Mode needs LocalDevVPN.
+- siboot X doesn't answer WireGuard yet, so installing iLoader X with siboot X still needs
+  LocalDevVPN.
+
 ### Already sideloading
 
 Add the source `https://iamgasgass.github.io/iLoaderX/iloaderx.json` to SideStore or AltStore, or install
@@ -319,7 +340,7 @@ image; `pages.yml` publishes `site/` to GitHub Pages (Settings › Pages › Sou
 
 ## What this fork changes
 
-Compared with SideInstaller 2.4.2 (`7a8265a`), as its licence asks:
+Compared with SideInstaller 2.5.0 (`e68ed76`), as its licence asks:
 
 - **Name**: “iLoader X” everywhere the app shows its name, in all ten languages
   (product/target `iLoaderX`, `iLoaderXTests`, `iLoaderXLiveActivity`; the
@@ -365,6 +386,11 @@ Compared with SideInstaller 2.4.2 (`7a8265a`), as its licence asks:
   Pairing, the certificate iLoader X itself is signed with is marked before a revoke, disk image
   mirrors on raw.githubusercontent.com and jsDelivr, IPAs with setuid or read-only files extract)
   merged in the same way, its text saying iLoader X in all ten languages.
+- **SideInstaller 2.5.0** (Loopback in WireGuard, now that LocalDevVPN is gone: iLoader X is the
+  WireGuard server at 127.0.0.1:51820 for Loopback.conf and SideStore.conf, Settings › Loopback shares
+  the tunnel, and every check and message names Loopback) merged in the same way: its text says
+  iLoader X and siboot X in all ten languages, and its Loopback links open
+  iamgasgass.github.io/iLoaderX/loopback.html (`site/loopback.html`).
 - **Tools › Pairing**, as siboot X's This iPhone: the Pairing file card shows name, model, iOS and
   UDID, from lockdown at the last connection (kept between launches), then Generate, Import and Export. **My apps › App IDs**,
   as siboot X's (after BariStore 1.3.4's): the team's App IDs soonest to expire first, each named
