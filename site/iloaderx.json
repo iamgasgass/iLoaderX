@@ -21,6 +21,15 @@
       "screenshotURLs": [],
       "versions": [
         {
+          "version": "1.7.0",
+          "date": "2026-12-10T19:05:12Z",
+          "downloadURL": "https://github.com/iamgasgass/iLoaderX/releases/download/v1.7.0/iLoaderX.ipa",
+          "localizedDescription": "**Loopback in WireGuard, now that LocalDevVPN is gone** (SideInstaller 2.5.0)\n\n- LocalDevVPN was taken down from the App Store. iLoader X now works through [WireGuard](https://apps.apple.com/app/id1441195209) with Loopback.conf: iLoader X answers WireGuard itself, as its server at 127.0.0.1:51820, and hands every packet for 10.7.0.1 back to the iPhone, as SideStore's em_proxy does.\n- **Turn on Loopback** shows how wherever it's off: get WireGuard, share Loopback.conf to it, then turn Loopback on. Settings › Loopback has the same steps, shows which app carries it, and keeps LocalDevVPN's controls while it's installed. The file is also on [iamgasgass.github.io/iLoaderX/loopback.html](https://iamgasgass.github.io/iLoaderX/loopback.html).\n- Loopback.conf is SideStore.conf's tunnel, so SideStore's **EMProxy (WireGuard) Server** answers it too, and so does siboot X (2.8.0 in a-Shell and Node.js Lab, 1.6.0 in iSH).\n- WireGuard works only while iLoader X is open and stops in Airplane Mode, so **Mobile Data Mode** isn't offered through it; LocalDevVPN, where it's still installed, keeps working, Mobile Data Mode included.\n- When another app answers WireGuard (SideStore or siboot X, left open), iLoader X says to close it, and lets the port go itself when it's in the background with nothing to do.\n- Shortcuts, the problem report and every message that named LocalDevVPN now say Loopback; Is LocalDevVPN Connected is now **Is Loopback On**. Every new string translated in all nine languages.",
+          "size": 19519335,
+          "sha256": "07675004c46a12789f31573f145c229d33b9b4b984fc440e2cb16c52704d03e3",
+          "minOSVersion": "17.4"
+        },
+        {
           "version": "1.6.3",
           "date": "2026-12-07T15:32:36Z",
           "downloadURL": "https://github.com/iamgasgass/iLoaderX/releases/download/v1.6.3/iLoaderX.ipa",
@@ -138,11 +147,11 @@
           "sha256": "ceff0b8fd4ea29d4e032e47995b6eada8d25b68a7d54524eb92ca12be246d6de"
         }
       ],
-      "version": "1.6.3",
-      "versionDate": "2026-12-07T15:32:36Z",
-      "versionDescription": "**More about this iPhone, and App IDs, as siboot X has them**\n\n- **Tools › Pairing**: the Pairing file card shows the iPhone's name, model, iOS and UDID, as it told iLoader X at the last connection (kept between launches), then Generate, Import and Export of the pairing file. \"Not paired yet.\" without one.\n- **My apps › App IDs**: with an Apple ID saved, My apps has a second tab listing your team's App IDs, soonest to expire first: each named after the app that holds it (an extension under its app), \"Not on this iPhone\" when no app holds it, the day it frees up, and how many of a free Apple ID's 10 are left. Reload, and Capabilities opens Tools › Entitlements.\n- Every new string translated in all nine languages.\n\nIncludes 1.6.2's SideInstaller 2.4.2.",
-      "downloadURL": "https://github.com/iamgasgass/iLoaderX/releases/download/v1.6.3/iLoaderX.ipa",
-      "size": 19450450,
+      "version": "1.7.0",
+      "versionDate": "2026-12-10T19:05:12Z",
+      "versionDescription": "**Loopback in WireGuard, now that LocalDevVPN is gone** (SideInstaller 2.5.0)\n\n- LocalDevVPN was taken down from the App Store. iLoader X now works through [WireGuard](https://apps.apple.com/app/id1441195209) with Loopback.conf: iLoader X answers WireGuard itself, as its server at 127.0.0.1:51820, and hands every packet for 10.7.0.1 back to the iPhone, as SideStore's em_proxy does.\n- **Turn on Loopback** shows how wherever it's off: get WireGuard, share Loopback.conf to it, then turn Loopback on. Settings › Loopback has the same steps, shows which app carries it, and keeps LocalDevVPN's controls while it's installed. The file is also on [iamgasgass.github.io/iLoaderX/loopback.html](https://iamgasgass.github.io/iLoaderX/loopback.html).\n- Loopback.conf is SideStore.conf's tunnel, so SideStore's **EMProxy (WireGuard) Server** answers it too, and so does siboot X (2.8.0 in a-Shell and Node.js Lab, 1.6.0 in iSH).\n- WireGuard works only while iLoader X is open and stops in Airplane Mode, so **Mobile Data Mode** isn't offered through it; LocalDevVPN, where it's still installed, keeps working, Mobile Data Mode included.\n- When another app answers WireGuard (SideStore or siboot X, left open), iLoader X says to close it, and lets the port go itself when it's in the background with nothing to do.\n- Shortcuts, the problem report and every message that named LocalDevVPN now say Loopback; Is LocalDevVPN Connected is now **Is Loopback On**. Every new string translated in all nine languages.",
+      "downloadURL": "https://github.com/iamgasgass/iLoaderX/releases/download/v1.7.0/iLoaderX.ipa",
+      "size": 19519335,
       "appPermissions": {
         "entitlements": [],
         "privacy": {

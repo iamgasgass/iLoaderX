@@ -7,7 +7,7 @@
 **Install SideStore and LiveContainer directly on your iPhone. No PC required.**
 
 <!-- release:line:start -->
-**Version 1.6.3** (2026-12-07) · Bundle ID `com.iamgasgass.iloaderx` · iOS 17.4+ (iOS 27 pairs with itself) · built with Xcode 27.2 / iOS 27.2 SDK
+**Version 1.7.0** (2026-12-10) · Bundle ID `com.iamgasgass.iloaderx` · iOS 17.4+ (iOS 27 pairs with itself) · built with Xcode 27.2 / iOS 27.2 SDK
 <!-- release:line:end -->
 
 [![Install](https://img.shields.io/badge/Install-iLoader%20X-AC1A32?style=for-the-badge)](https://iamgasgass.github.io/iLoaderX/)
@@ -430,22 +430,23 @@ Compared with SideInstaller 2.5.0 (`e68ed76`), as its licence asks:
 ## Releases
 
 <!-- release:latest:start -->
-### Latest: iLoader X 1.6.3 (2026-12-07)
+### Latest: iLoader X 1.7.0 (2026-12-10)
 
-**More about this iPhone, and App IDs, as siboot X has them**
+**Loopback in WireGuard, now that LocalDevVPN is gone** (SideInstaller 2.5.0)
 
-- **Tools › Pairing**: the Pairing file card shows the iPhone's name, model, iOS and UDID, as it told iLoader X at the last connection (kept between launches), then Generate, Import and Export of the pairing file. "Not paired yet." without one.
-- **My apps › App IDs**: with an Apple ID saved, My apps has a second tab listing your team's App IDs, soonest to expire first: each named after the app that holds it (an extension under its app), "Not on this iPhone" when no app holds it, the day it frees up, and how many of a free Apple ID's 10 are left. Reload, and Capabilities opens Tools › Entitlements.
-- Every new string translated in all nine languages.
-
-Includes 1.6.2's SideInstaller 2.4.2.
+- LocalDevVPN was taken down from the App Store. iLoader X now works through [WireGuard](https://apps.apple.com/app/id1441195209) with Loopback.conf: iLoader X answers WireGuard itself, as its server at 127.0.0.1:51820, and hands every packet for 10.7.0.1 back to the iPhone, as SideStore's em_proxy does.
+- **Turn on Loopback** shows how wherever it's off: get WireGuard, share Loopback.conf to it, then turn Loopback on. Settings › Loopback has the same steps, shows which app carries it, and keeps LocalDevVPN's controls while it's installed. The file is also on [iamgasgass.github.io/iLoaderX/loopback.html](https://iamgasgass.github.io/iLoaderX/loopback.html).
+- Loopback.conf is SideStore.conf's tunnel, so SideStore's **EMProxy (WireGuard) Server** answers it too, and so does siboot X (2.8.0 in a-Shell and Node.js Lab, 1.6.0 in iSH).
+- WireGuard works only while iLoader X is open and stops in Airplane Mode, so **Mobile Data Mode** isn't offered through it; LocalDevVPN, where it's still installed, keeps working, Mobile Data Mode included.
+- When another app answers WireGuard (SideStore or siboot X, left open), iLoader X says to close it, and lets the port go itself when it's in the background with nothing to do.
+- Shortcuts, the problem report and every message that named LocalDevVPN now say Loopback; Is LocalDevVPN Connected is now **Is Loopback On**. Every new string translated in all nine languages.
 
 | File | |
 |---|---|
-| [`iLoaderX.ipa`](https://github.com/iamgasgass/iLoaderX/releases/download/v1.6.3/iLoaderX.ipa) | SideStore, AltStore, LiveContainer, Sideloadly · 18.5 MB · SHA-256 `ce2345a80e57b9949d01baa65bcafeb26c5323023bc32c95564bd804db03506d` |
-| [`iLoaderX.tipa`](https://github.com/iamgasgass/iLoaderX/releases/download/v1.6.3/iLoaderX.tipa) | TrollStore |
+| [`iLoaderX.ipa`](https://github.com/iamgasgass/iLoaderX/releases/download/v1.7.0/iLoaderX.ipa) | SideStore, AltStore, LiveContainer, Sideloadly · 18.6 MB · SHA-256 `07675004c46a12789f31573f145c229d33b9b4b984fc440e2cb16c52704d03e3` |
+| [`iLoaderX.tipa`](https://github.com/iamgasgass/iLoaderX/releases/download/v1.7.0/iLoaderX.tipa) | TrollStore |
 
-Release page: <https://github.com/iamgasgass/iLoaderX/releases/tag/v1.6.3>
+Release page: <https://github.com/iamgasgass/iLoaderX/releases/tag/v1.7.0>
 <!-- release:latest:end -->
 
 Each release has `iLoaderX.ipa` and `iLoaderX.tipa`:
