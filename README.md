@@ -112,10 +112,10 @@ LiveContainer from the Install tab.
 ## How to use it
 
 Every way without a computer needs **iOS 27 or later, Wi-Fi, Developer Mode on** and your Apple
-Account (a free one works). siboot X still reaches the iPhone through
-[LocalDevVPN](https://apps.apple.com/app/id6755608044), which was taken down from the App Store in
-December 2026: where it's still installed, it works as before. iLoader X itself also works with
-**Loopback in WireGuard** ([below](#loopback)), which siboot X doesn't answer yet.
+Account (a free one works), and **Loopback in WireGuard** ([below](#loopback)): siboot X (2.8.0 in
+a-Shell and Node.js Lab, 1.6.0 in iSH) and iLoader X answer it themselves, now that
+[LocalDevVPN](https://apps.apple.com/app/id6755608044) was taken down from the App Store (December
+2026). Where LocalDevVPN is still installed, it works as before.
 
 ### With siboot X in a-Shell or a-Shell mini (recommended)
 
@@ -128,7 +128,8 @@ installing are confirmed on an iPhone in a-Shell (siboot X 2.6.1, December 2026)
 
 1. **Turn on Developer Mode.** Settings › Privacy & Security › Developer Mode, then restart. Not
    there yet? It appears once siboot X is waiting to pair, so turn it on then.
-2. **Connect LocalDevVPN.** On Wi-Fi, open it and tap **Connect**.
+2. **Turn on Loopback.** On Wi-Fi, in WireGuard ([how](#loopback)). siboot X shows how when it's
+   off, and saves Loopback.conf from its page.
 3. **Run siboot X.** Paste this into a-Shell (or a-Shell mini) and press Return:
 
    ```sh
@@ -159,7 +160,8 @@ Store, the same way. Pairing and installing are confirmed on an iPhone in iSH (s
 
 1. **Turn on Developer Mode.** Settings › Privacy & Security › Developer Mode, then restart. Not
    there yet? It appears once siboot X is waiting to pair, so turn it on then.
-2. **Connect LocalDevVPN.** On Wi-Fi, open it and tap **Connect**.
+2. **Turn on Loopback.** On Wi-Fi, in WireGuard ([how](#loopback)). siboot X shows how when it's
+   off.
 3. **Location for iSH: Always** (Settings › Privacy & Security › Location Services › iSH, or when iSH
    asks). It keeps siboot X running while you're in Safari and Settings; the location is never kept or
    sent.
@@ -190,7 +192,7 @@ siboot X also runs in [Node.js Lab](https://apps.apple.com/app/id1550710789), fr
 the a-Shell version written again in JavaScript, with the same page and tools. Confirmed working on
 an iPhone (siboot X 2.6.1, December 2026).
 
-1. **Developer Mode** on, and **LocalDevVPN** connected on Wi-Fi.
+1. **Developer Mode** on, and **Loopback** on in WireGuard, on Wi-Fi ([how](#loopback)).
 2. **Save [`app.js`](https://github.com/iamgasgass/sibootX/blob/main/nodelab/bin/app.js)** in Node.js
    Lab's root folder: the Files app's On My iPhone › Node.js Lab › root, the **Local** tab in Node.js
    Lab.
@@ -249,19 +251,20 @@ siboot X pairs, signs and installs iLoader X, and hands it the pairing and the c
 
 iLoader X and siboot X reach the iPhone through a VPN that hands its connections to 10.7.0.1 back to
 it, so the iPhone takes them as a computer's. LocalDevVPN did that until it was taken down from the
-App Store (December 2026); where it's still installed, it works as before. Otherwise iLoader X uses
+App Store (December 2026); where it's still installed, it works as before. Otherwise they use
 **Loopback in WireGuard**: WireGuard can't hand packets back by itself, so iLoader X answers it, as
-its WireGuard server at 127.0.0.1:51820, the way SideStore's em_proxy does. That means:
+its WireGuard server at 127.0.0.1:51820, the way SideStore's em_proxy does, and so does siboot X
+(siboot 2.3.0's Loopback: siboot X 2.8.0 in a-Shell and Node.js Lab, 1.6.0 in iSH). That means:
 
 - Get [WireGuard](https://apps.apple.com/app/id1441195209) (free, App Store), download
   [Loopback.conf](https://iamgasgass.github.io/iLoaderX/loopback.html), then in WireGuard tap **+** ›
   **Create from file or archive**, pick it and turn Loopback on. iLoader X's Settings › Loopback
-  shares the same file.
-- It works only while iLoader X is open. SideStore can answer the same tunnel: in its settings,
-  turn on **EMProxy (WireGuard) Server**.
+  shares the same file, and so does siboot X's Turn on Loopback (**Save Loopback.conf**).
+- It works only while iLoader X or siboot X runs. SideStore can answer the same tunnel: in its
+  settings, turn on **EMProxy (WireGuard) Server**.
+- One app at a time holds the port: while SideStore, iLoader X or siboot X's terminal holds it in
+  the background, the others say to close it.
 - WireGuard stops in Airplane Mode, so Mobile Data Mode needs LocalDevVPN.
-- siboot X doesn't answer WireGuard yet, so installing iLoader X with siboot X still needs
-  LocalDevVPN.
 
 ### Already sideloading
 
