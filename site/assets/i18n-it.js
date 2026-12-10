@@ -274,7 +274,7 @@ window.ILOADERX_IT = {
   "lb.2": "Tocca <b>Scarica Loopback.conf</b> qui sopra. Safari lo salva in <b>File › Download</b>. Impostazioni › Loopback di iLoader X e Turn on Loopback di siboot X condividono lo stesso file.",
   "lb.3": "In WireGuard, tocca <b>+</b>, poi <b>Create from file or archive</b>, e scegli <b>Loopback.conf</b>. Consenti la configurazione VPN quando iOS lo chiede.",
   "lb.4": "Attiva <b>Loopback</b> in WireGuard, poi apri iLoader X, o siboot X per installarlo.",
-  "lb.know": "Buono a sapersi",
+  "lb.know": "Sicurezza",
   "lb.k1t": "Funziona solo mentre iLoader X o siboot X sono in esecuzione",
   "lb.k1": "WireGuard non sa rimandare indietro i pacchetti da solo, quindi gli risponde iLoader X (o siboot X) su 127.0.0.1:51820, come fa em_proxy di SideStore.",
   "lb.k2t": "SideStore può usare lo stesso tunnel",
