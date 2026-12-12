@@ -67,7 +67,7 @@
       </details>
       <details id="localdevvpn" data-reveal>
         <summary data-i18n="q.ldv">LocalDevVPN is gone from the App Store. What now?</summary>
-        <div class="a" data-i18n="a.ldv"><p>Use Loopback in WireGuard: get WireGuard from the App Store, add Loopback.conf to it and turn it on. iLoader X 1.7.0 answers it itself, so it works while iLoader X is open, and so does siboot X (2.8.0 in a-Shell and Node.js Lab, 1.6.0 in iSH), which installs iLoader X. If LocalDevVPN is still installed, it keeps working.</p>
+        <div class="a" data-i18n="a.ldv"><p>Use Loopback in Clash Mi: get Clash Mi from the App Store, add Loopback.yaml to it and connect. Like LocalDevVPN, it hands connections back by itself, also in Airplane Mode, so Mobile Data Mode works through it. Or use Loopback in WireGuard: add Loopback.conf to it and turn it on. iLoader X 1.7.0 answers WireGuard itself, so it works while iLoader X is open, and so does siboot X (2.8.0 in a-Shell and Node.js Lab, 1.6.0 in iSH), which installs iLoader X. If LocalDevVPN is still installed, it keeps working.</p>
           <p><a href="loopback.html">Set up Loopback</a></p></div>
       </details>
       <details id="pairing" data-reveal>
@@ -76,7 +76,7 @@
       </details>
       <details id="mobiledata" data-reveal>
         <summary data-i18n="q.mobile">Can I use it on mobile data, without Wi-Fi?</summary>
-        <div class="a" data-i18n="a.mobile"><p>In the app, yes: <b>Mobile Data Mode</b> (beta) asks you to turn Airplane Mode on while iLoader X connects through LocalDevVPN, and off again when it needs the internet. It tells you when. It needs LocalDevVPN: WireGuard stops in Airplane Mode, so Loopback can't do it. Wi-Fi stays the stable way.</p></div>
+        <div class="a" data-i18n="a.mobile"><p>Yes, with Loopback in Clash Mi: <b>Mobile Data Mode</b> (beta) asks you to turn Airplane Mode on while iLoader X connects, and off again when it needs the internet. It tells you when. Clash Mi keeps going in Airplane Mode, and so does LocalDevVPN where it's still installed; WireGuard stops, so with WireGuard join Wi-Fi. siboot X has it too, in a-Shell and Node.js Lab. Wi-Fi stays the stable way.</p><p><a href="loopback.html#clashmi">Set up Clash Mi</a></p></div>
       </details>
       <details id="free" data-reveal>
         <summary data-i18n="q.free">What are the limits of a free Apple ID?</summary>

@@ -69,6 +69,7 @@
         <h2 data-i18n="ig.req">Requirements</h2>
         <div class="flow-body">
           <div class="app-links">
+            <a class="btn btn-secondary" href="https://apps.apple.com/app/id6744321968" target="_blank" rel="noopener">Clash Mi<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#external"/></svg></a>
             <a class="btn btn-secondary" href="https://apps.apple.com/app/id1441195209" target="_blank" rel="noopener">WireGuard<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#external"/></svg></a>
             <a class="btn btn-secondary" href="https://apps.apple.com/app/id1473805438" target="_blank" rel="noopener">a-Shell<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#external"/></svg></a>
             <a class="btn btn-secondary" href="https://apps.apple.com/app/id1543537943" target="_blank" rel="noopener">a-Shell mini<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#external"/></svg></a>
@@ -76,7 +77,7 @@
             <a class="btn btn-secondary" href="https://apps.apple.com/app/id1550710789" target="_blank" rel="noopener">Node.js Lab<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#external"/></svg></a>
           </div>
           <p class="small" data-i18n="ig.req.s">iOS 27 or later, Wi-Fi and Developer Mode on (Settings › Privacy &amp; Security › Developer Mode; if it isn't there yet, it appears once pairing starts). Use a-Shell or a-Shell mini (recommended), iSH or Node.js Lab: one of them is enough. In a-Shell and Node.js Lab, a Picture in Picture keeps siboot X running while you pair in Settings; in iSH, Location access <b>Always</b> does.</p>
-          <p class="small" data-i18n="ig.req.v">LocalDevVPN is gone from the App Store; if it's still installed, it works in place of WireGuard.</p>
+          <p class="small" data-i18n="ig.req.v">Clash Mi or WireGuard, for Loopback: one is enough. Clash Mi works on mobile data too. LocalDevVPN is gone from the App Store; if it's still installed, it works in their place.</p>
         </div>
       </div>
     </section>
@@ -85,9 +86,10 @@
       <div class="flow-rail"><span class="node"><span>2</span></span></div>
       <div>
         <h2 data-i18n="ig.lb">Turn on Loopback</h2>
-        <p data-i18n="ig.lb.p">siboot X and iLoader X answer WireGuard themselves. Download Loopback.conf. In WireGuard, tap <b>+</b>, then <b>Create from file or archive</b>, pick it from Downloads, and turn Loopback on. siboot X shows the same steps when it's off, and saves Loopback.conf from its page. Where LocalDevVPN is still installed, it works in its place.</p>
+        <p data-i18n="ig.lb.p">In Clash Mi: tap <b>Add to Clash Mi</b>, then <b>Add</b>, choose Loopback and connect. It hands connections back by itself and keeps going in Airplane Mode, so Mobile Data Mode (beta) works through it. Or in WireGuard, which siboot X and iLoader X answer themselves: download Loopback.conf, tap <b>+</b>, then <b>Create from file or archive</b>, pick it from Downloads, and turn Loopback on. siboot X in iSH needs WireGuard. Where LocalDevVPN is still installed, it works in their place.</p>
         <div class="flow-body">
           <div class="app-links">
+            <a class="btn btn-primary" href="clashmi://install-config?url=https%3A%2F%2Fiamgasgass.github.io%2FiLoaderX%2FLoopback.yaml&amp;name=Loopback&amp;overwrite=false"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#plus"/></svg><span data-i18n="lb.add">Add to Clash Mi</span></a>
             <a class="btn btn-secondary" href="assets/Loopback.conf" download="Loopback.conf"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#download"/></svg>Loopback.conf</a>
             <a class="btn btn-secondary" href="loopback.html" data-i18n="ig.lb.how">How it works</a>
           </div>
@@ -134,7 +136,7 @@
         <h3 class="title" data-i18n="sc.home.t">siboot X on the Home Screen</h3>
         <p data-i18n="sc.home.p">Opens siboot X's page.</p>
         <ol class="sc-actions">
-          <li class="opt"><span data-i18n="sc.vpn">Set VPN: Connect Loopback</span> <small data-i18n="sc.opt">(optional)</small></li>
+          <li class="opt"><span data-i18n="sc.vpn">Set VPN: Connect Clash Mi (or Loopback)</span> <small data-i18n="sc.opt">(optional)</small></li>
           <li class="opt"><span data-i18n="sc.wait1">Wait 1 second</span> <small data-i18n="sc.with1">(with step 1)</small></li>
           <li><span data-i18n="sc.exec">Execute Command:</span> <code>sibootx</code><span data-i18n="sc.yes">, Open the app: Yes</span></li>
         </ol>
@@ -146,7 +148,7 @@
         <h3 class="title" data-i18n="sc.tab2">Refresh all</h3>
         <p data-i18n="sc.ref.p">Renews every app siboot X installed for 7 more days, keeping its data.</p>
         <ol class="sc-actions">
-          <li><span data-i18n="sc.vpn">Set VPN: Connect Loopback</span></li>
+          <li><span data-i18n="sc.vpn">Set VPN: Connect Clash Mi (or Loopback)</span></li>
           <li><span data-i18n="sc.wait3">Wait 3 seconds</span></li>
           <li><span data-i18n="sc.exec">Execute Command:</span> <code>sibootx refresh</code><span data-i18n="sc.yes">, Open the app: Yes</span></li>
           <li class="opt"><span data-i18n="sc.show">Show Result</span> <small data-i18n="sc.opt">(optional)</small></li>
@@ -171,7 +173,7 @@
         <h3 class="title" data-i18n="sc.jit.t">Open an app with JIT</h3>
         <p data-i18n="sc.jit.p">Starts an app with JIT. siboot X's Settings › Shortcuts gives the command for each app.</p>
         <ol class="sc-actions">
-          <li><span data-i18n="sc.vpn">Set VPN: Connect Loopback</span></li>
+          <li><span data-i18n="sc.vpn">Set VPN: Connect Clash Mi (or Loopback)</span></li>
           <li><span data-i18n="sc.wait3">Wait 3 seconds</span></li>
           <li><span data-i18n="sc.exec">Execute Command:</span> <code>sibootx openjit</code> <span data-i18n="sc.jit.id">and the app's identifier, Open the app: Yes</span></li>
         </ol>

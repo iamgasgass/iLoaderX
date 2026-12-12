@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Loopback for WireGuard</title>
-<meta name="description" content="Loopback.conf: the WireGuard tunnel iLoader X and siboot X reach the iPhone through, now that LocalDevVPN is gone from the App Store.">
+<title>Loopback</title>
+<meta name="description" content="The loopback VPN iLoader X and siboot X reach the iPhone through, now that LocalDevVPN is gone from the App Store: Clash Mi with Loopback.yaml, Mobile Data Mode included, or WireGuard with Loopback.conf.">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#14060a">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="assets/img/favicon-192.png">
 <link rel="apple-touch-icon" href="assets/img/app-icon.png">
 <link rel="stylesheet" href="assets/site.css">
-<script>document.documentElement.className = "js"; window.ILOADERX_TITLE = "Loopback for WireGuard";</script>
+<script>document.documentElement.className = "js"; window.ILOADERX_TITLE = "Loopback";</script>
 <script src="assets/i18n-it.js" defer></script>
 <script src="assets/site.js" defer></script>
 </head>
@@ -35,17 +35,50 @@
 
   <header class="page-head">
     <h1 class="display rise">Loopback</h1>
-    <p class="lead rise" style="--i:1" data-i18n="lb.lead">iLoader X and siboot X reach your iPhone through a VPN that hands their connections back to it. LocalDevVPN did that, and it's gone from the App Store. Use WireGuard with Loopback.conf instead.</p>
+    <p class="lead rise" style="--i:1" data-i18n="lb.lead">iLoader X and siboot X reach your iPhone through a VPN that hands their connections back to it. LocalDevVPN did that, and it's gone from the App Store. Use Clash Mi with Loopback.yaml, which works on mobile data too, or WireGuard with Loopback.conf.</p>
     <div class="page-actions rise" style="--i:2">
-      <a class="btn btn-primary" href="assets/Loopback.conf" download="Loopback.conf">
+      <a class="btn btn-primary" href="clashmi://install-config?url=https%3A%2F%2Fiamgasgass.github.io%2FiLoaderX%2FLoopback.yaml&amp;name=Loopback&amp;overwrite=false">
+        <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#plus"/></svg><span data-i18n="lb.add">Add to Clash Mi</span>
+      </a>
+      <a class="btn btn-secondary" href="assets/Loopback.conf" download="Loopback.conf">
         <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#download"/></svg><span data-i18n="lb.dl">Download Loopback.conf</span>
       </a>
-      <a class="btn btn-secondary" href="https://apps.apple.com/app/id1441195209" target="_blank" rel="noopener">WireGuard<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#external"/></svg></a>
     </div>
   </header>
 
-  <section class="block" id="steps">
-    <h2 class="headline" data-i18n="lb.setup">Set it up</h2>
+  <section class="block" id="clashmi">
+    <p class="eyebrow" data-i18n="lb.cm.eyebrow">Recommended · Mobile Data Mode too</p>
+    <h2 class="headline">Clash Mi</h2>
+    <p class="lead" data-i18n="lb.cm.lead">Clash Mi hands every connection for 10.7.0.1 back to the iPhone by itself, as LocalDevVPN did, and keeps doing it in Airplane Mode. Only 10.7.x.x goes through it: the rest of your internet goes on as without a VPN.</p>
+    <div class="flow compact">
+      <section class="flow-step">
+        <div class="flow-rail"><span class="node"><span>1</span></span></div>
+        <div><p data-i18n="lb.cm.1">Get <a href="https://apps.apple.com/app/id6744321968" target="_blank" rel="noopener">Clash Mi</a> from the App Store. It's free.</p></div>
+      </section>
+      <section class="flow-step">
+        <div class="flow-rail"><span class="node"><span>2</span></span></div>
+        <div><p data-i18n="lb.cm.2">Tap <b>Add to Clash Mi</b> above. Clash Mi opens with the profile <b>Loopback</b>: tap <b>Add</b>.</p>
+          <details class="alt-method">
+            <summary class="btn btn-secondary"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#plus"/></svg><span data-i18n="lb.cm.manual">Add it by hand</span><svg class="icon chev" aria-hidden="true"><use href="assets/icons.svg#arrow"/></svg></summary>
+            <p class="small" data-i18n="lb.cm.manual.p">In Clash Mi, tap <b>+</b>, then <b>Add Profile Link</b>, paste this link, name it Loopback and tap <b>Add</b>.</p>
+            <div class="cmd"><code>https://iamgasgass.github.io/iLoaderX/Loopback.yaml</code><button type="button" class="btn btn-sm btn-secondary copy-btn" data-copy><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#copy"/></svg><span data-i18n="copy">Copy</span></button></div>
+          </details></div>
+      </section>
+      <section class="flow-step">
+        <div class="flow-rail"><span class="node"><span>3</span></span></div>
+        <div><p data-i18n="lb.cm.3">Choose <b>Loopback</b> in Clash Mi and tap <b>Connect</b>. Allow the VPN configuration when iOS asks.</p></div>
+      </section>
+      <section class="flow-step">
+        <div class="flow-rail"><span class="node"><span>4</span></span></div>
+        <div><p data-i18n="lb.cm.4">Open iLoader X, or siboot X to install it. Neither has to stay open for Clash Mi.</p></div>
+      </section>
+    </div>
+  </section>
+
+  <section class="block" id="wireguard">
+    <p class="eyebrow" data-i18n="lb.wg.eyebrow">On Wi-Fi</p>
+    <h2 class="headline">WireGuard</h2>
+    <p class="lead" data-i18n="lb.wg.lead">The Loopback tunnel in WireGuard, answered by iLoader X or siboot X themselves while they run. WireGuard stops in Airplane Mode, so with it Mobile Data Mode isn't offered: join Wi-Fi.</p>
     <div class="flow compact">
       <section class="flow-step">
         <div class="flow-rail"><span class="node"><span>1</span></span></div>
@@ -69,12 +102,15 @@
   <section class="block" id="notes">
     <h2 class="headline" data-i18n="lb.know">Good to know</h2>
     <ul class="checks">
-      <li><b data-i18n="lb.k1t">It works only while iLoader X or siboot X runs</b><span data-i18n="lb.k1">WireGuard can't hand packets back by itself, so iLoader X (or siboot X) answers it at 127.0.0.1:51820, the way SideStore's em_proxy does.</span></li>
+      <li><b data-i18n="lb.c1t">Mobile Data Mode (beta) works through Clash Mi</b><span data-i18n="lb.c1">In iLoader X, and in siboot X in a-Shell and Node.js Lab: they ask you to turn Airplane Mode on while they connect, and off again when they need the internet. Clash Mi keeps going in Airplane Mode; WireGuard doesn't.</span></li>
+      <li><b data-i18n="lb.c2t">One VPN at a time</b><span data-i18n="lb.c2">iOS connects one VPN at a time: connect Clash Mi or WireGuard's Loopback, not both. In a Shortcut, Set VPN connects <b>Clash Mi</b> or <b>Loopback</b>, whichever you use.</span></li>
+      <li><b data-i18n="lb.c3t">In iSH, use WireGuard</b><span data-i18n="lb.c3">siboot X in iSH checks the loopback with a datagram, and Clash Mi hands back connections only. In a-Shell, a-Shell mini and Node.js Lab, Clash Mi works.</span></li>
+      <li><b data-i18n="lb.c4t">iLoader X may call it LocalDevVPN</b><span data-i18n="lb.c4">Clash Mi's tunnel has LocalDevVPN's address, 10.7.1.1, so iLoader X tells it apart by that.</span></li>
+      <li><b data-i18n="lb.k1t">WireGuard works only while iLoader X or siboot X runs</b><span data-i18n="lb.k1">WireGuard can't hand packets back by itself, so iLoader X (or siboot X) answers it at 127.0.0.1:51820, the way SideStore's em_proxy does.</span></li>
       <li><b data-i18n="lb.k2t">SideStore can use the same tunnel</b><span data-i18n="lb.k2">Loopback.conf is SideStore.conf with another name. In SideStore's settings, turn on <b>EMProxy (WireGuard) Server</b>.</span></li>
-      <li><b data-i18n="lb.k3t">Join Wi-Fi</b><span data-i18n="lb.k3">WireGuard stops in Airplane Mode, so Mobile Data Mode can't use it.</span></li>
-      <li><b data-i18n="lb.k4t">Still have LocalDevVPN?</b><span data-i18n="lb.k4">It keeps working where it's installed. Connect it instead of Loopback.</span></li>
       <li><b data-i18n="lb.k5t">One app at a time answers WireGuard</b><span data-i18n="lb.k5">If iLoader X or siboot X says another app answers it, swipe that app away in the App Switcher: SideStore, iLoader X, or the app siboot X runs in.</span></li>
       <li><b data-i18n="lb.k6t">siboot X answers it too</b><span data-i18n="lb.k6">siboot X, which installs iLoader X, answers WireGuard itself while it runs (2.8.0 in a-Shell and Node.js Lab, 1.6.0 in iSH), with the same Loopback.conf. Turn Loopback on, then run siboot X: its page shows how when it's off.</span></li>
+      <li><b data-i18n="lb.k4t">Still have LocalDevVPN?</b><span data-i18n="lb.k4">It keeps working where it's installed, Mobile Data Mode included. Connect it instead.</span></li>
     </ul>
   </section>
 
