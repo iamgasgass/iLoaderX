@@ -1,6 +1,8 @@
 use crate::error::{CodeSignError, Result};
 use crate::file_bytes::read_file_bytes;
-use crate::macho::{DEFAULT_CMS_BLOB_RESERVATION, MachOSigningConfig, sign_macho_file};
+use crate::macho::{
+    DEFAULT_CMS_BLOB_RESERVATION, MachOSigningConfig, is_loadable_macho, sign_macho_file,
+};
 use crate::signature::CmsSigner;
 use plist::{Dictionary, Value};
 use rayon::prelude::*;
@@ -353,7 +355,11 @@ fn collect_own_bundle_files(
         &mut |dir| !sub_bundles.iter().any(|sub_bundle| sub_bundle == dir),
         &mut |path| {
             let relative = relative_path_string(bundle_path, path)?;
-            if path.extension().and_then(|value| value.to_str()) == Some("dylib") {
+            // Not every library is named *.dylib (e.g. Gecko's Frameworks/XUL).
+            if relative != executable
+                && (path.extension().and_then(|value| value.to_str()) == Some("dylib")
+                    || is_loadable_macho(path)?)
+            {
                 libraries.push(path.to_path_buf());
             }
             if should_hash_resource(&relative, executable) {
@@ -708,6 +714,52 @@ mod tests {
             assert!(files2.contains_key(relative), "{relative} isn't sealed");
         }
         assert!(!root.join("Extensions/Strings.bundle/_CodeSignature").exists());
+
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn signs_mach_o_libraries_without_a_dylib_extension() {
+        let root = std::env::temp_dir().join(format!(
+            "apple-codesign-extensionless-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        fs::create_dir_all(root.join("Frameworks")).unwrap();
+        let mut info = Dictionary::new();
+        info.insert("CFBundleIdentifier".to_string(), "com.example.app".into());
+        info.insert("CFBundleExecutable".to_string(), "App".into());
+        plist::to_file_xml(root.join("Info.plist"), &info).unwrap();
+        let macho = crate::macho::tests::minimal_macho_with_empty_signature();
+        fs::write(root.join("App"), &macho).unwrap();
+
+        let xul = root.join("Frameworks/XUL");
+        fs::write(&xul, &macho).unwrap();
+        let java_class = [0xca, 0xfe, 0xba, 0xbe, 0, 0, 0, 52, 0, 0, 0, 0, 0, 0, 0, 0];
+        fs::write(root.join("Frameworks/Main.class"), java_class).unwrap();
+        let mut object = macho.clone();
+        object[12..16].copy_from_slice(&1u32.to_le_bytes()); // MH_OBJECT
+        fs::write(root.join("Frameworks/stub.o"), &object).unwrap();
+
+        let settings = BundleSigningSettings::new("TEAMID", Dictionary::new(), None);
+        sign_bundle(&root, &settings).unwrap();
+
+        let signed = fs::read(&xul).unwrap();
+        assert!(signed.windows(4).any(|w| w == b"XUL\0"), "XUL isn't signed");
+        let sealed: Dictionary =
+            plist::from_file(root.join("_CodeSignature/CodeResources")).unwrap();
+        let sealed_sha256 = sealed["files2"].as_dictionary().unwrap()["Frameworks/XUL"]
+            .as_dictionary()
+            .unwrap()["hash2"]
+            .as_data()
+            .unwrap();
+        let signed_sha256: [u8; 32] = sha2::Sha256::digest(&signed).into();
+        assert_eq!(sealed_sha256, signed_sha256);
+        assert_eq!(fs::read(root.join("Frameworks/Main.class")).unwrap(), java_class);
+        assert_eq!(fs::read(root.join("Frameworks/stub.o")).unwrap(), object);
 
         fs::remove_dir_all(root).unwrap();
     }
