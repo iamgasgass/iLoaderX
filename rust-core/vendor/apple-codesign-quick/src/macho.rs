@@ -8,11 +8,14 @@ use byteorder::{BigEndian, ByteOrder, LittleEndian};
 use plist::Dictionary;
 use rayon::prelude::*;
 use std::fs;
+use std::io::{ErrorKind, Read, Seek, SeekFrom};
 use std::path::{Path, PathBuf};
 
 const MH_MAGIC: u32 = 0xfeed_face;
 const MH_MAGIC_64: u32 = 0xfeed_facf;
 const MH_EXECUTE: u32 = 0x2;
+const MH_DYLIB: u32 = 0x6;
+const MH_BUNDLE: u32 = 0x8;
 
 const FAT_MAGIC: u32 = 0xcafe_babe;
 const FAT_MAGIC_64: u32 = 0xcafe_babf;
@@ -67,6 +70,42 @@ pub fn sign_macho_file(path: &Path, config: &MachOSigningConfig<'_>) -> Result<(
     let signed = sign_macho_owned(path, original, config)?;
     fs::write(path, signed).map_err(|source| CodeSignError::io(path, source))?;
     Ok(())
+}
+
+/// Whether `path` is a Mach-O executable, dylib or bundle (thin, or fat by its first slice).
+pub(crate) fn is_loadable_macho(path: &Path) -> Result<bool> {
+    let mut file = fs::File::open(path).map_err(|source| CodeSignError::io(path, source))?;
+    let mut header = [0u8; FAT_HEADER_SIZE + FAT_ARCH_SIZE];
+    if !read_header(&mut file, path, &mut header)? {
+        return Ok(false);
+    }
+    if BigEndian::read_u32(&header[0..4]) == FAT_MAGIC {
+        // Java class files share the magic; their version (>= 45) sits where nfat_arch does.
+        if !(1..=20).contains(&BigEndian::read_u32(&header[4..8])) {
+            return Ok(false);
+        }
+        let offset = BigEndian::read_u32(&header[16..20]);
+        file.seek(SeekFrom::Start(offset.into()))
+            .map_err(|source| CodeSignError::io(path, source))?;
+        if !read_header(&mut file, path, &mut header)? {
+            return Ok(false);
+        }
+    }
+    Ok(matches!(
+        LittleEndian::read_u32(&header[0..4]),
+        MH_MAGIC | MH_MAGIC_64
+    ) && matches!(
+        LittleEndian::read_u32(&header[12..16]),
+        MH_EXECUTE | MH_DYLIB | MH_BUNDLE
+    ))
+}
+
+fn read_header(file: &mut fs::File, path: &Path, header: &mut [u8]) -> Result<bool> {
+    match file.read_exact(header) {
+        Ok(()) => Ok(true),
+        Err(error) if error.kind() == ErrorKind::UnexpectedEof => Ok(false),
+        Err(source) => Err(CodeSignError::io(path, source)),
+    }
 }
 
 pub fn sign_macho_data(
