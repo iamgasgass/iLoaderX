@@ -505,7 +505,7 @@ Compared with SideInstaller 2.6.0 (`bea5f60`), as its licence asks:
   *app*** opens the sheet on the imported IPA, with **Save**, as it does for SideStore; Install
   then signs with the saved choices without the sheet in between (`Engine.customizeSelectedBuild`,
   `IPACustomizationStore.forInstall(of:)`). An `iloaderx://install` link still shows it first.
-- **Quick refresh** (1.7.4, on by default, Settings › Refresh; as AltStore, SideStore, BariStore
+- **Quick refresh** (1.7.5, on by default, Settings › Refresh; as AltStore, SideStore, BariStore
   and siboot X's `quick_refresh`): a refresh renews only the provisioning profiles of the apps it
   can, in seconds, without signing and sending each app again. For each app the App ID with its
   installed bundle ID is looked up and its new profile downloaded; an app group or Increased Memory
@@ -519,7 +519,7 @@ Compared with SideInstaller 2.6.0 (`bea5f60`), as its licence asks:
   `ios-app/QuickRefresh.swift`, `SideloadedAppsManager.quickRefresh()`,
   `DeviceConnection.installProvisioningProfiles(_:)`). Full screen, siboot X's other new option,
   is for its browser page; iLoader X is a native app with no browser bar, so it has none.
-- **Tools › Devices, steadier** (1.7.4, as siboot X's): an iPhone that publishes more than one
+- **Tools › Devices, steadier** (1.7.5, as siboot X's): an iPhone that publishes more than one
   address (Personal Hotspot, a USB link, a second interface) is dialled at the one on this Wi-Fi's
   subnet, or where it answered from, rather than the last one heard, both in Look on this Wi-Fi and
   when an address is asked directly (`NetworkStatus.pickAddress`, `RemotePairingAnswers`); and a
@@ -527,8 +527,9 @@ Compared with SideInstaller 2.6.0 (`bea5f60`), as its licence asks:
   by its authTag and connect where it is now, keeping the refusal as the answer only when it's
   nowhere else (`Engine.connectOther`). The list was already written under a lock, atomically, and
   each iPhone's port kept with it.
-- **siboot X icon** (1.7.4): a third choice in Settings › App Icon (see App icons above).
-- These three are on `xtools` and **not yet confirmed on an iPhone**.
+- **siboot X icon** (1.7.5): a third choice in Settings › App Icon (see App icons above).
+- These three (1.7.5) are on `xtools`: the build and every check pass (Rust tests and clippy, the
+  simulator build with the Swift tests, translations); **not yet confirmed on an iPhone**.
 - **1.7.4 confirmed on an iPhone** (18 December 2026): Tools › Devices, Pair another iPhone and Pair
   at an address, Look on this Wi-Fi, importing a pairing file, Tools › Profiles, Increased Memory Limit,
   install links to LiveContainer and Customize for a custom IPA all work.
