@@ -1,13 +1,16 @@
 import SwiftUI
 import UIKit
 
-/// iLoader X's two icons: the Liquid Glass one (primary AppIcon.appiconset,
-/// the same artwork as the in-app logo, AppLogo) and the iOS 6 one (alternate
-/// AppIcon-iOS6). Each has its Dark and Tinted variants; iOS picks among those
-/// itself, by the Home Screen's appearance.
+/// iLoader X's three icons: the Liquid Glass one (primary AppIcon.appiconset,
+/// the same artwork as the in-app logo, AppLogo), the iOS 6 one (alternate
+/// AppIcon-iOS6) and the siboot X one (alternate AppIcon-Siboot: siboot X's
+/// dot pattern). Each has its Dark variant, and Tinted (siboot X's tinted by
+/// iOS from its default); iOS picks among those itself, by the Home Screen's
+/// appearance.
 enum AppIconChoice: String, CaseIterable, Identifiable {
     case liquidGlass
     case iOS6
+    case sibootX
 
     var id: String { rawValue }
 
@@ -16,6 +19,7 @@ enum AppIconChoice: String, CaseIterable, Identifiable {
         switch self {
         case .liquidGlass: return nil
         case .iOS6: return "AppIcon-iOS6"
+        case .sibootX: return "AppIcon-Siboot"
         }
     }
 
@@ -23,6 +27,7 @@ enum AppIconChoice: String, CaseIterable, Identifiable {
         switch self {
         case .liquidGlass: return "Liquid Glass"
         case .iOS6: return "iOS 6"
+        case .sibootX: return "siboot X"
         }
     }
 
@@ -31,6 +36,7 @@ enum AppIconChoice: String, CaseIterable, Identifiable {
         switch self {
         case .liquidGlass: return "AppLogo"
         case .iOS6: return "IconPreviewIOS6"
+        case .sibootX: return "IconPreviewSiboot"
         }
     }
 
@@ -39,7 +45,7 @@ enum AppIconChoice: String, CaseIterable, Identifiable {
     }
 }
 
-/// Settings › App Icon: the two icons side by side; a tap switches.
+/// Settings › App Icon: the three icons side by side; a tap switches.
 struct AppIconSection: View {
     @EnvironmentObject private var loc: Localizer
     @State private var selected = AppIconChoice.current

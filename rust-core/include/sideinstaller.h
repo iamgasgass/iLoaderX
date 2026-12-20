@@ -358,6 +358,21 @@ int32_t si_appid_quota(SignSession *session,
                        char **out_json,
                        char **out_error);
 
+// Quick refresh (Settings › Refresh): each app's new provisioning profile,
+// without signing it again. `asks_json` is a JSON array of {bundle_id (as
+// installed, its App ID's identifier), groups: [its app groups], caps: [the
+// com.apple.developer.* entitlements it has on], old_profile: <its current
+// profile, base64>}. A missing app group or Increased Memory Limit is given
+// back to the App ID and the profile asked for again. BLOCKS. On success
+// *out_json is a JSON array, in the same order, of {bundle_id, profile: <base64,
+// empty when it has to be signed again>, expires: <unix seconds>, why: <for the
+// log>, short: <for the answer>}. Returns 0 on success, non-zero on error
+// (*out_error set). Free strings with si_string_free.
+int32_t si_quick_profiles(SignSession *session,
+                          const char *asks_json,
+                          char **out_json,
+                          char **out_error);
+
 // Free a sign session.
 void si_sign_session_free(SignSession *session);
 

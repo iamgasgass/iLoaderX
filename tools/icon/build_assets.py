@@ -8,12 +8,20 @@ Writes, under ios-app/:
   Assets.xcassets/AppIcon.appiconset Liquid Glass look for iOS 17.4 - 25: every
                                      legacy size, plus Dark and Tinted (iOS 18+)
   Assets.xcassets/AppIcon-iOS6.appiconset  the iOS 6 alternate icon, same set
+  Assets.xcassets/AppIcon-Siboot.appiconset  the siboot X alternate icon, default
+                                     and Dark (tools/icon/siboot-icon/: dark.png
+                                     as drawn, light.png made by siboot_icon.py)
+  Assets.xcassets/IconPreviewSiboot.imageset  its tile for the icon picker
   Assets.xcassets/AppLogo.imageset   in-app logo tile (light + dark)
   Assets.xcassets/IconPreviewIOS6.imageset  the iOS 6 tile for the icon picker
   Assets.xcassets/<Tool>Logo.imageset  the in-app tool tiles (tools.mjs), light + dark
   Assets.xcassets/<Tool>Logo-Siboot.imageset  the same tiles in siboot X's look
                                      (tools/icon/siboot-art/, siboot.mjs), for Settings › Icons
 and docs/icon.png, docs/icon-variants.png.
+
+    python3 tools/icon/build_assets.py --siboot-icon
+
+writes the siboot X icon's two sets alone (no render.mjs masters needed).
 """
 import json
 import shutil
@@ -22,7 +30,9 @@ from pathlib import Path
 
 from PIL import Image
 
-src = Path(sys.argv[1] if len(sys.argv) > 1 else "build/icon")
+SIBOOT_ONLY = "--siboot-icon" in sys.argv[1:]
+args = [a for a in sys.argv[1:] if a != "--siboot-icon"]
+src = Path(args[0] if args else "build/icon")
 root = Path(__file__).resolve().parents[2]
 app = root / "ios-app"
 xc = app / "Assets.xcassets"
@@ -55,12 +65,15 @@ def save_json(path, obj):
     path.write_text(json.dumps(obj, indent=2) + "\n")
 
 
-def appiconset(name, light, dark, tinted, dark_bg=None):
+def appiconset(name, light, dark, tinted, dark_bg=None, base=None):
+    """`tinted` None: iOS tints the default itself. `base`: where the masters
+    are (render.mjs's by default)."""
+    base = base or src
     d = xc / f"{name}.appiconset"
     if d.exists():
         shutil.rmtree(d)
     d.mkdir(parents=True)
-    master = opaque(Image.open(src / light).convert("RGBA"))
+    master = opaque(Image.open(base / light).convert("RGBA")).resize((1024, 1024), Image.LANCZOS)
     images = []
     for idiom, size, scale, suffix in SLOTS:
         px = round(float(size.split("x")[0]) * scale)
@@ -71,8 +84,10 @@ def appiconset(name, light, dark, tinted, dark_bg=None):
     master.save(d / f"{name}-Light.png", optimize=True)
     images.append({"filename": f"{name}-Light.png", "idiom": "universal", "platform": "ios", "size": "1024x1024"})
     for value, file in (("dark", dark), ("tinted", tinted)):
+        if file is None:
+            continue
         fn = f"{name}-{value.capitalize()}.png"
-        im = Image.open(src / file).convert("RGBA")
+        im = Image.open(base / file).convert("RGBA").resize((1024, 1024), Image.LANCZOS)
         if value == "dark" and dark_bg:
             # The same tile as the in-app logo's dark variant (AppLogo-Dark).
             im = opaque(im, dark_bg)
@@ -84,18 +99,18 @@ def appiconset(name, light, dark, tinted, dark_bg=None):
     save_json(d / "Contents.json", {"images": images, "info": {"author": "xcode", "version": 1}})
 
 
-def tile(file, size, bg):
-    im = Image.open(src / file).convert("RGBA")
+def tile(file, size, bg, base=None):
+    im = Image.open((base or src) / file).convert("RGBA")
     return opaque(im, bg).resize((size, size), Image.LANCZOS)
 
 
-def imageset(name, light, dark, dark_bg=(18, 20, 22)):
+def imageset(name, light, dark, dark_bg=(18, 20, 22), base=None):
     d = xc / f"{name}.imageset"
     if d.exists():
         shutil.rmtree(d)
     d.mkdir(parents=True)
-    tile(light, 256, (255, 255, 255)).save(d / f"{name}.png", optimize=True)
-    tile(dark, 256, dark_bg).save(d / f"{name}-Dark.png", optimize=True)
+    tile(light, 256, (255, 255, 255), base).save(d / f"{name}.png", optimize=True)
+    tile(dark, 256, dark_bg, base).save(d / f"{name}-Dark.png", optimize=True)
     save_json(d / "Contents.json", {
         "images": [
             {"filename": f"{name}.png", "idiom": "universal"},
@@ -114,6 +129,16 @@ def hexc(h, a=1.0):
     h = h.lstrip("#")
     return srgb(*(int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)), a)
 
+
+# The siboot X icon (Settings › App Icon): its dark look as drawn, and its
+# default look with siboot X's dot pattern (siboot_icon.py). No Tinted one:
+# iOS tints the default itself.
+SIBOOT_ICON = Path(__file__).resolve().parent / "siboot-icon"
+appiconset("AppIcon-Siboot", "light.png", "dark.png", None, base=SIBOOT_ICON)
+imageset("IconPreviewSiboot", "light.png", "dark.png", base=SIBOOT_ICON)
+if SIBOOT_ONLY:
+    print("siboot X icon written")
+    sys.exit(0)
 
 # The Home Screen icon is the in-app logo's artwork: AppLogo (light) and
 # AppLogo-Dark (dark, on the same tile colour), plus the tinted one.

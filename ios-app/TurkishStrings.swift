@@ -1866,4 +1866,20 @@ let turkishStrings: [String: String] = [
     "found on this Wi-Fi": "bu Wi-Fi'da bulundu",
     "iLoader X installs on another iPhone on this Wi-Fi too, once paired. It finds it again by itself when its address changes; a typed address works where the network hides it.":
         "iLoader X, eşlendikten sonra bu Wi-Fi'daki başka bir iPhone'a da yükler. Adresi değişince onu kendiliğinden yeniden bulur; ağın gizlediği yerde elle yazılan adres çalışır.",
+    "Quick refresh":
+        "Hızlı yenileme",
+    "A refresh renews only the provisioning profiles of the apps it can, as AltStore, SideStore and BariStore do: in seconds, without signing and sending each app again. The others are signed again in full, and the refresh says why.":
+        "Yenileme, yapabildiği uygulamaların yalnızca hazırlık profillerini yeniler; AltStore, SideStore ve BariStore gibi: saniyeler içinde, her uygulamayı yeniden imzalayıp göndermeden. Diğerleri baştan imzalanır ve yenileme nedenini söyler.",
+    "Renewing profiles":
+        "Profiller yenileniyor",
+    "it was signed with another certificate":
+        "başka bir sertifikayla imzalanmıştı",
+    "its App ID had expired":
+        "App ID'sinin süresi dolmuştu",
+    "its new profile could not be installed":
+        "yeni profili yüklenemedi",
+    "%@ was signed again: %@.":
+        "%@ yeniden imzalandı: %@.",
+    "%@ were signed again: %@.":
+        "%@ yeniden imzalandı: %@.",
 ]

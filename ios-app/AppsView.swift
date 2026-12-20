@@ -21,6 +21,9 @@ struct ProvisioningProfile: Identifiable, Equatable {
     let expirationDate: Date?
     /// Entitlements granted by the profile, as a plist dictionary.
     let entitlements: [String: Any]
+    /// The profile as the device holds it, for Quick refresh (its
+    /// certificates are the ones a new profile has to keep).
+    var raw = Data()
 
     var id: String { uuid }
 
@@ -91,6 +94,7 @@ struct ProvisioningProfile: Identifiable, Equatable {
         self.uuid = dict["UUID"] as? String ?? UUID().uuidString
         self.creationDate = dict["CreationDate"] as? Date
         self.expirationDate = dict["ExpirationDate"] as? Date
+        self.raw = data
     }
 
     /// Find the plist inside the CMS wrapper: XML between `<?xml` and `</plist>`,
@@ -390,6 +394,10 @@ final class SideloadedAppsManager: ObservableObject {
 
     private var engine: Engine { Engine.shared }
 
+    /// What each app was signed with, by bundle ID, as the last read listed it
+    /// (Quick refresh: what its new profile has to grant).
+    private var appEntitlements: [String: [String: Any]] = [:]
+
     /// Silent audio, so a refresh a shortcut started with iLoader X in the
     /// background isn't suspended halfway, as the location page keeps it
     /// running.
@@ -404,6 +412,7 @@ final class SideloadedAppsManager: ObservableObject {
         guard !isRefreshing else { return }
         entries = []
         unmatched = []
+        appEntitlements = [:]
         refreshable = []
         unrefreshable = 0
         recorded = []
@@ -482,6 +491,10 @@ final class SideloadedAppsManager: ObservableObject {
         // Tools › Profiles reads the same answer.
         ProfilesManager.shared.take(inventory)
         let apps = inventory.apps.compactMap(SideloadedApp.init(plist:))
+        appEntitlements = Dictionary(inventory.apps.compactMap { plist -> (String, [String: Any])? in
+            guard let id = plist["CFBundleIdentifier"] as? String else { return nil }
+            return (id, plist["Entitlements"] as? [String: Any] ?? [:])
+        }, uniquingKeysWith: { first, _ in first })
         // TestFlight apps' profiles would otherwise show as unused.
         let profiles = inventory.profiles.compactMap(ProvisioningProfile.init(data:))
             .filter { !$0.isAppStoreDistribution }
@@ -599,11 +612,24 @@ final class SideloadedAppsManager: ObservableObject {
                 }
 
                 var refreshed = 0
+                // Quick refresh first: the apps it renews are done; the others
+                // are signed again below, and the answer says why.
+                var whyAgain: [String: String] = [:]
+                if QuickRefresh.isOn, !Task.isCancelled {
+                    let (quick, why) = await quickRefresh()
+                    whyAgain = why
+                    for index in jobs.indices where quick.contains(jobs[index].bundleID) {
+                        jobs[index].state = .done
+                        refreshed += 1
+                    }
+                }
+                var again: [(name: String, why: String)] = []
                 for index in jobs.indices {
                     // Cancellation is checked between apps; signing and installing
                     // can't be interrupted midway.
                     if Task.isCancelled { break }
                     let job = jobs[index]
+                    if job.state == .done { continue }
                     // Skip apps signed by a different team: the new bundle ID would
                     // install a second copy instead of replacing the app.
                     if let team = engine.signingTeamID, let installed = job.teamID, installed != team {
@@ -617,6 +643,7 @@ final class SideloadedAppsManager: ObservableObject {
                         try await engine.refreshInstalledApp(named: job.name, ipaPath: job.ipa.path)
                         jobs[index].state = .done
                         refreshed += 1
+                        if let why = whyAgain[job.bundleID] { again.append((job.name, why)) }
                     } catch {
                         let message = Self.text(for: error)
                         jobs[index].state = .failed(message)
@@ -624,10 +651,11 @@ final class SideloadedAppsManager: ObservableObject {
                     }
                 }
 
-                refreshSummary = jobs.count == 1
+                refreshSummary = [jobs.count == 1
                     ? (refreshed == 1 ? L("Refreshed. Its seven days start again now.")
                                       : L("Nothing was refreshed."))
-                    : L("Refreshed %d of %d apps.", refreshed, jobs.count)
+                    : L("Refreshed %d of %d apps.", refreshed, jobs.count),
+                    QuickRefresh.againLine(again)].filter { !$0.isEmpty }.joined(separator: " ")
                 engine.log("Refresh all finished: \(refreshed)/\(jobs.count) refreshed.")
                 let outcome = RefreshOutcome(jobs: jobs)
                 // Read the device again, so the days on screen are the new ones.
@@ -640,6 +668,66 @@ final class SideloadedAppsManager: ObservableObject {
         }
         refreshTask = task
         return task
+    }
+
+    /// Quick refresh's run over `jobs`: each app that can be renewed with a
+    /// new profile alone gets it. Returns the bundle IDs renewed, and why each
+    /// other one is signed again (by bundle ID, in Rust's short words). Never
+    /// throws: what fails is signed again, as before.
+    private func quickRefresh() async -> (done: Set<String>, why: [String: String]) {
+        var asks: [Engine.QuickAsk] = []
+        var why: [String: String] = [:]
+        for job in jobs {
+            // Another team's app is left to the loop, which says so; Madeira
+            // renews its own signing and is handed its sign-in on a full one.
+            if let team = engine.signingTeamID, let installed = job.teamID, installed != team { continue }
+            if Engine.isMadeiraIPA(job.ipa.path) { continue }
+            guard let current = entries.first(where: { $0.app.bundleID == job.bundleID })?.current,
+                  !current.raw.isEmpty else {
+                why[job.bundleID] = "its new profile could not be installed"
+                continue
+            }
+            let wanted = QuickRefresh.wanted(by: appEntitlements[job.bundleID] ?? [:])
+            asks.append(.init(bundle_id: job.bundleID, groups: wanted.groups, caps: wanted.caps,
+                              old_profile: current.raw.base64EncodedString()))
+        }
+        guard !asks.isEmpty else { return ([], why) }
+        refreshStatus = L("Renewing profiles")
+        engine.log("Quick refresh: asking Apple for \(asks.count) new profile(s).")
+        let got: [Engine.QuickGot]
+        do {
+            got = try await engine.quickProfiles(asks)
+        } catch {
+            engine.log("Quick refresh: \(Self.text(for: error)); signing every app again.")
+            return ([], why)
+        }
+        var ready: [(id: String, profile: Data)] = []
+        for g in got {
+            if let profile = Data(base64Encoded: g.profile), !profile.isEmpty {
+                ready.append((g.bundle_id, profile))
+            } else {
+                why[g.bundle_id] = g.short.isEmpty ? "its new profile could not be installed" : g.short
+                engine.log("Quick refresh: \(g.bundle_id) is signed again: \(g.why)")
+            }
+        }
+        guard !ready.isEmpty else { return ([], why) }
+        var done: Set<String> = []
+        do {
+            let results = try await engine.installQuickProfiles(ready.map(\.profile))
+            for (item, failure) in zip(ready, results) {
+                if let failure {
+                    why[item.id] = "its new profile could not be installed"
+                    engine.log("Quick refresh: \(item.id)'s profile wasn't installed (\(failure)); signing it again.")
+                } else {
+                    done.insert(item.id)
+                    engine.log("Quick refresh: \(item.id) renewed with a new profile.")
+                }
+            }
+        } catch {
+            engine.log("Quick refresh: the profiles weren't installed (\(Self.text(for: error))); signing the apps again.")
+            for item in ready { why[item.id] = "its new profile could not be installed" }
+        }
+        return (done, why)
     }
 
     // MARK: - Shortcuts

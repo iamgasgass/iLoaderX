@@ -1933,4 +1933,20 @@ let vietnameseStrings: [String: String] = [
     "found on this Wi-Fi": "tìm thấy trên Wi-Fi này",
     "iLoader X installs on another iPhone on this Wi-Fi too, once paired. It finds it again by itself when its address changes; a typed address works where the network hides it.":
         "Sau khi ghép nối, iLoader X cũng cài được lên iPhone khác trên Wi-Fi này. Nó tự tìm lại khi địa chỉ thay đổi; địa chỉ nhập tay dùng được ở nơi mạng ẩn nó đi.",
+    "Quick refresh":
+        "Làm mới nhanh",
+    "A refresh renews only the provisioning profiles of the apps it can, as AltStore, SideStore and BariStore do: in seconds, without signing and sending each app again. The others are signed again in full, and the refresh says why.":
+        "Lần làm mới chỉ gia hạn hồ sơ cấp phép của những ứng dụng có thể, như AltStore, SideStore và BariStore: trong vài giây, không cần ký và gửi lại từng ứng dụng. Các ứng dụng khác được ký lại hoàn toàn, và lần làm mới cho biết lý do.",
+    "Renewing profiles":
+        "Đang gia hạn hồ sơ",
+    "it was signed with another certificate":
+        "nó được ký bằng chứng chỉ khác",
+    "its App ID had expired":
+        "App ID của nó đã hết hạn",
+    "its new profile could not be installed":
+        "không thể cài hồ sơ mới của nó",
+    "%@ was signed again: %@.":
+        "%@ đã được ký lại: %@.",
+    "%@ were signed again: %@.":
+        "%@ đã được ký lại: %@.",
 ]

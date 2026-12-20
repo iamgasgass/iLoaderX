@@ -1890,4 +1890,20 @@ let japaneseStrings: [String: String] = [
     "found on this Wi-Fi": "このWi-Fiで見つかった",
     "iLoader X installs on another iPhone on this Wi-Fi too, once paired. It finds it again by itself when its address changes; a typed address works where the network hides it.":
         "ペアリングすれば、iLoader XはこのWi-Fi上の別のiPhoneにもインストールできます。アドレスが変わっても自動で見つけ直します。ネットワークで見えない場合は手入力のアドレスが使えます。",
+    "Quick refresh":
+        "クイック更新",
+    "A refresh renews only the provisioning profiles of the apps it can, as AltStore, SideStore and BariStore do: in seconds, without signing and sending each app again. The others are signed again in full, and the refresh says why.":
+        "更新時、可能なアプリはプロビジョニングプロファイルだけを更新します（AltStore、SideStore、BariStore と同じ）。数秒で終わり、各アプリを再署名・再送信しません。それ以外のアプリは完全に再署名され、理由が表示されます。",
+    "Renewing profiles":
+        "プロファイルを更新中",
+    "it was signed with another certificate":
+        "別の証明書で署名されていました",
+    "its App ID had expired":
+        "App ID の期限が切れていました",
+    "its new profile could not be installed":
+        "新しいプロファイルをインストールできませんでした",
+    "%@ was signed again: %@.":
+        "%@ を再署名しました：%@。",
+    "%@ were signed again: %@.":
+        "%@ を再署名しました：%@。",
 ]

@@ -1873,4 +1873,20 @@ let chineseStrings: [String: String] = [
     "found on this Wi-Fi": "在此 Wi-Fi 上找到",
     "iLoader X installs on another iPhone on this Wi-Fi too, once paired. It finds it again by itself when its address changes; a typed address works where the network hides it.":
         "配对后，iLoader X 也能安装到此 Wi-Fi 上的另一台 iPhone。地址变化时它会自动重新找到；在网络隐藏它的地方，手动输入的地址也能用。",
+    "Quick refresh":
+        "快速刷新",
+    "A refresh renews only the provisioning profiles of the apps it can, as AltStore, SideStore and BariStore do: in seconds, without signing and sending each app again. The others are signed again in full, and the refresh says why.":
+        "刷新时只为能续期的应用更新描述文件，与 AltStore、SideStore 和 BariStore 相同：几秒钟完成，无需重新签名和发送每个应用。其他应用会完整重新签名，并说明原因。",
+    "Renewing profiles":
+        "正在续期描述文件",
+    "it was signed with another certificate":
+        "它是用另一个证书签名的",
+    "its App ID had expired":
+        "它的 App ID 已过期",
+    "its new profile could not be installed":
+        "无法安装它的新描述文件",
+    "%@ was signed again: %@.":
+        "%@ 已重新签名：%@。",
+    "%@ were signed again: %@.":
+        "%@ 已重新签名：%@。",
 ]

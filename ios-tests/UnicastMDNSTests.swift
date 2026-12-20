@@ -20,7 +20,8 @@ struct UnicastMDNSTests {
     /// A response with PTR, SRV, TXT and A records, the later names
     /// compressed against the first, as mDNSResponder writes them.
     private static func fullAnswer(instance: String = "iPhone de Ana", port: Int = 49152,
-                                   identifier: String = "1F3A-AB", ip: [UInt8] = [192, 168, 1, 20]) -> [UInt8] {
+                                   identifier: String = "1F3A-AB", ip: [UInt8] = [192, 168, 1, 20],
+                                   moreIPs: [[UInt8]] = []) -> [UInt8] {
         var p: [UInt8] = [0, 0, 0x84, 0, 0, 0, 0, 1, 0, 0, 0, 3]
         let serviceAt = p.count                                   // 12
         let service = MDNS.name(MDNS.remotePairing)
@@ -36,6 +37,8 @@ struct UnicastMDNSTests {
         p += record(instanceName, MDNS.srv, [0, 0, 0, 0] + u16(port) + host)
         p += record(instanceName, MDNS.txt, txt(["identifier=\(identifier)", "authTag=x", "ver=26"]))
         p += record([0xC0, UInt8(hostAt)], MDNS.a, ip)
+        for more in moreIPs { p += record([0xC0, UInt8(hostAt)], MDNS.a, more) }
+        p[11] = UInt8(3 + moreIPs.count)
         return p
     }
 
@@ -65,6 +68,26 @@ struct UnicastMDNSTests {
         // Answered from one address, but its A record names another.
         answers.take(Self.fullAnswer(port: 58004, ip: [10, 0, 0, 7]), from: "10.0.0.9")
         #expect(answers.adverts == [DeviceTargets.Advert(identifier: "1F3A-AB", authTag: "x", ip: "10.0.0.7", port: 58004)])
+    }
+
+    @Test func theARecordOnThisWiFi() {
+        // A hotspot's address heard last, this Wi-Fi's first: this Wi-Fi's,
+        // not the last one heard (siboot X's `the_a_record_on_this_wifi`).
+        var answers = RemotePairingAnswers()
+        answers.wifi = [NetworkStatus.Interface(name: "en0", ipv4: "192.168.1.5", netmask: "255.255.255.0")]
+        answers.take(Self.fullAnswer(ip: [172, 20, 10, 1], moreIPs: [[192, 168, 1, 40], [192, 168, 1, 40]]),
+                     from: "10.9.9.9")
+        #expect(answers.adverts.map(\.ip) == ["192.168.1.40"])
+        // Where it answered from, when an A record names it.
+        var direct = RemotePairingAnswers()
+        direct.wifi = answers.wifi
+        direct.take(Self.fullAnswer(ip: [192, 168, 1, 40], moreIPs: [[172, 20, 10, 1]]), from: "172.20.10.1")
+        #expect(direct.adverts.map(\.ip) == ["172.20.10.1"])
+        // None on this Wi-Fi: the first heard.
+        var none = RemotePairingAnswers()
+        none.wifi = []
+        none.take(Self.fullAnswer(ip: [10, 0, 0, 7], moreIPs: [[10, 0, 0, 8]]), from: "10.0.0.9")
+        #expect(none.adverts.map(\.ip) == ["10.0.0.7"])
     }
 
     @Test func ptrAloneIsAskedAgainThenCompleted() {

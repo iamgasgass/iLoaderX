@@ -1402,6 +1402,44 @@ final class DeviceConnection {
         }
     }
 
+    /// Installs each of `profiles` (misagent Install), for Quick refresh: one
+    /// misagent connection for them all, opened again once when one fails
+    /// (the connection may be what broke). Returns, for each, nil when it went
+    /// in, else why not.
+    func installProvisioningProfiles(_ profiles: [Data]) throws -> [String?] {
+        guard let adapter, let handshake else { throw fail("not connected") }
+        func open() throws -> OpaquePointer {
+            var client: OpaquePointer?
+            try check(misagent_connect_rsd(adapter, handshake, &client), "misagent_connect_rsd failed")
+            guard let client else { throw fail("misagent client was null") }
+            return client
+        }
+        func install(_ client: OpaquePointer, _ profile: Data) -> String? {
+            let err = profile.withUnsafeBytes { raw -> UnsafeMutablePointer<IdeviceFfiError>? in
+                misagent_install(client, raw.bindMemory(to: UInt8.self).baseAddress, raw.count)
+            }
+            return ffiError(err, "misagent_install failed")?.message
+        }
+        var client: OpaquePointer? = try open()
+        defer { if let client { misagent_client_free(client) } }
+        var out: [String?] = []
+        var reopened = false
+        for profile in profiles {
+            guard let open1 = client else { break }
+            var why = install(open1, profile)
+            if why != nil, !reopened {
+                reopened = true
+                misagent_client_free(open1)
+                client = nil
+                let open2 = try open()
+                client = open2
+                why = install(open2, profile)
+            }
+            out.append(why)
+        }
+        return out
+    }
+
     // MARK: Install (AFC upload to /PublicStaging + installation_proxy)
 
     /// Upload a signed `.app` bundle to /PublicStaging and install it over RSD.

@@ -41,9 +41,9 @@ targets:
         INFOPLIST_FILE: ios-app/Info.plist
         # Primary icon: AppIcon.appiconset, the same artwork as the in-app logo
         # (AppLogo) on every iOS, with its Dark and Tinted variants.
-        # Alternate: the iOS 6 one, picked in Settings › App Icon.
+        # Alternates: the iOS 6 one and the siboot X one, picked in Settings › App Icon.
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-        ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES: AppIcon-iOS6
+        ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES: "AppIcon-iOS6 AppIcon-Siboot"
         ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS: YES
         # Garnet: system controls, alerts and links (Theme.swift has the rest).
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor

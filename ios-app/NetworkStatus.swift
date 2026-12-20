@@ -399,6 +399,30 @@ enum NetworkStatus {
         lanFirst(interfaces()).first { isLAN(name: $0.name, ipv4: $0.ipv4) }?.ipv4
     }
 
+    /// This iPhone's Wi-Fi interfaces (`isLAN`, `lanFirst` order).
+    static func wifiInterfaces() -> [Interface] {
+        lanFirst(interfaces()).filter { isLAN(name: $0.name, ipv4: $0.ipv4) }
+    }
+
+    /// Of the addresses one iPhone gives (its A records, or what its service
+    /// resolved to), the one to dial: `answered` when it's one of them (it
+    /// came from there, so it gets through), else the first on a `wifi`
+    /// interface's subnet, else the first. An iPhone with a Personal Hotspot,
+    /// a USB link or a second interface publishes more than one, and the last
+    /// one heard was kept before, often not this Wi-Fi's (siboot X's
+    /// `_on_wifi`). Pure, so tests can feed it interfaces.
+    static func pickAddress(_ addresses: [String], answered: String? = nil, wifi: [Interface]) -> String? {
+        let valid = addresses.filter(DeviceTargets.validIPv4)
+        if let answered, valid.contains(answered) { return answered }
+        return valid.first { onWiFi($0, wifi: wifi) } ?? valid.first
+    }
+
+    /// Whether `ip` is in the subnet of one of `wifi`.
+    static func onWiFi(_ ip: String, wifi: [Interface]) -> Bool {
+        guard let target = ipv4Value(ip) else { return false }
+        return wifi.contains { subnet($0, contains: target) }
+    }
+
     private static func isTunnelInterface(_ name: String) -> Bool {
         name.hasPrefix("utun") || name.hasPrefix("ipsec")
             || name.hasPrefix("tap") || name.hasPrefix("ppp")
@@ -671,6 +695,7 @@ private final class RemotePairingAdvertCollector: NSObject, NetServiceBrowserDel
             identifier = fields["identifier"] ?? ""
             authTag = fields["authtag"] ?? ""
         }
+        var hosts: [String] = []
         for data in sender.addresses ?? [] {
             let host: String? = data.withUnsafeBytes { raw in
                 guard let base = raw.baseAddress, raw.count >= MemoryLayout<sockaddr>.size else { return nil }
@@ -678,10 +703,19 @@ private final class RemotePairingAdvertCollector: NSObject, NetServiceBrowserDel
                 guard Int32(addr.pointee.sa_family) == AF_INET else { return nil }
                 return NetworkStatus.numericHost(addr, length: socklen_t(raw.count))
             }
-            guard let host, DeviceTargets.validIPv4(host) else { continue }
-            let advert = DeviceTargets.Advert(identifier: identifier, authTag: authTag, ip: host,
-                                              port: UInt16(sender.port))
-            if !adverts.contains(advert) { adverts.append(advert) }
+            guard let host, DeviceTargets.validIPv4(host), !hosts.contains(host) else { continue }
+            hosts.append(host)
+        }
+        // The address on this Wi-Fi first: the first advert of an iPhone is
+        // the one dialled, and an iPhone with a hotspot or a second interface
+        // resolves to more than one. Resolving again (it can) puts them in
+        // that order again.
+        guard let first = NetworkStatus.pickAddress(hosts, wifi: NetworkStatus.wifiInterfaces()) else { return }
+        let port = UInt16(sender.port)
+        let mine = [first] + hosts.filter { $0 != first }
+        adverts.removeAll { $0.identifier == identifier && $0.authTag == authTag && $0.port == port && mine.contains($0.ip) }
+        for host in mine {
+            adverts.append(DeviceTargets.Advert(identifier: identifier, authTag: authTag, ip: host, port: port))
         }
     }
 }

@@ -1941,4 +1941,20 @@ let frenchStrings: [String: String] = [
     "found on this Wi-Fi": "trouvé sur ce Wi-Fi",
     "iLoader X installs on another iPhone on this Wi-Fi too, once paired. It finds it again by itself when its address changes; a typed address works where the network hides it.":
         "iLoader X installe aussi sur un autre iPhone de ce Wi-Fi, une fois jumelé. Il le retrouve tout seul quand son adresse change ; une adresse saisie fonctionne là où le réseau le cache.",
+    "Quick refresh":
+        "Actualisation rapide",
+    "A refresh renews only the provisioning profiles of the apps it can, as AltStore, SideStore and BariStore do: in seconds, without signing and sending each app again. The others are signed again in full, and the refresh says why.":
+        "Une actualisation ne renouvelle que les profils de provisionnement des apps qu'elle peut, comme AltStore, SideStore et BariStore : en quelques secondes, sans signer ni envoyer de nouveau chaque app. Les autres sont signées de nouveau entièrement, et l'actualisation dit pourquoi.",
+    "Renewing profiles":
+        "Renouvellement des profils",
+    "it was signed with another certificate":
+        "elle était signée avec un autre certificat",
+    "its App ID had expired":
+        "son App ID avait expiré",
+    "its new profile could not be installed":
+        "son nouveau profil n'a pas pu être installé",
+    "%@ was signed again: %@.":
+        "%@ a été signée de nouveau : %@.",
+    "%@ were signed again: %@.":
+        "%@ ont été signées de nouveau : %@.",
 ]

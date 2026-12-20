@@ -264,7 +264,7 @@ fn valid_capability(name: &str) -> bool {
 /// (StosSign's `updateAppID`, GetMoreRam's request): the App ID's own
 /// attributes, as Apple has them, and one `bundleIdCapabilities` entry for each
 /// capability to enable.
-fn capabilities_body(app_id_id: &str, team_id: &str, identifier: &str, name: &str, capabilities: &[String]) -> String {
+pub(crate) fn capabilities_body(app_id_id: &str, team_id: &str, identifier: &str, name: &str, capabilities: &[String]) -> String {
     let entries: Vec<serde_json::Value> = capabilities
         .iter()
         .map(|c| {
@@ -296,7 +296,7 @@ fn capabilities_body(app_id_id: &str, team_id: &str, identifier: &str, name: &st
 }
 
 /// Sends one capabilities PATCH for the App ID; Apple's words when it refuses.
-async fn patch_app_id(
+pub(crate) async fn patch_app_id(
     dev: &mut isideload::dev::developer_session::DeveloperSession,
     app_id_id: &str,
     body: String,

@@ -183,6 +183,7 @@ jobs:
           app="$RUNNER_TEMP/DerivedData/Build/Products/Release-iphoneos/iLoaderX.app"
           plutil -p "$app/Info.plist" | grep -E 'CFBundleIdentifier|CFBundleShortVersionString|DTSDKName|DTXcode"' | tee -a "$GITHUB_STEP_SUMMARY"
           plutil -p "$app/Info.plist" | grep -q 'AppIcon-iOS6' || { echo "::error::the iOS 6 alternate icon isn't in the app"; exit 1; }
+          plutil -p "$app/Info.plist" | grep -q 'AppIcon-Siboot' || { echo "::error::the siboot X alternate icon isn't in the app"; exit 1; }
           [ "$(plutil -extract DTSDKName raw "$app/Info.plist")" = "iphoneos$IOS_SDK" ] ||
             { echo "::error::the app wasn't built with the iOS $IOS_SDK SDK"; exit 1; }
 

@@ -140,8 +140,8 @@ impl From<TwoFactorAnswer> for TwoFactorCallbackResponse {
 
 /// Opaque handle owning the tokio runtime and the built Sideloader.
 pub struct SignSession {
-    rt: tokio::runtime::Runtime,
-    sideloader: Sideloader,
+    pub(crate) rt: tokio::runtime::Runtime,
+    pub(crate) sideloader: Sideloader,
     /// Stored because `Sideloader` doesn't expose it; `account_config` needs it
     /// to look up the signing identity the same way `sign_app` does.
     storage_dir: PathBuf,

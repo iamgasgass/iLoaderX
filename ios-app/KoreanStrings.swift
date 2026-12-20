@@ -1892,4 +1892,20 @@ let koreanStrings: [String: String] = [
     "found on this Wi-Fi": "이 Wi-Fi에서 찾음",
     "iLoader X installs on another iPhone on this Wi-Fi too, once paired. It finds it again by itself when its address changes; a typed address works where the network hides it.":
         "페어링하면 iLoader X는 이 Wi-Fi의 다른 iPhone에도 설치합니다. 주소가 바뀌면 스스로 다시 찾고, 네트워크가 숨기는 곳에서는 직접 입력한 주소가 작동합니다.",
+    "Quick refresh":
+        "빠른 새로 고침",
+    "A refresh renews only the provisioning profiles of the apps it can, as AltStore, SideStore and BariStore do: in seconds, without signing and sending each app again. The others are signed again in full, and the refresh says why.":
+        "새로 고침은 가능한 앱의 프로비저닝 프로필만 갱신합니다(AltStore, SideStore, BariStore와 동일). 몇 초면 끝나며 앱마다 다시 서명하고 보내지 않습니다. 나머지 앱은 전부 다시 서명되고, 그 이유를 알려 줍니다.",
+    "Renewing profiles":
+        "프로필 갱신 중",
+    "it was signed with another certificate":
+        "다른 인증서로 서명되어 있었습니다",
+    "its App ID had expired":
+        "App ID가 만료되었습니다",
+    "its new profile could not be installed":
+        "새 프로필을 설치할 수 없었습니다",
+    "%@ was signed again: %@.":
+        "%@을(를) 다시 서명했습니다: %@.",
+    "%@ were signed again: %@.":
+        "%@을(를) 다시 서명했습니다: %@.",
 ]

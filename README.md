@@ -347,6 +347,7 @@ garnet pattern, SideInstaller's original art with its blue turned garnet as sibo
 |---|---|---|
 | **Liquid Glass** (primary) | `ios-app/Assets.xcassets/AppIcon.appiconset` | the same artwork as the in-app logo (`AppLogo`): Default, Dark (the in-app dark tile) and Tinted, at every iPhone, iPad, CarPlay and App Store size; iOS 26 derives Clear from it |
 | **iOS 6** (alternate) | `ios-app/Assets.xcassets/AppIcon-iOS6.appiconset` | linen backdrop, beveled garnet gel “L”, embossed gunmetal arrow, the gloss arc baked in; every size, plus Dark (chrome arrow on charcoal) and Tinted |
+| **siboot X** (alternate) | `ios-app/Assets.xcassets/AppIcon-Siboot.appiconset` | the crimson “L” and white arrow on siboot X's dot pattern: Default with siboot X's red dots on black, Dark with grey dots on near-black (`tools/icon/siboot-icon/`; the default is the dark one with only the pattern recoloured, by `tools/icon/siboot_icon.py`); every size; iOS tints the default itself |
 
 Switch between them in **Settings › App Icon**. The artwork is generated from
 code, so it can be regenerated at any size:
@@ -504,6 +505,30 @@ Compared with SideInstaller 2.6.0 (`bea5f60`), as its licence asks:
   *app*** opens the sheet on the imported IPA, with **Save**, as it does for SideStore; Install
   then signs with the saved choices without the sheet in between (`Engine.customizeSelectedBuild`,
   `IPACustomizationStore.forInstall(of:)`). An `iloaderx://install` link still shows it first.
+- **Quick refresh** (1.7.4, on by default, Settings › Refresh; as AltStore, SideStore, BariStore
+  and siboot X's `quick_refresh`): a refresh renews only the provisioning profiles of the apps it
+  can, in seconds, without signing and sending each app again. For each app the App ID with its
+  installed bundle ID is looked up and its new profile downloaded; an app group or Increased Memory
+  Limit the App ID lost is given back first. The new profile must be for that bundle ID, unexpired,
+  grant the app's groups and the capabilities it was signed with, and still allow the certificate
+  its current profile allows; misagent then installs them all on one connection. Anything else
+  (another certificate, an App ID gone, a profile not installed) is signed again in full, and the
+  answer says which apps and why: “SideStore was signed again: it was signed with another
+  certificate.” Madeira, which is handed its sign-in on each signing, is always signed in full;
+  another team's app is skipped, as before. (`rust-core/src/quick.rs`, `si_quick_profiles`,
+  `ios-app/QuickRefresh.swift`, `SideloadedAppsManager.quickRefresh()`,
+  `DeviceConnection.installProvisioningProfiles(_:)`). Full screen, siboot X's other new option,
+  is for its browser page; iLoader X is a native app with no browser bar, so it has none.
+- **Tools › Devices, steadier** (1.7.4, as siboot X's): an iPhone that publishes more than one
+  address (Personal Hotspot, a USB link, a second interface) is dialled at the one on this Wi-Fi's
+  subnet, or where it answered from, rather than the last one heard, both in Look on this Wi-Fi and
+  when an address is asked directly (`NetworkStatus.pickAddress`, `RemotePairingAnswers`); and a
+  pairing refused at an iPhone's kept address (another iPhone took it) makes iLoader X look for it
+  by its authTag and connect where it is now, keeping the refusal as the answer only when it's
+  nowhere else (`Engine.connectOther`). The list was already written under a lock, atomically, and
+  each iPhone's port kept with it.
+- **siboot X icon** (1.7.4): a third choice in Settings › App Icon (see App icons above).
+- These three are on `xtools` and **not yet confirmed on an iPhone**.
 - **1.7.4 confirmed on an iPhone** (18 December 2026): Tools › Devices, Pair another iPhone and Pair
   at an address, Look on this Wi-Fi, importing a pairing file, Tools › Profiles, Increased Memory Limit,
   install links to LiveContainer and Customize for a custom IPA all work.

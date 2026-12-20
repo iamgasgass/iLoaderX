@@ -47,6 +47,7 @@ struct SettingsView: View {
     @State private var showReport = false
     /// Buttons, switches and messages make sounds; see `SoundEffects`.
     @AppStorage(SoundEffects.enabledKey) private var soundEffects = true
+    @AppStorage(QuickRefresh.key) private var quickRefresh = true
 
     private struct DeveloperModeNote {
         let text: String
@@ -62,6 +63,7 @@ struct SettingsView: View {
                 AppIconSection()
                 IconStyleSection()
                 soundsSection
+                refreshSection
                 tunnelSection
                 developerModeSection
                 downloadsSection
@@ -243,6 +245,20 @@ struct SettingsView: View {
             Toggle(L("Sound effects"), isOn: $soundEffects)
         } header: {
             Text(L("Sounds"))
+        }
+    }
+
+    // MARK: Refresh
+
+    /// Quick refresh (QuickRefresh.swift), as AltStore, SideStore and
+    /// BariStore renew.
+    private var refreshSection: some View {
+        Section {
+            Toggle(L("Quick refresh"), isOn: $quickRefresh)
+        } header: {
+            Text(L("Refresh"))
+        } footer: {
+            Text(L("A refresh renews only the provisioning profiles of the apps it can, as AltStore, SideStore and BariStore do: in seconds, without signing and sending each app again. The others are signed again in full, and the refresh says why."))
         }
     }
 

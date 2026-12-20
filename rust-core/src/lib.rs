@@ -19,6 +19,7 @@ mod logging;
 mod p12;
 mod pairing;
 mod pairing_port;
+mod quick;
 mod team;
 mod wireguard;
 
@@ -555,6 +556,20 @@ pub unsafe extern "C" fn si_cert_export_format(
 ) -> i32 {
     let format = if modern != 0 { p12::ArchiveFormat::Modern } else { p12::ArchiveFormat::Compatible };
     certs::cert_export_as(session, serial_number, password, out_path, format, out_error)
+}
+
+/// Quick refresh: each app's new provisioning profile, as JSON. Blocks.
+///
+/// # Safety
+/// See `quick::quick_profiles_ffi`.
+#[no_mangle]
+pub unsafe extern "C" fn si_quick_profiles(
+    session: *mut SignSession,
+    asks_json: *const c_char,
+    out_json: *mut *mut c_char,
+    out_error: *mut *mut c_char,
+) -> i32 {
+    quick::quick_profiles_ffi(session, asks_json, out_json, out_error)
 }
 
 /// Free a certificate session.

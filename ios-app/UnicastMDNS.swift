@@ -154,8 +154,12 @@ struct RemotePairingAnswers {
     }
 
     private(set) var instances: [String: Instance] = [:]
-    /// Host names' IPv4 addresses, from A records.
-    private var hosts: [String: String] = [:]
+    /// Host names' IPv4 addresses, from A records, each once, in the order
+    /// heard: an iPhone with a hotspot or a second interface has more than one.
+    private var hosts: [String: [String]] = [:]
+    /// This iPhone's Wi-Fi interfaces, to pick an A record on their subnet;
+    /// tests set their own.
+    var wifi: [NetworkStatus.Interface] = NetworkStatus.wifiInterfaces()
     private static let service = MDNS.key(MDNS.remotePairing)
 
     mutating func take(_ packet: [UInt8], from sender: String) {
@@ -178,7 +182,8 @@ struct RemotePairingAnswers {
                 instance.txt = MDNS.txt(record.rdata)
                 instances[owner] = instance
             case MDNS.a where record.rdata.count == 4:
-                hosts[owner] = record.rdata.map(String.init).joined(separator: ".")
+                let ip = record.rdata.map(String.init).joined(separator: ".")
+                if !(hosts[owner] ?? []).contains(ip) { hosts[owner, default: []].append(ip) }
             default:
                 continue
             }
@@ -194,8 +199,10 @@ struct RemotePairingAnswers {
         }
     }
 
-    /// Each iPhone once (by its identifier, else its address): the address
-    /// its A record gives, else where it answered from.
+    /// Each iPhone once (by its identifier, else its address): of the
+    /// addresses its A records give, where it answered from, else the one on
+    /// this Wi-Fi (`NetworkStatus.pickAddress`), else the first; with none,
+    /// where it answered from.
     var adverts: [DeviceTargets.Advert] {
         var out: [DeviceTargets.Advert] = []
         var seen = Set<String>()
@@ -203,7 +210,8 @@ struct RemotePairingAnswers {
             let instance = instances[key]!
             guard instance.port != 0 else { continue }
             let identifier = instance.txt?["identifier"] ?? ""
-            let ip = hosts[instance.host] ?? instance.from
+            let ip = NetworkStatus.pickAddress(hosts[instance.host] ?? [], answered: instance.from, wifi: wifi)
+                ?? instance.from
             guard DeviceTargets.validIPv4(ip), seen.insert(identifier.isEmpty ? ip : identifier).inserted
             else { continue }
             out.append(DeviceTargets.Advert(identifier: identifier, authTag: instance.txt?["authtag"] ?? "",

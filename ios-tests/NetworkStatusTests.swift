@@ -43,4 +43,21 @@ struct NetworkStatusTests {
         // Without en0, the other Wi-Fi interface leads.
         #expect(NetworkStatus.lanFirst(ifs.filter { $0.name != "en0" }).first?.name == "en2")
     }
+
+    @Test("Of another iPhone's addresses, the one on this Wi-Fi")
+    func pickAddress() {
+        let wifi = [NetworkStatus.Interface(name: "en0", ipv4: "10.0.4.9", netmask: "255.255.252.0")]
+        // The mask decides, not /24: 10.0.5.20 is on 10.0.4.0/22.
+        #expect(NetworkStatus.pickAddress(["172.20.10.1", "10.0.5.20"], wifi: wifi) == "10.0.5.20")
+        #expect(!NetworkStatus.onWiFi("10.0.8.1", wifi: wifi))
+        // Where it answered from wins, when it's one of them.
+        #expect(NetworkStatus.pickAddress(["10.0.5.20", "172.20.10.1"], answered: "172.20.10.1", wifi: wifi) == "172.20.10.1")
+        // An answer from elsewhere doesn't count.
+        #expect(NetworkStatus.pickAddress(["10.0.5.20"], answered: "8.8.8.8", wifi: wifi) == "10.0.5.20")
+        // None on this Wi-Fi: the first; nothing valid: none.
+        #expect(NetworkStatus.pickAddress(["172.20.10.1", "192.168.9.9"], wifi: wifi) == "172.20.10.1")
+        #expect(NetworkStatus.pickAddress(["127.0.0.1", "nope"], wifi: wifi) == nil)
+        // Without a mask, /24.
+        #expect(NetworkStatus.pickAddress(["192.168.2.1", "192.168.1.30"], wifi: [iface("en0", "192.168.1.20")]) == "192.168.1.30")
+    }
 }

@@ -1397,9 +1397,11 @@ final class Engine {
                                            allowLockdownMinting: false, remotePort: other.port)
                     try? targets.remember(other.udid) { $0.seen = Date() }
                     return
-                } catch let error as DeviceConnection.TunnelError where !error.repairingCouldHelp && other.canBeFound {
+                } catch let error as DeviceConnection.TunnelError where other.canBeFound {
                     // Not there (another device has the address now, or its
-                    // service moved): looked for below.
+                    // service moved): looked for below, once. A pairing
+                    // refused there too: another iPhone that took the
+                    // address refuses it (siboot X relocates on NotPaired).
                     log("No link at \(other.ip) (\(short(error))).")
                     missedThere = error
                 }
@@ -1426,6 +1428,9 @@ final class Engine {
         }
         guard let found = DeviceTargets.advert(for: other, in: adverts) else {
             log("\(adverts.count) remote pairing service(s) on this Wi-Fi, none of them \(other.title)'s.")
+            // The pairing failed at its address and it's nowhere else: what
+            // failed there is the answer (pairing it again may help).
+            if let missed = missedThere as? DeviceConnection.TunnelError, missed.repairingCouldHelp { throw missed }
             throw EngineError.message(L("%@ isn't on this Wi-Fi: iLoader X looked for it and didn't find it. Unlock it, keep it on the same Wi-Fi as this iPhone, then try again. Or type its address in Tools › Devices.", other.title))
         }
         if let missedThere, found.ip == other.ip, found.port == (other.port ?? DeviceConnection.rsdPort) {
@@ -4282,6 +4287,69 @@ final class Engine {
         installProgress = 1
         log("\(name) refreshed — its seven days start again now.")
     }
+
+    /// One app for Quick refresh (Settings › Refresh): its bundle ID as
+    /// installed, what it was signed with, and its current profile.
+    struct QuickAsk: Encodable {
+        let bundle_id: String
+        let groups: [String]
+        let caps: [String]
+        let old_profile: String
+    }
+
+    /// Apple's answer for one app: its new profile, or why it's signed again
+    /// (`short` for the answer, `why` for the log).
+    struct QuickGot: Decodable {
+        let bundle_id: String
+        let profile: String
+        let expires: Double
+        let why: String
+        let short: String
+    }
+
+    /// Quick refresh's first half: each app's new profile from Apple (an app
+    /// group or Increased Memory Limit missing is given back to its App ID
+    /// first). No device needed.
+    @MainActor
+    func quickProfiles(_ asks: [QuickAsk]) async throws -> [QuickGot] {
+        guard let session = signSession else { throw EngineError.message(L("Not signed in.")) }
+        guard !asks.isEmpty else { return [] }
+        try await MobileDataMode.shared.requireInternet(.signing)
+        let encoded = try JSONEncoder().encode(asks)
+        let request = String(decoding: encoded, as: UTF8.self)
+        return try await onSignQueue {
+            var json: UnsafeMutablePointer<CChar>?
+            var error: UnsafeMutablePointer<CChar>?
+            let rc = si_quick_profiles(session, request, &json, &error)
+            guard rc == 0 else {
+                let msg = error.map { String(cString: $0) } ?? "rc=\(rc)"
+                error.map { si_string_free($0) }
+                throw EngineError.message(msg)
+            }
+            let text = json.map { String(cString: $0) } ?? "[]"
+            json.map { si_string_free($0) }
+            return try JSONDecoder().decode([QuickGot].self, from: Data(text.utf8))
+        }
+    }
+
+    /// Quick refresh's second half: the new profiles installed on the device
+    /// (misagent), on one connection. For each, nil when it went in, else why
+    /// not.
+    @MainActor
+    func installQuickProfiles(_ profiles: [Data]) async throws -> [String?] {
+        guard !profiles.isEmpty else { return [] }
+        let ip = deviceHost
+        let path = activePairingPath
+        try await openDeviceLink { try self.dial(ip: ip, path: path) }
+        return try await onDeviceQueue {
+            guard self.connection.isConnected else { throw EngineError.message(L("Device link dropped — reconnect.")) }
+            return try self.connection.installProvisioningProfiles(profiles)
+        }
+    }
+
+    /// Whether `ipaPath` is Madeira's: it renews its own signing, and is
+    /// signed again in full (its sign-in handed over again), never quickly.
+    static func isMadeiraIPA(_ ipaPath: String) -> Bool { isMadeira(ipaPath: ipaPath) }
 
     /// Deletes a signed bundle after it's installed. A refresh extracts one
     /// bundle per app, so each is removed right away to save space.
