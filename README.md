@@ -42,8 +42,13 @@ further:
 - **My apps › App IDs**: each App ID named after the app that holds it, the day it frees up, and how many of a
   free account's 10 are left.
 - **A richer Tools › Pairing**, with the iPhone's name, model, iOS and UDID.
-- **Appearance**: Black background for OLED screens, its own Liquid Glass and iOS 6 icons, and siboot X's look
-  for its tiles.
+- **Tools › Devices**: other iPhones on the same Wi-Fi, paired once and then installed to, refreshed and
+  given JIT over Wi-Fi.
+- **Tools › Profiles**: every provisioning profile with the apps it covers, and Remove the unneeded.
+- **Quick refresh**: a refresh renews only the apps' provisioning profiles, in seconds, where it can.
+- **JIT as StikDebug does it**, LiveContainer's relaunches and multitask windows included.
+- **Appearance**: Black background for OLED screens, three app icons of its own (Liquid Glass, iOS 6 and
+  siboot X), and siboot X's look for its tiles.
 - **Every string translated** in all languages.
 
 Everything it changes is listed under [What this fork changes](#what-this-fork-changes).
@@ -330,18 +335,25 @@ pairing file** opens in iLoader X too.
 ## The icon
 
 Drawn from scratch for iLoader X: a garnet rounded “L” with a download arrow landing on
-a tray in the notch. Two looks, each with every appearance iOS asks for; the app's tool
-tiles (Apps, My apps, Certificates, Downloads, Entitlements, Location, Pairing, Side by
-Side, JIT, Sources, and the custom IPA tile) are drawn in the same glass design
-(`tools/icon/tools.mjs`), and the whole app is garnet (`ios-app/Theme.swift`, `AccentColor`).
+a tray in the notch. Three app icons, **Liquid Glass**, **iOS 6** and **siboot X**, each with
+the appearances iOS asks for (see the table); the app's 13 tool tiles (Apps, My apps, Certificates,
+Downloads, Entitlements, Location, Pairing, Side by Side, JIT, Sources, Profiles, Devices, and
+the custom IPA tile) are drawn in the same glass design (`tools/icon/tools.mjs`), and the
+whole app is garnet (`ios-app/Theme.swift`, `AccentColor`).
 Every app in the app's lists has its icon: iLoader X, SideStore, LiveContainer, AltStore and
 Madeira their own, anything else the custom IPA tile.
 
 **Settings › Icons** switches every tile inside the app to **siboot X**'s look: white glyphs on a
 garnet pattern, SideInstaller's original art with its blue turned garnet as siboot X draws it
-(`tools/icon/siboot-art/`), and the tiles it never had drawn the same way (`tools/icon/siboot.mjs`).
+(`tools/icon/siboot-art/`), and the tiles it never had (My apps, custom IPA, Profiles, Devices)
+drawn the same way (`tools/icon/siboot.mjs`; Profiles and Devices as siboot X draws them). The
+apps' own icons stay the same.
 
-<img src="docs/icon-variants.png" alt="iLoader X icon variants" width="100%" />
+The sheet below shows, top to bottom: the Liquid Glass icon (Default, Dark, Clear light and dark,
+Tinted), the tool tiles light and dark, the tiles in siboot X's look (Settings › Icons), the iOS 6 icon (Default, Dark,
+Tinted), and the siboot X icon (Default and Dark).
+
+<img src="docs/icon-variants.png" alt="iLoader X's three app icons and its tool tiles in both looks" width="100%" />
 
 | | Where | Variants |
 |---|---|---|
@@ -349,13 +361,18 @@ garnet pattern, SideInstaller's original art with its blue turned garnet as sibo
 | **iOS 6** (alternate) | `ios-app/Assets.xcassets/AppIcon-iOS6.appiconset` | linen backdrop, beveled garnet gel “L”, embossed gunmetal arrow, the gloss arc baked in; every size, plus Dark (chrome arrow on charcoal) and Tinted |
 | **siboot X** (alternate) | `ios-app/Assets.xcassets/AppIcon-Siboot.appiconset` | the crimson “L” and white arrow on siboot X's dot pattern: Default with siboot X's red dots on black, Dark with grey dots on near-black (`tools/icon/siboot-icon/`; the default is the dark one with only the pattern recoloured, by `tools/icon/siboot_icon.py`); every size; iOS tints the default itself |
 
-Switch between them in **Settings › App Icon**. The artwork is generated from
-code, so it can be regenerated at any size:
+Switch between them in **Settings › App Icon** (Liquid Glass, iOS 6, siboot X); iOS shows the
+Dark and Tinted versions with the Home Screen's appearance. The artwork is generated
+from code, so it can be regenerated at any size:
 
 ```sh
 node tools/icon/render.mjs build/icon        # masters + Icon Composer layers + preview sheet (Playwright/Chromium)
 python3 tools/icon/build_assets.py build/icon # asset catalog sets (icons, logo, tool tiles), docs/
 ```
+
+The siboot X icon and the siboot X-look tiles are not drawn by `render.mjs`: its sheet takes them
+from `tools/icon/siboot-icon/` and the `*-Siboot.imageset`s, which `siboot_icon.py` and
+`build_assets.py` write.
 
 ## Building
 
@@ -392,9 +409,11 @@ Compared with SideInstaller 2.6.0 (`bea5f60`), as its licence asks:
   `com.iamgasgass.iloaderx.ipa` / `.mobiledevicepairing`, plus `.plist` pairing files and
   `.p12` / `.pfx` certificates; keychain service `com.iamgasgass.iloaderx.appleID`. It installs
   beside SideInstaller and shares nothing with it.
-- **Icon and look**: new artwork, Liquid Glass primary and iOS 6 alternate (above), the
-  in-app logo, the tool tiles, a Settings › App Icon picker (`ios-app/AppIconPicker.swift`)
-  and a garnet theme and accent colour throughout.
+- **Icon and look**: new artwork, Liquid Glass primary with iOS 6 and siboot X alternates
+  ([above](#the-icon)), the in-app logo, the 13 tool tiles, a Settings › App Icon picker
+  (`ios-app/AppIconPicker.swift`), Settings › Icons for the tiles in iLoader X's garnet glass or
+  siboot X's look (`ios-app/IconStyle.swift`; 1.5.0), every app in the lists shown with its own
+  icon, and a garnet theme and accent colour throughout.
 - **Links**: update banner, Side by Side, problem reports, source-code link and
   terms use `iamgasgass/iLoaderX` and its install page, not FrizzleM's; the official-source
   check points to iamgasgass.github.io/iLoaderX instead of sideinstaller.net.
@@ -449,6 +468,16 @@ Compared with SideInstaller 2.6.0 (`bea5f60`), as its licence asks:
 - **Settings › Appearance**, as siboot X's: System, Light or Dark, and **Black background** (dark
   mode on pure black, for OLED screens). The light look is iLoader X's garnet on a pale rose page,
   with siboot X's colours (`ios-app/Appearance.swift`, `Theme`).
+- **JIT rebuilt to work like StikDebug** (1.6.1): on an iPhone with TXM (iOS 26+, A15 and later; all
+  on iOS 27) LiveContainer gets the universal calls its own `universal.js` asks of StikDebug; when it
+  relaunches itself to open an app, or opens one in a multitask window (its own LiveProcess), iLoader
+  X finds each new process and attaches to it, each with its own session. A **JIT menu** has Auto,
+  Universal, Legacy, maciOS and Geode (Auto gives known apps their own way and the rest Universal;
+  without TXM every app is attached and let go, with no menu). Attaching is tried again once after an
+  error, and during a session iLoader X stays running behind the app as StikDebug does: silent audio
+  taken back every 2 s, background location (allow iLoader X's location for it) and a background
+  task. The log tells what the iPhone needs, each process followed and each JIT region prepared
+  (`ios-app/JIT.swift`, `JITView.swift`, `KeepAlive.swift`).
 - **siboot X's certificate**: siboot X hands iLoader X the certificate it signed it with (a
   `.p12`, its password in a file beside it and in the preferences); the app imports it once signed
   in (`CertManager.importHandedOverCertificate`, trying each password, since iOS can hand back a
@@ -527,7 +556,7 @@ Compared with SideInstaller 2.6.0 (`bea5f60`), as its licence asks:
   by its authTag and connect where it is now, keeping the refusal as the answer only when it's
   nowhere else (`Engine.connectOther`). The list was already written under a lock, atomically, and
   each iPhone's port kept with it.
-- **siboot X icon** (1.7.5): a third choice in Settings › App Icon (see App icons above).
+- **siboot X icon** (1.7.5): a third choice in Settings › App Icon ([The icon](#the-icon)).
 - These three (1.7.5) are on `xtools`: the build and every check pass (Rust tests and clippy, the
   simulator build with the Swift tests, translations); **not yet confirmed on an iPhone**.
 - **1.7.4 confirmed on an iPhone** (18 December 2026): Tools › Devices, Pair another iPhone and Pair

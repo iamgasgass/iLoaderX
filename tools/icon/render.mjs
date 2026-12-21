@@ -8,8 +8,9 @@
 
 import { createRequire } from "node:module";
 const { chromium } = createRequire(import.meta.url)("playwright");
-import { mkdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { glass, ios6, layer, toolTile } from "./styles.mjs";
 import { TOOLS } from "./tools.mjs";
 import { SIBOOT_DRAWN, sibootTile } from "./siboot.mjs";
@@ -51,6 +52,17 @@ for (const name of SIBOOT_DRAWN) await shot(sibootTile(name), join(out, `siboot-
 
 // ---- preview sheet: each variant as iOS shows it, masked, on its backdrop.
 const enc = (s) => "data:image/svg+xml;base64," + Buffer.from(s).toString("base64");
+// A PNG as an SVG document `tile` takes: the siboot X icon is drawn art
+// (tools/icon/siboot-icon/), not code.
+const pngDoc = (file) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">` +
+  `<image href="data:image/png;base64,${readFileSync(file).toString("base64")}" width="1024" height="1024"/></svg>`;
+const here = dirname(fileURLToPath(import.meta.url));
+const sibootIcon = (look) => pngDoc(join(here, "siboot-icon", `${look}.png`));
+// The tiles in siboot X's look (Settings › Icons), as the asset catalog has
+// them: build_assets.py cuts them from siboot-art/ and from the siboot-*.png
+// above.
+const xcassets = join(here, "..", "..", "ios-app", "Assets.xcassets");
+const sibootLook = (name) => pngDoc(join(xcassets, `${name}-Siboot.imageset`, `${name}-Siboot.png`));
 const sq = squirclePath(1024);
 const tile = (svgDoc, backdrop, label, sub, tint) => `
   <figure>
@@ -106,11 +118,20 @@ const sheet = `
   <div class="row" style="margin-top:22px">
     ${Object.keys(TOOLS).map((n) => tile(tools[n + "-dark"], "#14070a", n.replace("Logo", ""), "dark")).join("")}
   </div>
+  <h2>In-app tool tiles in siboot X's look (Settings › Icons)</h2>
+  <div class="row">
+    ${Object.keys(TOOLS).map((n) => tile(sibootLook(n), "#14070a", n.replace("Logo", ""), "siboot X")).join("")}
+  </div>
   <h2>iOS 6 — alternate icon “AppIcon-iOS6” (Settings › App Icon)</h2>
   <div class="row">
     ${tile(masters["ios6-light"], "#4c5a63 url('') ", "Default", "light")}
     ${tile(masters["ios6-dark"], wallDark, "Dark", "iOS 18+")}
     ${tile(masters["ios6-tinted"], wallDark, "Tinted", "red tint, iOS 18+", { bg: tintBg, filter: tintFilter, color: "#FF5A72" })}
+  </div>
+  <h2>siboot X — alternate icon “AppIcon-Siboot” (Settings › App Icon)</h2>
+  <div class="row">
+    ${tile(sibootIcon("light"), wallLight, "Default", "siboot X's red dots")}
+    ${tile(sibootIcon("dark"), wallDark, "Dark", "iOS 18+")}
   </div>
 </div>`;
 await page.setViewportSize({ width: 1600, height: 900 });
