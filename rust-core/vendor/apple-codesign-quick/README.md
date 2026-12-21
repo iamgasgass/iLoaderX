@@ -75,6 +75,28 @@ Mac too (2026-11-01): a dylib given ChOma's layout and signed here without a
 certificate, its code directories then marked ad hoc, passes `codesign --verify
 --strict` and loads with `dlopen`.
 
+**3. `src/bundle.rs` signs every Mach-O library, not only `*.dylib`.**
+
+0.1.0 signed the loose libraries of a bundle by their name alone: a file ending
+in `.dylib`. Any other Mach-O was sealed as a resource and kept the signature it
+came with, so dyld refused it at launch ("code signature invalid", errno 1).
+Reynard 0.25.1 ships its Gecko engine as `Frameworks/XUL` and exited at once
+(iLoader X issue #1). `collect_own_bundle_files` now also signs each file whose
+header says it's a Mach-O executable, dylib or bundle (`is_loadable_macho` in
+`macho.rs`: thin, or a fat file by its first slice), like zsign. The main
+executable is still left out, as it's signed afterwards with the bundle's
+entitlements; a Java class file, which starts with the fat magic, is told apart
+by the architecture count; an object file (`MH_OBJECT`) and a 64-bit fat file,
+which this signer can't sign yet, are sealed as before rather than failing the
+install. The headers are read side by side, as a bundle can hold tens of
+thousands of files. Contributed by kzorin52 (iLoader X pull request #2).
+
+Tested by `signs_mach_o_libraries_without_a_dylib_extension` (a thin library
+with no extension; a class file and an object file left as they were) and
+`fat_libraries_and_helper_executables_are_signed_too` (a fat library, a helper
+executable, a 64-bit fat file and files too short for a header) in
+`bundle.rs`. Not upstream either.
+
 ## Moving to a newer upstream
 
 New code is published at tangled.org, not on GitHub. To move the fork, fetch

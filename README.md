@@ -570,6 +570,12 @@ Compared with SideInstaller 2.6.0 (`bea5f60`), as its licence asks:
 - **An address on any keypad** (1.7.5): an address is typed on the numbers-and-punctuation
   keyboard, which has a dot in every language (the decimal pad had only a comma in Italian), and a
   comma typed is taken as a dot (`DeviceTargets.typedAddress`).
+- **Every Mach-O library is signed** (on `xtools`, after 1.7.5; issue #1, pull request #2 by
+  kzorin52): a library not named `*.dylib`, such as Reynard's Gecko engine `Frameworks/XUL`, kept
+  its old signature and the app exited at launch. Every file whose header says it's a Mach-O
+  executable, dylib or bundle (thin, or fat by its first slice) is now signed, as zsign does; the
+  main executable is still signed on its own with the app's entitlements
+  (`rust-core/vendor/apple-codesign-quick`, change 3).
 - **How to use it**: siboot X in a-Shell or a-Shell mini first (recommended), then iSH and Node.js Lab; rootshell (WebAssembly is off
   in a current one) and Open Minis (gone from the App Store) for where they still run.
 - **Removed** what only the official SideInstaller publishes: the

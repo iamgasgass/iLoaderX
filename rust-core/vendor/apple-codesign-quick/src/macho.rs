@@ -73,6 +73,8 @@ pub fn sign_macho_file(path: &Path, config: &MachOSigningConfig<'_>) -> Result<(
 }
 
 /// Whether `path` is a Mach-O executable, dylib or bundle (thin, or fat by its first slice).
+/// A 64-bit fat file isn't one: `sign_macho_data` can't sign it yet, and it stays sealed as a
+/// resource, as before, rather than failing the whole signing.
 pub(crate) fn is_loadable_macho(path: &Path) -> Result<bool> {
     let mut file = fs::File::open(path).map_err(|source| CodeSignError::io(path, source))?;
     let mut header = [0u8; FAT_HEADER_SIZE + FAT_ARCH_SIZE];

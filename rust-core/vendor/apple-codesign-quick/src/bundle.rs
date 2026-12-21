@@ -349,18 +349,20 @@ fn collect_own_bundle_files(
 ) -> Result<BundleFiles> {
     let mut resource_files = Vec::new();
     let mut libraries = Vec::new();
+    let mut maybe_macho = Vec::new();
 
     walk_files_pruned(
         bundle_path,
         &mut |dir| !sub_bundles.iter().any(|sub_bundle| sub_bundle == dir),
         &mut |path| {
             let relative = relative_path_string(bundle_path, path)?;
-            // Not every library is named *.dylib (e.g. Gecko's Frameworks/XUL).
-            if relative != executable
-                && (path.extension().and_then(|value| value.to_str()) == Some("dylib")
-                    || is_loadable_macho(path)?)
-            {
-                libraries.push(path.to_path_buf());
+            // The main executable is signed on its own, with the bundle's entitlements.
+            if relative != executable {
+                if path.extension().and_then(|value| value.to_str()) == Some("dylib") {
+                    libraries.push(path.to_path_buf());
+                } else {
+                    maybe_macho.push(path.to_path_buf());
+                }
             }
             if should_hash_resource(&relative, executable) {
                 resource_files.push(path.to_path_buf());
@@ -368,6 +370,19 @@ fn collect_own_bundle_files(
             Ok(())
         },
     )?;
+
+    // Not every library is named *.dylib (Gecko's Frameworks/XUL, a helper
+    // executable): each other file's header says whether it's a Mach-O to
+    // sign, read side by side, as a bundle can hold tens of thousands of files.
+    let other_libraries = maybe_macho
+        .into_par_iter()
+        .filter_map(|path| match is_loadable_macho(&path) {
+            Ok(true) => Some(Ok(path)),
+            Ok(false) => None,
+            Err(error) => Some(Err(error)),
+        })
+        .collect::<Result<Vec<_>>>()?;
+    libraries.extend(other_libraries);
 
     resource_files.sort();
     libraries.sort();
@@ -760,6 +775,70 @@ mod tests {
         assert_eq!(sealed_sha256, signed_sha256);
         assert_eq!(fs::read(root.join("Frameworks/Main.class")).unwrap(), java_class);
         assert_eq!(fs::read(root.join("Frameworks/stub.o")).unwrap(), object);
+
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    /// What the PR's test leaves out: a fat library (Reynard's XUL is one
+    /// slice in a fat file on some builds), a helper executable beside the
+    /// main one, a 64-bit fat file (which the signer can't sign: left sealed
+    /// as before rather than failing the install) and files too short for a
+    /// header.
+    #[test]
+    fn fat_libraries_and_helper_executables_are_signed_too() {
+        use byteorder::{BigEndian, ByteOrder};
+        let root = std::env::temp_dir().join(format!(
+            "apple-codesign-fat-helper-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        fs::create_dir_all(root.join("Frameworks")).unwrap();
+        let mut info = Dictionary::new();
+        info.insert("CFBundleIdentifier".to_string(), "com.example.app".into());
+        info.insert("CFBundleExecutable".to_string(), "App".into());
+        plist::to_file_xml(root.join("Info.plist"), &info).unwrap();
+        let macho = crate::macho::tests::minimal_macho_with_empty_signature();
+        fs::write(root.join("App"), &macho).unwrap();
+
+        // One arm64 slice at 16 KiB in a fat file, a dylib.
+        let mut dylib = macho.clone();
+        dylib[12..16].copy_from_slice(&6u32.to_le_bytes()); // MH_DYLIB
+        let mut fat = vec![0u8; 0x4000];
+        BigEndian::write_u32(&mut fat[0..4], 0xcafe_babe);
+        BigEndian::write_u32(&mut fat[4..8], 1);
+        BigEndian::write_u32(&mut fat[8..12], 0x0100_000c);
+        BigEndian::write_u32(&mut fat[12..16], 0);
+        BigEndian::write_u32(&mut fat[16..20], 0x4000);
+        BigEndian::write_u32(&mut fat[20..24], dylib.len() as u32);
+        BigEndian::write_u32(&mut fat[24..28], 14);
+        fat.extend_from_slice(&dylib);
+        fs::write(root.join("Frameworks/Engine"), &fat).unwrap();
+        fs::write(root.join("helper"), &macho).unwrap();
+        let mut fat64 = fat.clone();
+        BigEndian::write_u32(&mut fat64[0..4], 0xcafe_babf);
+        fs::write(root.join("Frameworks/Wide"), &fat64).unwrap();
+        fs::write(root.join("tiny"), b"\xcf\xfa\xed\xfe").unwrap();
+        fs::write(root.join("empty"), b"").unwrap();
+
+        let settings = BundleSigningSettings::new("TEAMID", Dictionary::new(), None);
+        sign_bundle(&root, &settings).unwrap();
+
+        let sealed: Dictionary =
+            plist::from_file(root.join("_CodeSignature/CodeResources")).unwrap();
+        let files2 = sealed["files2"].as_dictionary().unwrap();
+        for (name, identifier) in [("Frameworks/Engine", "Engine"), ("helper", "helper")] {
+            let signed = fs::read(root.join(name)).unwrap();
+            let id = format!("{identifier}\0");
+            assert!(signed.windows(id.len()).any(|w| w == id.as_bytes()), "{name} isn't signed");
+            let sealed_sha256 = files2[name].as_dictionary().unwrap()["hash2"].as_data().unwrap();
+            let signed_sha256: [u8; 32] = sha2::Sha256::digest(&signed).into();
+            assert_eq!(sealed_sha256, signed_sha256, "{name} is sealed before it was signed");
+        }
+        assert_eq!(fs::read(root.join("Frameworks/Wide")).unwrap(), fat64);
+        assert_eq!(fs::read(root.join("tiny")).unwrap(), b"\xcf\xfa\xed\xfe");
 
         fs::remove_dir_all(root).unwrap();
     }
