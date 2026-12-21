@@ -570,8 +570,6 @@ Compared with SideInstaller 2.6.0 (`bea5f60`), as its licence asks:
 - **An address on any keypad** (1.7.5): an address is typed on the numbers-and-punctuation
   keyboard, which has a dot in every language (the decimal pad had only a comma in Italian), and a
   comma typed is taken as a dot (`DeviceTargets.typedAddress`).
-- These four (1.7.5) are on `xtools`: the build and every check pass (Rust tests and clippy, the
-  simulator build with the Swift tests, translations); **not yet confirmed on an iPhone**.
 - **How to use it**: siboot X in a-Shell or a-Shell mini first (recommended), then iSH and Node.js Lab; rootshell (WebAssembly is off
   in a current one) and Open Minis (gone from the App Store) for where they still run.
 - **Removed** what only the official SideInstaller publishes: the
