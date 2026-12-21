@@ -7,7 +7,7 @@
 **Install SideStore and LiveContainer directly on your iPhone. No PC required.**
 
 <!-- release:line:start -->
-**Version 1.7.4** (2026-12-18) · Bundle ID `com.iamgasgass.iloaderx` · iOS 17.4+ (iOS 27 pairs with itself) · built with Xcode 27.2 / iOS 27.2 SDK
+**Version 1.7.5** (2026-12-21) · Bundle ID `com.iamgasgass.iloaderx` · iOS 17.4+ (iOS 27 pairs with itself) · built with Xcode 27.2 / iOS 27.2 SDK
 <!-- release:line:end -->
 
 [![Install](https://img.shields.io/badge/Install-iLoader%20X-AC1A32?style=for-the-badge)](https://iamgasgass.github.io/iLoaderX/)
@@ -584,26 +584,23 @@ Compared with SideInstaller 2.6.0 (`bea5f60`), as its licence asks:
 ## Releases
 
 <!-- release:latest:start -->
-### Latest: iLoader X 1.7.4 (2026-12-18)
+### Latest: iLoader X 1.7.5 (2026-12-21)
 
-**Other iPhones on the same Wi-Fi, Profiles and more** (from siboot X)
+**Quick refresh, a steadier Tools › Devices and the siboot X icon** (from siboot X)
 
-- **Tools › Devices**: pair another iPhone on the same Wi-Fi once (Pair another iPhone, or Pair at an address), select it, and Install, My apps, Sideloaded apps, Profiles, the Tools and JIT work on it over Wi-Fi. Look on this Wi-Fi finds a paired iPhone again by its RemotePairing service when its address changes. Laid out as siboot X: This iPhone and Other devices.
-- **Import pairing file** in Tools › Pairing and in Pair, with siboot 2.4.0's rules: for another iPhone it keeps its remote pairing; a file the iPhone refuses is dropped instead of failing again.
-- **Tools › Profiles**: every provisioning profile with the apps it covers; Remove the unneeded takes away expired, unused and replaced ones.
-- **Increased Memory Limit** asked for in one request and judged by what the new profile grants (as GetMoreRam).
-- **Install links to LiveContainer**: `iloaderx://install?url=…&lc=1`, as `sibootx install <url> --lc`.
-- **Customize a custom IPA** from Install › Advanced, with Save, as for SideStore.
-- New strings translated in all nine languages.
+- **Quick refresh** (Settings › Refresh, on by default): a refresh renews only the provisioning profiles of the apps it can, in seconds, without signing and sending each app again, and says which apps were signed again in full and why.
+- **Tools › Devices, steadier**: the other iPhone is dialled at its address on this Wi-Fi, never at this iPhone’s; Look on this Wi-Fi also asks every address of the Wi-Fi one by one, finds the iPhone next to you again, and the log says who answered. A paired iPhone whose address was taken by another device is found where it is now. Keep the other iPhone unlocked with its screen on while you look.
+- **An address on any keypad**: the address field has a dot in every language (the Italian keypad had only a comma), and a comma typed counts as a dot.
+- **siboot X icon**: a third choice in Settings › App Icon.
 
 Confirmed working on an iPhone.
 
 | File | |
 |---|---|
-| [`iLoaderX.ipa`](https://github.com/iamgasgass/iLoaderX/releases/download/v1.7.4/iLoaderX.ipa) | SideStore, AltStore, LiveContainer, Sideloadly · 19.7 MB · SHA-256 `bc283c5c4fe074616add2367fa63731050e395c2ecbb2644d441b87444bdc018` |
-| [`iLoaderX.tipa`](https://github.com/iamgasgass/iLoaderX/releases/download/v1.7.4/iLoaderX.tipa) | TrollStore |
+| [`iLoaderX.ipa`](https://github.com/iamgasgass/iLoaderX/releases/download/v1.7.5/iLoaderX.ipa) | SideStore, AltStore, LiveContainer, Sideloadly · 24.0 MB · SHA-256 `4c49b429f396fb34d7f2fadb036b728dc8f684e4f158ccd36c8b568d6adb6c1a` |
+| [`iLoaderX.tipa`](https://github.com/iamgasgass/iLoaderX/releases/download/v1.7.5/iLoaderX.tipa) | TrollStore |
 
-Release page: <https://github.com/iamgasgass/iLoaderX/releases/tag/v1.7.4>
+Release page: <https://github.com/iamgasgass/iLoaderX/releases/tag/v1.7.5>
 <!-- release:latest:end -->
 
 Each release has `iLoaderX.ipa` and `iLoaderX.tipa`:

@@ -21,6 +21,15 @@
       "screenshotURLs": [],
       "versions": [
         {
+          "version": "1.7.5",
+          "date": "2026-12-21T22:31:45Z",
+          "downloadURL": "https://github.com/iamgasgass/iLoaderX/releases/download/v1.7.5/iLoaderX.ipa",
+          "localizedDescription": "**Quick refresh, a steadier Tools › Devices and the siboot X icon** (from siboot X)\n\n- **Quick refresh** (Settings › Refresh, on by default): a refresh renews only the provisioning profiles of the apps it can, in seconds, without signing and sending each app again, and says which apps were signed again in full and why.\n- **Tools › Devices, steadier**: the other iPhone is dialled at its address on this Wi-Fi, never at this iPhone’s; Look on this Wi-Fi also asks every address of the Wi-Fi one by one, finds the iPhone next to you again, and the log says who answered. A paired iPhone whose address was taken by another device is found where it is now. Keep the other iPhone unlocked with its screen on while you look.\n- **An address on any keypad**: the address field has a dot in every language (the Italian keypad had only a comma), and a comma typed counts as a dot.\n- **siboot X icon**: a third choice in Settings › App Icon.\n\nConfirmed working on an iPhone.",
+          "size": 25197182,
+          "sha256": "4c49b429f396fb34d7f2fadb036b728dc8f684e4f158ccd36c8b568d6adb6c1a",
+          "minOSVersion": "17.4"
+        },
+        {
           "version": "1.7.4",
           "date": "2026-12-18T18:25:10Z",
           "downloadURL": "https://github.com/iamgasgass/iLoaderX/releases/download/v1.7.4/iLoaderX.ipa",
@@ -165,11 +174,11 @@
           "sha256": "ceff0b8fd4ea29d4e032e47995b6eada8d25b68a7d54524eb92ca12be246d6de"
         }
       ],
-      "version": "1.7.4",
-      "versionDate": "2026-12-18T18:25:10Z",
-      "versionDescription": "**Other iPhones on the same Wi-Fi, Profiles and more** (from siboot X)\n\n- **Tools › Devices**: pair another iPhone on the same Wi-Fi once (Pair another iPhone, or Pair at an address), select it, and Install, My apps, Sideloaded apps, Profiles, the Tools and JIT work on it over Wi-Fi. Look on this Wi-Fi finds a paired iPhone again by its RemotePairing service when its address changes. Laid out as siboot X: This iPhone and Other devices.\n- **Import pairing file** in Tools › Pairing and in Pair, with siboot 2.4.0's rules: for another iPhone it keeps its remote pairing; a file the iPhone refuses is dropped instead of failing again.\n- **Tools › Profiles**: every provisioning profile with the apps it covers; Remove the unneeded takes away expired, unused and replaced ones.\n- **Increased Memory Limit** asked for in one request and judged by what the new profile grants (as GetMoreRam).\n- **Install links to LiveContainer**: `iloaderx://install?url=…&lc=1`, as `sibootx install <url> --lc`.\n- **Customize a custom IPA** from Install › Advanced, with Save, as for SideStore.\n- New strings translated in all nine languages.\n\nConfirmed working on an iPhone.",
-      "downloadURL": "https://github.com/iamgasgass/iLoaderX/releases/download/v1.7.4/iLoaderX.ipa",
-      "size": 20670490,
+      "version": "1.7.5",
+      "versionDate": "2026-12-21T22:31:45Z",
+      "versionDescription": "**Quick refresh, a steadier Tools › Devices and the siboot X icon** (from siboot X)\n\n- **Quick refresh** (Settings › Refresh, on by default): a refresh renews only the provisioning profiles of the apps it can, in seconds, without signing and sending each app again, and says which apps were signed again in full and why.\n- **Tools › Devices, steadier**: the other iPhone is dialled at its address on this Wi-Fi, never at this iPhone’s; Look on this Wi-Fi also asks every address of the Wi-Fi one by one, finds the iPhone next to you again, and the log says who answered. A paired iPhone whose address was taken by another device is found where it is now. Keep the other iPhone unlocked with its screen on while you look.\n- **An address on any keypad**: the address field has a dot in every language (the Italian keypad had only a comma), and a comma typed counts as a dot.\n- **siboot X icon**: a third choice in Settings › App Icon.\n\nConfirmed working on an iPhone.",
+      "downloadURL": "https://github.com/iamgasgass/iLoaderX/releases/download/v1.7.5/iLoaderX.ipa",
+      "size": 25197182,
       "appPermissions": {
         "entitlements": [],
         "privacy": {
