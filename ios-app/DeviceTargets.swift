@@ -447,6 +447,12 @@ final class DeviceTargets {
         adverts.first { isAdvert($0, of: device) }
     }
 
+    /// An address as typed: trimmed, and a comma taken as a dot (a keypad in
+    /// Italian, French, German… has a comma where the dot would be).
+    static func typedAddress(_ typed: String) -> String {
+        typed.trimmingCharacters(in: .whitespacesAndNewlines).replacingOccurrences(of: ",", with: ".")
+    }
+
     /// What a look on this Wi-Fi found, for Tools › Devices: the adverts of
     /// iPhones in the list (`isAdvert(_:of:)`; one with an altIRK before one
     /// matched by its address), and the others (each once), leaving out this

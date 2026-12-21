@@ -59,5 +59,28 @@ struct NetworkStatusTests {
         #expect(NetworkStatus.pickAddress(["127.0.0.1", "nope"], wifi: wifi) == nil)
         // Without a mask, /24.
         #expect(NetworkStatus.pickAddress(["192.168.2.1", "192.168.1.30"], wifi: [iface("en0", "192.168.1.20")]) == "192.168.1.30")
+        // Never this iPhone's own address, even where it answered from.
+        #expect(NetworkStatus.pickAddress(["10.0.4.9", "10.0.5.20"], wifi: wifi) == "10.0.5.20")
+        #expect(NetworkStatus.pickAddress(["10.0.4.9", "10.0.5.20"], answered: "10.0.4.9", wifi: wifi) == "10.0.5.20")
+        #expect(NetworkStatus.pickAddress(["10.0.4.9"], wifi: wifi) == nil)
+        // A comma typed on a keypad that has no dot.
+        #expect(DeviceTargets.typedAddress(" 192,168,1,42 ") == "192.168.1.42")
+    }
+
+    @Test("What Look on this Wi-Fi asks: the broadcast address, then the subnet nearest first")
+    func sweepAddresses() {
+        let home = NetworkStatus.sweepAddresses(wifi: [NetworkStatus.Interface(name: "en0", ipv4: "192.168.1.127", netmask: "255.255.255.0")])
+        #expect(home.count == 254)
+        #expect(Array(home.prefix(4)) == ["192.168.1.255", "192.168.1.126", "192.168.1.128", "192.168.1.125"])
+        #expect(!home.dropFirst().contains { ["192.168.1.0", "192.168.1.127", "192.168.1.255"].contains($0) })
+        // A wider subnet: a /22's worth around this iPhone's address.
+        let wide = NetworkStatus.sweepAddresses(wifi: [NetworkStatus.Interface(name: "en0", ipv4: "10.0.0.5", netmask: "255.255.0.0")])
+        #expect(wide.count == 1023 && Array(wide.prefix(3)) == ["10.0.255.255", "10.0.0.4", "10.0.0.6"])
+        #expect(NetworkStatus.sweepAddresses(wifi: [iface("en0", "192.168.1.1")], limit: 3)
+                == ["192.168.1.255", "192.168.1.2", "192.168.1.3", "192.168.1.4"])
+        for mask in ["255.0.255.0", "255.255.255.255", "255.255.255.254"] {
+            #expect(NetworkStatus.sweepAddresses(wifi: [NetworkStatus.Interface(name: "en0", ipv4: "1.2.3.4", netmask: mask)]).isEmpty)
+        }
+        #expect(NetworkStatus.sweepAddresses(wifi: []).isEmpty)
     }
 }

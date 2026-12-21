@@ -138,7 +138,7 @@ final class DevicesManager: ObservableObject {
         }
         lastError = nil
         lastSuccess = nil
-        let address = typed?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let address = typed.map(DeviceTargets.typedAddress)
         if let address {
             guard DeviceTargets.validIPv4(address) else {
                 lastError = L("“%@” isn't an address on this Wi-Fi. It's four numbers with dots, like 192.168.1.20: on the other iPhone, Settings › Wi-Fi › ⓘ.", address)
@@ -280,12 +280,14 @@ final class DevicesManager: ObservableObject {
                 return
             }
             await ensureLocalNetwork()
-            // The whole Wi-Fi, and each listed iPhone's last address asked
-            // directly at the same time (as siboot X looks), which gets
-            // through a Wi-Fi that drops multicast.
+            // The whole Wi-Fi by Bonjour, and at the same time each listed
+            // iPhone's last address, the Wi-Fi's broadcast address and every
+            // other address of its subnet asked directly (as siboot X looks),
+            // which gets through a Wi-Fi that drops multicast.
             let known = targets.listed().map(\.ip).filter(DeviceTargets.validIPv4)
+            let ask = known + NetworkStatus.sweepAddresses(wifi: NetworkStatus.wifiInterfaces())
             async let browsed = Task.detached { NetworkStatus.remotePairingAdverts() }.value
-            async let asked = Task.detached { UnicastMDNS.remotePairingAdverts(at: known, wait: 2) }.value
+            async let asked = Task.detached { UnicastMDNS.remotePairingAdverts(at: ask, wait: 2) }.value
             let adverts = await asked + browsed
             let sorted = DeviceTargets.sort(adverts, known: targets.listed(),
                                             ownAddresses: NetworkStatus.ownAddresses())
@@ -314,7 +316,7 @@ final class DevicesManager: ObservableObject {
     /// that can't be told apart (an iPhone paired before iLoader X kept its
     /// altIRK), the usual port is knocked at and the address kept either way.
     func setAddress(_ typed: String, for udid: String) {
-        let ip = typed.trimmingCharacters(in: .whitespacesAndNewlines)
+        let ip = DeviceTargets.typedAddress(typed)
         lastError = nil
         lastSuccess = nil
         guard DeviceTargets.validIPv4(ip) else {
@@ -481,7 +483,9 @@ struct DevicesView: View {
         .alert(L("Its address"),
                isPresented: Binding(get: { addressFor != nil }, set: { if !$0 { addressFor = nil } })) {
             TextField("192.168.1.20", text: $typedAddress)
-                .keyboardType(.decimalPad)
+                // Not the decimal pad: it shows the phone's own decimal separator, a comma in Italian,
+                // French, German…, with no dot to type an address with.
+                .keyboardType(.numbersAndPunctuation)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
             Button(L("Save")) {
@@ -496,7 +500,9 @@ struct DevicesView: View {
         }
         .alert(L("Pair at an address"), isPresented: $pairingAtAddress) {
             TextField("192.168.1.20", text: $pairAddress)
-                .keyboardType(.decimalPad)
+                // Not the decimal pad: it shows the phone's own decimal separator, a comma in Italian,
+                // French, German…, with no dot to type an address with.
+                .keyboardType(.numbersAndPunctuation)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
             Button(L("Pair")) { manager.pairAnother(at: pairAddress) }

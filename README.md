@@ -557,7 +557,15 @@ Compared with SideInstaller 2.6.0 (`bea5f60`), as its licence asks:
   nowhere else (`Engine.connectOther`). The list was already written under a lock, atomically, and
   each iPhone's port kept with it.
 - **siboot X icon** (1.7.5): a third choice in Settings › App Icon ([The icon](#the-icon)).
-- These three (1.7.5) are on `xtools`: the build and every check pass (Rust tests and clippy, the
+- **Look on this Wi-Fi, found again** (1.7.5): an iPhone's address is the one it answered from when
+  it's one of its own, else the one on this Wi-Fi, and never this iPhone's: this iPhone answers the
+  question too, and an address of its own given to the other iPhone left it out as this one
+  (`NetworkStatus.pickAddress`). Look on this Wi-Fi, and finding a moved iPhone again, also ask the
+  Wi-Fi's broadcast address and every address of its subnet one by one, nearest first (a /22 at most),
+  as siboot X does, for a Wi-Fi that drops multicast (`NetworkStatus.sweepAddresses`). An address is
+  typed on the numbers-and-punctuation keyboard, which has a dot in every language (the decimal pad
+  had only a comma in Italian), and a comma typed is taken as a dot (`DeviceTargets.typedAddress`).
+- These four (1.7.5) are on `xtools`: the build and every check pass (Rust tests and clippy, the
   simulator build with the Swift tests, translations); **not yet confirmed on an iPhone**.
 - **How to use it**: siboot X in a-Shell or a-Shell mini first (recommended), then iSH and Node.js Lab; rootshell (WebAssembly is off
   in a current one) and Open Minis (gone from the App Store) for where they still run.

@@ -410,11 +410,40 @@ enum NetworkStatus {
     /// interface's subnet, else the first. An iPhone with a Personal Hotspot,
     /// a USB link or a second interface publishes more than one, and the last
     /// one heard was kept before, often not this Wi-Fi's (siboot X's
-    /// `_on_wifi`). Pure, so tests can feed it interfaces.
+    /// `_on_wifi`). Never one of this iPhone's own (`wifi`'s): it answers
+    /// the question too, and an address of its own taken for another iPhone
+    /// left that iPhone out as this one. Pure, so tests can feed it interfaces.
     static func pickAddress(_ addresses: [String], answered: String? = nil, wifi: [Interface]) -> String? {
-        let valid = addresses.filter(DeviceTargets.validIPv4)
+        let own = Set(wifi.map(\.ipv4))
+        let valid = addresses.filter { DeviceTargets.validIPv4($0) && !own.contains($0) }
         if let answered, valid.contains(answered) { return answered }
         return valid.first { onWiFi($0, wifi: wifi) } ?? valid.first
+    }
+
+    /// What Look on this Wi-Fi asks one at a time, as siboot X does (its
+    /// `subnet_hosts`): `wifi`'s broadcast address, then every other address
+    /// of its subnet, the nearest first, at most `limit` (a /22; a wider
+    /// subnet is asked around this iPhone's address). A Wi-Fi that drops
+    /// multicast still lets each iPhone on it answer a question sent to its
+    /// own address. /24 without a mask; [] without Wi-Fi or for a mask that
+    /// isn't one (not contiguous, or no other address).
+    static func sweepAddresses(wifi: [Interface], limit: Int = 1022) -> [String] {
+        guard let interface = wifi.first, let address = ipv4Value(interface.ipv4) else { return [] }
+        let mask = interface.netmask.flatMap(ipv4Value).flatMap { $0 == 0 ? nil : $0 } ?? 0xFFFF_FF00
+        let hostBits = ~mask
+        guard hostBits & (hostBits &+ 1) == 0, hostBits >= 3 else { return [] }
+        let network = address & mask, broadcast = network | hostBits
+        func text(_ v: UInt32) -> String { "\(v >> 24).\((v >> 16) & 0xFF).\((v >> 8) & 0xFF).\(v & 0xFF)" }
+        var out = [text(broadcast)]
+        var step: UInt32 = 1
+        while out.count - 1 < limit, address - network > step || broadcast - address > step {
+            for (ok, host) in [(address - network > step, address &- step), (broadcast - address > step, address &+ step)]
+            where ok && out.count - 1 < limit {
+                out.append(text(host))
+            }
+            step += 1
+        }
+        return out
     }
 
     /// Whether `ip` is in the subnet of one of `wifi`.

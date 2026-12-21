@@ -1424,7 +1424,23 @@ final class Engine {
         }
         if DeviceTargets.advert(for: other, in: adverts) == nil {
             log("Looking for \(other.title) on this Wi-Fi by its authTag …")
-            adverts += NetworkStatus.remotePairingAdverts()
+            // Bonjour and, at the same time, every address of the subnet asked
+            // directly (as siboot X's on_network), for a Wi-Fi that drops multicast.
+            // This runs off the main thread (the Bonjour browse needs it free).
+            let sweep = NetworkStatus.sweepAddresses(wifi: NetworkStatus.wifiInterfaces())
+            let both = DispatchGroup()
+            let lock = NSLock()
+            var swept: [DeviceTargets.Advert] = [], browsed: [DeviceTargets.Advert] = []
+            DispatchQueue.global(qos: .userInitiated).async(group: both) {
+                let found = UnicastMDNS.remotePairingAdverts(at: sweep, wait: 2)
+                lock.lock(); swept = found; lock.unlock()
+            }
+            DispatchQueue.global(qos: .userInitiated).async(group: both) {
+                let found = NetworkStatus.remotePairingAdverts()
+                lock.lock(); browsed = found; lock.unlock()
+            }
+            both.wait()
+            adverts += swept + browsed
         }
         guard let found = DeviceTargets.advert(for: other, in: adverts) else {
             log("\(adverts.count) remote pairing service(s) on this Wi-Fi, none of them \(other.title)'s.")

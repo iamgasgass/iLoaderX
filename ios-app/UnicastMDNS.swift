@@ -240,6 +240,9 @@ enum UnicastMDNS {
         #endif
         guard fd >= 0 else { return [] }
         defer { close(fd) }
+        // The Wi-Fi's broadcast address is among those asked (Look on this Wi-Fi).
+        var on: Int32 = 1
+        _ = setsockopt(fd, SOL_SOCKET, SO_BROADCAST, &on, socklen_t(MemoryLayout<Int32>.size))
 
         var local = address(nil, port: 0)
         let bound = withUnsafePointer(to: &local) {
