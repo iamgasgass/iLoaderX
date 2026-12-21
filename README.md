@@ -559,9 +559,6 @@ Compared with SideInstaller 2.6.0 (`bea5f60`), as its licence asks:
 - **siboot X icon** (1.7.5): a third choice in Settings › App Icon ([The icon](#the-icon)).
 - These three (1.7.5) are on `xtools`: the build and every check pass (Rust tests and clippy, the
   simulator build with the Swift tests, translations); **not yet confirmed on an iPhone**.
-- **1.7.4 confirmed on an iPhone** (18 December 2026): Tools › Devices, Pair another iPhone and Pair
-  at an address, Look on this Wi-Fi, importing a pairing file, Tools › Profiles, Increased Memory Limit,
-  install links to LiveContainer and Customize for a custom IPA all work.
 - **How to use it**: siboot X in a-Shell or a-Shell mini first (recommended), then iSH and Node.js Lab; rootshell (WebAssembly is off
   in a current one) and Open Minis (gone from the App Store) for where they still run.
 - **Removed** what only the official SideInstaller publishes: the
