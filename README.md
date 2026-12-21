@@ -555,16 +555,21 @@ Compared with SideInstaller 2.6.0 (`bea5f60`), as its licence asks:
   pairing refused at an iPhone's kept address (another iPhone took it) makes iLoader X look for it
   by its authTag and connect where it is now, keeping the refusal as the answer only when it's
   nowhere else (`Engine.connectOther`). The list was already written under a lock, atomically, and
-  each iPhone's port kept with it.
+  each iPhone's port kept with it. Look on this Wi-Fi finds the iPhone next to you again: an
+  iPhone's address is the one it answered from when it's one of its own, else the one on this
+  Wi-Fi, and never this iPhone's (this iPhone answers the question too, and an address of its own
+  given to the other iPhone left it out as this one; `NetworkStatus.pickAddress`). Look on this
+  Wi-Fi, and finding a moved iPhone again, also ask the Wi-Fi's broadcast address and every address
+  of its subnet one by one, nearest first (a /22 at most), as siboot X does, for a Wi-Fi that drops
+  multicast (`NetworkStatus.sweepAddresses`). Each search asks this iPhone first and every address
+  also for its list of services, which any Apple device answers, and the log says who answered:
+  `Devices: asked N address(es) directly (M not sent), Bonjour found K;` then each address that
+  answered with its services (`UnicastMDNS.search`, `UnicastMDNS.whoAnswered`). The other iPhone
+  answers while it's unlocked with its screen on; a locked one may not, and the answer says so.
 - **siboot X icon** (1.7.5): a third choice in Settings › App Icon ([The icon](#the-icon)).
-- **Look on this Wi-Fi, found again** (1.7.5): an iPhone's address is the one it answered from when
-  it's one of its own, else the one on this Wi-Fi, and never this iPhone's: this iPhone answers the
-  question too, and an address of its own given to the other iPhone left it out as this one
-  (`NetworkStatus.pickAddress`). Look on this Wi-Fi, and finding a moved iPhone again, also ask the
-  Wi-Fi's broadcast address and every address of its subnet one by one, nearest first (a /22 at most),
-  as siboot X does, for a Wi-Fi that drops multicast (`NetworkStatus.sweepAddresses`). An address is
-  typed on the numbers-and-punctuation keyboard, which has a dot in every language (the decimal pad
-  had only a comma in Italian), and a comma typed is taken as a dot (`DeviceTargets.typedAddress`).
+- **An address on any keypad** (1.7.5): an address is typed on the numbers-and-punctuation
+  keyboard, which has a dot in every language (the decimal pad had only a comma in Italian), and a
+  comma typed is taken as a dot (`DeviceTargets.typedAddress`).
 - These four (1.7.5) are on `xtools`: the build and every check pass (Rust tests and clippy, the
   simulator build with the Swift tests, translations); **not yet confirmed on an iPhone**.
 - **How to use it**: siboot X in a-Shell or a-Shell mini first (recommended), then iSH and Node.js Lab; rootshell (WebAssembly is off
