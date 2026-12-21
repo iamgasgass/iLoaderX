@@ -23,6 +23,9 @@ enum MDNS {
     /// `_remotepairing._tcp.local`, the service every iPhone's RemotePairing
     /// listener publishes.
     static let remotePairing = ["_remotepairing", "_tcp", "local"]
+    /// DNS-SD's own list of a device's service types, which every Apple
+    /// device answers: who answered at all (`RemotePairingAnswers.responders`).
+    static let services = ["_services", "_dns-sd", "_udp", "local"]
 
     /// One answer: its owner's labels, its type, its data, and for a PTR the
     /// name it points to, for an SRV the host it names.
@@ -51,11 +54,12 @@ enum MDNS {
         return out
     }
 
-    /// A query with one question per kind, about `labels`; ID 0, no flags.
-    static func question(_ labels: [String], kinds: [UInt16]) -> [UInt8] {
-        var packet: [UInt8] = [0, 0, 0, 0, UInt8(kinds.count >> 8), UInt8(kinds.count & 0xFF), 0, 0, 0, 0, 0, 0]
-        for kind in kinds {
-            packet += name(labels)
+    /// A query with one question per kind, about `labels`, then `also`; ID 0, no flags.
+    static func question(_ labels: [String], kinds: [UInt16], also: [([String], UInt16)] = []) -> [UInt8] {
+        let asked = kinds.map { (labels, $0) } + also
+        var packet: [UInt8] = [0, 0, 0, 0, UInt8(asked.count >> 8), UInt8(asked.count & 0xFF), 0, 0, 0, 0, 0, 0]
+        for (owner, kind) in asked {
+            packet += name(owner)
             packet += [UInt8(kind >> 8), UInt8(kind & 0xFF), 0, 1]
         }
         return packet
@@ -154,6 +158,9 @@ struct RemotePairingAnswers {
     }
 
     private(set) var instances: [String: Instance] = [:]
+    /// Each address that answered, with the service types it has (DNS-SD's
+    /// list): nobody, only this iPhone, or a device without the pairing service.
+    private(set) var responders: [String: [String]] = [:]
     /// Host names' IPv4 addresses, from A records, each once, in the order
     /// heard: an iPhone with a hotspot or a second interface has more than one.
     private var hosts: [String: [String]] = [:]
@@ -161,13 +168,20 @@ struct RemotePairingAnswers {
     /// tests set their own.
     var wifi: [NetworkStatus.Interface] = NetworkStatus.wifiInterfaces()
     private static let service = MDNS.key(MDNS.remotePairing)
+    private static let services = MDNS.key(MDNS.services)
 
     mutating func take(_ packet: [UInt8], from sender: String) {
         guard let records = MDNS.parse(packet) else { return }
+        if responders[sender] == nil { responders[sender] = [] }
         for record in records {
             let owner = MDNS.key(record.owner)
             let ofService = owner.hasSuffix("." + Self.service)
             switch record.type {
+            case MDNS.ptr where owner == Self.services:
+                guard let target = record.target, !target.isEmpty else { continue }
+                var kind = MDNS.key(target)
+                if kind.hasSuffix(".local") { kind.removeLast(".local".count) }
+                if !(responders[sender] ?? []).contains(kind) { responders[sender, default: []].append(kind) }
             case MDNS.ptr where owner == Self.service:
                 guard let target = record.target, !target.isEmpty else { continue }
                 let key = MDNS.key(target)
@@ -228,17 +242,44 @@ enum UnicastMDNS {
     /// as soon as every address answered in full, else after `wait` for each
     /// round. Blocks: never on the main thread.
     static func remotePairingAdverts(at addresses: [String], wait: TimeInterval = 1.5) -> [DeviceTargets.Advert] {
+        search(at: addresses, wait: wait).adverts
+    }
+
+    /// The log's line of who answered a search, and with which services.
+    static func whoAnswered(_ responders: [String: [String]], own: String) -> String {
+        guard !responders.isEmpty else { return "nothing answered" }
+        let order = responders.keys.sorted { ($0 != own ? 1 : 0, $0) < ($1 != own ? 1 : 0, $1) }
+        let parts = order.map { address -> String in
+            let kinds = responders[address] ?? []
+            let list = kinds.isEmpty ? "no services" : kinds.prefix(8).joined(separator: ", ") + (kinds.count > 8 ? " …" : "")
+            return "\(address)\(address == own ? " (this iPhone)" : ""): \(list)"
+        }
+        return "answers from \(responders.count): " + parts.joined(separator: "; ")
+    }
+
+    /// What a search found, and who answered it at all.
+    struct Search {
+        var adverts: [DeviceTargets.Advert] = []
+        var asked = 0
+        var notSent = 0
+        var responders: [String: [String]] = [:]
+    }
+
+    /// `remotePairingAdverts`, with who answered (each address, with its
+    /// service types) and how many questions didn't go out (an address whose
+    /// ARP failed is held back by iOS for about 20 s).
+    static func search(at addresses: [String], wait: TimeInterval = 1.5) -> Search {
         var targets: [String] = []
         for address in addresses where DeviceTargets.validIPv4(address) && !targets.contains(address) {
             targets.append(address)
         }
-        guard !targets.isEmpty else { return [] }
+        guard !targets.isEmpty else { return Search() }
         #if canImport(Darwin)
         let fd = socket(AF_INET, SOCK_DGRAM, 0)
         #else
         let fd = socket(AF_INET, Int32(SOCK_DGRAM.rawValue), 0)
         #endif
-        guard fd >= 0 else { return [] }
+        guard fd >= 0 else { return Search(asked: targets.count, notSent: targets.count) }
         defer { close(fd) }
         // The Wi-Fi's broadcast address is among those asked (Look on this Wi-Fi).
         var on: Int32 = 1
@@ -250,21 +291,23 @@ enum UnicastMDNS {
                 bind(fd, $0, socklen_t(MemoryLayout<sockaddr_in>.size))
             }
         }
-        guard bound == 0 else { return [] }
+        guard bound == 0 else { return Search(asked: targets.count, notSent: targets.count) }
 
+        var notSent = 0
         func send(_ packet: [UInt8], to ip: String) {
             var remote = address(ip, port: MDNS.port)
-            _ = withUnsafePointer(to: &remote) { pointer in
+            let sent = withUnsafePointer(to: &remote) { pointer in
                 pointer.withMemoryRebound(to: sockaddr.self, capacity: 1) { to in
                     packet.withUnsafeBytes {
                         sendto(fd, $0.baseAddress, packet.count, 0, to, socklen_t(MemoryLayout<sockaddr_in>.size))
                     }
                 }
             }
+            if sent < 0 { notSent += 1 }
         }
 
         var answers = RemotePairingAnswers()
-        let question = MDNS.question(MDNS.remotePairing, kinds: [MDNS.ptr])
+        let question = MDNS.question(MDNS.remotePairing, kinds: [MDNS.ptr], also: [(MDNS.services, MDNS.ptr)])
         targets.forEach { send(question, to: $0) }
         var deadline = Date().addingTimeInterval(wait)
         var askedAgain = false
@@ -315,7 +358,7 @@ enum UnicastMDNS {
                 askedAgain = true
             }
         }
-        return answers.adverts
+        return Search(adverts: answers.adverts, asked: targets.count, notSent: notSent, responders: answers.responders)
     }
 
     /// An IPv4 socket address; any address when `ip` is nil.

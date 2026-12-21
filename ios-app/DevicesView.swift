@@ -284,11 +284,17 @@ final class DevicesManager: ObservableObject {
             // iPhone's last address, the Wi-Fi's broadcast address and every
             // other address of its subnet asked directly (as siboot X looks),
             // which gets through a Wi-Fi that drops multicast.
+            // This iPhone first: it answers too, which says the question gets out at all.
+            let wifi = NetworkStatus.wifiInterfaces()
             let known = targets.listed().map(\.ip).filter(DeviceTargets.validIPv4)
-            let ask = known + NetworkStatus.sweepAddresses(wifi: NetworkStatus.wifiInterfaces())
+            let ask = wifi.map(\.ipv4).prefix(1) + known + NetworkStatus.sweepAddresses(wifi: wifi)
             async let browsed = Task.detached { NetworkStatus.remotePairingAdverts() }.value
-            async let asked = Task.detached { UnicastMDNS.remotePairingAdverts(at: ask, wait: 2) }.value
-            let adverts = await asked + browsed
+            async let searched = Task.detached { UnicastMDNS.search(at: Array(ask), wait: 2) }.value
+            let search = await searched
+            let bonjour = await browsed
+            let adverts = search.adverts + bonjour
+            engine.log("Devices: asked \(search.asked) address(es) directly (\(search.notSent) not sent), Bonjour found \(bonjour.count); "
+                       + UnicastMDNS.whoAnswered(search.responders, own: wifi.first?.ipv4 ?? ""))
             let sorted = DeviceTargets.sort(adverts, known: targets.listed(),
                                             ownAddresses: NetworkStatus.ownAddresses())
             var found: [String: DeviceTargets.Advert] = [:]

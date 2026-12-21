@@ -56,6 +56,23 @@ struct UnicastMDNSTests {
         #expect(MDNS.readName(again, 12)?.labels.first == "Ana.s iPhone")
     }
 
+    @Test func whoAnsweredIsKept() {
+        // The first question asks DNS-SD's list too, in the same packet.
+        let q = MDNS.question(MDNS.remotePairing, kinds: [MDNS.ptr], also: [(MDNS.services, MDNS.ptr)])
+        #expect(q[5] == 2)
+        // A device that answers only its list of services: kept, with them.
+        var p: [UInt8] = [0, 0, 0x84, 0, 0, 0, 0, 1, 0, 0, 0, 0]
+        p += Self.record(MDNS.name(MDNS.services), MDNS.ptr, MDNS.name(["_airplay", "_tcp", "local"]))
+        var answers = RemotePairingAnswers()
+        answers.take(p, from: "192.168.1.30")
+        answers.take(Self.fullAnswer(), from: "192.168.1.20")
+        #expect(answers.responders["192.168.1.30"] == ["_airplay._tcp"])
+        #expect(answers.responders["192.168.1.20"] == [])
+        #expect(UnicastMDNS.whoAnswered([:], own: "") == "nothing answered")
+        #expect(UnicastMDNS.whoAnswered(answers.responders, own: "192.168.1.30")
+                == "answers from 2: 192.168.1.30 (this iPhone): _airplay._tcp; 192.168.1.20: no services")
+    }
+
     @Test func fullAnswerGivesTheAdvert() {
         var answers = RemotePairingAnswers()
         answers.take(Self.fullAnswer(), from: "192.168.1.20")
