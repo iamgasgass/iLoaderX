@@ -1809,6 +1809,41 @@ whether the JIT session's tunnel stays up when Airplane Mode goes off; and
 whether `pdp_ip`'s IPv6 addresses linger in Airplane Mode, which would read as
 mobile data still being on.
 
+**A full-tunnel loopback in Airplane Mode (branch `xtools`, December 2026).**
+Some mihomo (Clash Meta) apps build their TUN from their own settings, not
+Loopback.yaml's: every route through it, the tunnel at 198.18.0.1 whatever
+`fake-ip-range` says (the app's own DNS override set to 10.7.0.2/16 left it
+there), while the profile's `loopback-address` still hands 10.7.0.1 back.
+Outside Airplane Mode iLoader X took it by a probe of Device IP (`Engine`'s
+`fullTunnelAnswer`, "the full-tunnel VPN on utun4 loops 10.7.0.1 back"), but
+the Airplane Mode popup asked `NetworkStatus.loopbackTunnelUp`, which judges
+a full-tunnel VPN by its subnet alone, so it waited for ever ("Airplane Mode
+is on, but Loopback isn't connected"). Leaving 203.0.113.0/24 out of that
+app's TUN made the route dedicated on mobile data, but in Airplane Mode iOS
+sent 203.0.113.1 back into the tunnel, there being no other way out.
+
+- The popup now asks `MobileDataMode.loopbackInAirplaneMode`: a loopback of
+  its own passes by its route, as before, and a full-tunnel VPN by the rule
+  outside Airplane Mode (`NetworkStatus.tunnelIsUp`), with a probe of
+  10.7.0.1:49152 made afresh on each look (at most 500 ms), never the answer
+  `Engine` keeps for 5 s, so a VPN that went down as Airplane Mode came on
+  can't pass on an answer from before it. The log line adds "through the
+  full-tunnel VPN on utun4 (probe …)" when the probe decided.
+- A full-tunnel VPN that accepts every connection itself (mihomo's gVisor
+  stack without `loopback-address`) passes the probe too, and the dial after
+  it fails with the usual "couldn't reach the device", as it does already
+  outside Airplane Mode.
+- Confirmed on an iPhone with such an app (App Store id6809623222), December
+  2026. `ios-tests/MobileDataModeTests.swift` covers the rule.
+
+**Loopback.yaml, the same month.** Its `route-exclude-address` of 0.0.0.0/0
+left no route at all once mihomo subtracted it (sing-tun's
+`BuildAutoRouteRanges`); only 203.0.113.0/24 is left out now. The tunnel is
+10.7.0.2/30 (`fake-ip-range: 10.7.0.2/16`; mihomo's `parseTun` keeps the
+address with a /30), which holds 10.7.0.1, so the subnet check passes even
+for an app that routes everything but takes the profile's address. The DNS is
+plain, with no `tls://` servers, which stalled lookups after Airplane Mode.
+
 ## Loopback (WireGuard)
 
 Built on branch `loopback-vpn` (2026-12-10), for 2.5.0. LocalDevVPN was taken
