@@ -279,31 +279,15 @@ App Store (December 2026); where it's still installed, it works as before. Other
   and tap **Add to Clash Mi** (`clashmi://install-config?url=https%3A%2F%2Fiamgasgass.github.io%2FiLoaderX%2FLoopback.yaml&name=Loopback&overwrite=false`), then **Add**. Or, in Clash Mi, **+** › **Add Profile Link**
   with `https://iamgasgass.github.io/iLoaderX/Loopback.yaml`.
 - Choose **Loopback** in Clash Mi and **Connect**. iLoader X and siboot X needn't stay open.
-- As LocalDevVPN did, only 10.7.x.x goes into the VPN, with the default route left out of it, and
-  mihomo's `loopback-address` hands every connection for 10.7.0.1 back to the iPhone. No proxy: the
-  rest of the internet goes on as without a VPN. The routes are written both as `route-address` and
-  as `inet4-route-address`, which is what Clash Mi applies on iOS; with only the first, it took the
-  default route, so the iPhone looked like a full-tunnel VPN in Airplane Mode (confirmed on an
-  iPhone, December 2026).
-- The tunnel is **10.7.0.2/30**: mihomo takes its address from `fake-ip-range` (10.7.0.2/16) with a
-  /30 mask, which holds 10.7.0.1, as WireGuard's 10.7.0.10/24 does, so 10.7.0.1 is on the tunnel
-  even where an app routes everything. iLoader X shows it as Loopback **On**, without an app's name.
-  10.7.0.1 is the fake-IP pool's gateway, never given to a domain.
-- **No `route-exclude-address` of 0.0.0.0/0**, which earlier versions of the profile had: mihomo
-  hands its tunnel `route-address` minus `route-exclude-address`, and 10.7.0.0/16 minus 0.0.0.0/0
-  leaves no route, so an app that builds its routes that way takes the default route. Only
-  203.0.113.0/24 (TEST-NET-3, no real address in it) is left out, which is how iLoader X tells a
-  loopback from a full-tunnel VPN.
-- **Plain DNS only** (1.1.1.1, 8.8.8.8, 9.9.9.9): a DNS-over-TLS connection opened before Airplane
-  Mode is dead after it, and lookups waited on it when Mobile Data Mode needed the internet again.
+- As LocalDevVPN did, only 10.7.x.x goes into the VPN, with the default route left out of it: its
+  tunnel is 10.7.1.1, LocalDevVPN's address (so iLoader X names it LocalDevVPN), and mihomo's
+  `loopback-address` hands every connection for 10.7.0.1 back to the iPhone. No proxy: the rest of
+  the internet goes on as without a VPN. The routes are written both as `route-address` and as
+  `inet4-route-address`, which is what Clash Mi applies on iOS; with only the first, it took the
+  default route, so the iPhone looked like a full-tunnel VPN in Airplane Mode (confirmed on an iPhone,
+  December 2026).
 - **Mobile Data Mode (beta)** works through it, in iLoader X and in siboot X in a-Shell, Node.js Lab
   and iSH (1.7.0): Clash Mi keeps going in Airplane Mode.
-- **Other mihomo (Clash Meta) apps** take the same profile (add the link above as a profile, or
-  import the file). Some build the TUN from their own settings instead: every route through it and
-  an address of their own (198.18.0.1), the profile's routes and `fake-ip-range` ignored, while its
-  `loopback-address` still hands 10.7.0.1 back. iLoader X takes such a full-tunnel VPN by a probe of
-  10.7.0.1, in Airplane Mode too, so Mobile Data Mode works through it as well (confirmed on an
-  iPhone, December 2026).
 - In a Shortcut, **Set VPN** connects **Clash Mi**.
 
 #### In WireGuard
