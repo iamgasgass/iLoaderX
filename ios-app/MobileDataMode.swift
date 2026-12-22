@@ -248,11 +248,12 @@ final class MobileDataMode {
                     return
                 }
                 if !links.mobileData {
-                    if NetworkStatus.loopbackTunnelUp(deviceIP: engine.deviceHost) {
-                        log(String(format: "Airplane Mode is on after %.1f s (%@).",
-                                   Date().timeIntervalSince(started), links.summary))
+                    if let through = await loopbackInAirplaneMode() {
+                        log(String(format: "Airplane Mode is on after %.1f s (%@)%@.",
+                                   Date().timeIntervalSince(started), links.summary, through))
                         return
                     }
+                    try checkCancelled()
                     waiting = .loopback
                 } else {
                     waiting = .airplaneMode
@@ -263,6 +264,32 @@ final class MobileDataMode {
         dialingInAirplaneMode = !NetworkStatus.links().wifi
         setPrompt(.connecting)
         return true
+    }
+
+    /// In Airplane Mode: whether the loopback carries Device IP back to this
+    /// iPhone now. Nil when it doesn't; otherwise what the log adds after the
+    /// links: nothing for a loopback of its own, or the probe that judged a
+    /// full-tunnel VPN.
+    ///
+    /// A loopback of its own (LocalDevVPN, Clash Mi with Loopback.yaml) counts
+    /// by its route, as before. A full-tunnel VPN counts as it does outside
+    /// Airplane Mode (`NetworkStatus.tunnelIsUp`), by a probe of Device IP: a
+    /// mihomo app whose own TUN settings route everything, and give the tunnel
+    /// an address of its own, ignoring Loopback.yaml's, while its
+    /// loopback-address still hands 10.7.0.1 back. The probe is made afresh
+    /// on each look, never the cached one (`Engine.fullTunnelAnswer`, kept 5
+    /// s): a VPN that went down as Airplane Mode came on must not pass on an
+    /// answer from before it.
+    private func loopbackInAirplaneMode() async -> String? {
+        let scan = NetworkStatus.scan(deviceIP: engine.deviceHost)
+        if NetworkStatus.tunnelIsUp(route: scan.route, fallbackMatch: scan.fallbackMatch, probe: nil) {
+            return ""
+        }
+        guard let target = scan.probeTarget else { return nil }
+        let result = await NetworkStatus.probe(host: target.deviceIP, port: DeviceConnection.rsdPort)
+        guard NetworkStatus.tunnelIsUp(route: scan.route, fallbackMatch: scan.fallbackMatch, probe: result)
+        else { return nil }
+        return ", through the full-tunnel VPN on \(target.interface) (probe \(result))"
     }
 
     /// After the dial `prepareNewTunnel` was for, whichever way it went.
