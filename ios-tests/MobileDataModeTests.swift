@@ -9,6 +9,21 @@ import Testing
 @MainActor
 struct MobileDataModeTests {
 
+    @Test("In Airplane Mode a full-tunnel VPN counts only by a probe that answered")
+    func fullTunnelInAirplaneMode() {
+        let full = NetworkStatus.TunnelRoute.fullTunnel(interface: "utun4", source: "198.18.0.1")
+        // Without a probe, as `loopbackTunnelUp` judges: not up.
+        #expect(!NetworkStatus.tunnelIsUp(route: full, fallbackMatch: false, probe: nil))
+        // 10.7.0.1 handed back: the iPhone accepted or refused the connection.
+        #expect(NetworkStatus.tunnelIsUp(route: full, fallbackMatch: false, probe: .connected))
+        #expect(NetworkStatus.tunnelIsUp(route: full, fallbackMatch: false, probe: .refused))
+        // Nothing came back: still not up.
+        #expect(!NetworkStatus.tunnelIsUp(route: full, fallbackMatch: false, probe: .timedOut))
+        #expect(!NetworkStatus.tunnelIsUp(route: full, fallbackMatch: false, probe: .failed(errno: 51)))
+        // A loopback of its own passes without any probe, as before.
+        #expect(NetworkStatus.tunnelIsUp(route: .dedicated, fallbackMatch: false, probe: nil))
+    }
+
     @Test("Mobile data only is mobile data without Wi-Fi")
     func mobileDataOnly() {
         #expect(NetworkStatus.Links(wifi: false, mobileData: true).mobileDataOnly)
