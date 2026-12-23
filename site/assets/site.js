@@ -90,6 +90,12 @@
     setTimeout(() => { holder.textContent = label; btn.classList.remove("done"); }, 1500);
   }));
 
+  // "Add to Clash Meta": its link scheme isn't documented, so the profile's
+  // address is copied too, to paste in the app. The link itself goes on.
+  $$("[data-copy-link]").forEach((a) => a.addEventListener("click", () => {
+    try { navigator.clipboard.writeText(a.dataset.copyLink).catch(() => {}); } catch {}
+  }));
+
   // ---- install guide: terms gate, and the page's own device -----------------
   // The steps stay dimmed and inert until the terms are accepted, as on
   // sideinstaller.net; the tick is remembered on this device.
