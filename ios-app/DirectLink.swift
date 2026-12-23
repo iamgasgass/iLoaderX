@@ -261,7 +261,7 @@ enum DirectLink {
     /// Looks at `hosts` in turn, up to the first that answers one of the ways
     /// there are (`routes()`), or lockdownd's when there are none. Blocks.
     static func look(at hosts: [String]) -> Finding {
-        let routes = routes()
+        let routes = Self.routes()
         // The first way's answer is the one to tell about.
         var first: Answer?
         for host in hosts {
@@ -289,10 +289,10 @@ enum DirectLink {
     /// look, which only asks whether something answers, it says whether the
     /// pairing file is taken. Blocks for up to a minute at worst.
     static func check() -> Check {
-        let hosts = hosts()
+        let hosts = Self.hosts()
         guard !hosts.isEmpty else { return Check(works: false, message: explanation(of: .noAddress)) }
         let record = recordPath()
-        let pairing = remotePairingFile()
+        let pairing = Self.remotePairingFile()
         var finding = Finding.noAddress
         var failure: String?
         var lockdownAnswers = false
