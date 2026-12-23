@@ -301,9 +301,10 @@ and Italian:
 Clash Mi, [`Loopback.yaml`](https://iamgasgass.github.io/iLoaderX/Loopback.yaml):
 
 - On the iPhone, open the [Loopback page](https://iamgasgass.github.io/iLoaderX/loopback.html#clashmeta)
-  and tap **Add to Clash Meta** (`clashmeta://install-config?url=https%3A%2F%2Fiamgasgass.github.io%2FiLoaderX%2FLoopback.yaml&name=Loopback`):
-  it copies the profile's link and asks iOS to open Clash Meta with it. Or, in Clash Meta, **Profiles** › **+**
-  with `https://iamgasgass.github.io/iLoaderX/Loopback.yaml`, also when **Loopback** isn't in Profiles after the button.
+  and tap **Add to Clash Meta**: it copies the profile's link, `https://iamgasgass.github.io/iLoaderX/Loopback.yaml`.
+- In Clash Meta, **Profiles** › **+**, paste it under **Subscription URL**, name it Loopback and tap **Import**. A page can't open
+  Clash Meta by itself: `clashmeta://` opens nothing, and `clash://` opens Clash Mi where that's installed
+  (tried on an iPhone, December 2026).
 - Activate that profile, then on **Home** turn on **TUN**, and allow the VPN when iOS asks. iLoader X and
   siboot X needn't stay open.
 - As in Clash Mi, mihomo's `loopback-address` hands every connection for 10.7.0.1 back to the iPhone,
