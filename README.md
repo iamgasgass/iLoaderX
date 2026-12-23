@@ -262,7 +262,7 @@ siboot X pairs, signs and installs iLoader X, and hands it the pairing and the c
 iLoader X and siboot X reach the iPhone through a VPN that hands its connections to 10.7.0.1 back to
 it, so the iPhone takes them as a computer's. LocalDevVPN did that until it was taken down from the
 App Store (December 2026); where it's still installed, it works as before. Otherwise use Loopback in
-**Clash Mi**, in **Clash Meta** or in **WireGuard**, from the App Store. Setup page, in English
+**Clash Mi**, in **Clash Meta** or in **WireGuard**, all free on the App Store. Setup page, in English
 and Italian:
 [iamgasgass.github.io/iLoaderX/loopback.html](https://iamgasgass.github.io/iLoaderX/loopback.html).
 
@@ -300,10 +300,11 @@ and Italian:
 [Clash Meta](https://apps.apple.com/app/id6809623222) (mihomo) takes the same profile as
 Clash Mi, [`Loopback.yaml`](https://iamgasgass.github.io/iLoaderX/Loopback.yaml):
 
-- In Clash Meta, add `https://iamgasgass.github.io/iLoaderX/Loopback.yaml` as a profile, or
-  download the file and import it. **Add to Clash Mi** on the Loopback page opens Clash Mi only
+- In Clash Meta, open **Profiles**, tap **+** and add `https://iamgasgass.github.io/iLoaderX/Loopback.yaml`,
+  or download the file and add it there. **Add to Clash Mi** on the Loopback page opens Clash Mi only
   ([Clash Meta's steps](https://iamgasgass.github.io/iLoaderX/loopback.html#clashmeta)).
-- Choose that profile and connect. iLoader X and siboot X needn't stay open.
+- Activate that profile, then on **Home** turn on **TUN**, and allow the VPN when iOS asks. iLoader X and
+  siboot X needn't stay open.
 - As in Clash Mi, mihomo's `loopback-address` hands every connection for 10.7.0.1 back to the iPhone,
   and there's no proxy: everything else goes out directly.
 - Clash Meta builds the VPN from its own TUN settings: every route goes through its tunnel
