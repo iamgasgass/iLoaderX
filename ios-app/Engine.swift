@@ -3780,6 +3780,14 @@ final class Engine {
     @MainActor
     func directReady() async -> Bool {
         if await settleDirectLook() { return true }
+        // iOS keeps the app from connecting until the user allows Local
+        // Network, which a new install hasn't asked for yet.
+        if usesDirect, lastDirectLook?.finding.answer == .blocked, !askedLocalNetwork,
+           MobileDataAction.current != nil {
+            await askLocalNetwork()
+            lastDirectLook = nil
+            if await settleDirectLook() { return true }
+        }
         refreshNetworkStatus()
         guard wakesHotspotWhenNeeded, let action = MobileDataAction.current, !action.ended,
               !action.hotspotFailed else { return false }
