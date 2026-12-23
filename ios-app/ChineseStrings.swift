@@ -1037,7 +1037,8 @@ let chineseStrings: [String: String] = [
 
     // MARK: - Madeira
 
-    "%@ needs iOS %d or later. This iPhone runs iOS %@.": "%@ 需要 iOS %d 或更高版本。这台 iPhone 运行的是 iOS %@。",
+    "%@ needs iOS %@ or later. This iPhone runs iOS %@.":
+        "%@ 需要 iOS %@ 或更高版本。这台 iPhone 运行的是 iOS %@。",
     "Open Madeira from your Home Screen.": "从主屏幕打开 Madeira。",
     "In its setup, under “Set up JIT”, pick “In-app with pairing file”: iLoader X already put the file there, so tap “Continue”.":
         "在它的设置流程中，在“Set up JIT”下选择“In-app with pairing file”：iLoader X 已经把文件放进去了，轻点“Continue”即可。",
@@ -1889,4 +1890,21 @@ let chineseStrings: [String: String] = [
         "%@ 已重新签名：%@。",
     "%@ were signed again: %@.":
         "%@ 已重新签名：%@。",
+    // Corrections taken from SideInstaller and BariStore
+    "The Apple ID can't be changed while an app is being installed or refreshed.":
+        "正在安装或续签应用时，无法更改 Apple ID。",
+    "Couldn't write into %@. The pairing file went into %@.":
+        "无法写入 %@。配对文件已安装到 %@。",
+    "Apple refused the sign-in before checking your password (error -29004, “possible environment mismatch”). It isn't about your Apple ID or your password: Apple didn't accept the device details the anisette server sent. Try again later, pick another server in Settings › Anisette Server, or check for an iLoader X update.":
+        "Apple 在检查密码之前就拒绝了登录（错误 -29004，“possible environment mismatch”）。这与你的 Apple ID 或密码无关：Apple 没有接受 anisette 服务器发送的设备信息。请稍后再试，在“设置 › Anisette 服务器”中换一个服务器，或检查 iLoader X 是否有更新。",
+    "iLoader X lost the connection to Apple while signing the app. Nothing is wrong with the app or your Apple ID: check the internet connection, then try again. On mobile data, Wi-Fi is more reliable.":
+        "iLoader X 在签名 App 时与 Apple 的连接中断。App 和你的 Apple ID 都没有问题：请检查网络连接后重试。使用蜂窝数据时，Wi-Fi 更稳定。",
+    "%@ needs iOS %@ or later. Their iPhone runs iOS %@.":
+        "%@ 需要 iOS %@ 或更高版本。对方的 iPhone 运行的是 iOS %@。",
+    "Something at %@:%d took the connection but didn't answer as this iPhone's pairing port, and no other port answered as one either. The iPhone's pairing service isn't answering. Close any other pairing or sideloading app, tap “Regenerate” under Tools › Pairing to pair this iPhone again, then try again. If it still fails, restart the iPhone and check that Loopback is the VPN that's on.":
+        "%@:%d 上有东西接受了连接，但没有像这台 iPhone 的配对端口那样应答，其他端口也没有。iPhone 的配对服务没有应答。请关闭其他配对或侧载 App，在 工具 › 配对 中轻点“重新生成”让这台 iPhone 重新配对，然后重试。如果仍然失败，请重启 iPhone，并确认当前打开的 VPN 是 Loopback。",
+    "The copy of %@ that was downloaded is incomplete or out of date. Try again later.":
+        "下载的 %@ 不完整或已过期。请稍后再试。",
+    "The connection to the iPhone dropped during the install, and the app isn't on it. Try again.":
+        "安装过程中与 iPhone 的连接中断，App 未安装到设备上。请重试。",
 ]

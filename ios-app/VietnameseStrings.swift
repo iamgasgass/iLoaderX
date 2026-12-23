@@ -1067,8 +1067,8 @@ let vietnameseStrings: [String: String] = [
 
     // MARK: - Madeira
 
-    "%@ needs iOS %d or later. This iPhone runs iOS %@.":
-        "%@ cần iOS %d trở lên. iPhone này đang chạy iOS %@.",
+    "%@ needs iOS %@ or later. This iPhone runs iOS %@.":
+        "%@ cần iOS %@ trở lên. iPhone này đang chạy iOS %@.",
     "Open Madeira from your Home Screen.": "Mở Madeira từ Màn hình chính.",
     "In its setup, under “Set up JIT”, pick “In-app with pairing file”: iLoader X already put the file there, so tap “Continue”.":
         "Trong phần thiết lập của nó, ở mục “Set up JIT”, chọn “In-app with pairing file”: iLoader X đã đặt sẵn tệp ở đó, nên hãy chạm vào “Continue”.",
@@ -1949,4 +1949,21 @@ let vietnameseStrings: [String: String] = [
         "%@ đã được ký lại: %@.",
     "%@ were signed again: %@.":
         "%@ đã được ký lại: %@.",
+    // Corrections taken from SideInstaller and BariStore
+    "The Apple ID can't be changed while an app is being installed or refreshed.":
+        "Không thể đổi Apple ID khi đang cài đặt hoặc gia hạn ứng dụng.",
+    "Couldn't write into %@. The pairing file went into %@.":
+        "Không thể ghi vào %@. Đã cài tệp ghép nối vào %@.",
+    "Apple refused the sign-in before checking your password (error -29004, “possible environment mismatch”). It isn't about your Apple ID or your password: Apple didn't accept the device details the anisette server sent. Try again later, pick another server in Settings › Anisette Server, or check for an iLoader X update.":
+        "Apple đã từ chối đăng nhập trước khi kiểm tra mật khẩu của bạn (lỗi -29004, “possible environment mismatch”). Vấn đề không nằm ở Apple ID hay mật khẩu của bạn: Apple không chấp nhận thông tin thiết bị mà máy chủ Anisette gửi. Hãy thử lại sau, chọn máy chủ khác trong Cài đặt › Máy chủ Anisette, hoặc kiểm tra bản cập nhật iLoader X.",
+    "iLoader X lost the connection to Apple while signing the app. Nothing is wrong with the app or your Apple ID: check the internet connection, then try again. On mobile data, Wi-Fi is more reliable.":
+        "iLoader X mất kết nối với Apple khi đang ký ứng dụng. Ứng dụng và Apple ID của bạn không có vấn đề gì: hãy kiểm tra kết nối internet rồi thử lại. Khi dùng dữ liệu di động, Wi-Fi ổn định hơn.",
+    "%@ needs iOS %@ or later. Their iPhone runs iOS %@.":
+        "%@ cần iOS %@ trở lên. iPhone của họ đang chạy iOS %@.",
+    "Something at %@:%d took the connection but didn't answer as this iPhone's pairing port, and no other port answered as one either. The iPhone's pairing service isn't answering. Close any other pairing or sideloading app, tap “Regenerate” under Tools › Pairing to pair this iPhone again, then try again. If it still fails, restart the iPhone and check that Loopback is the VPN that's on.":
+        "Có thứ gì đó ở %@:%d đã nhận kết nối nhưng không trả lời như cổng ghép nối của iPhone này, và cũng không có cổng nào khác trả lời như vậy. Dịch vụ ghép nối của iPhone không phản hồi. Hãy đóng mọi ứng dụng ghép nối hoặc sideload khác, chạm “Tạo lại” trong Công cụ › Ghép nối để ghép nối lại iPhone này, rồi thử lại. Nếu vẫn lỗi, hãy khởi động lại iPhone và kiểm tra rằng VPN đang bật là Loopback.",
+    "The copy of %@ that was downloaded is incomplete or out of date. Try again later.":
+        "Bản %@ vừa tải về không đầy đủ hoặc đã cũ. Hãy thử lại sau.",
+    "The connection to the iPhone dropped during the install, and the app isn't on it. Try again.":
+        "Kết nối với iPhone bị ngắt trong khi cài đặt và ứng dụng chưa có trên máy. Hãy thử lại.",
 ]

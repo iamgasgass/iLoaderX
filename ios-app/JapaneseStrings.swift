@@ -1043,7 +1043,8 @@ let japaneseStrings: [String: String] = [
 
     // MARK: - Madeira
 
-    "%@ needs iOS %d or later. This iPhone runs iOS %@.": "%@ には iOS %d 以降が必要です。この iPhone は iOS %@ です。",
+    "%@ needs iOS %@ or later. This iPhone runs iOS %@.":
+        "%@ には iOS %@ 以降が必要です。この iPhone は iOS %@ です。",
     "Open Madeira from your Home Screen.": "ホーム画面から Madeira を開いてください。",
     "In its setup, under “Set up JIT”, pick “In-app with pairing file”: iLoader X already put the file there, so tap “Continue”.":
         "初期設定の「Set up JIT」で「In-app with pairing file」を選んでください。ファイルは iLoader X がすでに入れてあるので、「Continue」をタップします。",
@@ -1906,4 +1907,21 @@ let japaneseStrings: [String: String] = [
         "%@ を再署名しました：%@。",
     "%@ were signed again: %@.":
         "%@ を再署名しました：%@。",
+    // Corrections taken from SideInstaller and BariStore
+    "The Apple ID can't be changed while an app is being installed or refreshed.":
+        "アプリのインストール中や更新中は、Apple ID を変更できません。",
+    "Couldn't write into %@. The pairing file went into %@.":
+        "%@ に書き込めませんでした。ペアリングファイルは %@ にインストールしました。",
+    "Apple refused the sign-in before checking your password (error -29004, “possible environment mismatch”). It isn't about your Apple ID or your password: Apple didn't accept the device details the anisette server sent. Try again later, pick another server in Settings › Anisette Server, or check for an iLoader X update.":
+        "Apple はパスワードを確認する前にサインインを拒否しました（エラー -29004、「possible environment mismatch」）。Apple ID やパスワードの問題ではありません。Anisette サーバーが送ったデバイス情報を Apple が受け付けませんでした。しばらくしてからもう一度試すか、「設定 › Anisette サーバー」で別のサーバーを選ぶか、iLoader X のアップデートを確認してください。",
+    "iLoader X lost the connection to Apple while signing the app. Nothing is wrong with the app or your Apple ID: check the internet connection, then try again. On mobile data, Wi-Fi is more reliable.":
+        "アプリの署名中に Apple との接続が切れました。アプリにも Apple ID にも問題はありません。インターネット接続を確認して、もう一度お試しください。モバイルデータ通信より Wi-Fi のほうが安定します。",
+    "%@ needs iOS %@ or later. Their iPhone runs iOS %@.":
+        "%@ には iOS %@ 以降が必要です。相手の iPhone は iOS %@ です。",
+    "Something at %@:%d took the connection but didn't answer as this iPhone's pairing port, and no other port answered as one either. The iPhone's pairing service isn't answering. Close any other pairing or sideloading app, tap “Regenerate” under Tools › Pairing to pair this iPhone again, then try again. If it still fails, restart the iPhone and check that Loopback is the VPN that's on.":
+        "%@:%d で接続は受け付けられましたが、この iPhone のペアリング用のポートとして応答せず、ほかのポートにも応答するものはありませんでした。iPhone のペアリングサービスが応答していません。ほかのペアリングアプリやサイドロードアプリを閉じ、「ツール › ペアリング」で「再生成」をタップしてこの iPhone をもう一度ペアリングしてから、お試しください。それでも失敗する場合は、iPhone を再起動し、オンになっている VPN が Loopback であることを確認してください。",
+    "The copy of %@ that was downloaded is incomplete or out of date. Try again later.":
+        "ダウンロードした%@は不完全か、古いものです。しばらくしてからもう一度お試しください。",
+    "The connection to the iPhone dropped during the install, and the app isn't on it. Try again.":
+        "インストール中にiPhoneとの接続が切れ、アプリはインストールされていません。もう一度お試しください。",
 ]

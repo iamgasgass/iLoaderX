@@ -1,4 +1,5 @@
 import SwiftUI
+import CryptoKit
 import MapKit
 import CoreLocation
 import UniformTypeIdentifiers
@@ -94,13 +95,67 @@ enum DeveloperDiskImage {
     /// True when the form tried first is on disk.
     static var isDownloaded: Bool { isDownloaded(preferred) }
 
-    /// True when all of `variant`'s files are on disk and non-empty.
+    /// True when all of `variant`'s files are on disk, each what the manifest
+    /// signs: a download cut short used to be kept for good, and the image
+    /// failed to go on every time after (BariStore 1.6.4).
     static func isDownloaded(_ variant: Variant) -> Bool {
-        variant.files.allSatisfy { name in
+        let stamp = fingerprint(of: variant)
+        if checkedLock.withLock({ checked[variant] }) == stamp { return true }
+        guard let digests = keptDigests(variant),
+              variant.files.allSatisfy({ isWhole(variant.directory.appendingPathComponent($0),
+                                                 digests: digests[$0]) })
+        else { return false }
+        checkedLock.withLock { checked[variant] = stamp }
+        return true
+    }
+
+    /// The files last found whole, by `fingerprint`, so that they're only read
+    /// through again once one has changed.
+    private static var checked: [Variant: String] = [:]
+    private static let checkedLock = NSLock()
+
+    /// The size and date of each of `variant`'s files.
+    private static func fingerprint(of variant: Variant) -> String {
+        variant.files.map { name in
             let path = variant.directory.appendingPathComponent(name).path
             let attributes = try? FileManager.default.attributesOfItem(atPath: path)
-            return (attributes?[.size] as? Int ?? 0) > 0
+            let changed = (attributes?[.modificationDate] as? Date)?.timeIntervalSinceReferenceDate ?? 0
+            return "\(name) \(attributes?[.size] as? Int ?? 0) \(changed)"
+        }.joined(separator: "|")
+    }
+
+    private static let manifestName = "BuildManifest.plist"
+
+    /// `digests(inManifest:)` of the manifest on disk; nil without a usable one.
+    private static func keptDigests(_ variant: Variant) -> [String: Set<Data>]? {
+        (try? Data(contentsOf: variant.directory.appendingPathComponent(manifestName)))
+            .flatMap(digests(inManifest:))
+    }
+
+    /// The SHA-384 digests a BuildManifest.plist signs, by the name of the file
+    /// each is for: one per build, so a file may have several. Nil when `data`
+    /// isn't such a manifest.
+    static func digests(inManifest data: Data) -> [String: Set<Data>]? {
+        guard let plist = try? PropertyListSerialization.propertyList(from: data, format: nil),
+              let identities = (plist as? [String: Any])?["BuildIdentities"] as? [[String: Any]],
+              !identities.isEmpty else { return nil }
+        var found: [String: Set<Data>] = [:]
+        for identity in identities {
+            for case let item as [String: Any] in (identity["Manifest"] as? [String: Any] ?? [:]).values {
+                guard let name = (item["Info"] as? [String: Any])?["Path"] as? String,
+                      let digest = item["Digest"] as? Data, digest.count == SHA384.byteCount else { continue }
+                found[name, default: []].insert(digest)
+            }
         }
+        return found
+    }
+
+    /// True when `file` holds something, and that has one of `digests`. Any
+    /// file will do when the manifest names none for it.
+    static func isWhole(_ file: URL, digests: Set<Data>?) -> Bool {
+        guard let data = try? Data(contentsOf: file, options: .mappedIfSafe), !data.isEmpty else { return false }
+        guard let digests, !digests.isEmpty else { return true }
+        return digests.contains(Data(SHA384.hash(data: data)))
     }
 
     /// Fetches whichever of the preferred form's files are missing.
@@ -108,27 +163,52 @@ enum DeveloperDiskImage {
         try await downloadMissing(preferred, progress: progress)
     }
 
-    /// Fetch whichever of `variant`'s files are missing, reporting 0…1 across
-    /// the whole set rather than per file.
+    /// Fetch whichever of `variant`'s files are missing or not whole, reporting
+    /// 0…1 across the whole set rather than per file. With the manifest on
+    /// disk, else with a new one, when the mirror has moved on to another image.
     static func downloadMissing(_ variant: Variant, progress: @escaping (Double) -> Void) async throws {
-        let directory = variant.directory
-        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        let missing = variant.files.filter { name in
-            let path = directory.appendingPathComponent(name).path
-            let attributes = try? FileManager.default.attributesOfItem(atPath: path)
-            return (attributes?[.size] as? Int ?? 0) == 0
+        try FileManager.default.createDirectory(at: variant.directory, withIntermediateDirectories: true)
+        if let digests = keptDigests(variant) {
+            do {
+                return try await downloadFiles(variant, digests: digests, progress: progress)
+            } catch is NotWhole {
+                Engine.shared.log("DDI: the mirror has another image now; downloading its manifest again.")
+            }
         }
-        guard !missing.isEmpty else { progress(1); return }
+        try await fetch(manifestName, of: variant) { digests(inManifest: (try? Data(contentsOf: $0)) ?? Data()) != nil }
+        try await downloadFiles(variant, digests: keptDigests(variant) ?? [:], progress: progress)
+    }
 
+    /// Fetches the files `digests` are for that are missing or not whole.
+    private static func downloadFiles(_ variant: Variant, digests: [String: Set<Data>],
+                                      progress: @escaping (Double) -> Void) async throws {
+        let missing = variant.files.filter { name in
+            name != manifestName
+                && !isWhole(variant.directory.appendingPathComponent(name), digests: digests[name])
+        }
         for (index, name) in missing.enumerated() {
             progress(Double(index) / Double(missing.count))
-            let tmp = try await download(name, from: sources(of: name, in: variant))
-            let destination = directory.appendingPathComponent(name)
-            try? FileManager.default.removeItem(at: destination)
-            try FileManager.default.moveItem(at: tmp, to: destination)
-            Engine.shared.log("DDI: downloaded \(name) (\(variant.logName)).")
+            try await fetch(name, of: variant) { isWhole($0, digests: digests[name]) }
         }
         progress(1)
+    }
+
+    /// Downloads one of `variant`'s files into its folder.
+    private static func fetch(_ name: String, of variant: Variant,
+                              isRight: (URL) -> Bool) async throws {
+        let tmp = try await download(name, from: sources(of: name, in: variant), isRight: isRight)
+        let destination = variant.directory.appendingPathComponent(name)
+        try? FileManager.default.removeItem(at: destination)
+        try FileManager.default.moveItem(at: tmp, to: destination)
+        Engine.shared.log("DDI: downloaded \(name) (\(variant.logName)).")
+    }
+
+    /// What a mirror sent isn't the file the manifest signs.
+    private struct NotWhole: LocalizedError {
+        let name: String
+        var errorDescription: String? {
+            L("The copy of %@ that was downloaded is incomplete or out of date. Try again later.", name)
+        }
     }
 
     /// Where a file of the mirror is fetched from, in order. github.com hands
@@ -145,10 +225,11 @@ enum DeveloperDiskImage {
         ].compactMap(URL.init(string:))
     }
 
-    /// Downloads `name` from the first of `urls` that hands it over, to a
-    /// temporary file the caller moves. When none does, the error is the
-    /// first one's.
-    private static func download(_ name: String, from urls: [URL]) async throws -> URL {
+    /// Downloads `name` from the first of `urls` that hands over a file
+    /// `isRight` accepts, to a temporary file the caller moves. When none does,
+    /// the error is `NotWhole` if one sent another file, else the first one's.
+    private static func download(_ name: String, from urls: [URL],
+                                 isRight: (URL) -> Bool) async throws -> URL {
         var firstError: Error?
         for url in urls {
             do {
@@ -158,11 +239,15 @@ enum DeveloperDiskImage {
                     let code = (response as? HTTPURLResponse)?.statusCode ?? 0
                     throw EngineError.message(L("Downloading %@ failed (HTTP %d).", name, code))
                 }
+                guard isRight(tmp) else {
+                    try? FileManager.default.removeItem(at: tmp)
+                    throw NotWhole(name: name)
+                }
                 return tmp
             } catch {
                 if Task.isCancelled { throw CancellationError() }
                 Engine.shared.log("DDI: \(name) from \(url.host ?? "?") failed: \(error.localizedDescription)")
-                if firstError == nil { firstError = error }
+                if firstError == nil || (error is NotWhole && !(firstError is NotWhole)) { firstError = error }
             }
         }
         throw firstError ?? EngineError.message(L("Couldn't build the download URL for %@.", name))
@@ -809,9 +894,18 @@ final class LocationManager: ObservableObject {
     /// every 4s (as StikDebug does).
     private var resendTimer: Timer?
     private static let resendInterval: TimeInterval = 4
+    /// True while a re-send is on its way, so they don't pile up behind one
+    /// that takes long.
+    private var isResending = false
+    /// Re-sends that failed in a row. A session that has died still looks
+    /// open, so this many of them mean it's gone.
+    private var failedResends = 0
+    private static let failedResendLimit = 3
     /// Moves the location along `route`. The resend timer is off meanwhile,
     /// since this sends more often.
     private var playbackTask: Task<Void, Never>?
+    /// What's playing, for a pause to carry on with.
+    private var timeline: RouteTimeline?
     /// How often a playing route sends a new point (StikDebug's step).
     private static let playbackTick: TimeInterval = 0.5
     private static let savedPlacesKey = "locationSavedPlaces"
@@ -860,9 +954,14 @@ final class LocationManager: ObservableObject {
         guard stage != .ready, !isBusy else { return }
         isBusy = true
         Task {
-            do { try await ensureReady(quietly: true) }
-            catch is CancellationError { }
-            catch { engine.log("Location: not ready yet (\(message(error)))") }
+            do {
+                try await ensureReady(quietly: true)
+            } catch {
+                stage = .notReady
+                if !(error is CancellationError) {
+                    engine.log("Location: not ready yet (\(message(error)))")
+                }
+            }
             isBusy = false
         }
     }
@@ -956,6 +1055,7 @@ final class LocationManager: ObservableObject {
             stage = .notReady
             simulated = nil
             stopResending()
+            engine.dropLocationSession()
             throw error
         }
     }
@@ -994,23 +1094,37 @@ final class LocationManager: ObservableObject {
         try await engine.stopSimulatingLocation()
     }
 
-    /// Re-sends `simulated` on a timer. Individual send failures are ignored
-    /// (the next tick usually works), but a closed session is reported, since
-    /// anything that rebuilds the tunnel (an install, a re-pair) closes it.
+    /// Re-sends `simulated` on a timer. A failed send is let go (the next tick
+    /// usually works), but a closed session is reported: one closed by whatever
+    /// rebuilt the tunnel (an install, a re-pair), or one that stopped
+    /// answering, which `failedResendLimit` failures in a row mean.
     private func startResending() {
         stopResending()
+        failedResends = 0
         // Capture `self` weakly in the timer closure: the timer retains the
         // closure until invalidated, so a strong capture would keep the manager
         // alive.
         resendTimer = Timer.scheduledTimer(withTimeInterval: Self.resendInterval, repeats: true) { [weak self] _ in
             Task { @MainActor in
-                guard let self, let simulated = self.simulated else { return }
+                guard let self, let simulated = self.simulated, !self.isResending else { return }
                 guard self.engine.connection.isSimulatingLocation else {
                     self.sessionClosed()
                     return
                 }
-                try? await self.engine.simulateLocation(latitude: simulated.latitude,
-                                                        longitude: simulated.longitude)
+                self.isResending = true
+                defer { self.isResending = false }
+                do {
+                    try await self.engine.simulateLocation(latitude: simulated.latitude,
+                                                           longitude: simulated.longitude)
+                    self.failedResends = 0
+                } catch {
+                    // Stopped, or on to a route, while that was failing.
+                    guard self.resendTimer != nil else { return }
+                    self.failedResends += 1
+                    guard self.failedResends >= Self.failedResendLimit else { return }
+                    self.engine.log("Location: \(self.failedResends) sends in a row failed (\(self.message(error))).")
+                    self.sessionClosed()
+                }
             }
         }
     }
@@ -1022,6 +1136,7 @@ final class LocationManager: ObservableObject {
         simulated = nil
         stage = .notReady
         keepAlive.stopAll()
+        engine.dropLocationSession()
         lastSuccess = nil
         lastError = ErrorHelp.explained(L("Location session closed — set it up again."))
     }
@@ -1146,6 +1261,7 @@ final class LocationManager: ObservableObject {
             stage = .notReady
             simulated = nil
             stopResending()
+            engine.dropLocationSession()
             throw error
         }
     }

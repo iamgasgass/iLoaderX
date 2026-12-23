@@ -251,6 +251,18 @@ final class DeviceConnection {
         }
     }
 
+    /// The advice when something that isn't the pairing listener holds the
+    /// port and no other port answers as one. An iPhone that can pair with
+    /// itself is told to do that: it's what brought the listener back in
+    /// #182, and closing the other pairing app was the other half.
+    static func takenAdvice(deviceIP: String, port: UInt16, canSelfPair: Bool) -> String {
+        canSelfPair
+            ? L("Something at %@:%d took the connection but didn't answer as this iPhone's pairing port, and no other port answered as one either. The iPhone's pairing service isn't answering. Close any other pairing or sideloading app, tap “Regenerate” under Tools › Pairing to pair this iPhone again, then try again. If it still fails, restart the iPhone and check that Loopback is the VPN that's on.",
+                deviceIP, Int(port))
+            : L("Something at %@:%d took the connection but didn't answer as this iPhone's pairing port, and no other port answered as one either. Check that Loopback is the VPN that's on and that Developer Mode is on (Settings › Privacy & Security › Developer Mode), then try again. If it still fails, restart the iPhone.",
+                deviceIP, Int(port))
+    }
+
     /// True if the connection was refused rather than timed out. Both are
     /// classified as `RsdUnreachable`, so this checks the raw message.
     static func wasRefused(_ raw: FFIError?) -> Bool {
@@ -429,9 +441,8 @@ final class DeviceConnection {
     /// The listener isn't on a port that refuses, or that something else
     /// holds. With `findsMovedPort`, each port is probed before it's dialled
     /// (`probeListener`), and one that takes the connection without answering
-    /// as the listener isn't dialled: the dial has no time limit, and would
-    /// wait for ever on one that never answers, as the iPhone's other
-    /// listeners do.
+    /// as the listener isn't dialled: one that never answers, as the iPhone's
+    /// other listeners don't, would hold up the dial for all of its 30 s.
     private func connectRemotePairing(deviceIP: String, pairingFilePath: String,
                                       hostname: String, findsMovedPort: Bool,
                                       firstPort: UInt16? = nil) throws {
@@ -608,8 +619,8 @@ final class DeviceConnection {
             // answer a new pairing file either, so nothing pairs again.
             return TunnelError(
                 kind: TunnelFailureRsdUnreachable,
-                advice: L("Something at %@:%d took the connection but didn't answer as this iPhone's pairing port, and no other port answered as one either. Check that Loopback is the VPN that's on and that Developer Mode is on (Settings › Privacy & Security › Developer Mode), then try again. If it still fails, restart the iPhone.",
-                          deviceIP, Int(port)),
+                advice: Self.takenAdvice(deviceIP: deviceIP, port: port,
+                                         canSelfPair: Engine.deviceCanSelfPair),
                 underlying: fail("port \(port) \(said)"))
         case .silent(let said):
             let raw = fail("port \(port) \(said)")
@@ -1276,23 +1287,32 @@ final class DeviceConnection {
         var out: [[String: Any]] = []
         out.reserveCapacity(count)
         for i in 0..<count {
-            var binary: UnsafeMutablePointer<CChar>?
-            var length: UInt32 = 0
-            guard plist_to_bin(apps[i], &binary, &length) == PLIST_ERR_SUCCESS,
-                  let binary, length > 0 else { continue }
-            let data = Data(bytes: binary, count: Int(length))
-            plist_mem_free(binary)
             // One app that won't decode shouldn't cost the whole list.
-            guard let plist = try? PropertyListSerialization.propertyList(from: data, format: nil),
-                  let dict = plist as? [String: Any] else { continue }
-            out.append(dict)
+            if let dict = Self.dictionary(from: apps[i]) { out.append(dict) }
         }
         return out
+    }
+
+    /// A plist dictionary as Swift's; nil when it won't decode.
+    private static func dictionary(from plist: plist_t?) -> [String: Any]? {
+        var binary: UnsafeMutablePointer<CChar>?
+        var length: UInt32 = 0
+        guard plist_to_bin(plist, &binary, &length) == PLIST_ERR_SUCCESS,
+              let binary, length > 0 else { return nil }
+        let data = Data(bytes: binary, count: Int(length))
+        plist_mem_free(binary)
+        return (try? PropertyListSerialization.propertyList(from: data, format: nil)) as? [String: Any]
     }
 
     /// Whether the app with exactly this bundle ID is installed, asking installd
     /// about that one app only.
     func isInstalled(bundleID: String) throws -> Bool {
+        try installedApp(bundleID: bundleID) != nil
+    }
+
+    /// What installd says of the app with exactly this bundle ID, asking about
+    /// that one app only; nil when it isn't installed.
+    func installedApp(bundleID: String) throws -> [String: Any]? {
         guard let adapter, let handshake else { throw fail("not connected") }
         var client: OpaquePointer?
         try check(installation_proxy_connect_rsd(adapter, handshake, &client),
@@ -1310,7 +1330,7 @@ final class DeviceConnection {
             }
         }
         try check(err, "installation_proxy_get_apps failed")
-        guard let result, count > 0 else { return false }
+        guard let result, count > 0 else { return nil }
 
         let apps = result.assumingMemoryBound(to: plist_t?.self)
         defer {
@@ -1318,7 +1338,9 @@ final class DeviceConnection {
             idevice_data_free(result.assumingMemoryBound(to: UInt8.self),
                               UInt(count * MemoryLayout<plist_t?>.stride))
         }
-        return (0..<count).contains { plistString(apps[$0], "CFBundleIdentifier") == bundleID }
+        guard let index = (0..<count).first(where: { plistString(apps[$0], "CFBundleIdentifier") == bundleID })
+        else { return nil }
+        return Self.dictionary(from: apps[index]) ?? ["CFBundleIdentifier": bundleID]
     }
 
     /// The host app's exact bundle id for the pairing write, matched on display
@@ -1447,7 +1469,8 @@ final class DeviceConnection {
     /// With `prestaged`, the files signing left unchanged are already there and
     /// only the rest is sent. Should that install fail, the whole bundle is
     /// uploaded and installed once more — unless installd refused the app for
-    /// the free account's app limit, which a second upload wouldn't change.
+    /// the free account's app limit, which a second upload wouldn't change, or
+    /// its answer was lost (`InstallUnconfirmed`), when the app may be on.
     func installSignedApp(bundlePath: String, prestaged: PrestagedBundle? = nil) throws {
         let remoteRoot = "/PublicStaging/\((bundlePath as NSString).lastPathComponent)"
         guard let prestaged, prestaged.remoteRoot == remoteRoot else {
@@ -1455,7 +1478,7 @@ final class DeviceConnection {
         }
         do {
             try uploadAndInstall(bundlePath, to: remoteRoot, prestaged: prestaged)
-        } catch where !Engine.isAppLimitError(String(describing: error)) {
+        } catch where !(error is InstallUnconfirmed) && !Engine.isAppLimitError(String(describing: error)) {
             Engine.shared.log("⚠️ Install with the files staged ahead of signing failed (\(error)). Uploading the whole app and installing again …")
             try uploadAndInstall(bundlePath, to: remoteRoot, prestaged: nil)
         }
@@ -1483,12 +1506,121 @@ final class DeviceConnection {
         }
         defer { plist_free(options) }
 
+        let sent = SentInstall(bundlePath: bundlePath, size: uploaded.bytes) { try self.installedApp(bundleID: $0) }
         let installStart = Date()
-        try remoteRoot.withCString { p in
-            try check(installation_proxy_install_with_callback(ip, p, options, installProgressCb, nil),
-                      "installation_proxy install failed")
+        do {
+            try remoteRoot.withCString { p in
+                try check(installation_proxy_install_with_callback(ip, p, options, installProgressCb, nil),
+                          "installation_proxy install failed")
+            }
+        } catch let error as FFIError where error.code == Self.connectionLostCode {
+            throw InstallUnconfirmed(sent: sent, underlying: error)
         }
         Engine.shared.log(String(format: "installd finished in %.2f s.", Date().timeIntervalSince(installStart)))
+    }
+
+    // MARK: An install whose answer was lost
+
+    /// idevice's code for a connection that failed (`IdeviceError::Socket`),
+    /// as opposed to installd answering that it won't have the app.
+    private static let connectionLostCode: Int32 = 1
+
+    /// The install was sent, but the connection went before iOS answered: only
+    /// the device knows whether the app is on it (`confirm`).
+    struct InstallUnconfirmed: Error, CustomStringConvertible {
+        /// Nil when nothing would tell the app's arrival.
+        let sent: SentInstall?
+        let underlying: FFIError
+        var description: String { underlying.description }
+    }
+
+    /// The app an install was sent for, and what tells that it arrived.
+    struct SentInstall {
+        let bundleID: String
+        let version: String
+        let build: String
+        /// Where the copy already on the device was, or nil without one.
+        let oldPath: String?
+        /// Bytes uploaded for it, or all it holds.
+        let size: Int
+
+        init(bundleID: String, version: String, build: String, oldPath: String?, size: Int) {
+            self.bundleID = bundleID
+            self.version = version
+            self.build = build
+            self.oldPath = oldPath
+            self.size = size
+        }
+
+        /// Nil when the app or the device doesn't say enough to tell a new copy
+        /// from the one that was there.
+        init?(bundlePath: String, size: Int, installed: (String) throws -> [String: Any]?) {
+            let plist = (bundlePath as NSString).appendingPathComponent("Info.plist")
+            guard let data = FileManager.default.contents(atPath: plist),
+                  let info = (try? PropertyListSerialization.propertyList(from: data, format: nil)) as? [String: Any],
+                  let bundleID = info["CFBundleIdentifier"] as? String,
+                  let version = info["CFBundleShortVersionString"] as? String,
+                  let build = info["CFBundleVersion"] as? String else { return nil }
+            var oldPath: String?
+            do {
+                if let old = try installed(bundleID) {
+                    guard let path = old["Path"] as? String, !path.isEmpty else { return nil }
+                    oldPath = path
+                }
+            } catch {
+                return nil
+            }
+            self.init(bundleID: bundleID, version: version, build: build, oldPath: oldPath, size: size)
+        }
+
+        /// Whether `app`, what the device has under the bundle ID now, is what
+        /// was sent. The version alone doesn't tell a refresh from the copy that
+        /// was there; its folder does, as iOS gives an app a new one at every
+        /// install (BariStore 1.6.4).
+        func isInstalled(_ app: [String: Any]?) -> Bool {
+            guard let app, app["CFBundleIdentifier"] as? String == bundleID,
+                  app["ProfileValidated"] as? Bool == true,
+                  app["CFBundleShortVersionString"] as? String == version,
+                  app["CFBundleVersion"] as? String == build else { return false }
+            guard let oldPath else { return true }
+            guard let path = app["Path"] as? String, !path.isEmpty else { return false }
+            return path != oldPath
+        }
+    }
+
+    /// Returns once what `lost` was for is on the device after all: `reconnect`
+    /// opens the tunnel again and `installed` reads the app until it's there,
+    /// longer for a big one, which iOS goes on with by itself. Throws the
+    /// connection's error when nothing can tell, and a message when it never is.
+    /// The install isn't sent again.
+    @MainActor
+    static func confirm(_ lost: InstallUnconfirmed, reconnect: () async throws -> Void,
+                        installed: (String) async throws -> [String: Any]?) async throws {
+        let log = Engine.shared.log
+        guard let sent = lost.sent else { throw lost.underlying }
+        log("⚠️ The connection went before iOS answered the install (\(lost.underlying)). Checking whether the app is on the device …")
+        let end = Date().addingTimeInterval(30 + Double(sent.size) / 20_000_000)
+        var isConnected = false
+        while true {
+            try Task.checkCancellation()
+            do {
+                if !isConnected { try await reconnect() }
+                isConnected = true
+                if sent.isInstalled(try await installed(sent.bundleID)) {
+                    log("The app is on the device: the install went through.")
+                    return
+                }
+            } catch let error as CancellationError {
+                throw error
+            } catch {
+                isConnected = false
+                log("Couldn't check the app (\(error)).")
+            }
+            guard Date() < end else { break }
+            try await Task.sleep(for: .seconds(2))
+        }
+        log("⛔️ The app isn't on the device.")
+        throw EngineError.message(L("The connection to the iPhone dropped during the install, and the app isn't on it. Try again."))
     }
 
     /// What an upload sent, for the log.

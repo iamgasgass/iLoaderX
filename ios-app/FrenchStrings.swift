@@ -1075,8 +1075,8 @@ let frenchStrings: [String: String] = [
 
     // MARK: - Madeira
 
-    "%@ needs iOS %d or later. This iPhone runs iOS %@.":
-        "%@ nécessite iOS %d ou une version ultérieure. Cet iPhone utilise iOS %@.",
+    "%@ needs iOS %@ or later. This iPhone runs iOS %@.":
+        "%@ nécessite iOS %@ ou une version ultérieure. Cet iPhone utilise iOS %@.",
     "Open Madeira from your Home Screen.": "Ouvrez Madeira depuis votre écran d'accueil.",
     "In its setup, under “Set up JIT”, pick “In-app with pairing file”: iLoader X already put the file there, so tap “Continue”.":
         "Dans sa configuration, sous « Set up JIT », choisissez « In-app with pairing file » : iLoader X y a déjà placé le fichier, touchez donc « Continue ».",
@@ -1957,4 +1957,21 @@ let frenchStrings: [String: String] = [
         "%@ a été signée de nouveau : %@.",
     "%@ were signed again: %@.":
         "%@ ont été signées de nouveau : %@.",
+    // Corrections taken from SideInstaller and BariStore
+    "The Apple ID can't be changed while an app is being installed or refreshed.":
+        "L'Apple ID ne peut pas être changé pendant l'installation ou le renouvellement d'une app.",
+    "Couldn't write into %@. The pairing file went into %@.":
+        "Impossible d'écrire dans %@. Le fichier de jumelage a bien été installé dans %@.",
+    "Apple refused the sign-in before checking your password (error -29004, “possible environment mismatch”). It isn't about your Apple ID or your password: Apple didn't accept the device details the anisette server sent. Try again later, pick another server in Settings › Anisette Server, or check for an iLoader X update.":
+        "Apple a refusé la connexion avant de vérifier votre mot de passe (erreur -29004, « possible environment mismatch »). Votre Apple ID et votre mot de passe ne sont pas en cause : Apple n'a pas accepté les informations d'appareil envoyées par le serveur Anisette. Réessayez plus tard, choisissez un autre serveur dans Réglages › Serveur Anisette, ou vérifiez s'il existe une mise à jour de iLoader X.",
+    "iLoader X lost the connection to Apple while signing the app. Nothing is wrong with the app or your Apple ID: check the internet connection, then try again. On mobile data, Wi-Fi is more reliable.":
+        "iLoader X a perdu la connexion avec Apple pendant la signature de l'app. L'app et votre Apple ID ne sont pas en cause : vérifiez la connexion à internet, puis réessayez. En données mobiles, le Wi-Fi est plus fiable.",
+    "%@ needs iOS %@ or later. Their iPhone runs iOS %@.":
+        "%@ nécessite iOS %@ ou une version ultérieure. Leur iPhone utilise iOS %@.",
+    "Something at %@:%d took the connection but didn't answer as this iPhone's pairing port, and no other port answered as one either. The iPhone's pairing service isn't answering. Close any other pairing or sideloading app, tap “Regenerate” under Tools › Pairing to pair this iPhone again, then try again. If it still fails, restart the iPhone and check that Loopback is the VPN that's on.":
+        "Quelque chose sur %@:%d a accepté la connexion mais n'a pas répondu comme le port de jumelage de cet iPhone, et aucun autre port n'a répondu comme tel non plus. Le service de jumelage de l'iPhone ne répond pas. Fermez toute autre app de jumelage ou de sideloading, touchez « Régénérer » dans Outils › Jumelage pour jumeler à nouveau cet iPhone, puis réessayez. Si ça échoue encore, redémarrez l'iPhone et vérifiez que le VPN activé est bien Loopback.",
+    "The copy of %@ that was downloaded is incomplete or out of date. Try again later.":
+        "La copie de %@ téléchargée est incomplète ou obsolète. Réessayez plus tard.",
+    "The connection to the iPhone dropped during the install, and the app isn't on it. Try again.":
+        "La connexion avec l'iPhone a été coupée pendant l'installation et l'app n'y est pas. Réessayez.",
 ]

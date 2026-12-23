@@ -1261,7 +1261,7 @@ enum SideStoreDownloader {
 
     /// True when iOS `os` is in a listing's range: `min` or later, and `max`
     /// or earlier when it gives one. A bound that isn't a version is no bound.
-    private static func runs(on os: OperatingSystemVersion, from min: String?, to max: String?) -> Bool {
+    static func runs(on os: OperatingSystemVersion, from min: String?, to max: String?) -> Bool {
         let key = { (v: OperatingSystemVersion) in (v.majorVersion, v.minorVersion, v.patchVersion) }
         if let min = min.flatMap(osVersion), key(os) < key(min) { return false }
         if let max = max.flatMap(osVersion), key(os) > key(max) { return false }
@@ -2067,6 +2067,8 @@ extension IPALibrary {
         let bundleID: String
         let name: String
         let version: String?
+        /// `MinimumOSVersion`: the oldest iOS that takes it, e.g. "17.0".
+        var minimumOS: String?
     }
 
     /// IPAs on disk with their app info, newest first, one per bundle ID (the
@@ -2094,7 +2096,8 @@ extension IPALibrary {
         let name = display?.isEmpty == false ? display!
             : (bundleName?.isEmpty == false ? bundleName! : bundleID)
         return AppInfo(bundleID: bundleID, name: name,
-                       version: dict["CFBundleShortVersionString"] as? String)
+                       version: dict["CFBundleShortVersionString"] as? String,
+                       minimumOS: dict["MinimumOSVersion"] as? String)
     }
 
     /// The build of iLoader X's own that the IPA at `url` is, told by its

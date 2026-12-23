@@ -1044,7 +1044,8 @@ let koreanStrings: [String: String] = [
 
     // MARK: - Madeira
 
-    "%@ needs iOS %d or later. This iPhone runs iOS %@.": "%@ 앱은 iOS %d 이상이 필요합니다. 이 iPhone의 iOS 버전은 %@입니다.",
+    "%@ needs iOS %@ or later. This iPhone runs iOS %@.":
+        "%@ 앱은 iOS %@ 이상이 필요합니다. 이 iPhone의 iOS 버전은 %@입니다.",
     "Open Madeira from your Home Screen.": "홈 화면에서 Madeira를 여세요.",
     "In its setup, under “Set up JIT”, pick “In-app with pairing file”: iLoader X already put the file there, so tap “Continue”.":
         "설정 화면의 “Set up JIT”에서 “In-app with pairing file”을 선택하세요. iLoader X가 이미 파일을 넣어 두었으니 “Continue”를 탭하면 됩니다.",
@@ -1908,4 +1909,21 @@ let koreanStrings: [String: String] = [
         "%@을(를) 다시 서명했습니다: %@.",
     "%@ were signed again: %@.":
         "%@을(를) 다시 서명했습니다: %@.",
+    // Corrections taken from SideInstaller and BariStore
+    "The Apple ID can't be changed while an app is being installed or refreshed.":
+        "앱을 설치하거나 갱신하는 동안에는 Apple ID를 변경할 수 없습니다.",
+    "Couldn't write into %@. The pairing file went into %@.":
+        "%@에 파일을 쓰지 못했습니다. %@에는 페어링 파일을 넣었습니다.",
+    "Apple refused the sign-in before checking your password (error -29004, “possible environment mismatch”). It isn't about your Apple ID or your password: Apple didn't accept the device details the anisette server sent. Try again later, pick another server in Settings › Anisette Server, or check for an iLoader X update.":
+        "Apple이 암호를 확인하기 전에 로그인을 거부했습니다(오류 -29004, “possible environment mismatch”). Apple ID나 암호 문제가 아닙니다. Anisette 서버가 보낸 기기 정보를 Apple이 받아들이지 않았습니다. 나중에 다시 시도하거나, 설정 › Anisette 서버에서 다른 서버를 선택하거나, iLoader X 업데이트를 확인하세요.",
+    "iLoader X lost the connection to Apple while signing the app. Nothing is wrong with the app or your Apple ID: check the internet connection, then try again. On mobile data, Wi-Fi is more reliable.":
+        "앱에 서명하는 동안 Apple과의 연결이 끊겼습니다. 앱이나 Apple ID에는 문제가 없습니다. 인터넷 연결을 확인한 뒤 다시 시도하세요. 셀룰러 데이터보다 Wi-Fi가 더 안정적입니다.",
+    "%@ needs iOS %@ or later. Their iPhone runs iOS %@.":
+        "%@ 앱은 iOS %@ 이상이 필요합니다. 상대방 iPhone의 iOS 버전은 %@입니다.",
+    "Something at %@:%d took the connection but didn't answer as this iPhone's pairing port, and no other port answered as one either. The iPhone's pairing service isn't answering. Close any other pairing or sideloading app, tap “Regenerate” under Tools › Pairing to pair this iPhone again, then try again. If it still fails, restart the iPhone and check that Loopback is the VPN that's on.":
+        "%@:%d에서 연결을 받았지만 이 iPhone의 페어링 포트로 응답하지 않았고, 다른 포트도 그렇게 응답하지 않았습니다. iPhone의 페어링 서비스가 응답하지 않습니다. 다른 페어링 앱이나 사이드로드 앱을 닫고, 도구 › 페어링에서 “다시 생성”을 탭해 이 iPhone을 다시 페어링한 뒤 다시 시도하세요. 그래도 실패하면 iPhone을 재시동하고 켜져 있는 VPN이 Loopback인지 확인하세요.",
+    "The copy of %@ that was downloaded is incomplete or out of date. Try again later.":
+        "다운로드한 %@ 파일이 불완전하거나 오래되었습니다. 나중에 다시 시도하세요.",
+    "The connection to the iPhone dropped during the install, and the app isn't on it. Try again.":
+        "설치하는 동안 iPhone과의 연결이 끊겼고 앱이 설치되지 않았습니다. 다시 시도하세요.",
 ]

@@ -1009,7 +1009,8 @@ let turkishStrings: [String: String] = [
 
     // MARK: - Madeira
 
-    "%@ needs iOS %d or later. This iPhone runs iOS %@.": "%@ için iOS %d veya sonrası gerekir. Bu iPhone iOS %@ çalıştırıyor.",
+    "%@ needs iOS %@ or later. This iPhone runs iOS %@.":
+        "%@ için iOS %@ veya sonrası gerekir. Bu iPhone iOS %@ çalıştırıyor.",
     "Open Madeira from your Home Screen.": "Madeira'yı Ana Ekran'dan aç.",
     "In its setup, under “Set up JIT”, pick “In-app with pairing file”: iLoader X already put the file there, so tap “Continue”.":
         "Kurulumunda “Set up JIT” altında “In-app with pairing file” seç: iLoader X dosyayı zaten oraya koydu, “Continue”e dokun.",
@@ -1882,4 +1883,21 @@ let turkishStrings: [String: String] = [
         "%@ yeniden imzalandı: %@.",
     "%@ were signed again: %@.":
         "%@ yeniden imzalandı: %@.",
+    // Corrections taken from SideInstaller and BariStore
+    "The Apple ID can't be changed while an app is being installed or refreshed.":
+        "Bir uygulama yüklenirken veya yenilenirken Apple kimliği değiştirilemez.",
+    "Couldn't write into %@. The pairing file went into %@.":
+        "%@ içine yazılamadı. Eşleme dosyası %@ içine yüklendi.",
+    "Apple refused the sign-in before checking your password (error -29004, “possible environment mismatch”). It isn't about your Apple ID or your password: Apple didn't accept the device details the anisette server sent. Try again later, pick another server in Settings › Anisette Server, or check for an iLoader X update.":
+        "Apple, parolanı denetlemeden önce girişi reddetti (hata -29004, “possible environment mismatch”). Sorun Apple ID'nde ya da parolanda değil: Apple, anisette sunucusunun gönderdiği cihaz bilgilerini kabul etmedi. Daha sonra yeniden dene, Ayarlar › Anisette sunucusu'nda başka bir sunucu seç ya da iLoader X güncellemesi olup olmadığına bak.",
+    "iLoader X lost the connection to Apple while signing the app. Nothing is wrong with the app or your Apple ID: check the internet connection, then try again. On mobile data, Wi-Fi is more reliable.":
+        "iLoader X, uygulamayı imzalarken Apple ile bağlantıyı kaybetti. Uygulamada ya da Apple ID'nde sorun yok: internet bağlantısını denetle, sonra yeniden dene. Mobil veride Wi-Fi daha güvenilirdir.",
+    "%@ needs iOS %@ or later. Their iPhone runs iOS %@.":
+        "%@ için iOS %@ veya sonrası gerekir. Diğer iPhone iOS %@ çalıştırıyor.",
+    "Something at %@:%d took the connection but didn't answer as this iPhone's pairing port, and no other port answered as one either. The iPhone's pairing service isn't answering. Close any other pairing or sideloading app, tap “Regenerate” under Tools › Pairing to pair this iPhone again, then try again. If it still fails, restart the iPhone and check that Loopback is the VPN that's on.":
+        "%@:%d adresindeki bir şey bağlantıyı kabul etti ama bu iPhone'un eşleme bağlantı noktası gibi yanıt vermedi, başka hiçbir bağlantı noktası da öyle yanıt vermedi. iPhone'un eşleme servisi yanıt vermiyor. Başka eşleme ya da yan yükleme uygulamalarını kapat, bu iPhone'u yeniden eşlemek için Araçlar › Eşleme altında “Yeniden oluştur”a dokun, sonra yeniden dene. Yine olmazsa iPhone'u yeniden başlat ve açık olan VPN'in Loopback olduğunu denetle.",
+    "The copy of %@ that was downloaded is incomplete or out of date. Try again later.":
+        "İndirilen %@ kopyası eksik veya güncel değil. Daha sonra tekrar deneyin.",
+    "The connection to the iPhone dropped during the install, and the app isn't on it. Try again.":
+        "Yükleme sırasında iPhone bağlantısı kesildi ve uygulama iPhone'da yok. Tekrar deneyin.",
 ]
