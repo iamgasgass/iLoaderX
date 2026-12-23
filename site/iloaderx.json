@@ -21,6 +21,15 @@
       "screenshotURLs": [],
       "versions": [
         {
+          "version": "1.7.6",
+          "date": "2026-12-23T17:33:55Z",
+          "downloadURL": "https://github.com/iamgasgass/iLoaderX/releases/download/v1.7.6/iLoaderX.ipa",
+          "localizedDescription": "**Your own certificate, JIT from Shortcuts, and refreshes that no longer stop**\n\n- **Sign with your own certificate** (Settings › Signing): a .p12 and its provisioning profile, or the .zip they came in, sign installs and refreshes in place of the Apple ID, with nothing asked of Apple, until the profile or the certificate runs out. Keep as many as you like, and pick which one signs, or the Apple ID.\n- **Enable JIT in Shortcuts**: an action that opens an app with JIT on, with the mode picked for it on the JIT page.\n- **A refresh that can't go over the old app** (one signed by another team) installs a new copy beside it and says which old copy to delete. The new copy starts without the old one's data; Refresh all says so before it starts. From then on the new copy is refreshed over itself, its data kept.\n- **Every Mach-O library is signed**, not only those named .dylib: apps such as Reynard no longer exit at launch (by kzorin52).\n- **Mobile Data Mode** works through Clash Meta (mihomo) apps that send every route through their own tunnel and hand 10.7.0.1 back.\n- **Fixes** (from SideInstaller and BariStore): an install whose answer was lost is looked for on the iPhone instead of failing; opening the tunnel has a time limit; a cancelled install, or an app that needs a newer iOS, stops before signing; the Apple ID can be changed while a sign-in is loading; install links with an unencoded address work; the developer disk image is checked before it's used; clearer error messages.\n- New strings translated in all nine languages.",
+          "size": 25531745,
+          "sha256": "925f61c160ccdfecce29372988fe32281a4fbdb9c3e22fbbfed44b4711baf187",
+          "minOSVersion": "17.4"
+        },
+        {
           "version": "1.7.5",
           "date": "2026-12-21T22:31:45Z",
           "downloadURL": "https://github.com/iamgasgass/iLoaderX/releases/download/v1.7.5/iLoaderX.ipa",
@@ -174,11 +183,11 @@
           "sha256": "ceff0b8fd4ea29d4e032e47995b6eada8d25b68a7d54524eb92ca12be246d6de"
         }
       ],
-      "version": "1.7.5",
-      "versionDate": "2026-12-21T22:31:45Z",
-      "versionDescription": "**Quick refresh, a steadier Tools › Devices and the siboot X icon** (from siboot X)\n\n- **Quick refresh** (Settings › Refresh, on by default): a refresh renews only the provisioning profiles of the apps it can, in seconds, without signing and sending each app again, and says which apps were signed again in full and why.\n- **Tools › Devices, steadier**: the other iPhone is dialled at its address on this Wi-Fi, never at this iPhone’s; Look on this Wi-Fi also asks every address of the Wi-Fi one by one, finds the iPhone next to you again, and the log says who answered. A paired iPhone whose address was taken by another device is found where it is now. Keep the other iPhone unlocked with its screen on while you look.\n- **An address on any keypad**: the address field has a dot in every language (the Italian keypad had only a comma), and a comma typed counts as a dot.\n- **siboot X icon**: a third choice in Settings › App Icon.\n\nConfirmed working on an iPhone.",
-      "downloadURL": "https://github.com/iamgasgass/iLoaderX/releases/download/v1.7.5/iLoaderX.ipa",
-      "size": 25197182,
+      "version": "1.7.6",
+      "versionDate": "2026-12-23T17:33:55Z",
+      "versionDescription": "**Your own certificate, JIT from Shortcuts, and refreshes that no longer stop**\n\n- **Sign with your own certificate** (Settings › Signing): a .p12 and its provisioning profile, or the .zip they came in, sign installs and refreshes in place of the Apple ID, with nothing asked of Apple, until the profile or the certificate runs out. Keep as many as you like, and pick which one signs, or the Apple ID.\n- **Enable JIT in Shortcuts**: an action that opens an app with JIT on, with the mode picked for it on the JIT page.\n- **A refresh that can't go over the old app** (one signed by another team) installs a new copy beside it and says which old copy to delete. The new copy starts without the old one's data; Refresh all says so before it starts. From then on the new copy is refreshed over itself, its data kept.\n- **Every Mach-O library is signed**, not only those named .dylib: apps such as Reynard no longer exit at launch (by kzorin52).\n- **Mobile Data Mode** works through Clash Meta (mihomo) apps that send every route through their own tunnel and hand 10.7.0.1 back.\n- **Fixes** (from SideInstaller and BariStore): an install whose answer was lost is looked for on the iPhone instead of failing; opening the tunnel has a time limit; a cancelled install, or an app that needs a newer iOS, stops before signing; the Apple ID can be changed while a sign-in is loading; install links with an unencoded address work; the developer disk image is checked before it's used; clearer error messages.\n- New strings translated in all nine languages.",
+      "downloadURL": "https://github.com/iamgasgass/iLoaderX/releases/download/v1.7.6/iLoaderX.ipa",
+      "size": 25531745,
       "appPermissions": {
         "entitlements": [],
         "privacy": {
