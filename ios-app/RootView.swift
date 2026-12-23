@@ -153,7 +153,8 @@ struct RootView: View {
         // (declared below the popups, which use it too).
         .environmentObject(certManager)
         // When the active Apple ID changes, drop all four cached Apple sessions
-        // (Side by Side's too, unless it's someone else's) so none is reused for the new account.
+        // (Side by Side's too, unless it's someone else's) so none is reused for
+        // the new account.
         // The certificate siboot X handed over, once there's an
         // Apple ID to check it against (at launch, or when one is added).
         .task { certManager.importHandedOverCertificate() }

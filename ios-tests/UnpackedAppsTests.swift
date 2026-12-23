@@ -81,6 +81,21 @@ struct UnpackedAppsTests {
     }
 }
 
+/// A zip of `files`, stored rather than compressed, with no CRCs: the
+/// reader doesn't check them.
+/// CRC-32 as zip files carry it, which the Rust unpacker checks.
+private func crc32(_ data: Data) -> UInt32 {
+    var crc: UInt32 = 0xFFFF_FFFF
+    for byte in data {
+        crc ^= UInt32(byte)
+        for _ in 0..<8 {
+            let low: UInt32 = crc & 1
+            crc = (crc >> 1) ^ (low == 1 ? 0xEDB8_8320 : 0)
+        }
+    }
+    return ~crc
+}
+
 /// A zip of `files` by name, stored uncompressed.
 func storedZip(_ files: [(String, Data)]) -> Data {
     var locals = Data(), central = Data()
