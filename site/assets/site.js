@@ -90,21 +90,6 @@
     setTimeout(() => { holder.textContent = label; btn.classList.remove("done"); }, 1500);
   }));
 
-  // "Add to Clash Meta": no link opens it (it registers no clashmeta scheme, and
-  // clash:// opens Clash Mi), so the profile's address is copied, then its
-  // steps are shown. A refused copy still gets there: the steps have the link.
-  $$("[data-copy-link]").forEach((a) => a.addEventListener("click", async (e) => {
-    e.preventDefault();
-    const holder = a.querySelector("span"), label = holder.textContent;
-    try {
-      await navigator.clipboard.writeText(a.dataset.copyLink);
-      holder.textContent = t("copied", "Copied");
-      await new Promise((r) => setTimeout(r, 600));
-    } catch {}
-    holder.textContent = label;
-    location.href = a.href;
-  }));
-
   // ---- install guide: terms gate, and the page's own device -----------------
   // The steps stay dimmed and inert until the terms are accepted, as on
   // sideinstaller.net; the tick is remembered on this device.
