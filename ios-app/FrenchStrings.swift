@@ -478,8 +478,6 @@ let frenchStrings: [String: String] = [
     "Getting ready": "Préparation",
     "Stopping after this app": "Arrêt après cette app",
     "Refreshing %@": "Renouvellement de %@",
-    "Signed by team %@, not the one you're signed in as — refreshing it here would install a second copy.":
-        "Signée par l'équipe %@, pas celle avec laquelle vous êtes connecté : la renouveler ici installerait une deuxième copie.",
     "Refreshed. Its seven days start again now.":
         "Renouvelée. Ses sept jours repartent maintenant.",
     "Nothing was refreshed.": "Rien n'a été renouvelé.",
@@ -1993,8 +1991,6 @@ let frenchStrings: [String: String] = [
     "Development": "Développement",
     "Enterprise": "Entreprise",
     "Import Certificate": "Importer un certificat",
-    "Installed as %@ by team %@, which isn't how it would be signed now: refreshing it here would install a second copy. Under Settings › Signing, pick what it was signed with.":
-        "Installée en tant que %@ par l'équipe %@, ce qui n'est pas la façon dont elle serait signée maintenant : la renouveler ici installerait une deuxième copie. Dans Réglages › Signature, choisissez ce avec quoi elle a été signée.",
     "Its signing lasts until %@, when your certificate or profile runs out.":
         "Sa signature dure jusqu'au %@, date d'expiration de votre certificat ou de votre profil.",
     "Next: set up %@": "Étape suivante : configurer %@",
@@ -2046,4 +2042,10 @@ let frenchStrings: [String: String] = [
         "« %@ » et son profil de provisionnement seront supprimés de cet iPhone. Les apps déjà signées avec lui fonctionnent jusqu'à son expiration.",
     "“%@” has run out. Import a new certificate and profile under Settings › Signing, or pick your Apple ID there.":
         "« %@ » a expiré. Importez un nouveau certificat et un nouveau profil dans Réglages › Signature, ou choisissez-y votre Apple ID.",
+    "Delete the old copy of %@.":
+        "Supprimez l'ancienne copie de %@.",
+    "Delete the old copies of %@.":
+        "Supprimez les anciennes copies de %@.",
+    "Signed by another team, so installed as a new copy without its data, beside the old one: %@.":
+        "Signature d'une autre équipe, donc installation d'une nouvelle copie sans ses données, à côté de l'ancienne : %@.",
 ]

@@ -475,8 +475,6 @@ let portugueseStrings: [String: String] = [
     "Getting ready": "Preparando",
     "Stopping after this app": "Parando depois deste app",
     "Refreshing %@": "Renovando %@",
-    "Signed by team %@, not the one you're signed in as — refreshing it here would install a second copy.":
-        "Assinado pela equipe %@, não pela que você usou para entrar: renovar aqui instalaria uma segunda cópia.",
     "Refreshed. Its seven days start again now.":
         "Renovado. Os sete dias começam de novo agora.",
     "Nothing was refreshed.": "Nada foi renovado.",
@@ -1978,8 +1976,6 @@ let portugueseStrings: [String: String] = [
     "Development": "Desenvolvimento",
     "Enterprise": "Empresarial",
     "Import Certificate": "Importar certificado",
-    "Installed as %@ by team %@, which isn't how it would be signed now: refreshing it here would install a second copy. Under Settings › Signing, pick what it was signed with.":
-        "Instalado como %@ pela equipe %@, e agora seria assinado de outra forma: renová-lo aqui instalaria uma segunda cópia. Em Ajustes › Assinatura, escolha com o que ele foi assinado.",
     "Its signing lasts until %@, when your certificate or profile runs out.":
         "A assinatura dele dura até %@, quando seu certificado ou perfil expira.",
     "Next: set up %@": "Próxima etapa: configurar o %@",
@@ -2030,4 +2026,10 @@ let portugueseStrings: [String: String] = [
         "“%@” e seu perfil de provisionamento serão apagados deste iPhone. Os apps já assinados com ele continuam funcionando até ele expirar.",
     "“%@” has run out. Import a new certificate and profile under Settings › Signing, or pick your Apple ID there.":
         "“%@” expirou. Importe um novo certificado e perfil em Ajustes › Assinatura, ou escolha seu Apple ID lá.",
+    "Delete the old copy of %@.":
+        "Apague a cópia antiga de %@.",
+    "Delete the old copies of %@.":
+        "Apague as cópias antigas de %@.",
+    "Signed by another team, so installed as a new copy without its data, beside the old one: %@.":
+        "Assinatura de outra equipe, então será instalada uma nova cópia sem os dados, ao lado da antiga: %@.",
 ]

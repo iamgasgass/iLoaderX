@@ -85,8 +85,7 @@ struct MyAppsView: View {
                 Button(L("Refresh all")) { manager.refreshMine() }
                 Button(L("Cancel"), role: .cancel) { }
             } message: {
-                let jobs = manager.mineRefreshable
-                Text(SideloadedAppsManager.refreshQuestion(count: jobs.count, name: jobs.first?.name ?? ""))
+                Text(manager.refreshQuestion(manager.mineRefreshable))
             }
         }
     }

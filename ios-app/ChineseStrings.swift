@@ -459,8 +459,6 @@ let chineseStrings: [String: String] = [
     "Getting ready": "正在准备",
     "Stopping after this app": "将在这个应用之后停止",
     "Refreshing %@": "正在续签 %@",
-    "Signed by team %@, not the one you're signed in as — refreshing it here would install a second copy.":
-        "由团队 %@ 签名，与你登录的团队不同：在这里续签会另外安装一个副本。",
     "Refreshed. Its seven days start again now.": "已续签。七天从现在重新开始。",
     "Nothing was refreshed.": "没有续签任何应用。",
     "Refreshed %d of %d apps.": "已续签 %d 个应用，共 %d 个。",
@@ -1926,8 +1924,6 @@ let chineseStrings: [String: String] = [
     "Development": "开发",
     "Enterprise": "企业",
     "Import Certificate": "导入证书",
-    "Installed as %@ by team %@, which isn't how it would be signed now: refreshing it here would install a second copy. Under Settings › Signing, pick what it was signed with.":
-        "已由团队 %2$@ 安装为 %1$@，与现在的签名方式不同：在这里续签会安装第二个副本。请在“设置 › 签名”中选择当初签名所用的方式。",
     "Its signing lasts until %@, when your certificate or profile runs out.":
         "它的签名有效期至 %@，届时你的证书或描述文件将到期。",
     "Next: set up %@": "下一步：设置 %@",
@@ -1974,4 +1970,10 @@ let chineseStrings: [String: String] = [
         "“%@”及其描述文件将从本机删除。已用它签名的 App 在到期前仍可使用。",
     "“%@” has run out. Import a new certificate and profile under Settings › Signing, or pick your Apple ID there.":
         "“%@”已到期。请在“设置 › 签名”中导入新的证书和描述文件，或在那里改用你的 Apple ID。",
+    "Delete the old copy of %@.":
+        "请删除 %@ 的旧副本。",
+    "Delete the old copies of %@.":
+        "请删除以下 App 的旧副本：%@。",
+    "Signed by another team, so installed as a new copy without its data, beside the old one: %@.":
+        "由其他团队签名，因此会在旧副本旁安装为不含数据的新副本：%@。",
 ]

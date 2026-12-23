@@ -328,15 +328,72 @@ enum ProfileMatcher {
         return suffix.count == 10 && suffix.allSatisfy { $0.isUppercase || $0.isNumber }
     }
 
-    /// Whether signing the IPA with `ipaBundleID` again installs over the app
-    /// `installed`, signed by `team`, rather than beside it. A certificate
-    /// signs it as `SigningIdentityInfo.bundleID(for:)` says; an Apple ID
-    /// (nil) always adds its team ID.
-    static func isReplaced(_ installed: String, team: String?, bySigning ipaBundleID: String,
-                           with certificate: SigningIdentityInfo?) -> Bool {
-        guard let certificate else { return installed != ipaBundleID }
-        return installed == certificate.bundleID(for: ipaBundleID)
-            && (team ?? certificate.profile.teamID) == certificate.profile.teamID
+    /// Whether `certificate` signed the installed app from the IPA with
+    /// `ipaBundleID`: as its profile makes it, or, beside a copy that already
+    /// had that bundle ID, with the team added.
+    static func installed(_ bundleID: String, team: String?, from ipaBundleID: String,
+                          by certificate: SigningIdentityInfo) -> Bool {
+        let own = certificate.profile.teamID
+        let signed = certificate.bundleID(for: ipaBundleID)
+        return (team ?? own) == own && (bundleID == signed || bundleID == "\(signed).\(own)")
+    }
+}
+
+/// Where signing an installed app again puts it, as siboot X does it: over
+/// itself when iOS would take it as an update, its data kept, and otherwise
+/// as a new copy beside it.
+enum RefreshTarget: Equatable {
+    /// Over the installed app, signed as its bundle ID.
+    case over
+    /// A new copy with this bundle ID, nil when it isn't known yet.
+    case beside(String?)
+    /// The new copy, with this bundle ID, is installed already.
+    case old(String)
+
+    /// An installed app, as far as iOS compares it with its update.
+    struct Copy: Equatable {
+        let bundleID: String
+        /// Team ID its profile names, nil when that's gone.
+        let team: String?
+        /// The `application-identifier` it's signed with, nil when unknown.
+        var applicationIdentifier: String?
+    }
+
+    /// `certificate` signs, or nil for the Apple ID of the team `appleTeam`
+    /// (nil when it isn't known). `installed` are all the apps on the device.
+    static func of(_ app: Copy, ipaBundleID: String, with certificate: SigningIdentityInfo?,
+                   appleTeam: String?, among installed: [Copy]) -> RefreshTarget {
+        guard let certificate else {
+            // An Apple ID signs an app as its bundle ID and the team's ID.
+            guard let appleTeam, !appleTeam.isEmpty else {
+                return app.bundleID == ipaBundleID ? .beside(nil) : .over
+            }
+            let signed = "\(ipaBundleID).\(appleTeam)"
+            if app.bundleID == signed { return .over }
+            return installed.contains { $0.bundleID == signed } ? .old(signed) : .beside(signed)
+        }
+        if replaces(app, with: certificate) { return .over }
+        let signed = certificate.bundleID(for: ipaBundleID)
+        // The team is added where another team's copy has the bundle ID.
+        let names = [signed, "\(signed).\(certificate.profile.teamID)"]
+        if let new = installed.first(where: { names.contains($0.bundleID) && replaces($0, with: certificate) }) {
+            return .old(new.bundleID)
+        }
+        return .beside(names.first { name in !installed.contains { $0.bundleID == name } } ?? names[1])
+    }
+
+    /// Whether iOS takes an app signed with `certificate` as `app`'s update:
+    /// the same team, and the same `application-identifier`.
+    private static func replaces(_ app: Copy, with certificate: SigningIdentityInfo) -> Bool {
+        let profile = certificate.profile
+        guard (app.team ?? profile.teamID) == profile.teamID else { return false }
+        guard profile.bundleID.hasSuffix("*") else {
+            // One App ID: every app is signed with it, whatever its bundle ID.
+            return app.applicationIdentifier.map { $0 == profile.appID } ?? true
+        }
+        guard certificate.bundleID(for: app.bundleID) == app.bundleID else { return false }
+        // Signed under one App ID before, its identifier isn't its bundle ID.
+        return app.applicationIdentifier?.hasSuffix(".\(app.bundleID)") ?? true
     }
 }
 
@@ -382,6 +439,9 @@ final class SideloadedAppsManager: ObservableObject {
         var jobs: [RefreshJob] = []
         /// Signed with an imported certificate, whose apps don't last seven days.
         var withCertificate = false
+        /// Names of the apps installed anew beside a copy signed by another
+        /// team, which is there to delete.
+        var oldCopies: [String] = []
         var refreshed: Int { jobs.filter { $0.state == .done }.count }
     }
 
@@ -632,6 +692,21 @@ final class SideloadedAppsManager: ObservableObject {
 
                 var refreshed = 0
                 let certificate = engine.refreshCertificate
+                // An app another team signed is installed anew beside its old
+                // copy, as siboot X does it; that copy isn't signed again.
+                var onDevice = installedCopies
+                var oldCopies: [String] = []
+                jobs = jobs.filter { job in
+                    guard case .old(let new) = target(of: job, with: certificate, among: onDevice) else { return true }
+                    engine.log("Refresh \(job.name): \(job.bundleID) is an old copy, \(new) is installed already.")
+                    oldCopies.append(job.name)
+                    return false
+                }
+                if jobs.isEmpty {
+                    let message = Self.oldCopiesLine(oldCopies)
+                    if showsFailure { lastError = message }
+                    return RefreshOutcome(failure: message)
+                }
                 // Quick refresh first: the apps it renews are done; the others
                 // are signed again below, and the answer says why. An imported
                 // certificate has the one profile: every app is signed again.
@@ -645,35 +720,43 @@ final class SideloadedAppsManager: ObservableObject {
                     }
                 }
                 var again: [(name: String, why: String)] = []
+                var leftAlone = Set<String>()
                 for index in jobs.indices {
                     // Cancellation is checked between apps; signing and installing
                     // can't be interrupted midway.
                     if Task.isCancelled { break }
                     let job = jobs[index]
                     if job.state == .done { continue }
-                    // Skip apps signed by a different team: the new bundle ID would
-                    // install a second copy instead of replacing the app.
-                    if certificate == nil, let team = engine.signingTeamID, let installed = job.teamID, installed != team {
-                        jobs[index].state = .failed(
-                            L("Signed by team %@, not the one you're signed in as — refreshing it here would install a second copy.", installed))
+                    let place = target(of: job, with: certificate, among: onDevice)
+                    if case .old(let new) = place {
+                        // Another old copy of an app this run just installed
+                        // anew: named with the others, and not counted.
+                        engine.log("Refresh \(job.name): \(job.bundleID) is an old copy, \(new) was just installed.")
+                        oldCopies.append(job.name)
+                        leftAlone.insert(job.bundleID)
                         continue
                     }
-                    // The same goes for one an Apple ID signed (its bundle ID
-                    // ends in the team's) refreshed with a certificate, which
-                    // leaves the ID as it is, and the other way round.
-                    guard ProfileMatcher.isReplaced(job.bundleID, team: job.teamID,
-                                                    bySigning: job.ipaBundleID, with: certificate) else {
-                        jobs[index].state = .failed(
-                            L("Installed as %@ by team %@, which isn't how it would be signed now: refreshing it here would install a second copy. Under Settings › Signing, pick what it was signed with.",
-                              job.bundleID, job.teamID ?? "?"))
-                        engine.log("Refresh \(job.name): left alone, installed as \(job.bundleID) by team \(job.teamID ?? "?").")
+                    if let certificate, !certificate.canSignSideStore, job.ipaBundleID == "com.SideStore.SideStore" {
+                        jobs[index].state = .failed(L("SideStore can't be signed with your certificate: its profile has no SideStore app group, and SideStore won't start without one. Pick your Apple ID under Settings › Signing, then install SideStore again."))
                         continue
                     }
                     jobs[index].state = .working
                     refreshStatus = L("Refreshing %@", job.name)
                     do {
-                        try await engine.refreshInstalledApp(named: job.name, ipaPath: job.ipa.path)
+                        let signedAs: String? = switch place {
+                        case .beside(let new): new
+                        case .over, .old: job.bundleID
+                        }
+                        let installed = try await engine.refreshInstalledApp(named: job.name, ipaPath: job.ipa.path,
+                                                                             as: signedAs)
                         jobs[index].state = .done
+                        if let installed, installed != job.bundleID {
+                            engine.log("Refresh \(job.name): installed as \(installed), beside \(job.bundleID) by team \(job.teamID ?? "?").")
+                            InstalledAppsLedger.record(installed)
+                            onDevice.append(.init(bundleID: installed,
+                                                  team: certificate?.profile.teamID ?? engine.signingTeamID))
+                            oldCopies.append(job.name)
+                        }
                         refreshed += 1
                         if let why = whyAgain[job.bundleID] { again.append((job.name, why)) }
                     } catch {
@@ -683,14 +766,15 @@ final class SideloadedAppsManager: ObservableObject {
                     }
                 }
 
+                jobs.removeAll { leftAlone.contains($0.bundleID) }
                 refreshSummary = [jobs.count == 1
                     ? (refreshed == 1 ? (certificate != nil ? L("Refreshed.")
                                                             : L("Refreshed. Its seven days start again now."))
                                       : L("Nothing was refreshed."))
                     : L("Refreshed %d of %d apps.", refreshed, jobs.count),
-                    QuickRefresh.againLine(again)].filter { !$0.isEmpty }.joined(separator: " ")
+                    QuickRefresh.againLine(again), Self.oldCopiesLine(oldCopies)].filter { !$0.isEmpty }.joined(separator: " ")
                 engine.log("Refresh all finished: \(refreshed)/\(jobs.count) refreshed.")
-                let outcome = RefreshOutcome(jobs: jobs, withCertificate: certificate != nil)
+                let outcome = RefreshOutcome(jobs: jobs, withCertificate: certificate != nil, oldCopies: oldCopies)
                 // Read the device again, so the days on screen are the new ones.
                 if refreshed > 0 {
                     isRefreshing = false        // `load` won't run while a refresh holds the link
@@ -703,6 +787,35 @@ final class SideloadedAppsManager: ObservableObject {
         return task
     }
 
+    /// Every app the last read listed, as a refresh compares them.
+    private var installedCopies: [RefreshTarget.Copy] {
+        entries.map { copy(of: $0.app.bundleID, team: $0.current?.teamIdentifier) }
+    }
+
+    private func copy(of bundleID: String, team: String?) -> RefreshTarget.Copy {
+        .init(bundleID: bundleID, team: team,
+              applicationIdentifier: appEntitlements[bundleID]?["application-identifier"] as? String)
+    }
+
+    /// `appleTeam` stands in for the Apple ID's team before it's signed in.
+    private func target(of job: RefreshJob, with certificate: SigningIdentityInfo?,
+                        among installed: [RefreshTarget.Copy], appleTeam: String? = nil) -> RefreshTarget {
+        .of(copy(of: job.bundleID, team: job.teamID), ipaBundleID: job.ipaBundleID, with: certificate,
+            appleTeam: engine.signingTeamID ?? appleTeam, among: installed)
+    }
+
+    /// Which old copies there are to delete, as siboot X says it: "Delete the
+    /// old copy of Feather." Empty when there are none.
+    static func oldCopiesLine(_ names: [String]) -> String {
+        var seen = Set<String>()
+        let names = names.filter { seen.insert($0).inserted }
+        switch names.count {
+        case 0: return ""
+        case 1: return L("Delete the old copy of %@.", names[0])
+        default: return L("Delete the old copies of %@.", names.joined(separator: ", "))
+        }
+    }
+
     /// Quick refresh's run over `jobs`: each app that can be renewed with a
     /// new profile alone gets it. Returns the bundle IDs renewed, and why each
     /// other one is signed again (by bundle ID, in Rust's short words). Never
@@ -711,7 +824,7 @@ final class SideloadedAppsManager: ObservableObject {
         var asks: [Engine.QuickAsk] = []
         var why: [String: String] = [:]
         for job in jobs {
-            // Another team's app is left to the loop, which says so; Madeira
+            // Another team's app is left to the loop, which installs it anew; Madeira
             // renews its own signing and is handed its sign-in on a full one.
             if let team = engine.signingTeamID, let installed = job.teamID, installed != team { continue }
             if Engine.isMadeiraIPA(job.ipa.path) { continue }
@@ -820,17 +933,32 @@ final class SideloadedAppsManager: ObservableObject {
         }
     }
 
-    /// What Refresh all asks first: what the apps are signed with, and that
-    /// they keep their data.
-    static func refreshQuestion(count: Int, name: String) -> String {
-        if SigningIdentityStore.shared.selected != nil {
-            return count == 1
+    /// What Refresh all asks first: what `jobs` are signed with, that they
+    /// keep their data, and which ones don't as they'll be new copies.
+    func refreshQuestion(_ jobs: [RefreshJob]) -> String {
+        let certificate = SigningIdentityStore.shared.selected?.info
+        let onDevice = installedCopies
+        let accounts = AccountStore.shared
+        let savedTeam = accounts.team(for: accounts.activeAppleID)?.teamId
+        let anew = jobs.filter {
+            if case .beside = target(of: $0, with: certificate, among: onDevice, appleTeam: savedTeam) { return true }
+            return false
+        }.map(\.name)
+        let count = jobs.count, name = jobs.first?.name ?? ""
+        let question: String
+        if certificate != nil {
+            question = count == 1
                 ? L("%@ will be signed again with your certificate and installed over the copy on this device. It keeps its data.", name)
                 : L("%d apps will be signed again with your certificate and installed over the copies on this device. They keep their data.", count)
+        } else {
+            question = count == 1
+                ? L("%@ will be signed again with your Apple ID and installed over the copy on this device. It keeps its data, and its seven days start over.", name)
+                : L("%d apps will be signed again with your Apple ID and installed over the copies on this device. They keep their data, and their seven days start over.", count)
         }
-        return count == 1
-            ? L("%@ will be signed again with your Apple ID and installed over the copy on this device. It keeps its data, and its seven days start over.", name)
-            : L("%d apps will be signed again with your Apple ID and installed over the copies on this device. They keep their data, and their seven days start over.", count)
+        guard !anew.isEmpty else { return question }
+        let warning = L("Signed by another team, so installed as a new copy without its data, beside the old one: %@.",
+                        anew.joined(separator: ", "))
+        return anew.count == count ? warning : question + "\n\n" + warning
     }
 
     /// Stops the run after the current app finishes. Remaining apps are left
@@ -884,8 +1012,8 @@ final class SideloadedAppsManager: ObservableObject {
                                          teamID: app.teamID)
                     // Under an App ID such as `com.example.*`.
                     || certificates.contains {
-                        ProfileMatcher.isReplaced(app.bundleID, team: app.teamID,
-                                                  bySigning: ipa.info.bundleID, with: $0)
+                        ProfileMatcher.installed(app.bundleID, team: app.teamID,
+                                                 from: ipa.info.bundleID, by: $0)
                     }
             }) else { return nil }
             return RefreshJob(bundleID: app.bundleID, name: app.name,
@@ -937,7 +1065,7 @@ struct AppsView: View {
             Button(L("Refresh all")) { manager.refreshAll() }
             Button(L("Cancel"), role: .cancel) { }
         } message: {
-            Text(SideloadedAppsManager.refreshQuestion(count: manager.refreshable.count, name: manager.refreshable.first?.name ?? ""))
+            Text(manager.refreshQuestion(manager.refreshable))
         }
     }
 

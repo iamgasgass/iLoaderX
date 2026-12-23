@@ -463,8 +463,6 @@ let koreanStrings: [String: String] = [
     "Getting ready": "준비 중",
     "Stopping after this app": "이 앱까지 진행하고 중단하는 중",
     "Refreshing %@": "%@ 갱신 중",
-    "Signed by team %@, not the one you're signed in as — refreshing it here would install a second copy.":
-        "지금 로그인한 팀이 아닌 %@ 팀이 서명한 앱입니다. 여기서 갱신하면 사본이 하나 더 설치됩니다.",
     "Refreshed. Its seven days start again now.": "갱신했습니다. 7일이 지금부터 다시 시작됩니다.",
     "Nothing was refreshed.": "갱신된 앱이 없습니다.",
     "Refreshed %d of %d apps.": "앱 %d개를 갱신했습니다(전체 %d개).",
@@ -1945,8 +1943,6 @@ let koreanStrings: [String: String] = [
     "Development": "개발",
     "Enterprise": "엔터프라이즈",
     "Import Certificate": "인증서 가져오기",
-    "Installed as %@ by team %@, which isn't how it would be signed now: refreshing it here would install a second copy. Under Settings › Signing, pick what it was signed with.":
-        "%@(으)로 팀 %@의 서명으로 설치되어 있어 지금의 서명 방식과 다릅니다. 여기서 갱신하면 두 번째 앱이 설치됩니다. 설정 › 서명에서 원래 서명에 쓴 것을 선택하세요.",
     "Its signing lasts until %@, when your certificate or profile runs out.":
         "서명은 인증서나 프로파일이 만료되는 %@까지 유지됩니다.",
     "Next: set up %@": "다음 단계: %@ 설정",
@@ -1994,4 +1990,10 @@ let koreanStrings: [String: String] = [
         "“%@” 및 프로비저닝 프로파일이 이 iPhone에서 삭제됩니다. 이미 이 인증서로 서명한 앱은 만료될 때까지 계속 작동합니다.",
     "“%@” has run out. Import a new certificate and profile under Settings › Signing, or pick your Apple ID there.":
         "“%@”이(가) 만료되었습니다. 설정 › 서명에서 새 인증서와 프로파일을 가져오거나, 그곳에서 Apple ID를 선택하세요.",
+    "Delete the old copy of %@.":
+        "%@의 이전 사본을 삭제하세요.",
+    "Delete the old copies of %@.":
+        "다음 앱의 이전 사본을 삭제하세요: %@.",
+    "Signed by another team, so installed as a new copy without its data, beside the old one: %@.":
+        "다른 팀이 서명했으므로 이전 사본 옆에 데이터 없는 새 사본으로 설치됩니다: %@.",
 ]

@@ -475,8 +475,6 @@ let vietnameseStrings: [String: String] = [
     "Getting ready": "Đang chuẩn bị",
     "Stopping after this app": "Sẽ dừng sau ứng dụng này",
     "Refreshing %@": "Đang gia hạn %@",
-    "Signed by team %@, not the one you're signed in as — refreshing it here would install a second copy.":
-        "Được ký bởi nhóm %@, không phải nhóm bạn đang đăng nhập — gia hạn ở đây sẽ cài thêm một bản thứ hai.",
     "Refreshed. Its seven days start again now.":
         "Đã gia hạn. Bảy ngày bắt đầu lại từ bây giờ.",
     "Nothing was refreshed.": "Không có ứng dụng nào được gia hạn.",
@@ -1985,8 +1983,6 @@ let vietnameseStrings: [String: String] = [
     "Development": "Phát triển",
     "Enterprise": "Doanh nghiệp",
     "Import Certificate": "Nhập chứng chỉ",
-    "Installed as %@ by team %@, which isn't how it would be signed now: refreshing it here would install a second copy. Under Settings › Signing, pick what it was signed with.":
-        "Được cài dưới tên %@ bởi nhóm %@, khác với cách ký hiện tại: gia hạn ở đây sẽ cài thêm một bản thứ hai. Trong Cài đặt › Ký, hãy chọn thứ đã dùng để ký ứng dụng.",
     "Its signing lasts until %@, when your certificate or profile runs out.":
         "Chữ ký của nó có hiệu lực đến %@, khi chứng chỉ hoặc hồ sơ của bạn hết hạn.",
     "Next: set up %@": "Tiếp theo: thiết lập %@",
@@ -2036,4 +2032,10 @@ let vietnameseStrings: [String: String] = [
         "“%@” và hồ sơ cấp phép của nó sẽ bị xóa khỏi iPhone này. Các ứng dụng đã được ký bằng nó vẫn hoạt động cho đến khi hết hạn.",
     "“%@” has run out. Import a new certificate and profile under Settings › Signing, or pick your Apple ID there.":
         "“%@” đã hết hạn. Hãy nhập chứng chỉ và hồ sơ mới trong Cài đặt › Ký, hoặc chọn Apple ID của bạn ở đó.",
+    "Delete the old copy of %@.":
+        "Hãy xóa bản cũ của %@.",
+    "Delete the old copies of %@.":
+        "Hãy xóa các bản cũ của %@.",
+    "Signed by another team, so installed as a new copy without its data, beside the old one: %@.":
+        "Do nhóm khác ký nên sẽ được cài thành bản mới không có dữ liệu, bên cạnh bản cũ: %@.",
 ]

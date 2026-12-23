@@ -46,6 +46,16 @@ struct ShortcutsTests {
         #expect(name == nil)
     }
 
+    @Test("A refresh report names the old copies to delete, each once")
+    func reportOldCopies() throws {
+        let outcome = SideloadedAppsManager.RefreshOutcome(jobs: [job("Feather", .done)], oldCopies: ["Feather", "Feather"])
+        let lines = try Shortcuts.report(outcome).components(separatedBy: "\n")
+        #expect(lines.count == 2)
+        #expect(lines.last == SideloadedAppsManager.oldCopiesLine(["Feather"]))
+        #expect(lines.last?.contains("Feather") == true)
+        #expect(SideloadedAppsManager.oldCopiesLine([]).isEmpty)
+    }
+
     @Test("A refresh that refreshed nothing stops the shortcut, saying why")
     func reportThrows() {
         let outcome = SideloadedAppsManager.RefreshOutcome(jobs: [

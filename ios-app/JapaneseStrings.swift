@@ -462,8 +462,6 @@ let japaneseStrings: [String: String] = [
     "Getting ready": "準備中",
     "Stopping after this app": "このアプリの後で停止します",
     "Refreshing %@": "%@ を更新中",
-    "Signed by team %@, not the one you're signed in as — refreshing it here would install a second copy.":
-        "チーム %@ で署名されています。ログイン中のチームとは違うため、ここで更新すると2つ目のコピーがインストールされます。",
     "Refreshed. Its seven days start again now.": "更新しました。7日間が今から数え直されます。",
     "Nothing was refreshed.": "何も更新されませんでした。",
     "Refreshed %d of %d apps.": "%d／%d 個のアプリを更新しました。",
@@ -1943,8 +1941,6 @@ let japaneseStrings: [String: String] = [
     "Development": "開発",
     "Enterprise": "エンタープライズ",
     "Import Certificate": "証明書をインポート",
-    "Installed as %@ by team %@, which isn't how it would be signed now: refreshing it here would install a second copy. Under Settings › Signing, pick what it was signed with.":
-        "%@ としてチーム %@ の署名でインストールされており、今の署名方法とは異なります。ここで更新すると 2 つ目のコピーがインストールされます。「設定 › 署名」で、元の署名に使ったものを選んでください。",
     "Its signing lasts until %@, when your certificate or profile runs out.":
         "署名は %@ まで有効です。その日に証明書かプロファイルの期限が切れます。",
     "Next: set up %@": "次の手順：%@ の設定",
@@ -1993,4 +1989,10 @@ let japaneseStrings: [String: String] = [
         "「%@」とそのプロビジョニングプロファイルがこの iPhone から削除されます。すでにこれで署名したアプリは、期限が切れるまで使えます。",
     "“%@” has run out. Import a new certificate and profile under Settings › Signing, or pick your Apple ID there.":
         "「%@」の期限が切れました。「設定 › 署名」で新しい証明書とプロファイルをインポートするか、そこで Apple ID を選んでください。",
+    "Delete the old copy of %@.":
+        "%@ の古いコピーを削除してください。",
+    "Delete the old copies of %@.":
+        "次のアプリの古いコピーを削除してください: %@。",
+    "Signed by another team, so installed as a new copy without its data, beside the old one: %@.":
+        "別のチームの署名のため、古いコピーとは別に、データのない新しいコピーとしてインストールされます: %@。",
 ]

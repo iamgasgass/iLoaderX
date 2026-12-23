@@ -269,6 +269,12 @@ impl Profile {
         }
     }
 
+    /// True when an app can be signed as `bundle_id`: any under an explicit
+    /// App ID, one it covers under a wildcard.
+    fn allows(&self, bundle_id: &str) -> bool {
+        self.bundle_id_for(bundle_id) == bundle_id
+    }
+
     /// True when the profile lets apps be installed on the device `udid`.
     fn covers(&self, udid: &str) -> bool {
         self.all_devices || self.devices.iter().any(|d| d.eq_ignore_ascii_case(udid))
@@ -525,6 +531,8 @@ pub unsafe fn inspect(
 /// `*out_signed_path` to the signed `.app`. `udid` is the device it's for,
 /// which the profile has to list; empty skips that check. `entitlements_path`
 /// is a plist of entitlements to sign with on top of the profile's, or empty.
+/// `bundle_id` is what to sign the app as, which the profile has to cover;
+/// empty leaves that to the profile (`bundle_id_for`).
 /// Returns 0; 3 when the archive won't open with `password`; 4 when the pair
 /// can't sign; 5 when the profile doesn't list `udid`; 1 otherwise.
 ///
@@ -538,6 +546,7 @@ pub unsafe fn sign_ipa(
     profile_path: *const c_char,
     udid: *const c_char,
     entitlements_path: *const c_char,
+    bundle_id: *const c_char,
     out_signed_path: *mut *mut c_char,
     out_error: *mut *mut c_char,
 ) -> i32 {
@@ -550,6 +559,7 @@ pub unsafe fn sign_ipa(
     let password = opt_str(password, "");
     let udid = opt_str(udid, "");
     let entitlements_path = opt_str(entitlements_path, "");
+    let bundle_id = opt_str(bundle_id, "");
 
     let result = catch_unwind(AssertUnwindSafe(|| {
         let read = |path: &str, what: &str| {
@@ -577,7 +587,10 @@ pub unsafe fn sign_ipa(
                 Err(e) => return Err((RC_FAILED, format!("couldn't read the entitlements file: {e}"))),
             }
         };
-        sign_app(&pair, PathBuf::from(&ipa_path), &udid, extra.as_ref())
+        if !bundle_id.is_empty() && !pair.profile.allows(&bundle_id) {
+            return Err((RC_FAILED, format!("the profile's App ID {} doesn't cover {bundle_id}", pair.profile.app_id())));
+        }
+        sign_app(&pair, PathBuf::from(&ipa_path), &udid, extra.as_ref(), &bundle_id)
             .map(|path| path.to_string_lossy().to_string())
             .map_err(|e| (RC_FAILED, e))
     }));
@@ -599,7 +612,13 @@ pub unsafe fn sign_ipa(
     }
 }
 
-fn sign_app(pair: &Pair, app_path: PathBuf, udid: &str, extra: Option<&Dictionary>) -> Result<PathBuf, String> {
+fn sign_app(
+    pair: &Pair,
+    app_path: PathBuf,
+    udid: &str,
+    extra: Option<&Dictionary>,
+    wanted: &str,
+) -> Result<PathBuf, String> {
     let (cert, profile) = (&pair.cert, &pair.profile);
     tracing::info!(
         "Signing {} with the imported certificate {} and the profile “{}” ({:?}, App ID {}, {})",
@@ -613,7 +632,7 @@ fn sign_app(pair: &Pair, app_path: PathBuf, udid: &str, extra: Option<&Dictionar
     let mut app = Application::new(app_path).map_err(|e| format!("couldn't open the app: {}", report_text(&e)))?;
     let special = app.get_special_app();
     let original = app.main_bundle_id().map_err(|e| report_text(&e))?;
-    let bundle_id = profile.bundle_id_for(&original);
+    let bundle_id = if wanted.is_empty() { profile.bundle_id_for(&original) } else { wanted.to_string() };
     if bundle_id == original && !profile.is_wildcard() {
         tracing::info!(
             "Keeping the bundle ID {bundle_id}, signed as the profile's App ID {} (its application-identifier as it is)",
@@ -902,6 +921,7 @@ mod tests {
         assert_eq!(under.bundle_id_for("com.example.app"), "com.example.app");
         assert_eq!(under.bundle_id_for("org.other.app"), "com.example.org.other.app");
         assert_eq!(under.bundle_id_for("com.example"), "com.example.com.example");
+        assert!(under.allows("com.example.app.TEAM123456") && !under.allows("org.other.app"));
 
         let one = with_app_id(&mut plist, "OLDPREFIX1.com.example.one");
         assert!(!one.is_wildcard());
@@ -1017,7 +1037,7 @@ mod tests {
         std::fs::write(root.join("cert.p12"), OPENSSL).unwrap();
         std::fs::write(root.join("cert.mobileprovision"), PROFILE).unwrap();
         let c = |path: PathBuf| CString::new(path.to_str().unwrap()).unwrap();
-        let sign = |password: &str, udid: &str| {
+        let sign = |password: &str, udid: &str, id: &str| {
             let (mut path, mut error) = (std::ptr::null_mut(), std::ptr::null_mut());
             let rc = unsafe {
                 sign_ipa(
@@ -1027,6 +1047,7 @@ mod tests {
                     c(root.join("cert.mobileprovision")).as_ptr(),
                     CString::new(udid).unwrap().as_ptr(),
                     std::ptr::null(),
+                    CString::new(id).unwrap().as_ptr(),
                     &mut path,
                     &mut error,
                 )
@@ -1035,22 +1056,25 @@ mod tests {
             (rc, text(path), text(error))
         };
 
-        assert_eq!(sign("wrong", "").0, RC_PASSWORD);
-        assert_eq!(sign(OPENSSL_PASSWORD, "00008140-000000000000001E").0, RC_DEVICE);
+        assert_eq!(sign("wrong", "", "").0, RC_PASSWORD);
+        assert_eq!(sign(OPENSSL_PASSWORD, "00008140-000000000000001E", "").0, RC_DEVICE);
         assert!(!app.join("embedded.mobileprovision").exists(), "a refused pair changed the app");
 
-        let (rc, path, error) = sign(OPENSSL_PASSWORD, "00008101-000A1B2C3D4E5F60");
-        assert_eq!((rc, error.as_str()), (0, ""));
-        assert_eq!(PathBuf::from(path), app);
-        for (dir, id, exe) in [(&app, "org.example.app", "Test"), (&ext, "org.example.app.widget", "Widget")] {
-            assert_eq!(std::fs::read(dir.join("embedded.mobileprovision")).unwrap(), PROFILE);
-            assert!(dir.join("_CodeSignature/CodeResources").is_file());
-            let info = Value::from_file(dir.join("Info.plist")).unwrap().into_dictionary().unwrap();
-            assert_eq!(info["CFBundleIdentifier"].as_string(), Some(id));
-            let signed = std::fs::read(dir.join(exe)).unwrap();
-            let holds = |text: &str| signed.windows(text.len()).any(|w| w == text.as_bytes());
-            assert!(holds(&format!("<string>TEAM123456.{id}</string>")), "{exe} has another App ID");
-            assert!(holds("Apple Development: Test (TEST000000)"), "{exe} isn't signed with the certificate");
+        // As it is, then as the copy to replace is named, extension and all.
+        for (wanted, main) in [("", "org.example.app"), ("org.example.app.TEAM123456", "org.example.app.TEAM123456")] {
+            let (rc, path, error) = sign(OPENSSL_PASSWORD, "00008101-000A1B2C3D4E5F60", wanted);
+            assert_eq!((rc, error.as_str()), (0, ""));
+            assert_eq!(PathBuf::from(path), app);
+            for (dir, id, exe) in [(&app, main.to_string(), "Test"), (&ext, format!("{main}.widget"), "Widget")] {
+                assert_eq!(std::fs::read(dir.join("embedded.mobileprovision")).unwrap(), PROFILE);
+                assert!(dir.join("_CodeSignature/CodeResources").is_file());
+                let info = Value::from_file(dir.join("Info.plist")).unwrap().into_dictionary().unwrap();
+                assert_eq!(info["CFBundleIdentifier"].as_string(), Some(id.as_str()));
+                let signed = std::fs::read(dir.join(exe)).unwrap();
+                let holds = |text: &str| signed.windows(text.len()).any(|w| w == text.as_bytes());
+                assert!(holds(&format!("<string>TEAM123456.{id}</string>")), "{exe} has another App ID");
+                assert!(holds("Apple Development: Test (TEST000000)"), "{exe} isn't signed with the certificate");
+            }
         }
         std::fs::remove_dir_all(root).unwrap();
     }

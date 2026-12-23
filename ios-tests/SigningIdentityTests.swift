@@ -222,23 +222,52 @@ struct SigningIdentityTests {
         #expect(one.bundleID(for: "org.other.app") == "org.other.app")
     }
 
-    @Test("A refresh goes ahead only where it replaces the app rather than adding a copy")
-    func refreshReplaces() throws {
-        let team = "TEAM123456"
-        let any = try under("*"), some = try under("com.example.*")
-        // What this certificate signed.
-        #expect(ProfileMatcher.isReplaced("org.app", team: team, bySigning: "org.app", with: any))
-        #expect(ProfileMatcher.isReplaced("com.example.org.app", team: team, bySigning: "org.app", with: some))
-        #expect(!ProfileMatcher.isReplaced("org.app", team: team, bySigning: "org.app", with: some))
-        // The same developer account's Apple ID adds the team to the ID.
-        #expect(!ProfileMatcher.isReplaced("org.app.\(team)", team: team, bySigning: "org.app", with: any))
-        // Another team's, which iOS wouldn't replace.
-        #expect(!ProfileMatcher.isReplaced("org.app", team: "OTHER12345", bySigning: "org.app", with: any))
-        // Its profile is gone, so the team isn't known.
-        #expect(ProfileMatcher.isReplaced("org.app", team: nil, bySigning: "org.app", with: any))
-        // With the Apple ID, the other way round.
-        #expect(ProfileMatcher.isReplaced("org.app.\(team)", team: team, bySigning: "org.app", with: nil))
-        #expect(!ProfileMatcher.isReplaced("org.app", team: team, bySigning: "org.app", with: nil))
+    @Test("A refresh goes over the app where iOS takes it, and beside it where it doesn't")
+    func refreshTargets() throws {
+        let team = "TEAM123456", other = "OTHER12345"
+        let any = try under("*"), some = try under("com.example.*"), one = try under("com.example.one")
+        func copy(_ id: String, _ team: String?, _ identifier: String? = nil) -> RefreshTarget.Copy {
+            .init(bundleID: id, team: team, applicationIdentifier: identifier)
+        }
+        func target(_ app: RefreshTarget.Copy, _ certificate: SigningIdentityInfo?, appleTeam: String? = nil,
+                    and others: [RefreshTarget.Copy] = []) -> RefreshTarget {
+            .of(app, ipaBundleID: "org.app", with: certificate, appleTeam: appleTeam, among: [app] + others)
+        }
+        // What this certificate signed, or the same team's Apple ID.
+        #expect(target(copy("org.app", team), any) == .over)
+        #expect(target(copy("org.app", nil), any) == .over)
+        #expect(target(copy("org.app.\(team)", team, "\(team).org.app.\(team)"), any) == .over)
+        #expect(target(copy("com.example.org.app", team), some) == .over)
+        // Outside its App ID, or signed under a single one before.
+        #expect(target(copy("org.app", team), some) == .beside("com.example.org.app"))
+        #expect(target(copy("org.app", team, "\(team).com.example.one"), any) == .beside("org.app.\(team)"))
+        #expect(target(copy("org.app", team, "\(team).com.example.one"), one) == .over)
+        #expect(target(copy("org.app", team, "\(team).org.app"), one) == .beside("org.app.\(team)"))
+        // Another team's: beside it, with a bundle ID of its own.
+        #expect(target(copy("org.app.\(other)", other), any) == .beside("org.app"))
+        #expect(target(copy("org.app", other), any) == .beside("org.app.\(team)"))
+        // Its new copy is there already.
+        #expect(target(copy("org.app.\(other)", other), any, and: [copy("org.app", team)]) == .old("org.app"))
+        #expect(target(copy("org.app", other), any, and: [copy("org.app.\(team)", team)]) == .old("org.app.\(team)"))
+        #expect(target(copy("org.app.\(team)", team), any, and: [copy("org.app", other)]) == .over)
+        // The Apple ID always adds its team.
+        #expect(target(copy("org.app.\(team)", team), nil, appleTeam: team) == .over)
+        #expect(target(copy("org.app", team), nil, appleTeam: team) == .beside("org.app.\(team)"))
+        #expect(target(copy("org.app.\(other)", other), nil, appleTeam: team) == .beside("org.app.\(team)"))
+        #expect(target(copy("org.app", other), nil, appleTeam: team, and: [copy("org.app.\(team)", team)])
+                == .old("org.app.\(team)"))
+        // The team isn't known: over it, unless no Apple ID signed it.
+        #expect(target(copy("org.app.\(other)", other), nil) == .over)
+        #expect(target(copy("org.app", other), nil) == .beside(nil))
+    }
+
+    @Test("A certificate's apps are matched with their IPA, the team added or not")
+    func installedFromIPA() throws {
+        let some = try under("com.example.*")
+        #expect(ProfileMatcher.installed("com.example.org.app", team: "TEAM123456", from: "org.app", by: some))
+        #expect(ProfileMatcher.installed("com.example.org.app.TEAM123456", team: nil, from: "org.app", by: some))
+        #expect(!ProfileMatcher.installed("com.example.org.app", team: "OTHER12345", from: "org.app", by: some))
+        #expect(!ProfileMatcher.installed("org.app", team: "TEAM123456", from: "org.app", by: some))
     }
 
     /// The test pair's info with a profile for the App ID `pattern`.

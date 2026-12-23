@@ -474,8 +474,6 @@ let italianStrings: [String: String] = [
     "Getting ready": "Preparazione",
     "Stopping after this app": "In arresto dopo questa app",
     "Refreshing %@": "Rinnovo di %@",
-    "Signed by team %@, not the one you're signed in as — refreshing it here would install a second copy.":
-        "Firmata dal team %@, non da quello con cui hai fatto accesso: rinnovarla qui installerebbe una seconda copia.",
     "Refreshed. Its seven days start again now.":
         "Rinnovata. I suoi sette giorni ripartono adesso.",
     "Nothing was refreshed.": "Non è stato rinnovato niente.",
@@ -1989,8 +1987,6 @@ let italianStrings: [String: String] = [
     "Development": "Sviluppo",
     "Enterprise": "Aziendale",
     "Import Certificate": "Importa certificato",
-    "Installed as %@ by team %@, which isn't how it would be signed now: refreshing it here would install a second copy. Under Settings › Signing, pick what it was signed with.":
-        "Installata come %@ dal team %@, e ora verrebbe firmata in modo diverso: rinnovarla qui installerebbe una seconda copia. In Impostazioni › Firma, scegli ciò con cui è stata firmata.",
     "Its signing lasts until %@, when your certificate or profile runs out.":
         "La sua firma dura fino al %@, quando scade il tuo certificato o il tuo profilo.",
     "Next: set up %@": "Prossimo passo: configura %@",
@@ -2041,4 +2037,10 @@ let italianStrings: [String: String] = [
         "“%@” e il suo profilo di provisioning verranno eliminati da questo iPhone. Le app già firmate con esso continuano a funzionare finché non scade.",
     "“%@” has run out. Import a new certificate and profile under Settings › Signing, or pick your Apple ID there.":
         "“%@” è scaduto. Importa un nuovo certificato e un nuovo profilo in Impostazioni › Firma, oppure scegli lì il tuo Apple ID.",
+    "Delete the old copy of %@.":
+        "Elimina la vecchia copia di %@.",
+    "Delete the old copies of %@.":
+        "Elimina le vecchie copie di %@.",
+    "Signed by another team, so installed as a new copy without its data, beside the old one: %@.":
+        "Firma di un altro team, quindi verrà installata una nuova copia senza i dati, accanto alla vecchia: %@.",
 ]

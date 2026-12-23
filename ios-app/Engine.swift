@@ -2725,7 +2725,9 @@ final class Engine {
 
     /// `performSign` with an imported certificate (`si_sign_ipa_with_identity`):
     /// the profile has to list `udid`, unless it's an enterprise one.
-    private func performSign(with identity: SigningFiles, ipa: String, udid: String) throws -> String {
+    /// `bundleID` is what to sign the app as, nil for what the profile makes it.
+    private func performSign(with identity: SigningFiles, ipa: String, udid: String,
+                             as bundleID: String? = nil) throws -> String {
         // As the Customize sheet left it: changed, and with its entitlements.
         let customized = try IPACustomizer.prepare(ipa: ipa, store: .forInstall(of: URL(fileURLWithPath: ipa))) {
             log($0)
@@ -2738,7 +2740,7 @@ final class Engine {
         var signed: UnsafeMutablePointer<CChar>?
         var error: UnsafeMutablePointer<CChar>?
         let rc = si_sign_ipa_with_identity(ipa, identity.p12Path, identity.password, identity.profilePath,
-                                           udid, customized?.entitlements, &signed, &error)
+                                           udid, customized?.entitlements, bundleID, &signed, &error)
         if rc == 0 {
             isSigned = true
             let path = signed.map { String(cString: $0) } ?? ""
@@ -4620,10 +4622,13 @@ final class Engine {
     }
 
     /// Re-signs `ipaPath` (issuing a new provisioning profile) and installs it
-    /// over the existing copy. Bundle ID, team and certificate are unchanged, so
-    /// installd treats it as an upgrade and app data is kept.
+    /// over the existing copy, when its bundle ID and team are unchanged: installd
+    /// then treats it as an upgrade and app data is kept. `bundleID` is what an
+    /// imported certificate signs it as; an Apple ID always adds its team.
+    /// Returns the bundle ID it was installed as.
     @MainActor
-    func refreshInstalledApp(named name: String, ipaPath: String) async throws {
+    @discardableResult
+    func refreshInstalledApp(named name: String, ipaPath: String, as bundleID: String? = nil) async throws -> String? {
         let identity = refreshIdentity
         guard identity != nil || hasAppleSession else { throw EngineError.message(L("Not signed in.")) }
         let udid = deviceUDID ?? ""
@@ -4635,7 +4640,7 @@ final class Engine {
         let signed: String
         do {
             if let identity {
-                signed = try await onSignQueue { try self.performSign(with: identity, ipa: ipaPath, udid: udid) }
+                signed = try await onSignQueue { try self.performSign(with: identity, ipa: ipaPath, udid: udid, as: bundleID) }
             } else {
                 signed = try await withAppleSession {
                     try self.performSign(session: $0, ipa: ipaPath, udid: udid, deviceName: device,
@@ -4649,6 +4654,7 @@ final class Engine {
             throw EngineError.message(L("Apple won't issue a signing certificate for this Apple ID: it reports that one already exists (error 7460). Under Tools › Certificates, use SideStore's certificate or revoke that one, then refresh again."))
         }
         defer { Self.discardUnpackedApp(at: signed) }
+        let installed = Self.bundleID(ofAppAt: signed)
         installProgress = 0
         let ip = deviceHost
         // iOS may drop the tunnel during signing and `isConnected` doesn't
@@ -4668,6 +4674,16 @@ final class Engine {
         } else {
             log("\(name) refreshed — its seven days start again now.")
         }
+        return installed
+    }
+
+    /// The bundle ID of the `.app` at `path`, from its Info.plist.
+    private static func bundleID(ofAppAt path: String) -> String? {
+        let plist = URL(fileURLWithPath: path).appendingPathComponent("Info.plist")
+        guard let data = try? Data(contentsOf: plist),
+              let info = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any]
+        else { return nil }
+        return info["CFBundleIdentifier"] as? String
     }
 
     /// One app for Quick refresh (Settings › Refresh): its bundle ID as

@@ -437,8 +437,6 @@ let turkishStrings: [String: String] = [
     "Getting ready": "Hazırlanıyor",
     "Stopping after this app": "Bu uygulamadan sonra duruluyor",
     "Refreshing %@": "%@ yenileniyor",
-    "Signed by team %@, not the one you're signed in as — refreshing it here would install a second copy.":
-        "%@ ekibi tarafından imzalanmış, oturum açtığın ekip değil — burada yenilemek ikinci bir kopya yükler.",
     "Refreshed. Its seven days start again now.": "Yenilendi. Yedi günü şimdi yeniden başlar.",
     "Nothing was refreshed.": "Hiçbir şey yenilenmedi.",
     "Refreshed %d of %d apps.": "%d / %d uygulama yenilendi.",
@@ -1919,8 +1917,6 @@ let turkishStrings: [String: String] = [
     "Development": "Geliştirme",
     "Enterprise": "Kurumsal",
     "Import Certificate": "Sertifikayı İçe Aktar",
-    "Installed as %@ by team %@, which isn't how it would be signed now: refreshing it here would install a second copy. Under Settings › Signing, pick what it was signed with.":
-        "%@ olarak %@ ekibince yüklenmiş; şimdi böyle imzalanmaz: burada yenilemek ikinci bir kopya yükler. Ayarlar › İmzalama altında, neyle imzalandıysa onu seç.",
     "Its signing lasts until %@, when your certificate or profile runs out.":
         "İmzası, sertifikanın veya profilin süresinin dolduğu %@ tarihine kadar geçerli.",
     "Next: set up %@": "Sıradaki: %@ kurulumu",
@@ -1970,4 +1966,10 @@ let turkishStrings: [String: String] = [
         "“%@” ve sağlama profili bu iPhone'dan silinecek. Bununla imzalanmış uygulamalar süresi dolana kadar çalışmaya devam eder.",
     "“%@” has run out. Import a new certificate and profile under Settings › Signing, or pick your Apple ID there.":
         "“%@” süresi doldu. Ayarlar › İmzalama bölümünden yeni bir sertifika ve profil içe aktar ya da orada Apple kimliğini seç.",
+    "Delete the old copy of %@.":
+        "Eski kopyayı sil: %@.",
+    "Delete the old copies of %@.":
+        "Eski kopyaları sil: %@.",
+    "Signed by another team, so installed as a new copy without its data, beside the old one: %@.":
+        "Başka bir ekip imzaladığı için eskisinin yanına, verileri olmadan yeni bir kopya olarak yüklenecek: %@.",
 ]

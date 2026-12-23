@@ -189,7 +189,8 @@ extension Shortcuts {
             guard case .failed(let reason) = job.state else { return nil }
             return "\(job.name): \(reason)"
         }
-        let report = ([headline] + failures).joined(separator: "\n")
+        let old = SideloadedAppsManager.oldCopiesLine(outcome.oldCopies)
+        let report = ([headline] + failures + (old.isEmpty ? [] : [old])).joined(separator: "\n")
         guard refreshed > 0 else { throw ShortcutError(report) }
         return report
     }

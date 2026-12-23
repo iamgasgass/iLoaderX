@@ -477,8 +477,6 @@ let spanishStrings: [String: String] = [
     "Getting ready": "Preparando",
     "Stopping after this app": "Se detendrá tras esta app",
     "Refreshing %@": "Renovando %@",
-    "Signed by team %@, not the one you're signed in as — refreshing it here would install a second copy.":
-        "Firmada por el equipo %@, no por aquel con el que has iniciado sesión: renovarla aquí instalaría una segunda copia.",
     "Refreshed. Its seven days start again now.":
         "Renovada. Sus siete días empiezan de nuevo ahora.",
     "Nothing was refreshed.": "No se renovó nada.",
@@ -1991,8 +1989,6 @@ let spanishStrings: [String: String] = [
     "Development": "Desarrollo",
     "Enterprise": "Empresa",
     "Import Certificate": "Importar certificado",
-    "Installed as %@ by team %@, which isn't how it would be signed now: refreshing it here would install a second copy. Under Settings › Signing, pick what it was signed with.":
-        "Instalada como %@ por el equipo %@, y ahora se firmaría de otra forma: renovarla aquí instalaría una segunda copia. En Ajustes › Firma, elige con qué se firmó.",
     "Its signing lasts until %@, when your certificate or profile runs out.":
         "Su firma dura hasta el %@, cuando caduca tu certificado o tu perfil.",
     "Next: set up %@": "Siguiente paso: configurar %@",
@@ -2043,4 +2039,10 @@ let spanishStrings: [String: String] = [
         "“%@” y su perfil de aprovisionamiento se borrarán de este iPhone. Las apps ya firmadas con él seguirán funcionando hasta que caduque.",
     "“%@” has run out. Import a new certificate and profile under Settings › Signing, or pick your Apple ID there.":
         "“%@” ha caducado. Importa un certificado y un perfil nuevos en Ajustes › Firma, o elige ahí tu Apple ID.",
+    "Delete the old copy of %@.":
+        "Elimina la copia antigua de %@.",
+    "Delete the old copies of %@.":
+        "Elimina las copias antiguas de %@.",
+    "Signed by another team, so installed as a new copy without its data, beside the old one: %@.":
+        "Firma de otro equipo, así que se instalará una copia nueva sin sus datos, junto a la antigua: %@.",
 ]
