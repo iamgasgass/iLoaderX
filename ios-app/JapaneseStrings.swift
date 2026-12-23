@@ -1995,4 +1995,72 @@ let japaneseStrings: [String: String] = [
         "次のアプリの古いコピーを削除してください: %@。",
     "Signed by another team, so installed as a new copy without its data, beside the old one: %@.":
         "別のチームの署名のため、古いコピーとは別に、データのない新しいコピーとしてインストールされます: %@。",
+
+    // MARK: - Direct Connection
+    "%@ holds no lockdown record, which Direct Connection needs. In idevice_pair, choose “Lockdown”, not “Remote pairing”.":
+        "%@ には、直接接続に必要な lockdown レコードがありません。idevice_pair では「Remote pairing」ではなく「Lockdown」を選んでください。",
+    "Add these actions, in this order: Set Personal Hotspot to Off, Wait 1 second, Set Personal Hotspot to On.":
+        "次のアクションをこの順に追加します: インターネット共有をオフに設定、1 秒待機、インターネット共有をオンに設定。",
+    "Check":
+        "確認",
+    "Check Direct Connection":
+        "直接接続を確認",
+    "Come back here and turn on the switch below.":
+        "ここに戻り、下のスイッチをオンにします。",
+    "Connect this iPhone to a computer with a cable and tap Trust. In Finder, iTunes or Apple Devices, turn on “Show this iPhone when on Wi-Fi” and click Apply.":
+        "この iPhone をケーブルでコンピュータに接続し、「信頼」をタップします。Finder、iTunes、または Apple デバイスで「Wi-Fi がオンになっているときにこの iPhone を表示」をオンにし、「適用」をクリックします。",
+    "Direct Connection":
+        "直接接続",
+    "Direct Connection reached this iPhone, but the connection didn't open. Keep the iPhone unlocked and try again. If it still fails, turn on Loopback, or make a new lockdown pairing file on a computer.":
+        "直接接続はこの iPhone に届きましたが、リンクを開けませんでした。iPhone のロックを解除したまま、もう一度試してください。それでも失敗する場合は、Loopback をオンにするか、コンピュータで新しい lockdown ペアリングファイルを作成してください。",
+    "In Shortcuts, tap + and name the new shortcut exactly “%@”.":
+        "ショートカットで + をタップし、新しいショートカットの名前を正確に「%@」にします。",
+    "Needs a pairing file":
+        "ペアリングファイルが必要",
+    "No answer":
+        "応答なし",
+    "Not for another iPhone":
+        "別の iPhone には使えません",
+    "On mobile data, without Wi-Fi":
+        "Wi-Fi なしのモバイルデータ通信時",
+    "Open Shortcuts":
+        "ショートカットを開く",
+    "Open idevice_pair on the computer, pick this iPhone, choose “Lockdown”, and save the file. A pairing file exported from iLoader works too.":
+        "コンピュータで idevice_pair を開き、この iPhone を選択し、「Lockdown」を選んでファイルを保存します。iLoader から書き出したペアリングファイルも使えます。",
+    "Or connect without a VPN, with a pairing file made once on a computer.":
+        "または、コンピュータで一度だけ作成したペアリングファイルで、VPN なしで接続できます。",
+    "Reaches this iPhone without a VPN, on Wi-Fi or with Personal Hotspot on. Loopback is used when it doesn't answer.":
+        "Wi-Fi 接続時、またはインターネット共有がオンのとき、VPN なしでこの iPhone に接続します。応答がない場合は Loopback を使います。",
+    "Ready":
+        "準備完了",
+    "Ready, with Personal Hotspot":
+        "準備完了（インターネット共有を使用）",
+    "Send the file to this iPhone, then import it here.":
+        "ファイルをこの iPhone に送り、ここで読み込みます。",
+    "Set up Direct Connection":
+        "直接接続を設定",
+    "Status":
+        "状態",
+    "This iPhone answers without a VPN.":
+        "この iPhone は VPN なしで応答しています。",
+    "This iPhone doesn't answer on its own address. In Finder, iTunes or Apple Devices on your computer, turn on “Show this iPhone when on Wi-Fi”, then check again.":
+        "この iPhone は自身のアドレスで応答しません。コンピュータの Finder、iTunes、または Apple デバイスで「Wi-Fi がオンになっているときにこの iPhone を表示」をオンにしてから、もう一度確認してください。",
+    "This iPhone doesn't know the lockdown pairing file Direct Connection uses: it's for another iPhone, or this one was erased or its computers' trust reset since. Make a new one on a computer and import it under Settings › Direct Connection.":
+        "この iPhone は、直接接続が使う lockdown ペアリングファイルを認識しません。別の iPhone 用のファイルか、その後この iPhone が消去されたか、コンピュータへの信頼がリセットされています。コンピュータで新しく作成し、「設定 › 直接接続」で読み込んでください。",
+    "This iPhone has no Wi-Fi or Personal Hotspot address now. Join any Wi-Fi, or turn on Personal Hotspot.":
+        "この iPhone には今、Wi-Fi またはインターネット共有のアドレスがありません。いずれかの Wi-Fi に接続するか、インターネット共有をオンにしてください。",
+    "This iPhone is locked, so Direct Connection couldn't open. Unlock it, then try again.":
+        "この iPhone はロックされているため、直接接続を開けませんでした。ロックを解除してから、もう一度試してください。",
+    "This iPhone is on mobile data. Continue in iLoader X to turn on Personal Hotspot.":
+        "この iPhone はモバイルデータ通信中です。iLoader X で続けてインターネット共有をオンにしてください。",
+    "Turn on Personal Hotspot when needed":
+        "必要なときにインターネット共有をオンにする",
+    "Without Wi-Fi, this iPhone needs Personal Hotspot on for an address of its own. A shortcut turns it on when iLoader X needs it. Your plan has to include Personal Hotspot.":
+        "Wi-Fi がない場合、この iPhone が自身のアドレスを持つにはインターネット共有をオンにする必要があります。iLoader X が必要とするときに、ショートカットがオンにします。ご契約のプランにインターネット共有が含まれている必要があります。",
+    "iLoader X can reach this iPhone on its own Wi-Fi or Personal Hotspot address, with no VPN. It needs a lockdown pairing file, made once on a computer. After that, the computer isn't needed again.":
+        "iLoader X は、VPN なしで、この iPhone 自身の Wi-Fi またはインターネット共有のアドレスに接続できます。コンピュータで一度だけ作成する lockdown ペアリングファイルが必要です。その後、コンピュータは不要です。",
+    "iLoader X leaves Personal Hotspot on. Turn it off in Control Center when you're done.":
+        "iLoader X はインターネット共有をオンのままにします。使い終わったらコントロールセンターでオフにしてください。",
+    "iOS blocked the connection. Turn on Local Network for iLoader X in Settings › Privacy & Security › Local Network, then check again.":
+        "iOS が接続をブロックしました。「設定 › プライバシーとセキュリティ › ローカルネットワーク」で iLoader X をオンにしてから、もう一度確認してください。",
 ]

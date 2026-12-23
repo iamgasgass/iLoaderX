@@ -1976,4 +1976,72 @@ let chineseStrings: [String: String] = [
         "请删除以下 App 的旧副本：%@。",
     "Signed by another team, so installed as a new copy without its data, beside the old one: %@.":
         "由其他团队签名，因此会在旧副本旁安装为不含数据的新副本：%@。",
+
+    // MARK: - Direct Connection
+    "%@ holds no lockdown record, which Direct Connection needs. In idevice_pair, choose “Lockdown”, not “Remote pairing”.":
+        "%@ 不含直接连接所需的 lockdown 记录。请在 idevice_pair 中选择“Lockdown”，而不是“Remote pairing”。",
+    "Add these actions, in this order: Set Personal Hotspot to Off, Wait 1 second, Set Personal Hotspot to On.":
+        "按此顺序添加这些操作：将个人热点设为关闭、等待 1 秒、将个人热点设为打开。",
+    "Check":
+        "检查",
+    "Check Direct Connection":
+        "检查直接连接",
+    "Come back here and turn on the switch below.":
+        "回到这里，打开下方的开关。",
+    "Connect this iPhone to a computer with a cable and tap Trust. In Finder, iTunes or Apple Devices, turn on “Show this iPhone when on Wi-Fi” and click Apply.":
+        "用线缆将这部 iPhone 连接到电脑，并轻点“信任”。在“访达”、iTunes 或“Apple 设备”中打开“接入 Wi-Fi 时显示此 iPhone”，然后点按“应用”。",
+    "Direct Connection":
+        "直接连接",
+    "Direct Connection reached this iPhone, but the connection didn't open. Keep the iPhone unlocked and try again. If it still fails, turn on Loopback, or make a new lockdown pairing file on a computer.":
+        "直接连接已到达这部 iPhone，但链路没有打开。请保持 iPhone 解锁并重试。如果仍然失败，请打开 Loopback，或在电脑上重新生成 lockdown 配对文件。",
+    "In Shortcuts, tap + and name the new shortcut exactly “%@”.":
+        "在“快捷指令”中轻点 +，并将新快捷指令准确命名为“%@”。",
+    "Needs a pairing file":
+        "需要配对文件",
+    "No answer":
+        "没有应答",
+    "Not for another iPhone":
+        "不适用于其他 iPhone",
+    "On mobile data, without Wi-Fi":
+        "使用蜂窝数据且没有 Wi-Fi 时",
+    "Open Shortcuts":
+        "打开“快捷指令”",
+    "Open idevice_pair on the computer, pick this iPhone, choose “Lockdown”, and save the file. A pairing file exported from iLoader works too.":
+        "在电脑上打开 idevice_pair，选择这部 iPhone，选择“Lockdown”并存储文件。从 iLoader 导出的配对文件也可以。",
+    "Or connect without a VPN, with a pairing file made once on a computer.":
+        "或者使用在电脑上只需生成一次的配对文件，无需 VPN 即可连接。",
+    "Reaches this iPhone without a VPN, on Wi-Fi or with Personal Hotspot on. Loopback is used when it doesn't answer.":
+        "在 Wi-Fi 下或个人热点打开时，无需 VPN 即可连接这部 iPhone。没有应答时使用 Loopback。",
+    "Ready":
+        "就绪",
+    "Ready, with Personal Hotspot":
+        "就绪（使用个人热点）",
+    "Send the file to this iPhone, then import it here.":
+        "将文件发送到这部 iPhone，然后在此导入。",
+    "Set up Direct Connection":
+        "设置直接连接",
+    "Status":
+        "状态",
+    "This iPhone answers without a VPN.":
+        "这部 iPhone 无需 VPN 即可应答。",
+    "This iPhone doesn't answer on its own address. In Finder, iTunes or Apple Devices on your computer, turn on “Show this iPhone when on Wi-Fi”, then check again.":
+        "这部 iPhone 在自己的地址上没有应答。请在电脑的“访达”、iTunes 或“Apple 设备”中打开“接入 Wi-Fi 时显示此 iPhone”，然后再次检查。",
+    "This iPhone doesn't know the lockdown pairing file Direct Connection uses: it's for another iPhone, or this one was erased or its computers' trust reset since. Make a new one on a computer and import it under Settings › Direct Connection.":
+        "这部 iPhone 不认识直接连接使用的 lockdown 配对文件：它属于另一部 iPhone，或者这部 iPhone 之后被抹掉或重置了对电脑的信任。请在电脑上重新生成，并在“设置 › 直接连接”中导入。",
+    "This iPhone has no Wi-Fi or Personal Hotspot address now. Join any Wi-Fi, or turn on Personal Hotspot.":
+        "这部 iPhone 现在没有 Wi-Fi 或个人热点地址。请加入任意 Wi-Fi，或打开个人热点。",
+    "This iPhone is locked, so Direct Connection couldn't open. Unlock it, then try again.":
+        "这部 iPhone 已锁定，因此直接连接无法打开。请解锁后重试。",
+    "This iPhone is on mobile data. Continue in iLoader X to turn on Personal Hotspot.":
+        "这部 iPhone 正在使用蜂窝数据。请在 iLoader X 中继续，以打开个人热点。",
+    "Turn on Personal Hotspot when needed":
+        "需要时打开个人热点",
+    "Without Wi-Fi, this iPhone needs Personal Hotspot on for an address of its own. A shortcut turns it on when iLoader X needs it. Your plan has to include Personal Hotspot.":
+        "没有 Wi-Fi 时，这部 iPhone 需要打开个人热点才能拥有自己的地址。iLoader X 需要时会由快捷指令打开它。你的套餐必须包含个人热点。",
+    "iLoader X can reach this iPhone on its own Wi-Fi or Personal Hotspot address, with no VPN. It needs a lockdown pairing file, made once on a computer. After that, the computer isn't needed again.":
+        "iLoader X 无需 VPN，即可通过这部 iPhone 自己的 Wi-Fi 或个人热点地址进行连接。它需要一个 lockdown 配对文件，只需在电脑上生成一次。之后不再需要电脑。",
+    "iLoader X leaves Personal Hotspot on. Turn it off in Control Center when you're done.":
+        "iLoader X 会让个人热点保持打开。用完后请在控制中心关闭。",
+    "iOS blocked the connection. Turn on Local Network for iLoader X in Settings › Privacy & Security › Local Network, then check again.":
+        "iOS 阻止了连接。请在“设置 › 隐私与安全性 › 本地网络”中打开 iLoader X，然后再次检查。",
 ]

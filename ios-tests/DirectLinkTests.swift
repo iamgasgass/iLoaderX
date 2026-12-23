@@ -1,0 +1,128 @@
+import Darwin
+import Foundation
+import Testing
+@testable import iLoaderX
+
+/// Direct Connection's rules that don't need an iPhone: which addresses are
+/// tried, which pair record is used, and the links to and from Shortcuts.
+@Suite("Direct Connection")
+struct DirectLinkTests {
+
+    private func address(_ interface: String, _ ipv4: String, _ flags: Int32 = IFF_UP) -> DirectLink.Address {
+        DirectLink.Address(interface: interface, ipv4: ipv4, flags: flags)
+    }
+
+    private func plist(_ dict: [String: Any]) throws -> Data {
+        try PropertyListSerialization.data(fromPropertyList: dict, format: .xml, options: 0)
+    }
+
+    private let lockdown: [String: Any] = [
+        "HostCertificate": Data("host".utf8),
+        "HostPrivateKey": Data("key".utf8),
+        "DeviceCertificate": Data("device".utf8),
+        "HostID": "HOST-1",
+        "SystemBUID": "BUID",
+        "UDID": "00008140-000000000000001C",
+    ]
+
+    private let remote: [String: Any] = [
+        "public_key": Data(repeating: 1, count: 32),
+        "private_key": Data(repeating: 2, count: 32),
+        "identifier": "5A1D3C0E-0000-4000-8000-000000000000",
+        "alt_irk": Data(repeating: 3, count: 16),
+    ]
+
+    @Test("Wi-Fi comes before Personal Hotspot, each address once")
+    func order() {
+        #expect(DirectLink.hosts(among: [
+            address("bridge100", "172.20.10.1"),
+            address("en0", "192.168.1.20"),
+            address("en0", "192.168.1.20"),
+        ]) == ["192.168.1.20", "172.20.10.1"])
+    }
+
+    @Test("Personal Hotspot alone is enough on mobile data")
+    func hotspot() {
+        #expect(DirectLink.hosts(among: [
+            address("lo0", "127.0.0.1", IFF_UP | IFF_LOOPBACK),
+            address("pdp_ip0", "10.44.1.2", IFF_UP | IFF_POINTOPOINT),
+            address("bridge100", "172.20.10.1"),
+        ]) == ["172.20.10.1"])
+    }
+
+    @Test("Mobile data, VPNs, AirDrop, link-local and interfaces that are down aren't tried")
+    func leftOut() {
+        #expect(DirectLink.hosts(among: [
+            address("lo0", "127.0.0.1", IFF_UP | IFF_LOOPBACK),
+            address("pdp_ip0", "10.44.1.2"),
+            address("utun4", "10.7.1.1"),
+            address("ipsec0", "10.8.0.2"),
+            address("awdl0", "192.168.9.9"),
+            address("llw0", "192.168.9.8"),
+            address("en5", "192.168.9.7", IFF_UP | IFF_POINTOPOINT),
+            address("en2", "169.254.10.1"),
+            address("en0", "0.0.0.0"),
+            address("en0", "192.168.1.20", 0),
+        ]).isEmpty)
+    }
+
+    @Test("Only the lockdown half of a pairing file is kept")
+    func half() throws {
+        let merged = try plist(lockdown.merging(remote) { a, _ in a })
+        let half = try #require(DirectLink.lockdownHalf(of: merged))
+        let kind = PairingFileKind.of(data: half)
+        #expect(kind.hasLockdown)
+        #expect(!kind.hasRemotePairing)
+        #expect(DirectLink.hostID(of: half) == "HOST-1")
+        #expect(DirectLink.lockdownHalf(of: try plist(remote)) == nil)
+        #expect(DirectLink.lockdownHalf(of: Data("no".utf8)) == nil)
+    }
+
+    @Test("A record this iPhone refused isn't used again; another is")
+    func refused() throws {
+        let data = try plist(lockdown)
+        #expect(DirectLink.isUsable(data, refused: nil))
+        #expect(!DirectLink.isUsable(data, refused: "HOST-1"))
+        #expect(DirectLink.isUsable(data, refused: "HOST-2"))
+        #expect(!DirectLink.isUsable(try plist(remote), refused: nil))
+    }
+
+    @Test("The shortcut is run by name and comes back to iLoader X")
+    @MainActor
+    func shortcutLink() throws {
+        let link = try #require(HotspotWake.runLink())
+        #expect(link.scheme == "shortcuts")
+        #expect(link.host == "x-callback-url")
+        #expect(link.path == "/run-shortcut")
+        let items = try #require(URLComponents(url: link, resolvingAgainstBaseURL: false)?.queryItems)
+        func value(_ name: String) -> String? { items.first { $0.name == name }?.value }
+        #expect(value("name") == "iLoader X Hotspot")
+        let expected: [(String, HotspotWake.Reply)] = [
+            ("x-success", .done), ("x-cancel", .cancelled), ("x-error", .failed),
+        ]
+        for (name, reply) in expected {
+            let back = try #require(value(name).flatMap(URL.init(string:)))
+            #expect(HotspotWake.reply(in: back) == reply)
+        }
+    }
+
+    @Test("Only iloaderx://hotspot is Shortcuts coming back")
+    @MainActor
+    func reply() throws {
+        // Shortcuts adds what the shortcut ended with, or its error.
+        #expect(HotspotWake.reply(in: try #require(URL(string: "iloaderx://hotspot?state=done&result="))) == .done)
+        #expect(HotspotWake.reply(in: try #require(URL(string: "iloaderx://hotspot"))) == .failed)
+        #expect(HotspotWake.reply(in: try #require(URL(string: "iloaderx://"))) == nil)
+        #expect(HotspotWake.reply(in: try #require(URL(string: "iloaderx://install?url=x"))) == nil)
+        #expect(HotspotWake.reply(in: try #require(URL(string: "other://hotspot?state=done"))) == nil)
+    }
+
+    @Test("A direct failure never pairs this iPhone again")
+    func noRepair() {
+        let error = DeviceConnection.TunnelError(
+            kind: TunnelFailureRsdUnreachable, advice: "",
+            underlying: DeviceConnection.FFIError(code: -1, subCode: 0, message: "InvalidHostID"), direct: true)
+        #expect(!error.repairingCouldHelp)
+        #expect(!Engine.pairingFileRefused(error))
+    }
+}

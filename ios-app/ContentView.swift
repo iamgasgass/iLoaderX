@@ -31,6 +31,7 @@ struct ContentView: View {
     @State private var ipaLink = ""
     /// True while the Turn on Loopback sheet is up, from the card asking for it.
     @State private var showLoopbackSetup = false
+    @State private var showDirectSetup = false
     @FocusState private var linkFieldFocused: Bool
 
     var body: some View {
@@ -109,6 +110,7 @@ struct ContentView: View {
             .sheet(isPresented: $showSettings) { SettingsView() }
             .sheet(isPresented: $showReleaseNotes) { ReleaseNotesView() }
             .sheet(isPresented: $showLoopbackSetup) { LoopbackSetupSheet() }
+            .sheet(isPresented: $showDirectSetup) { DirectLinkSetupSheet() }
             .sheet(isPresented: $showImporter) {
                 FileImporterRepresentableView(allowedContentTypes: [.ipa]) { urls in
                     guard let url = urls.first else { return }   // empty means cancelled
@@ -184,7 +186,7 @@ struct ContentView: View {
     /// A stable identity so the dot cross-fades when its meaning changes.
     private var statusDotID: String {
         (engine.otherDevice.map { "other:" + $0.udid } ?? "")
-            + (engine.deviceSummary ?? (engine.vpnConnected ? "up" : "down"))
+            + (engine.deviceSummary ?? (engine.directHost != nil ? "direct" : engine.vpnConnected ? "up" : "down"))
     }
 
     @ViewBuilder
@@ -195,9 +197,11 @@ struct ContentView: View {
             // Another iPhone (Tools › Devices), reached over Wi-Fi.
             StatusDot(text: L("On %@", other.title),
                       color: engine.wifiConnected ? Theme.accent : Theme.negative)
+        } else if engine.directHost != nil {
+            StatusDot(text: L("Direct Connection"), color: Theme.positive)
         } else if engine.vpnConnected {
             StatusDot(text: L("Tunnel connected"), color: Theme.positive)
-        } else if engine.startsVPNWhenNeeded {
+        } else if engine.startsVPNWhenNeeded || engine.wakesHotspotWhenNeeded {
             // Install starts it, so this isn't a problem to flag.
             StatusDot(text: L("Tunnel off"), color: Theme.warning, idle: true)
         } else {
@@ -959,6 +963,17 @@ struct ContentView: View {
                     .buttonStyle(SecondaryButtonStyle(), sound: .tap)
                     .controlSize(.small)
                     .padding(.top, 8)
+                    Text(L("Or connect without a VPN, with a pairing file made once on a computer."))
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 8)
+                    Button { showDirectSetup = true } label: {
+                        Label(L("Set up Direct Connection"), systemImage: "iphone.radiowaves.left.and.right")
+                            .font(.footnote.weight(.medium))
+                    }
+                    .buttonStyle(SecondaryButtonStyle(), sound: .tap)
+                    .controlSize(.small)
                 }
             }
         }

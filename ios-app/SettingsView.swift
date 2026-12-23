@@ -65,6 +65,7 @@ struct SettingsView: View {
                 IconStyleSection()
                 soundsSection
                 refreshSection
+                directSection
                 tunnelSection
                 developerModeSection
                 downloadsSection
@@ -279,6 +280,40 @@ struct SettingsView: View {
         }
     }
 
+    // MARK: Direct Connection
+
+    /// This iPhone reached without a VPN (`DirectLink`): whether it's used,
+    /// how it stands, and how to set it up.
+    private var directSection: some View {
+        Section {
+            Toggle(L("Direct Connection"), isOn: Bindable(engine).directConnection)
+            if engine.directConnection {
+                LabeledContent(L("Status"), value: directStatus)
+            }
+            NavigationLink {
+                ScrollView {
+                    DirectLinkSetup()
+                        .padding(20)
+                }
+                .navigationTitle(L("Direct Connection"))
+                .navigationBarTitleDisplayMode(.inline)
+            } label: {
+                Label(L("Set up Direct Connection"), systemImage: "iphone.radiowaves.left.and.right")
+            }
+        } header: {
+            Text(L("Direct Connection"))
+        } footer: {
+            Text(L("Reaches this iPhone without a VPN, on Wi-Fi or with Personal Hotspot on. Loopback is used when it doesn't answer."))
+        }
+    }
+
+    private var directStatus: String {
+        guard engine.otherDevice == nil else { return L("Not for another iPhone") }
+        guard engine.directRecordExists else { return L("Needs a pairing file") }
+        if engine.directHost != nil { return L("Ready") }
+        return engine.wakesHotspotWhenNeeded ? L("Ready, with Personal Hotspot") : L("No answer")
+    }
+
     // MARK: Loopback
 
     /// The loopback: whether it's on and what carries it, how to set it up in
@@ -323,7 +358,7 @@ struct SettingsView: View {
 
     /// Off, on, or on through the app that carries it.
     private var loopbackStatus: String {
-        guard engine.vpnConnected else { return L("Off") }
+        guard engine.loopbackUp else { return L("Off") }
         guard let app = engine.loopbackApp else { return L("On") }
         return L("On · %@", app.name)
     }

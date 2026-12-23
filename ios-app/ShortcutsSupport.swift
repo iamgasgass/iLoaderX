@@ -88,10 +88,15 @@ enum Shortcuts {
             try await offerMobileDataMode(for: intent, opensNew: opensNew)
             return
         }
-        guard engine.startsVPNWhenNeeded else {
+        guard engine.startsVPNWhenNeeded || engine.wakesHotspotWhenNeeded else {
             throw ShortcutError(ErrorHelp.explained(L("Loopback isn't on. Turn it on before this action runs: in Shortcuts, Set VPN can turn on WireGuard's Loopback.")))
         }
         guard !isInForeground else { return }
+        if engine.wakesHotspotWhenNeeded {
+            try await intent.requestToContinueInForeground(
+                Shortcuts.dialog(L("This iPhone is on mobile data. Continue in iLoader X to turn on Personal Hotspot.")))
+            return
+        }
         try await intent.requestToContinueInForeground(
             Shortcuts.dialog(L("LocalDevVPN isn't connected. Continue in iLoader X to connect it.")))
     }
@@ -102,7 +107,8 @@ enum Shortcuts {
     /// open needs none of that.
     private static func offerMobileDataMode<Intent: ForegroundContinuableIntent>(for intent: Intent,
                                                                                  opensNew: Bool) async throws {
-        guard NetworkStatus.links().mobileDataOnly, opensNew || !MobileDataMode.shared.mayHaveOpenTunnel,
+        guard NetworkStatus.links().mobileDataOnly, Engine.shared.directHost == nil,
+              opensNew || !MobileDataMode.shared.mayHaveOpenTunnel,
               !isInForeground else { return }
         try await intent.requestToContinueInForeground(
             Shortcuts.dialog(L("This iPhone is on mobile data. Continue in iLoader X to use Mobile Data Mode.")))

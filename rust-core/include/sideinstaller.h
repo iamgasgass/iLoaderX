@@ -169,6 +169,55 @@ int32_t si_probe_pairing_port(const char *device_ip,
                               char **out_summary);
 
 // ---------------------------------------------------------------------------
+// Direct Connection — this iPhone's lockdownd without a loopback VPN
+// ---------------------------------------------------------------------------
+
+// idevice.h's types, declared here too so this header stands on its own.
+struct AdapterHandle;
+struct HeartbeatClientHandle;
+struct IdevicePairingFile;
+struct IdeviceProviderHandle;
+struct RsdHandshakeHandle;
+
+// Whether this iPhone's lockdownd answers (QueryType) at `ip`, one of the
+// iPhone's own IPv4 addresses (Wi-Fi's or Personal Hotspot's), on a socket
+// bound to lo0, which iOS allows where it refuses a plain one. Needs no pair
+// record. BLOCKS for up to twice wait_ms — run it off the main thread.
+// Returns 0 when it answered, 1 refused, 2 nothing in time, 3 blocked by iOS,
+// 4 taken and then hung up on, 5 failed some other way, -1 when `ip` isn't
+// IPv4. `*out_summary` (NULL to skip) says which, for the log; free it with
+// si_string_free().
+int32_t si_direct_probe(const char *ip, int32_t wait_ms, char **out_summary);
+
+// A provider for idevice that reaches this iPhone at `ip` the same way, for
+// the two functions below. Returns 0 on success, when it takes `pairing_file` over, and -1 when an argument is
+// wrong, when `pairing_file` stays the caller's. Free `*out_provider` with
+// idevice_provider_free().
+int32_t si_direct_provider_new(const char *ip,
+                               struct IdevicePairingFile *pairing_file,
+                               const char *label,
+                               struct IdeviceProviderHandle **out_provider);
+
+// idevice's heartbeat_connect through a provider from si_direct_provider_new,
+// for at most limit_ms. BLOCKS. Returns 0 on success and -1 otherwise, with
+// the reason in `*out_error` (NULL to skip; free it with si_string_free()).
+// Free `*out_client` with heartbeat_client_free().
+int32_t si_direct_heartbeat_connect(struct IdeviceProviderHandle *provider,
+                                    int32_t limit_ms,
+                                    struct HeartbeatClientHandle **out_client,
+                                    char **out_error);
+
+// idevice's tunnel_create_usb (a lockdown session, CoreDeviceProxy's tunnel and
+// its RSD handshake) through a provider from si_direct_provider_new, for at
+// most limit_ms. BLOCKS. Returns as si_direct_heartbeat_connect does. Free the
+// handles with rsd_handshake_free() and adapter_free().
+int32_t si_direct_tunnel_new(struct IdeviceProviderHandle *provider,
+                             int32_t limit_ms,
+                             struct AdapterHandle **out_adapter,
+                             struct RsdHandshakeHandle **out_handshake,
+                             char **out_error);
+
+// ---------------------------------------------------------------------------
 // Loopback — the WireGuard app's server, and the loopback's test
 // ---------------------------------------------------------------------------
 

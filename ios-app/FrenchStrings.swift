@@ -2048,4 +2048,72 @@ let frenchStrings: [String: String] = [
         "Supprimez les anciennes copies de %@.",
     "Signed by another team, so installed as a new copy without its data, beside the old one: %@.":
         "Signature d'une autre équipe, donc installation d'une nouvelle copie sans ses données, à côté de l'ancienne : %@.",
+
+    // MARK: - Direct Connection
+    "%@ holds no lockdown record, which Direct Connection needs. In idevice_pair, choose “Lockdown”, not “Remote pairing”.":
+        "%@ ne contient pas d'enregistrement lockdown, nécessaire à la Connexion directe. Dans idevice_pair, choisissez « Lockdown », pas « Remote pairing ».",
+    "Add these actions, in this order: Set Personal Hotspot to Off, Wait 1 second, Set Personal Hotspot to On.":
+        "Ajoutez ces actions, dans cet ordre : Définir le partage de connexion sur Non, Attendre 1 seconde, Définir le partage de connexion sur Oui.",
+    "Check":
+        "Vérification",
+    "Check Direct Connection":
+        "Vérifier la Connexion directe",
+    "Come back here and turn on the switch below.":
+        "Revenez ici et activez l'interrupteur ci-dessous.",
+    "Connect this iPhone to a computer with a cable and tap Trust. In Finder, iTunes or Apple Devices, turn on “Show this iPhone when on Wi-Fi” and click Apply.":
+        "Branchez cet iPhone à un ordinateur avec un câble et touchez Se fier. Dans le Finder, iTunes ou Appareils Apple, activez « Afficher cet iPhone en Wi-Fi », puis cliquez sur Appliquer.",
+    "Direct Connection":
+        "Connexion directe",
+    "Direct Connection reached this iPhone, but the connection didn't open. Keep the iPhone unlocked and try again. If it still fails, turn on Loopback, or make a new lockdown pairing file on a computer.":
+        "La Connexion directe a atteint cet iPhone, mais la liaison ne s'est pas ouverte. Gardez l'iPhone déverrouillé et réessayez. Si cela échoue encore, activez Loopback ou créez un nouveau fichier de jumelage lockdown sur un ordinateur.",
+    "In Shortcuts, tap + and name the new shortcut exactly “%@”.":
+        "Dans Raccourcis, touchez + et nommez le nouveau raccourci exactement « %@ ».",
+    "Needs a pairing file":
+        "Fichier de jumelage requis",
+    "No answer":
+        "Pas de réponse",
+    "Not for another iPhone":
+        "Pas pour un autre iPhone",
+    "On mobile data, without Wi-Fi":
+        "En données cellulaires, sans Wi-Fi",
+    "Open Shortcuts":
+        "Ouvrir Raccourcis",
+    "Open idevice_pair on the computer, pick this iPhone, choose “Lockdown”, and save the file. A pairing file exported from iLoader works too.":
+        "Ouvrez idevice_pair sur l'ordinateur, sélectionnez cet iPhone, choisissez « Lockdown » et enregistrez le fichier. Un fichier de jumelage exporté d'iLoader convient aussi.",
+    "Or connect without a VPN, with a pairing file made once on a computer.":
+        "Ou connectez-vous sans VPN, avec un fichier de jumelage créé une seule fois sur un ordinateur.",
+    "Reaches this iPhone without a VPN, on Wi-Fi or with Personal Hotspot on. Loopback is used when it doesn't answer.":
+        "Atteint cet iPhone sans VPN, en Wi-Fi ou avec le partage de connexion activé. Loopback est utilisé s'il ne répond pas.",
+    "Ready":
+        "Prête",
+    "Ready, with Personal Hotspot":
+        "Prête, avec le partage de connexion",
+    "Send the file to this iPhone, then import it here.":
+        "Envoyez le fichier à cet iPhone, puis importez-le ici.",
+    "Set up Direct Connection":
+        "Configurer la Connexion directe",
+    "Status":
+        "État",
+    "This iPhone answers without a VPN.":
+        "Cet iPhone répond sans VPN.",
+    "This iPhone doesn't answer on its own address. In Finder, iTunes or Apple Devices on your computer, turn on “Show this iPhone when on Wi-Fi”, then check again.":
+        "Cet iPhone ne répond pas à sa propre adresse. Dans le Finder, iTunes ou Appareils Apple sur votre ordinateur, activez « Afficher cet iPhone en Wi-Fi », puis vérifiez à nouveau.",
+    "This iPhone doesn't know the lockdown pairing file Direct Connection uses: it's for another iPhone, or this one was erased or its computers' trust reset since. Make a new one on a computer and import it under Settings › Direct Connection.":
+        "Cet iPhone ne reconnaît pas le fichier de jumelage lockdown utilisé par la Connexion directe : il est destiné à un autre iPhone, ou celui-ci a été effacé ou la confiance envers ses ordinateurs réinitialisée depuis. Créez-en un nouveau sur un ordinateur et importez-le dans Réglages › Connexion directe.",
+    "This iPhone has no Wi-Fi or Personal Hotspot address now. Join any Wi-Fi, or turn on Personal Hotspot.":
+        "Cet iPhone n'a pas d'adresse Wi-Fi ou de partage de connexion pour l'instant. Rejoignez n'importe quel Wi-Fi ou activez le partage de connexion.",
+    "This iPhone is locked, so Direct Connection couldn't open. Unlock it, then try again.":
+        "Cet iPhone est verrouillé : la Connexion directe n'a pas pu s'ouvrir. Déverrouillez-le, puis réessayez.",
+    "This iPhone is on mobile data. Continue in iLoader X to turn on Personal Hotspot.":
+        "Cet iPhone utilise les données cellulaires. Continuez dans iLoader X pour activer le partage de connexion.",
+    "Turn on Personal Hotspot when needed":
+        "Activer le partage de connexion si nécessaire",
+    "Without Wi-Fi, this iPhone needs Personal Hotspot on for an address of its own. A shortcut turns it on when iLoader X needs it. Your plan has to include Personal Hotspot.":
+        "Sans Wi-Fi, cet iPhone a besoin du partage de connexion pour avoir sa propre adresse. Un raccourci l'active quand iLoader X en a besoin. Votre forfait doit inclure le partage de connexion.",
+    "iLoader X can reach this iPhone on its own Wi-Fi or Personal Hotspot address, with no VPN. It needs a lockdown pairing file, made once on a computer. After that, the computer isn't needed again.":
+        "iLoader X peut atteindre cet iPhone à sa propre adresse Wi-Fi ou de partage de connexion, sans VPN. Il faut un fichier de jumelage lockdown, créé une seule fois sur un ordinateur. Ensuite, l'ordinateur n'est plus nécessaire.",
+    "iLoader X leaves Personal Hotspot on. Turn it off in Control Center when you're done.":
+        "iLoader X laisse le partage de connexion activé. Désactivez-le dans le Centre de contrôle quand vous avez fini.",
+    "iOS blocked the connection. Turn on Local Network for iLoader X in Settings › Privacy & Security › Local Network, then check again.":
+        "iOS a bloqué la connexion. Activez iLoader X dans Réglages › Confidentialité et sécurité › Réseau local, puis vérifiez à nouveau.",
 ]

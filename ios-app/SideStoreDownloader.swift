@@ -2477,6 +2477,13 @@ enum PrivateStore {
         directory.appendingPathComponent("lockdown_pair_record.plist")
     }
 
+    /// The lockdown pair record Direct Connection uses (`DirectLink`), made on
+    /// a computer. Apart from `pairingFile`, which pairing this iPhone with
+    /// itself replaces with one that has no such record.
+    static var directPairRecord: URL {
+        directory.appendingPathComponent("direct_pair_record.plist")
+    }
+
     /// The pairing file handed to other apps: the RPPairing and lockdown records
     /// merged into one plist. Rebuilt from those two whenever it's needed.
     static var combinedPairingFile: URL {

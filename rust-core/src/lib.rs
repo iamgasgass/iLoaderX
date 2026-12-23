@@ -11,6 +11,7 @@ mod account;
 mod apple_session;
 mod certs;
 mod deb;
+mod direct;
 mod entitlements;
 mod error_text;
 mod ffi_util;
@@ -216,6 +217,81 @@ pub unsafe extern "C" fn si_probe_pairing_port(
     pairing_port::probe_ffi(device_ip, port, out_summary)
 }
 
+// ---------------------------------------------------------------------------
+// Direct Connection — this iPhone's lockdownd without a loopback VPN
+// ---------------------------------------------------------------------------
+
+/// Whether this iPhone's lockdownd answers at `ip`, one of the iPhone's own
+/// addresses, on a socket bound to `lo0` (see `direct`). Needs no pair record.
+/// Blocks for up to twice `wait_ms`, so run it off the main thread. Returns 0
+/// when it answered, 1 when the connection was refused, 2 when nothing came
+/// back in time, 3 when iOS blocked the connection, 4 when it was taken and
+/// then hung up on, 5 when it failed some other way, and -1 when `ip` isn't an
+/// IPv4 address. `*out_summary` says which, for the log; free it with
+/// `si_string_free`.
+///
+/// # Safety
+/// See `direct::probe_ffi`.
+#[no_mangle]
+pub unsafe extern "C" fn si_direct_probe(
+    ip: *const c_char,
+    wait_ms: i32,
+    out_summary: *mut *mut c_char,
+) -> i32 {
+    direct::probe_ffi(ip, wait_ms, out_summary)
+}
+
+/// A provider for idevice that reaches this iPhone at `ip` as
+/// `si_direct_probe` does, for the two functions below. Returns 0 on success, when it takes `pairing_file` over, and -1 when
+/// an argument is wrong, when `pairing_file` stays the caller's. Free
+/// `*out_provider` with `idevice_provider_free`.
+///
+/// # Safety
+/// See `direct::provider_ffi`.
+#[no_mangle]
+pub unsafe extern "C" fn si_direct_provider_new(
+    ip: *const c_char,
+    pairing_file: *mut idevice_ffi::IdevicePairingFile,
+    label: *const c_char,
+    out_provider: *mut *mut idevice_ffi::provider::IdeviceProviderHandle,
+) -> i32 {
+    direct::provider_ffi(ip, pairing_file, label, out_provider)
+}
+
+/// idevice's `heartbeat_connect` through a provider from
+/// `si_direct_provider_new`, for at most `limit_ms`. Blocks. Returns 0 on
+/// success and -1 otherwise, with the reason in `*out_error` (free it with
+/// `si_string_free`). Free `*out_client` with `heartbeat_client_free`.
+///
+/// # Safety
+/// See `direct::heartbeat_ffi`.
+#[no_mangle]
+pub unsafe extern "C" fn si_direct_heartbeat_connect(
+    provider: *mut idevice_ffi::provider::IdeviceProviderHandle,
+    limit_ms: i32,
+    out_client: *mut *mut idevice_ffi::heartbeat::HeartbeatClientHandle,
+    out_error: *mut *mut c_char,
+) -> i32 {
+    direct::heartbeat_ffi(provider, limit_ms, out_client, out_error)
+}
+
+/// idevice's `tunnel_create_usb` (a lockdown session, CoreDeviceProxy's tunnel
+/// and its RSD handshake) through a provider from `si_direct_provider_new`,
+/// for at most `limit_ms`. Blocks. Returns as `si_direct_heartbeat_connect`
+/// does. Free the handles with `rsd_handshake_free` and `adapter_free`.
+///
+/// # Safety
+/// See `direct::tunnel_ffi`.
+#[no_mangle]
+pub unsafe extern "C" fn si_direct_tunnel_new(
+    provider: *mut idevice_ffi::provider::IdeviceProviderHandle,
+    limit_ms: i32,
+    out_adapter: *mut *mut idevice_ffi::core_device_proxy::AdapterHandle,
+    out_handshake: *mut *mut idevice_ffi::rsd::RsdHandshakeHandle,
+    out_error: *mut *mut c_char,
+) -> i32 {
+    direct::tunnel_ffi(provider, limit_ms, out_adapter, out_handshake, out_error)
+}
 
 // ---------------------------------------------------------------------------
 // Loopback — the WireGuard app's server, and the loopback's test

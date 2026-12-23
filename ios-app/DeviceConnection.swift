@@ -3,8 +3,9 @@ import SideInstallerFFI
 import Darwin
 import zlib
 
-/// Wraps idevice's C FFI to talk to the device over the loopback tunnel
-/// (lockdown, installation_proxy, AFC, etc.), like StikDebug does. The tunnel
+/// Wraps idevice's C FFI to talk to the device over the loopback tunnel, or
+/// without one (`DirectLink`): lockdown, installation_proxy, AFC, etc., like
+/// StikDebug does. The tunnel
 /// adapter and RSD handshake are created once and reused. Every call blocks, so
 /// never call these on the main thread.
 final class DeviceConnection {
@@ -106,6 +107,10 @@ final class DeviceConnection {
         /// iPhone is on mobile data only (`NetworkStatus.Links.mobileDataOnly`),
         /// which Mobile Data Mode gets round with Airplane Mode.
         var refusedOnMobileData = false
+        /// True when it was Direct Connection that failed (`DirectLink`),
+        /// which has a pair record of its own: it says nothing about the
+        /// pairing file in use.
+        var direct = false
         var description: String { advice }
         var errorDescription: String? { advice }
 
@@ -321,8 +326,10 @@ final class DeviceConnection {
 
     // MARK: Connect / disconnect
 
-    /// Opens the loopback tunnel and RSD handshake using the routes the pairing
-    /// file supports. Both routes produce the same adapter + handshake:
+    /// Opens the tunnel and RSD handshake: directly, without a loopback VPN,
+    /// when there's a lockdown record for it (`connectDirectly`), else through
+    /// the loopback using the routes the pairing file supports. Every route
+    /// produces the same adapter + handshake:
     ///
     /// - **RPPairing** (`tunnel_create_rppairing`): connects to the device's
     ///   remote-pairing listener with an Ed25519 record, from on-device pairing
@@ -357,6 +364,21 @@ final class DeviceConnection {
             }
             Engine.shared.log("Mobile Data Mode: the tunnel that was kept doesn't answer any more, so a new one is needed.")
         }
+        // Direct Connection first: it needs no VPN. Only to this iPhone, as
+        // the file below is another one's otherwise.
+        let wantsDirect = allowLockdownMinting && DirectLink.isEnabled
+        if wantsDirect, let record = DirectLink.recordPath() {
+            if try connectDirectly(recordPath: record, loopbackIP: deviceIP, hostname: hostname) { return }
+        }
+        try connectThroughLoopback(deviceIP: deviceIP, pairingFilePath: pairingFilePath,
+                                   hostname: hostname, allowLockdownMinting: allowLockdownMinting,
+                                   remotePort: remotePort)
+        if wantsDirect { allowDirectNextTime() }
+    }
+
+    /// `connect` through the loopback, or to another iPhone at its address.
+    private func connectThroughLoopback(deviceIP: String, pairingFilePath: String, hostname: String,
+                                        allowLockdownMinting: Bool, remotePort: UInt16?) throws {
         let kind = PairingFileKind.of(path: pairingFilePath)
         guard kind.isUsable else {
             throw fail("\((pairingFilePath as NSString).lastPathComponent) isn't a pairing file: it carries neither a remote-pairing key pair nor a lockdown pair record.")
@@ -425,6 +447,82 @@ final class DeviceConnection {
             throw blockedLocally(firstFailure, deviceIP: deviceIP)
         }
         throw firstFailure
+    }
+
+    // MARK: Direct Connection
+
+    /// How long lockdownd has to open a direct tunnel, and before it the
+    /// heartbeat. Both take well under a second: this only keeps one that
+    /// never answers from holding up everything after it.
+    private static let directTunnelLimit: Int32 = 20_000
+    private static let directHeartbeatLimit: Int32 = 8_000
+
+    /// Opens the tunnel at this iPhone's own address with the lockdown record
+    /// at `recordPath`, without a loopback VPN (`DirectLink`). False when it
+    /// didn't open and the loopback, up at `loopbackIP`, can be tried instead.
+    /// Throws why when it can't be.
+    private func connectDirectly(recordPath: String, loopbackIP: String, hostname: String) throws -> Bool {
+        let hosts = DirectLink.hosts()
+        var finding = DirectLink.Finding.noAddress
+        var failure: FFIError?
+        for host in hosts {
+            let (answer, summary) = DirectLink.probe(host)
+            guard answer == .answered else {
+                Engine.shared.log("Direct Connection: \(host):\(Self.lockdownPort) \(summary).")
+                finding = DirectLink.Finding(host: nil, answer: answer)
+                continue
+            }
+            do {
+                try connectCoreDeviceProxy(deviceIP: host, pairingFilePath: recordPath,
+                                           hostname: hostname, direct: true)
+                Engine.shared.log("Direct Connection: tunnel open at \(host), without a loopback VPN.")
+                return true
+            } catch {
+                let raw = (error as? FFIError) ?? fail(String(describing: error))
+                Engine.shared.log("Direct Connection: lockdownd answered at \(host), but the tunnel didn't open (\(raw)).")
+                failure = raw
+                if DirectLink.isInvalidHost(raw.message) {
+                    // Another of its addresses would say the same.
+                    DirectLink.refuse(recordAt: recordPath)
+                    break
+                }
+            }
+        }
+        // A full-tunnel VPN may loop back too, which only dialling tells.
+        let scan = NetworkStatus.scan(deviceIP: loopbackIP)
+        if scan.probeTarget != nil
+            || NetworkStatus.tunnelIsUp(route: scan.route, fallbackMatch: scan.fallbackMatch, probe: nil) {
+            Engine.shared.log("Direct Connection isn't available now\(hosts.isEmpty ? " (no Wi-Fi or Personal Hotspot address)" : ""). Trying the loopback …")
+            return false
+        }
+        // Unreachable, so nothing pairs again: that makes a remote pairing
+        // record, which doesn't help here.
+        throw TunnelError(kind: TunnelFailureRsdUnreachable,
+                          advice: failure.map { DirectLink.advice(for: $0.message) }
+                              ?? DirectLink.explanation(of: finding),
+                          underlying: failure ?? fail("no direct route to lockdownd"),
+                          direct: true)
+    }
+
+    /// Set once `allowDirectNextTime` has asked, so it does once a launch.
+    private static var askedForWirelessLockdown = false
+
+    /// Through a tunnel the loopback opened, has lockdownd serve the network
+    /// (`EnableWifiConnections`, the computer's “Show this iPhone when on
+    /// Wi-Fi”), which Direct Connection needs. Once a launch, and only while
+    /// lockdownd turns away what reaches it on this iPhone's own address.
+    /// Best effort: it's only logged.
+    private func allowDirectNextTime() {
+        guard !Self.askedForWirelessLockdown, DirectLink.recordPath() != nil else { return }
+        let answer = DirectLink.look(at: DirectLink.hosts()).answer
+        guard answer == .refused || answer == .hungUp || answer == .timedOut else { return }
+        Self.askedForWirelessLockdown = true
+        do {
+            try setWirelessLockdown("EnableWifiConnections", startingSessionWith: nil)
+            Engine.shared.log("Direct Connection: asked lockdownd to take connections on the network.")
+        } catch {
+            Engine.shared.log("Direct Connection: lockdownd didn't take the setting for connections on the network (\(error)).")
+        }
     }
 
     /// The RPPairing route: straight to the device's remote-pairing listener.
@@ -759,11 +857,14 @@ final class DeviceConnection {
     /// network, so the heartbeat starts first and stays up with the tunnel.
     /// Without it, CoreDeviceProxy hangs up on the tunnel request
     /// (`LockdownHeartbeat`).
+    ///
+    /// `direct` reaches lockdownd without the loopback, at `deviceIP`, one of
+    /// this iPhone's own addresses (`DirectLink`).
     private func connectCoreDeviceProxy(deviceIP: String, pairingFilePath: String,
-                                        hostname: String) throws {
+                                        hostname: String, direct: Bool = false) throws {
         let provider = try lockdownProvider(deviceIP: deviceIP,
                                             pairingFilePath: pairingFilePath,
-                                            hostname: hostname)
+                                            hostname: hostname, direct: direct)
         defer { idevice_provider_free(provider) }
 
         // iOS keeps one heartbeat per pairing, so a new one ends the old one,
@@ -775,12 +876,19 @@ final class DeviceConnection {
             heartbeat = nil
             Self.releaseHeartbeat(previous)
         }
-        let newHeartbeat = acquireHeartbeat(provider, deviceIP: deviceIP)
+        let newHeartbeat = acquireHeartbeat(provider, deviceIP: deviceIP, direct: direct)
         var newAdapter: OpaquePointer?
         var newHandshake: OpaquePointer?
         do {
-            try check(tunnel_create_usb(provider, &newAdapter, &newHandshake),
-                      "CoreDeviceProxy tunnel failed (is a loopback VPN connected, device IP \(deviceIP), and is this pairing file this iPhone's?)")
+            if direct {
+                var reason: UnsafeMutablePointer<CChar>?
+                let code = si_direct_tunnel_new(provider, Self.directTunnelLimit,
+                                                &newAdapter, &newHandshake, &reason)
+                try checkDirect(code, reason)
+            } else {
+                try check(tunnel_create_usb(provider, &newAdapter, &newHandshake),
+                          "CoreDeviceProxy tunnel failed (is a loopback VPN connected, device IP \(deviceIP), and is this pairing file this iPhone's?)")
+            }
             guard newAdapter != nil, newHandshake != nil else {
                 throw fail("tunnel created without valid handles")
             }
@@ -800,9 +908,18 @@ final class DeviceConnection {
     ///
     /// Nil, with the reason logged, when it doesn't start. The caller goes on
     /// without it, as before there was a heartbeat, and reports what fails then.
-    private func startHeartbeat(_ provider: OpaquePointer, deviceIP: String) -> LockdownHeartbeat? {
+    private func startHeartbeat(_ provider: OpaquePointer, deviceIP: String,
+                                direct: Bool = false) -> LockdownHeartbeat? {
         var client: OpaquePointer?
-        if let error = ffiError(heartbeat_connect(provider, &client), "heartbeat_connect failed") {
+        do {
+            if direct {
+                var reason: UnsafeMutablePointer<CChar>?
+                let code = si_direct_heartbeat_connect(provider, Self.directHeartbeatLimit, &client, &reason)
+                try checkDirect(code, reason)
+            } else {
+                try check(heartbeat_connect(provider, &client), "heartbeat_connect failed")
+            }
+        } catch {
             Engine.shared.log("Lockdown heartbeat didn't start (\(error)). Trying without it …")
             return nil
         }
@@ -812,6 +929,13 @@ final class DeviceConnection {
             Engine.shared.log("Lockdown heartbeat: no Marco from the iPhone within 5 s. Trying anyway …")
         }
         return started
+    }
+
+    /// Throws what a `si_direct_…` call that failed said, and frees it.
+    private func checkDirect(_ code: Int32, _ reason: UnsafeMutablePointer<CChar>?) throws {
+        defer { if let reason { si_string_free(reason) } }
+        guard code != 0 else { return }
+        throw fail(reason.map { String(cString: $0) } ?? "failed (result \(code))")
     }
 
     // MARK: Lockdown heartbeat, shared between connections
@@ -829,7 +953,8 @@ final class DeviceConnection {
     /// The heartbeat a new tunnel to `deviceIP` opens under: the one another
     /// connection's tunnel is open under, while it's answering, or a new one.
     /// Held locked throughout, so two connections never start one each.
-    private func acquireHeartbeat(_ provider: OpaquePointer, deviceIP: String) -> LockdownHeartbeat? {
+    private func acquireHeartbeat(_ provider: OpaquePointer, deviceIP: String,
+                                  direct: Bool) -> LockdownHeartbeat? {
         Self.heartbeatLock.lock()
         defer { Self.heartbeatLock.unlock() }
         if let shared = Self.sharedHeartbeats[deviceIP], shared.heartbeat.isAnswering {
@@ -839,7 +964,7 @@ final class DeviceConnection {
         }
         // One that stopped answering has nothing left open under it.
         Self.sharedHeartbeats.removeValue(forKey: deviceIP)?.heartbeat.stop()
-        guard let started = startHeartbeat(provider, deviceIP: deviceIP) else { return nil }
+        guard let started = startHeartbeat(provider, deviceIP: deviceIP, direct: direct) else { return nil }
         Self.sharedHeartbeats[deviceIP] = (started, 1)
         return started
     }
@@ -874,9 +999,10 @@ final class DeviceConnection {
 
     /// A provider that reaches lockdownd at `deviceIP` with the classic pair
     /// record in `pairingFilePath`. The caller frees it with
-    /// `idevice_provider_free`.
+    /// `idevice_provider_free`. With `direct`, `deviceIP` is one of this
+    /// iPhone's own addresses, dialled the way iOS allows (`DirectLink`).
     private func lockdownProvider(deviceIP: String, pairingFilePath: String,
-                                  hostname: String) throws -> OpaquePointer {
+                                  hostname: String, direct: Bool = false) throws -> OpaquePointer {
         var pf: OpaquePointer?
         try pairingFilePath.withCString { p in
             try check(idevice_pairing_file_read(p, &pf),
@@ -886,6 +1012,15 @@ final class DeviceConnection {
         // Freed only on the paths where the provider never takes ownership.
         var pairingFileOwned = true
         defer { if pairingFileOwned { idevice_pairing_file_free(pairingFile) } }
+
+        if direct {
+            var provider: OpaquePointer?
+            guard si_direct_provider_new(deviceIP, pairingFile, hostname, &provider) == 0, let provider else {
+                throw fail("no direct connection to \(deviceIP)")
+            }
+            pairingFileOwned = false
+            return provider
+        }
 
         var addr = sockaddr_in()
         addr.sin_family = sa_family_t(AF_INET)
@@ -1144,10 +1279,10 @@ final class DeviceConnection {
     /// if the plain request is refused.
     private func enableWirelessLockdown(pairRecord: OpaquePointer) throws {
         do {
-            try setWirelessLockdown(startingSessionWith: nil)
+            try setWirelessLockdown("EnableWifiDebugging", startingSessionWith: nil)
         } catch let sessionless {
             do {
-                try setWirelessLockdown(startingSessionWith: pairRecord)
+                try setWirelessLockdown("EnableWifiDebugging", startingSessionWith: pairRecord)
             } catch {
                 // Report both errors.
                 throw fail("without a session: \(sessionless); with one: \(error)")
@@ -1155,9 +1290,11 @@ final class DeviceConnection {
         }
     }
 
-    /// One `SetValue` attempt on a new lockdown client (a client that ran `Pair`
-    /// or a failed request can't be reused).
-    private func setWirelessLockdown(startingSessionWith pairRecord: OpaquePointer?) throws {
+    /// One `SetValue` attempt, turning on `setting` of lockdownd's wireless
+    /// domain, on a new lockdown client (a client that ran `Pair` or a failed
+    /// request can't be reused).
+    private func setWirelessLockdown(_ setting: String,
+                                     startingSessionWith pairRecord: OpaquePointer?) throws {
         guard let adapter, let handshake else { throw fail("not connected") }
 
         var client: OpaquePointer?
@@ -1173,12 +1310,12 @@ final class DeviceConnection {
 
         guard let value: plist_t = plist_new_bool(1) else { throw fail("couldn't build a plist bool") }
         defer { plist_free(value) }          // set_value clones it
-        let setError = "EnableWifiDebugging".withCString { key in
+        let setError = setting.withCString { key in
             "com.apple.mobile.wireless_lockdown".withCString { domain in
                 lockdownd_set_value(client, key, value, domain)
             }
         }
-        try check(setError, "lockdownd_set_value(EnableWifiDebugging) failed")
+        try check(setError, "lockdownd_set_value(\(setting)) failed")
     }
 
     // MARK: Installed apps (installation_proxy over RSD)

@@ -14,7 +14,7 @@ import UniformTypeIdentifiers
 struct IsTunnelConnectedIntent: AppIntent {
     static let title: LocalizedStringResource = "Is Loopback On"
     static let description = IntentDescription(
-        "True while Loopback's tunnel is up (WireGuard's, or LocalDevVPN's), which every action that talks to this iPhone needs: location spoofing, refreshing, installing.",
+        "True while Loopback's tunnel is up (WireGuard's, or LocalDevVPN's), or this iPhone answers without one (Direct Connection), which every action that talks to this iPhone needs: location spoofing, refreshing, installing.",
         categoryName: "Loopback",
         searchKeywords: ["vpn", "tunnel", "status", "connected"])
 
@@ -38,7 +38,7 @@ struct ConnectLocalDevVPNIntent: AppIntent, ForegroundContinuableIntent {
         try await Shortcuts.run("Connect LocalDevVPN") {
             let engine = Engine.shared
             await engine.settleNetworkStatus()
-            guard !engine.vpnConnected else { return }
+            guard !engine.loopbackUp else { return }
             if !Shortcuts.isInForeground {
                 try await requestToContinueInForeground(
                     Shortcuts.dialog(L("LocalDevVPN isn't connected. Continue in iLoader X to connect it.")))
@@ -52,7 +52,7 @@ struct ConnectLocalDevVPNIntent: AppIntent, ForegroundContinuableIntent {
             while waited < 15 {
                 try await Task.sleep(for: .milliseconds(500))
                 engine.refreshNetworkStatus()
-                if engine.vpnConnected { return }
+                if engine.loopbackUp { return }
                 if Shortcuts.isInForeground { waited += 0.5 }
             }
             throw ShortcutError(L("LocalDevVPN isn't connected. Connect it, then try again."))

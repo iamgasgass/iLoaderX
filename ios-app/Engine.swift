@@ -187,6 +187,38 @@ final class Engine {
     /// carries over.
     static let autoStartVPNKey = "autoStartLocalDevVPN"
 
+    /// Settings › Direct Connection: this iPhone is reached on its own address
+    /// first, without a loopback VPN (`DirectLink`).
+    var directConnection: Bool = DirectLink.isEnabled {
+        didSet {
+            guard directConnection != oldValue else { return }
+            UserDefaults.standard.set(directConnection, forKey: DirectLink.enabledKey)
+            log("Direct Connection \(directConnection ? "on" : "off").")
+            refreshNetworkStatus()
+        }
+    }
+
+    /// Settings › Direct Connection: on mobile data alone, a shortcut turns
+    /// Personal Hotspot on for it (`HotspotWake`). Off until the user has made
+    /// the shortcut.
+    var wakesHotspot: Bool = UserDefaults.standard.bool(forKey: HotspotWake.enabledKey) {
+        didSet {
+            guard wakesHotspot != oldValue else { return }
+            UserDefaults.standard.set(wakesHotspot, forKey: HotspotWake.enabledKey)
+        }
+    }
+
+    /// True when there's a lockdown record for Direct Connection.
+    private(set) var directRecordExists: Bool = DirectLink.recordPath() != nil
+    /// This iPhone's own address lockdownd answers at, by the last look; nil
+    /// when it doesn't, or Direct Connection isn't used.
+    private(set) var directHost: String?
+    /// The loopback itself is up, whatever `directHost` says.
+    private(set) var loopbackUp = false
+    /// On mobile data and not on Wi-Fi (`NetworkStatus.Links.mobileDataOnly`),
+    /// polled alongside the tunnel.
+    private(set) var mobileDataOnly = false
+
     /// Settings › Activity Log › Verbose logging: idevice's DEBUG lines, every
     /// plist, XPC message and pairing step exchanged with iOS, go into the log.
     /// Off by default, since they quickly fill it.
@@ -310,7 +342,9 @@ final class Engine {
 
     // MARK: Plain-text status readouts
 
-    /// Loopback-tunnel state, polled by `startStatusMonitor`.
+    /// Whether this iPhone can be reached: the loopback tunnel is up, or
+    /// Direct Connection answers (`directHost`). Polled by
+    /// `startStatusMonitor`.
     var vpnConnected: Bool = false
     /// What carries the loopback while it's up, when that can be told.
     var loopbackApp: Loopback.App?
@@ -524,6 +558,10 @@ final class Engine {
     /// `fullTunnelAnswer`. Main thread only.
     @ObservationIgnored private var lastFullTunnelProbe: (key: String, result: NetworkStatus.ProbeResult, date: Date)?
     @ObservationIgnored private var fullTunnelProbe: (key: String, task: Task<NetworkStatus.ProbeResult, Never>)?
+    /// The last look for Direct Connection, and the one running, if any; see
+    /// `directAnswers`. Main thread only.
+    @ObservationIgnored private var lastDirectLook: (hosts: [String], finding: DirectLink.Finding, date: Date)?
+    @ObservationIgnored private var directLook: (hosts: [String], task: Task<Void, Never>)?
 
     /// The build installed, or being installed: the one picked, or the build
     /// of iLoader X's own that a custom IPA turned out to be, which is set
@@ -856,7 +894,7 @@ final class Engine {
         guard tunnelAvailable else {
             // A full-tunnel VPN counts as down until its probe answers, which
             // takes half a second at most: wait for it, then decide.
-            if !afterProbe, awaitsFullTunnelProbe() {
+            if !afterProbe, awaitsDirectLook() || awaitsFullTunnelProbe() {
                 Task { @MainActor in
                     await self.settleNetworkStatus()
                     self.runOneClick(afterProbe: true, customize: customize)
@@ -1280,6 +1318,13 @@ final class Engine {
                 : "Using the pairing file you imported (\(importedPairingName ?? "")).")
             pairingFilePath = path
             setStep(.pair, .done)
+        } else if mobileDataOnly, directHost != nil, let record = DirectLink.recordPath(),
+                  let data = FileManager.default.contents(atPath: record) {
+            // Pairing with itself needs Wi-Fi or Airplane Mode, and the
+            // computer's record opens the link as it is.
+            log("No pairing file, so using Direct Connection's.")
+            try adoptPairingFile(data, kind: PairingFileKind.of(data: data), name: L("Direct Connection"))
+            setStep(.pair, .done)
         } else {
             try await pair()
         }
@@ -1413,7 +1458,14 @@ final class Engine {
     /// own error.
     @MainActor
     private func ensureLocalNetworkForImportedPairing() async {
-        guard !canSelfPair || importedPairingName != nil, !askedLocalNetwork else { return }
+        guard !canSelfPair || importedPairingName != nil || usesDirect, !askedLocalNetwork else { return }
+        await askLocalNetwork()
+    }
+
+    /// Asks for the Local Network permission, unless it has been this launch.
+    @MainActor
+    private func askLocalNetwork() async {
+        guard !askedLocalNetwork else { return }
         askedLocalNetwork = true
         log("Checking Local Network permission — the device link needs it…")
         // Held only for the call; the browser and listener die with it.
@@ -3503,6 +3555,7 @@ final class Engine {
     /// The tunnel's line: another iPhone's link is Wi-Fi.
     private func vpnText(_ up: Bool) -> String {
         if otherDevice != nil { return up ? "Wi-Fi (other iPhone)" : "no Wi-Fi (the other iPhone is reached over Wi-Fi)" }
+        if up, let directHost { return "direct, at \(directHost)" }
         return up ? "tunnel up" : "no tunnel (start a loopback VPN)"
     }
 
@@ -3520,14 +3573,21 @@ final class Engine {
     /// The tunnel and Wi-Fi state now. A full-tunnel VPN counts as up by its
     /// last probe, and as down until one has answered.
     private func readNetwork() -> NetworkReading {
-        if let other = otherDevice { return reading(toOther: other) }
-        return reading(of: NetworkStatus.scan(deviceIP: deviceHost))
+        if let other = otherDevice {
+            setDirectHost(nil)
+            return reading(toOther: other)
+        }
+        let direct = directAnswers()
+        let loopback = reading(of: NetworkStatus.scan(deviceIP: deviceHost))
+        guard direct, let directHost else { return loopback }
+        return (true, loopback.wifi, "\(loopback.detail); direct at \(directHost)")
     }
 
     /// Another iPhone (Tools › Devices) is reached over the Wi-Fi both are on,
     /// without the loopback: Wi-Fi stands for the tunnel.
     private func reading(toOther other: OtherDevice) -> NetworkReading {
         let wifi = NetworkStatus.links().wifi
+        setLoopbackUp(wifi)
         return (wifi, wifi, wifi ? "Wi-Fi, to \(other.title)\(other.ip.isEmpty ? "" : " at \(other.ip)")" : "no Wi-Fi")
     }
 
@@ -3536,7 +3596,12 @@ final class Engine {
         let vpn = NetworkStatus.tunnelIsUp(route: scan.route,
                                            fallbackMatch: scan.fallbackMatch,
                                            probe: probe)
+        setLoopbackUp(vpn)
         return (vpn, scan.wifi, scan.detail)
+    }
+
+    private func setLoopbackUp(_ up: Bool) {
+        if loopbackUp != up { loopbackUp = up }
     }
 
     /// `readNetwork`, after waiting for a full-tunnel VPN's probe that has no
@@ -3544,6 +3609,8 @@ final class Engine {
     @MainActor
     private func readNetworkSettled() async -> NetworkReading {
         if otherDevice != nil { return readNetwork() }
+        // Answered directly: the loopback isn't needed.
+        if await settleDirectLook() { return readNetwork() }
         let scan = NetworkStatus.scan(deviceIP: deviceHost)
         guard let target = scan.probeTarget, freshFullTunnelAnswer(for: target) == nil
         else { return reading(of: scan) }
@@ -3611,8 +3678,180 @@ final class Engine {
         refreshNetworkStatus()
     }
 
+    // MARK: Direct Connection
+    //
+    // Whether lockdownd answers on this iPhone's own address (`DirectLink`).
+    // Asked off the main thread, one look at a time. An answer is kept for a
+    // while, and dropped as soon as the iPhone's addresses change.
+
+    private static let directAnswerLifetime: TimeInterval = 30
+    private static let directSilenceLifetime: TimeInterval = 10
+
+    /// True when this iPhone may be reached directly: the setting is on and
+    /// there's a record to do it with. Never another iPhone.
+    var usesDirect: Bool { directConnection && directRecordExists && otherDevice == nil }
+
+    /// True when what the user starts next turns on Personal Hotspot by
+    /// itself, so the UI needn't ask for the loopback first.
+    var wakesHotspotWhenNeeded: Bool { usesDirect && wakesHotspot && mobileDataOnly }
+
+    private func setDirectHost(_ host: String?) {
+        if directHost != host { directHost = host }
+    }
+
+    /// Whether it answered at the last look. Starts another when that's old.
+    private func directAnswers() -> Bool {
+        guard usesDirect else {
+            lastDirectLook = nil
+            setDirectHost(nil)
+            return false
+        }
+        let hosts = DirectLink.hosts()
+        if let last = lastDirectLook, last.hosts != hosts {
+            lastDirectLook = nil
+            setDirectHost(nil)
+        }
+        if !directLookIsFresh(hosts) { startDirectLook(hosts) }
+        return directHost != nil
+    }
+
+    private func directLookIsFresh(_ hosts: [String]) -> Bool {
+        guard let last = lastDirectLook, last.hosts == hosts else { return false }
+        let lifetime = last.finding.host == nil ? Self.directSilenceLifetime : Self.directAnswerLifetime
+        return Date().timeIntervalSince(last.date) < lifetime
+    }
+
+    private func awaitsDirectLook() -> Bool {
+        usesDirect && !directLookIsFresh(DirectLink.hosts())
+    }
+
+    /// Starts a look at `hosts`, or returns the one already running there.
+    /// Nil while one at other addresses runs; the next poll starts this one.
+    @discardableResult
+    private func startDirectLook(_ hosts: [String]) -> Task<Void, Never>? {
+        if let running = directLook { return running.hosts == hosts ? running.task : nil }
+        let task = Task { @MainActor [weak self] in
+            let finding = await Self.look(at: hosts)
+            guard let self else { return }
+            directLook = nil
+            keepDirectLook(hosts, finding)
+        }
+        directLook = (hosts, task)
+        return task
+    }
+
+    private static func look(at hosts: [String]) async -> DirectLink.Finding {
+        guard !hosts.isEmpty else { return .noAddress }
+        return await withCheckedContinuation { continuation in
+            DispatchQueue.global(qos: .userInitiated).async {
+                continuation.resume(returning: DirectLink.look(at: hosts))
+            }
+        }
+    }
+
+    /// Keeps what a look found, and publishes it when it changed.
+    @MainActor
+    private func keepDirectLook(_ hosts: [String], _ finding: DirectLink.Finding) {
+        lastDirectLook = (hosts, finding, Date())
+        let host = usesDirect ? finding.host : nil
+        guard directHost != host else { return }
+        setDirectHost(host)
+        log(host.map { "Direct Connection: this iPhone answers at \($0), without a loopback VPN." }
+            ?? "Direct Connection: this iPhone doesn't answer on its own address any more.")
+        refreshNetworkStatus()
+    }
+
+    /// Waits for a look when there's no fresh one. True when it answers.
+    @MainActor
+    private func settleDirectLook() async -> Bool {
+        guard usesDirect else { return false }
+        let hosts = DirectLink.hosts()
+        if !directLookIsFresh(hosts) {
+            while let running = directLook, running.hosts != hosts { await running.task.value }
+            if let task = startDirectLook(hosts) { await task.value }
+        }
+        return directHost != nil
+    }
+
+    /// Whether this iPhone can be reached directly for what's about to connect
+    /// to it. On mobile data alone, for something the user started, it turns
+    /// on Personal Hotspot first when that's set up (`HotspotWake`), and waits
+    /// for its address.
+    @MainActor
+    func directReady() async -> Bool {
+        if await settleDirectLook() { return true }
+        refreshNetworkStatus()
+        guard wakesHotspotWhenNeeded, let action = MobileDataAction.current, !action.ended,
+              !action.hotspotFailed else { return false }
+        if await HotspotWake.shared.run() {
+            for _ in 0..<24 {
+                lastDirectLook = nil
+                if await settleDirectLook() {
+                    log("Direct Connection: Personal Hotspot is on, and this iPhone answers on its address.")
+                    refreshNetworkStatus()
+                    return true
+                }
+                if Task.isCancelled { return false }
+                try? await Task.sleep(for: .milliseconds(500))
+            }
+            log("⚠️ Direct Connection: the shortcut ran, but this iPhone doesn't answer on a Personal Hotspot address. Does your plan include Personal Hotspot?")
+        }
+        // Once is enough for one action: the loopback is asked for next.
+        action.hotspotFailed = true
+        return false
+    }
+
+    /// The check under Settings › Direct Connection. It needs no record, so it
+    /// tells whether one is worth making.
+    @MainActor
+    func checkDirectConnection() async -> DirectLink.Finding {
+        await askLocalNetwork()
+        let hosts = DirectLink.hosts()
+        let finding = await Self.look(at: hosts)
+        log("Direct Connection check: \(hosts.isEmpty ? "no Wi-Fi or Personal Hotspot address" : hosts.joined(separator: ", ")) → \(finding.host.map { "answered at \($0)" } ?? finding.answer.map { "\($0)" } ?? "nothing to ask").")
+        if usesDirect { keepDirectLook(hosts, finding) }
+        return finding
+    }
+
+    /// Looks again whether there's a record, after a pairing file changed.
+    @MainActor
+    func reloadDirectRecord() {
+        let exists = DirectLink.recordPath() != nil
+        if directRecordExists != exists { directRecordExists = exists }
+        lastDirectLook = nil
+        refreshNetworkStatus()
+    }
+
+    /// Imports the lockdown pairing file Direct Connection uses, beside the
+    /// pairing file in use, or as that too when there's none. Returns why it
+    /// couldn't, for the user.
+    @MainActor
+    func importDirectRecord(from url: URL) -> String? {
+        defer { Self.discardInboxCopy(url) }
+        let name = url.lastPathComponent
+        do {
+            let data = try Self.readImport(from: url)
+            guard try DirectLink.keepRecord(from: data) else {
+                log("⛔️ Direct Connection: \(name) holds no lockdown record.")
+                return L("%@ holds no lockdown record, which Direct Connection needs. In idevice_pair, choose “Lockdown”, not “Remote pairing”.", name)
+            }
+            log("Direct Connection: kept the lockdown record in \(name).")
+            if otherDevice == nil, !fileExistsNonEmpty(PrivateStore.pairingFile.path) {
+                try adoptPairingFile(data, kind: PairingFileKind.of(data: data), name: name)
+            }
+        } catch {
+            log("⛔️ Direct Connection: couldn't import \(name): \(error)")
+            return L("Couldn't import %@: %@", name, error.localizedDescription)
+        }
+        closeDeviceLink()
+        reloadDirectRecord()
+        return nil
+    }
+
     /// Publish only what changed, so the poll doesn't redraw every view.
     private func publishNetwork(vpn: Bool, wifi: Bool, vpnText: String) {
+        let mobileOnly = NetworkStatus.links().mobileDataOnly
+        if mobileDataOnly != mobileOnly { mobileDataOnly = mobileOnly }
         let wifiText = wifi ? "on" : "off"
         let app = vpn && otherDevice == nil ? Loopback.current(deviceIP: deviceHost) : nil
         if loopbackApp != app { loopbackApp = app }
@@ -3674,7 +3913,7 @@ final class Engine {
     var startsVPNWhenNeeded: Bool { autoStartVPN && localDevVPNInstalled }
 
     /// True when the tunnel is up, or will be started by what needs it.
-    var tunnelAvailable: Bool { vpnConnected || startsVPNWhenNeeded }
+    var tunnelAvailable: Bool { vpnConnected || startsVPNWhenNeeded || wakesHotspotWhenNeeded }
 
     /// Makes sure the tunnel is up for something about to use it. With “Start
     /// LocalDevVPN when needed” on and no tunnel, hands over to LocalDevVPN and
@@ -3689,6 +3928,9 @@ final class Engine {
         // A full-tunnel VPN that loops Device IP back is already the tunnel, so
         // its probe answers before LocalDevVPN is opened over it.
         await settleNetworkStatus()
+        // Reached directly, turning on Personal Hotspot for it if need be:
+        // no loopback is needed.
+        if await directReady() { return true }
         if vpnConnected {
             guard let problem = await wireGuardProblem() else { return true }
             log(problem.logText)
@@ -3740,7 +3982,8 @@ final class Engine {
     /// does. Waits for up to 3 s: a handshake comes first.
     @MainActor
     func wireGuardProblem() async -> WireGuardProblem? {
-        guard otherDevice == nil, Loopback.current(deviceIP: deviceHost) == .wireGuard else { return nil }
+        guard otherDevice == nil, directHost == nil,
+              Loopback.current(deviceIP: deviceHost) == .wireGuard else { return nil }
         await WireGuardServer.shared.ready()
         if await Loopback.loopsBack(deviceHost, wait: 3000) { return nil }
         return WireGuardServer.status().state == .taken ? .portTaken : .nothingBack
@@ -3756,6 +3999,8 @@ final class Engine {
     func deviceIPIsUsable() -> Bool {
         // Another iPhone's address: anything but one of this iPhone's own.
         if let other = otherDevice { return other.ip.isEmpty || !NetworkStatus.isOwnAddress(other.ip) }
+        // Device IP is the loopback's: Direct Connection doesn't use it.
+        if directHost != nil { return true }
         let host = deviceHost
         guard NetworkStatus.isOwnAddress(host) else { return true }
         let fallback = Self.defaultDeviceIP
@@ -3939,6 +4184,12 @@ final class Engine {
         pairingFilePath = PrivateStore.pairingFile.path
         importedPairingName = name
         UserDefaults.standard.set(name, forKey: Engine.importedPairingNameKey)
+        if kind.hasLockdown {
+            do { try DirectLink.keepRecord(from: data) } catch {
+                log("⚠️ Couldn't keep the lockdown record for Direct Connection (\(error)).")
+            }
+        }
+        reloadDirectRecord()
         closeDeviceLink()
         deviceSummary = nil
         pairingStatus = L("imported pairing file")
@@ -3951,6 +4202,8 @@ final class Engine {
             if !kind.hasLockdown {
                 log("⚠️ No lockdown record in that file — SideStore and Feather can't read it, though the install itself will work.")
             }
+        } else if !kind.hasRemotePairing, directConnection {
+            log("That file holds only a lockdown record. From iOS 26.4 on lockdownd hangs up on those through the loopback, so it connects through Direct Connection only.")
         } else if !kind.hasRemotePairing {
             // Nothing stops the import: the connect explains it with advice.
             log(Self.deviceCanSelfPair
@@ -4012,6 +4265,8 @@ final class Engine {
     /// downloaded or imported yet.
     @MainActor
     func receiveLink(_ url: URL) {
+        // Shortcuts, back from turning on Personal Hotspot.
+        if HotspotWake.shared.takes(url) { return }
         let answersSideStore = sideStorePairingRequestedAt
             .map { Date().timeIntervalSince($0) < Self.sideStoreReplyWindow } ?? false
         let answersCertificateRequest = sideStoreCertificateRequest
@@ -4274,6 +4529,7 @@ final class Engine {
     static func pairingFileRefused(_ error: Error) -> Bool {
         if let tunnel = error as? DeviceConnection.TunnelError {
             if tunnel.kind == TunnelFailurePairVerify { return true }
+            if tunnel.direct { return false }
             if tunnel.lockdownRouteClosed { return false }
         }
         let raw = (error as? DeviceConnection.FFIError) ?? (error as? DeviceConnection.TunnelError)?.underlying
@@ -4296,6 +4552,7 @@ final class Engine {
         if pairingFilePath == PrivateStore.pairingFile.path { pairingFilePath = nil }
         pairingStatus = L("not paired")
         clearImportedPairingMark()
+        reloadDirectRecord()
     }
 
     /// Forget that the pairing file was imported, once a fresh one has been
@@ -4977,7 +5234,7 @@ final class Engine {
             // on either, or an iOS (26.4+) whose lockdownd hangs up on the
             // loopback: nothing else to try.
             let path = activePairingPath
-            guard otherDevice == nil, vpnConnected, PairingFileKind.of(path: path).hasLockdown,
+            guard otherDevice == nil, loopbackUp, PairingFileKind.of(path: path).hasLockdown,
                   !NetworkStatus.isOwnAddress(deviceHost),
                   Self.lockdownWorksOverLoopback else { throw error }
             log("Developer Mode: the tunnel didn't open (\(short(error))). Asking lockdownd directly …")

@@ -90,6 +90,9 @@ final class MobileDataActionContext: @unchecked Sendable {
     var tunnelsOpened = 0
     /// Times Airplane Mode was asked for, on and off.
     var airplaneRequests = 0
+    /// Turning on Personal Hotspot didn't give Direct Connection an address
+    /// (`Engine.directReady`), so it isn't tried again for this.
+    var hotspotFailed = false
 
     init(feature: MobileDataFeature) {
         self.feature = feature
@@ -166,10 +169,11 @@ final class MobileDataMode {
         overlay.update(shown: new != nil)
     }
 
-    /// True while a tunnel kept from Airplane Mode may still be open, so a
-    /// Shortcuts action needn't come forward for a new one.
+    /// True when a connection may be had on mobile data alone with nothing
+    /// asked: a tunnel kept from Airplane Mode may still be open, or Direct
+    /// Connection answers. A Shortcuts action needn't come forward then.
     var mayHaveOpenTunnel: Bool {
-        isOn && engine.connection.isConnected
+        (isOn && engine.connection.isConnected) || engine.directHost != nil
     }
 
     // MARK: Actions
@@ -222,6 +226,10 @@ final class MobileDataMode {
         // Airplane Mode would cut: this mode is for this iPhone's Loopback.
         // Its link says to join Wi-Fi (`Engine.ensureNetwork`).
         if engine.otherDevice != nil { return false }
+        // Direct Connection works on mobile data as it is, on Personal
+        // Hotspot's address. Not for pairing, which needs the listener, and
+        // not once it has been tried for this dial (`again`).
+        if !forPairing, !again, await engine.directReady() { return false }
         guard let action = MobileDataAction.current, !action.ended else { return false }
         if links.mobileData, Loopback.current(deviceIP: engine.deviceHost) == .wireGuard {
             log("not offered for \(action.feature.rawValue): WireGuard stops in Airplane Mode.")

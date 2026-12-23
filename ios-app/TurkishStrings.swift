@@ -1972,4 +1972,72 @@ let turkishStrings: [String: String] = [
         "Eski kopyaları sil: %@.",
     "Signed by another team, so installed as a new copy without its data, beside the old one: %@.":
         "Başka bir ekip imzaladığı için eskisinin yanına, verileri olmadan yeni bir kopya olarak yüklenecek: %@.",
+
+    // MARK: - Direct Connection
+    "%@ holds no lockdown record, which Direct Connection needs. In idevice_pair, choose “Lockdown”, not “Remote pairing”.":
+        "%@ içinde Doğrudan Bağlantı'nın gerektirdiği lockdown kaydı yok. idevice_pair'de “Remote pairing” yerine “Lockdown” seç.",
+    "Add these actions, in this order: Set Personal Hotspot to Off, Wait 1 second, Set Personal Hotspot to On.":
+        "Şu eylemleri bu sırayla ekle: Kişisel Erişim Noktası'nı Kapalı yap, 1 saniye bekle, Kişisel Erişim Noktası'nı Açık yap.",
+    "Check":
+        "Denetim",
+    "Check Direct Connection":
+        "Doğrudan Bağlantı'yı denetle",
+    "Come back here and turn on the switch below.":
+        "Buraya dön ve aşağıdaki anahtarı aç.",
+    "Connect this iPhone to a computer with a cable and tap Trust. In Finder, iTunes or Apple Devices, turn on “Show this iPhone when on Wi-Fi” and click Apply.":
+        "Bu iPhone'u kabloyla bir bilgisayara bağla ve Güven'e dokun. Finder, iTunes veya Apple Aygıtları'nda “Wi-Fi üzerindeyken bu iPhone'u göster” seçeneğini aç ve Uygula'yı tıkla.",
+    "Direct Connection":
+        "Doğrudan Bağlantı",
+    "Direct Connection reached this iPhone, but the connection didn't open. Keep the iPhone unlocked and try again. If it still fails, turn on Loopback, or make a new lockdown pairing file on a computer.":
+        "Doğrudan Bağlantı bu iPhone'a ulaştı, ama bağlantı açılmadı. iPhone'un kilidini açık tut ve yeniden dene. Yine olmazsa Loopback'i aç veya bilgisayarda yeni bir lockdown eşleme dosyası oluştur.",
+    "In Shortcuts, tap + and name the new shortcut exactly “%@”.":
+        "Kestirmeler'de + simgesine dokun ve yeni kestirmenin adını tam olarak “%@” yap.",
+    "Needs a pairing file":
+        "Eşleme dosyası gerekli",
+    "No answer":
+        "Yanıt yok",
+    "Not for another iPhone":
+        "Başka bir iPhone için değil",
+    "On mobile data, without Wi-Fi":
+        "Mobil veride, Wi-Fi olmadan",
+    "Open Shortcuts":
+        "Kestirmeler'i aç",
+    "Open idevice_pair on the computer, pick this iPhone, choose “Lockdown”, and save the file. A pairing file exported from iLoader works too.":
+        "Bilgisayarda idevice_pair'i aç, bu iPhone'u seç, “Lockdown” seçeneğini belirle ve dosyayı kaydet. iLoader'dan dışa aktarılan bir eşleme dosyası da olur.",
+    "Or connect without a VPN, with a pairing file made once on a computer.":
+        "Veya bilgisayarda bir kez oluşturulan eşleme dosyasıyla VPN olmadan bağlan.",
+    "Reaches this iPhone without a VPN, on Wi-Fi or with Personal Hotspot on. Loopback is used when it doesn't answer.":
+        "Bu iPhone'a Wi-Fi'da veya Kişisel Erişim Noktası açıkken VPN olmadan ulaşır. Yanıt vermezse Loopback kullanılır.",
+    "Ready":
+        "Hazır",
+    "Ready, with Personal Hotspot":
+        "Kişisel Erişim Noktası ile hazır",
+    "Send the file to this iPhone, then import it here.":
+        "Dosyayı bu iPhone'a gönder, sonra buradan içe aktar.",
+    "Set up Direct Connection":
+        "Doğrudan Bağlantı'yı ayarla",
+    "Status":
+        "Durum",
+    "This iPhone answers without a VPN.":
+        "Bu iPhone VPN olmadan yanıt veriyor.",
+    "This iPhone doesn't answer on its own address. In Finder, iTunes or Apple Devices on your computer, turn on “Show this iPhone when on Wi-Fi”, then check again.":
+        "Bu iPhone kendi adresinde yanıt vermiyor. Bilgisayarındaki Finder, iTunes veya Apple Aygıtları'nda “Wi-Fi üzerindeyken bu iPhone'u göster” seçeneğini aç, sonra yeniden denetle.",
+    "This iPhone doesn't know the lockdown pairing file Direct Connection uses: it's for another iPhone, or this one was erased or its computers' trust reset since. Make a new one on a computer and import it under Settings › Direct Connection.":
+        "Bu iPhone, Doğrudan Bağlantı'nın kullandığı lockdown eşleme dosyasını tanımıyor: dosya başka bir iPhone'a ait ya da bu iPhone o zamandan beri silindi veya bilgisayar güvenleri sıfırlandı. Bilgisayarda yeni bir tane oluştur ve Ayarlar › Doğrudan Bağlantı'dan içe aktar.",
+    "This iPhone has no Wi-Fi or Personal Hotspot address now. Join any Wi-Fi, or turn on Personal Hotspot.":
+        "Bu iPhone'un şu anda Wi-Fi veya Kişisel Erişim Noktası adresi yok. Herhangi bir Wi-Fi'a katıl veya Kişisel Erişim Noktası'nı aç.",
+    "This iPhone is locked, so Direct Connection couldn't open. Unlock it, then try again.":
+        "Bu iPhone kilitli olduğundan Doğrudan Bağlantı açılamadı. Kilidini aç, sonra yeniden dene.",
+    "This iPhone is on mobile data. Continue in iLoader X to turn on Personal Hotspot.":
+        "Bu iPhone mobil veri kullanıyor. Kişisel Erişim Noktası'nı açmak için iLoader X'te devam et.",
+    "Turn on Personal Hotspot when needed":
+        "Gerektiğinde Kişisel Erişim Noktası'nı aç",
+    "Without Wi-Fi, this iPhone needs Personal Hotspot on for an address of its own. A shortcut turns it on when iLoader X needs it. Your plan has to include Personal Hotspot.":
+        "Wi-Fi yokken bu iPhone'un kendine ait bir adresi olması için Kişisel Erişim Noktası'nın açık olması gerekir. iLoader X gerek duyduğunda bir kestirme onu açar. Tarifen Kişisel Erişim Noktası'nı içermelidir.",
+    "iLoader X can reach this iPhone on its own Wi-Fi or Personal Hotspot address, with no VPN. It needs a lockdown pairing file, made once on a computer. After that, the computer isn't needed again.":
+        "iLoader X bu iPhone'a kendi Wi-Fi veya Kişisel Erişim Noktası adresinden, VPN olmadan ulaşabilir. Bunun için bilgisayarda bir kez oluşturulan bir lockdown eşleme dosyası gerekir. Sonrasında bilgisayara yeniden gerek olmaz.",
+    "iLoader X leaves Personal Hotspot on. Turn it off in Control Center when you're done.":
+        "iLoader X, Kişisel Erişim Noktası'nı açık bırakır. İşin bitince Denetim Merkezi'nden kapat.",
+    "iOS blocked the connection. Turn on Local Network for iLoader X in Settings › Privacy & Security › Local Network, then check again.":
+        "iOS bağlantıyı engelledi. Ayarlar › Gizlilik ve Güvenlik › Yerel Ağ bölümünde iLoader X'i aç, sonra yeniden denetle.",
 ]

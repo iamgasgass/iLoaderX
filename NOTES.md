@@ -1809,6 +1809,57 @@ whether the JIT session's tunnel stays up when Airplane Mode goes off; and
 whether `pdp_ip`'s IPv6 addresses linger in Airplane Mode, which would read as
 mobile data still being on.
 
+## Direct Connection
+
+Built on branch `xtools` (2026-12-23). This iPhone reached without a loopback
+VPN: on any Wi-Fi, or on mobile data with Personal Hotspot on.
+
+**Why it works.** lockdownd listens on the iPhone's own Wi-Fi address
+(“Show this iPhone when on Wi-Fi”, `EnableWifiConnections`), but iOS answers
+EPERM to an app that connects there with a plain socket. An IPv6 socket with
+`IPV6_V6ONLY` off and `IPV6_BOUND_IF` set to `lo0`, connecting to the
+IPv4-mapped `::ffff:<own address>`, gets through. Found by looking at how
+SideKite's direct mode connects; the code here is written from scratch, with
+nothing of SideKite's in it. Everything after the connection is what the lockdown route
+always did: `StartSession` → CoreDeviceProxy → RSD.
+
+**What it needs.**
+
+- A classic lockdown record, made once on a computer (idevice_pair's
+  “Lockdown”, jitterbugpair, `pymobiledevice3 lockdown pair`, iLoader's merged
+  export). From iOS 27 on lockdownd doesn't pair on-device ("iOS 27: lockdownd
+  won't pair on-device" above), and an RPPairing record opens only the
+  remote-pairing listener, which is closed on mobile data.
+- An address of its own. Mobile data's `pdp_ip` isn't one lockdownd serves, so
+  without Wi-Fi it takes Personal Hotspot, which the carrier's plan has to
+  include. An app can't turn that on: a shortcut the user makes does (Off,
+  wait 1 s, On), run through `shortcuts://x-callback-url/run-shortcut`.
+- The internet for Apple's part (sign-in, certificates, profiles), as before.
+
+**How.**
+
+- `rust-core/src/direct.rs`: the socket, `si_direct_probe` (lockdownd's
+  `QueryType`), an `IdeviceProvider` that dials every lockdown service that
+  way, and the heartbeat and tunnel with time limits.
+- `ios-app/DirectLink.swift`: the setting, which record
+  (`direct_pair_record.plist`, kept apart so pairing this iPhone with itself
+  doesn't replace it), which addresses, `HotspotWake`, and the setup page. A
+  record answered with `InvalidHostID` isn't used again.
+- `DeviceConnection.connect` tries it first, for this iPhone only, and goes on
+  to the loopback when one is up. After a loopback tunnel opens it sets
+  `EnableWifiConnections` once a launch if lockdownd turned the direct one away.
+- `Engine.directHost` is the last look's answer, kept 30 s (10 s for none) and
+  dropped when the addresses change; `vpnConnected` is true with it or with the
+  loopback, `loopbackUp` with the loopback alone. `directReady()` turns on
+  Personal Hotspot, only inside an action the user started and once for each.
+- Mobile Data Mode is offered only when Direct Connection doesn't answer.
+
+**Tested.** `cargo test --lib direct` against a stand-in lockdownd, and
+`ios-tests/DirectLinkTests.swift`. **Not yet run on an iPhone**: whether iOS
+27.2 still lets the socket through, whether iOS 26.4+'s lockdownd takes the
+session at that address, and how long Personal Hotspot keeps its address with
+no device joined.
+
 ## Loopback (WireGuard)
 
 Built on branch `loopback-vpn` (2026-12-10), for 2.5.0. LocalDevVPN was taken

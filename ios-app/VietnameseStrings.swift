@@ -2038,4 +2038,72 @@ let vietnameseStrings: [String: String] = [
         "Hãy xóa các bản cũ của %@.",
     "Signed by another team, so installed as a new copy without its data, beside the old one: %@.":
         "Do nhóm khác ký nên sẽ được cài thành bản mới không có dữ liệu, bên cạnh bản cũ: %@.",
+
+    // MARK: - Direct Connection
+    "%@ holds no lockdown record, which Direct Connection needs. In idevice_pair, choose “Lockdown”, not “Remote pairing”.":
+        "%@ không có bản ghi lockdown mà Kết nối trực tiếp cần. Trong idevice_pair, hãy chọn “Lockdown”, không phải “Remote pairing”.",
+    "Add these actions, in this order: Set Personal Hotspot to Off, Wait 1 second, Set Personal Hotspot to On.":
+        "Thêm các tác vụ này theo đúng thứ tự: Đặt Điểm truy cập cá nhân thành Tắt, Đợi 1 giây, Đặt Điểm truy cập cá nhân thành Bật.",
+    "Check":
+        "Kiểm tra",
+    "Check Direct Connection":
+        "Kiểm tra Kết nối trực tiếp",
+    "Come back here and turn on the switch below.":
+        "Quay lại đây và bật công tắc bên dưới.",
+    "Connect this iPhone to a computer with a cable and tap Trust. In Finder, iTunes or Apple Devices, turn on “Show this iPhone when on Wi-Fi” and click Apply.":
+        "Nối iPhone này với máy tính bằng cáp và chạm Tin cậy. Trong Finder, iTunes hoặc Thiết bị Apple, bật “Hiển thị iPhone này khi có Wi-Fi” rồi bấm Áp dụng.",
+    "Direct Connection":
+        "Kết nối trực tiếp",
+    "Direct Connection reached this iPhone, but the connection didn't open. Keep the iPhone unlocked and try again. If it still fails, turn on Loopback, or make a new lockdown pairing file on a computer.":
+        "Kết nối trực tiếp đã tới được iPhone này, nhưng liên kết không mở. Giữ iPhone mở khóa rồi thử lại. Nếu vẫn lỗi, hãy bật Loopback hoặc tạo tệp ghép nối lockdown mới trên máy tính.",
+    "In Shortcuts, tap + and name the new shortcut exactly “%@”.":
+        "Trong Phím tắt, chạm + và đặt tên phím tắt mới chính xác là “%@”.",
+    "Needs a pairing file":
+        "Cần tệp ghép nối",
+    "No answer":
+        "Không trả lời",
+    "Not for another iPhone":
+        "Không dùng cho iPhone khác",
+    "On mobile data, without Wi-Fi":
+        "Khi dùng dữ liệu di động, không có Wi-Fi",
+    "Open Shortcuts":
+        "Mở Phím tắt",
+    "Open idevice_pair on the computer, pick this iPhone, choose “Lockdown”, and save the file. A pairing file exported from iLoader works too.":
+        "Mở idevice_pair trên máy tính, chọn iPhone này, chọn “Lockdown” rồi lưu tệp. Tệp ghép nối xuất từ iLoader cũng dùng được.",
+    "Or connect without a VPN, with a pairing file made once on a computer.":
+        "Hoặc kết nối không cần VPN, với tệp ghép nối chỉ tạo một lần trên máy tính.",
+    "Reaches this iPhone without a VPN, on Wi-Fi or with Personal Hotspot on. Loopback is used when it doesn't answer.":
+        "Tới iPhone này không cần VPN, qua Wi-Fi hoặc khi bật Điểm truy cập cá nhân. Loopback được dùng khi không có trả lời.",
+    "Ready":
+        "Sẵn sàng",
+    "Ready, with Personal Hotspot":
+        "Sẵn sàng, với Điểm truy cập cá nhân",
+    "Send the file to this iPhone, then import it here.":
+        "Gửi tệp tới iPhone này rồi nhập tại đây.",
+    "Set up Direct Connection":
+        "Thiết lập Kết nối trực tiếp",
+    "Status":
+        "Trạng thái",
+    "This iPhone answers without a VPN.":
+        "iPhone này trả lời mà không cần VPN.",
+    "This iPhone doesn't answer on its own address. In Finder, iTunes or Apple Devices on your computer, turn on “Show this iPhone when on Wi-Fi”, then check again.":
+        "iPhone này không trả lời ở địa chỉ của chính nó. Trong Finder, iTunes hoặc Thiết bị Apple trên máy tính, bật “Hiển thị iPhone này khi có Wi-Fi” rồi kiểm tra lại.",
+    "This iPhone doesn't know the lockdown pairing file Direct Connection uses: it's for another iPhone, or this one was erased or its computers' trust reset since. Make a new one on a computer and import it under Settings › Direct Connection.":
+        "iPhone này không nhận ra tệp ghép nối lockdown mà Kết nối trực tiếp dùng: tệp thuộc về iPhone khác, hoặc iPhone này đã bị xóa hay đặt lại độ tin cậy với máy tính kể từ đó. Hãy tạo tệp mới trên máy tính và nhập trong Cài đặt › Kết nối trực tiếp.",
+    "This iPhone has no Wi-Fi or Personal Hotspot address now. Join any Wi-Fi, or turn on Personal Hotspot.":
+        "iPhone này hiện không có địa chỉ Wi-Fi hoặc Điểm truy cập cá nhân. Hãy vào bất kỳ mạng Wi-Fi nào hoặc bật Điểm truy cập cá nhân.",
+    "This iPhone is locked, so Direct Connection couldn't open. Unlock it, then try again.":
+        "iPhone này đang khóa nên không mở được Kết nối trực tiếp. Hãy mở khóa rồi thử lại.",
+    "This iPhone is on mobile data. Continue in iLoader X to turn on Personal Hotspot.":
+        "iPhone này đang dùng dữ liệu di động. Tiếp tục trong iLoader X để bật Điểm truy cập cá nhân.",
+    "Turn on Personal Hotspot when needed":
+        "Bật Điểm truy cập cá nhân khi cần",
+    "Without Wi-Fi, this iPhone needs Personal Hotspot on for an address of its own. A shortcut turns it on when iLoader X needs it. Your plan has to include Personal Hotspot.":
+        "Khi không có Wi-Fi, iPhone này cần bật Điểm truy cập cá nhân để có địa chỉ riêng. Một phím tắt sẽ bật khi iLoader X cần. Gói cước của bạn phải có Điểm truy cập cá nhân.",
+    "iLoader X can reach this iPhone on its own Wi-Fi or Personal Hotspot address, with no VPN. It needs a lockdown pairing file, made once on a computer. After that, the computer isn't needed again.":
+        "iLoader X có thể tới iPhone này ở địa chỉ Wi-Fi hoặc Điểm truy cập cá nhân của chính nó, không cần VPN. Cần một tệp ghép nối lockdown, chỉ tạo một lần trên máy tính. Sau đó không cần máy tính nữa.",
+    "iLoader X leaves Personal Hotspot on. Turn it off in Control Center when you're done.":
+        "iLoader X để Điểm truy cập cá nhân bật. Khi xong, hãy tắt trong Trung tâm điều khiển.",
+    "iOS blocked the connection. Turn on Local Network for iLoader X in Settings › Privacy & Security › Local Network, then check again.":
+        "iOS đã chặn kết nối. Bật iLoader X trong Cài đặt › Quyền riêng tư & Bảo mật › Mạng cục bộ rồi kiểm tra lại.",
 ]

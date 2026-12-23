@@ -1996,4 +1996,72 @@ let koreanStrings: [String: String] = [
         "다음 앱의 이전 사본을 삭제하세요: %@.",
     "Signed by another team, so installed as a new copy without its data, beside the old one: %@.":
         "다른 팀이 서명했으므로 이전 사본 옆에 데이터 없는 새 사본으로 설치됩니다: %@.",
+
+    // MARK: - Direct Connection
+    "%@ holds no lockdown record, which Direct Connection needs. In idevice_pair, choose “Lockdown”, not “Remote pairing”.":
+        "%@에는 직접 연결에 필요한 lockdown 기록이 없습니다. idevice_pair에서 “Remote pairing”이 아닌 “Lockdown”을 선택하세요.",
+    "Add these actions, in this order: Set Personal Hotspot to Off, Wait 1 second, Set Personal Hotspot to On.":
+        "다음 동작을 이 순서대로 추가하세요: 개인용 핫스팟을 끔으로 설정, 1초 기다리기, 개인용 핫스팟을 켬으로 설정.",
+    "Check":
+        "확인",
+    "Check Direct Connection":
+        "직접 연결 확인",
+    "Come back here and turn on the switch below.":
+        "여기로 돌아와 아래 스위치를 켜세요.",
+    "Connect this iPhone to a computer with a cable and tap Trust. In Finder, iTunes or Apple Devices, turn on “Show this iPhone when on Wi-Fi” and click Apply.":
+        "이 iPhone을 케이블로 컴퓨터에 연결하고 신뢰를 탭하세요. Finder, iTunes 또는 Apple 기기에서 “Wi-Fi에 연결되어 있을 때 이 iPhone 보기”를 켜고 적용을 클릭하세요.",
+    "Direct Connection":
+        "직접 연결",
+    "Direct Connection reached this iPhone, but the connection didn't open. Keep the iPhone unlocked and try again. If it still fails, turn on Loopback, or make a new lockdown pairing file on a computer.":
+        "직접 연결이 이 iPhone에 닿았지만 링크가 열리지 않았습니다. iPhone을 잠금 해제한 상태로 다시 시도하세요. 그래도 안 되면 Loopback을 켜거나 컴퓨터에서 lockdown 페어링 파일을 새로 만드세요.",
+    "In Shortcuts, tap + and name the new shortcut exactly “%@”.":
+        "단축어에서 +를 탭하고 새 단축어 이름을 정확히 “%@”(으)로 지정하세요.",
+    "Needs a pairing file":
+        "페어링 파일 필요",
+    "No answer":
+        "응답 없음",
+    "Not for another iPhone":
+        "다른 iPhone에는 사용할 수 없음",
+    "On mobile data, without Wi-Fi":
+        "Wi-Fi 없이 모바일 데이터를 쓸 때",
+    "Open Shortcuts":
+        "단축어 열기",
+    "Open idevice_pair on the computer, pick this iPhone, choose “Lockdown”, and save the file. A pairing file exported from iLoader works too.":
+        "컴퓨터에서 idevice_pair를 열고 이 iPhone을 선택한 다음 “Lockdown”을 선택하고 파일을 저장하세요. iLoader에서 내보낸 페어링 파일도 됩니다.",
+    "Or connect without a VPN, with a pairing file made once on a computer.":
+        "또는 컴퓨터에서 한 번만 만든 페어링 파일로 VPN 없이 연결하세요.",
+    "Reaches this iPhone without a VPN, on Wi-Fi or with Personal Hotspot on. Loopback is used when it doesn't answer.":
+        "Wi-Fi에 있거나 개인용 핫스팟이 켜져 있으면 VPN 없이 이 iPhone에 연결합니다. 응답이 없으면 Loopback을 사용합니다.",
+    "Ready":
+        "준비됨",
+    "Ready, with Personal Hotspot":
+        "개인용 핫스팟으로 준비됨",
+    "Send the file to this iPhone, then import it here.":
+        "파일을 이 iPhone으로 보낸 다음 여기에서 가져오세요.",
+    "Set up Direct Connection":
+        "직접 연결 설정",
+    "Status":
+        "상태",
+    "This iPhone answers without a VPN.":
+        "이 iPhone은 VPN 없이 응답합니다.",
+    "This iPhone doesn't answer on its own address. In Finder, iTunes or Apple Devices on your computer, turn on “Show this iPhone when on Wi-Fi”, then check again.":
+        "이 iPhone이 자신의 주소에서 응답하지 않습니다. 컴퓨터의 Finder, iTunes 또는 Apple 기기에서 “Wi-Fi에 연결되어 있을 때 이 iPhone 보기”를 켠 다음 다시 확인하세요.",
+    "This iPhone doesn't know the lockdown pairing file Direct Connection uses: it's for another iPhone, or this one was erased or its computers' trust reset since. Make a new one on a computer and import it under Settings › Direct Connection.":
+        "이 iPhone이 직접 연결에서 쓰는 lockdown 페어링 파일을 인식하지 못합니다. 다른 iPhone의 파일이거나, 그 후 이 iPhone이 지워졌거나 컴퓨터 신뢰가 재설정되었습니다. 컴퓨터에서 새로 만들어 설정 › 직접 연결에서 가져오세요.",
+    "This iPhone has no Wi-Fi or Personal Hotspot address now. Join any Wi-Fi, or turn on Personal Hotspot.":
+        "이 iPhone에는 지금 Wi-Fi 또는 개인용 핫스팟 주소가 없습니다. 아무 Wi-Fi에나 연결하거나 개인용 핫스팟을 켜세요.",
+    "This iPhone is locked, so Direct Connection couldn't open. Unlock it, then try again.":
+        "이 iPhone이 잠겨 있어 직접 연결을 열 수 없었습니다. 잠금을 해제한 다음 다시 시도하세요.",
+    "This iPhone is on mobile data. Continue in iLoader X to turn on Personal Hotspot.":
+        "이 iPhone은 모바일 데이터를 사용 중입니다. iLoader X에서 계속하여 개인용 핫스팟을 켜세요.",
+    "Turn on Personal Hotspot when needed":
+        "필요할 때 개인용 핫스팟 켜기",
+    "Without Wi-Fi, this iPhone needs Personal Hotspot on for an address of its own. A shortcut turns it on when iLoader X needs it. Your plan has to include Personal Hotspot.":
+        "Wi-Fi가 없으면 이 iPhone이 자신의 주소를 가지려면 개인용 핫스팟이 켜져 있어야 합니다. iLoader X에 필요할 때 단축어가 켭니다. 요금제에 개인용 핫스팟이 포함되어 있어야 합니다.",
+    "iLoader X can reach this iPhone on its own Wi-Fi or Personal Hotspot address, with no VPN. It needs a lockdown pairing file, made once on a computer. After that, the computer isn't needed again.":
+        "iLoader X는 VPN 없이 이 iPhone 자신의 Wi-Fi 또는 개인용 핫스팟 주소로 연결할 수 있습니다. 컴퓨터에서 한 번만 만드는 lockdown 페어링 파일이 필요합니다. 그 후에는 컴퓨터가 다시 필요하지 않습니다.",
+    "iLoader X leaves Personal Hotspot on. Turn it off in Control Center when you're done.":
+        "iLoader X는 개인용 핫스팟을 켜 둡니다. 다 쓴 후 제어 센터에서 끄세요.",
+    "iOS blocked the connection. Turn on Local Network for iLoader X in Settings › Privacy & Security › Local Network, then check again.":
+        "iOS가 연결을 차단했습니다. 설정 › 개인정보 보호 및 보안 › 로컬 네트워크에서 iLoader X를 켠 다음 다시 확인하세요.",
 ]

@@ -333,6 +333,24 @@ siboot X 2.8.0 in a-Shell and Node.js Lab, 1.6.0 in iSH). That means:
 
 iOS connects one VPN at a time: Clash Mi, Clash Meta or WireGuard's Loopback, not two of them.
 
+### Direct Connection (no VPN)
+
+iLoader X can also reach the iPhone at its own address, with no loopback VPN: on any Wi-Fi, or on mobile
+data with Personal Hotspot on. New, and **not yet confirmed on an iPhone**. Set it up in
+**Settings › Direct Connection**:
+
+1. Once, on a computer: connect the iPhone with a cable, turn on **Show this iPhone when on Wi-Fi** in
+   Finder, iTunes or Apple Devices, and save a **Lockdown** pairing file with
+   [idevice_pair](https://github.com/jkcoxson/idevice_pair/releases/latest) (iLoader's exported file works
+   too). iOS 27 doesn't let an app make this file by itself.
+2. Import the file there, then tap **Check Direct Connection**.
+3. For mobile data without Wi-Fi: in Shortcuts, make one named exactly **iLoader X Hotspot** with **Set
+   Personal Hotspot** Off, **Wait** 1 second, **Set Personal Hotspot** On, then turn on **Turn on Personal
+   Hotspot when needed**. Your plan has to include Personal Hotspot.
+
+Signing still needs the internet, to reach Apple. When the iPhone doesn't answer directly, Loopback and
+Mobile Data Mode work as before.
+
 ### Already sideloading
 
 Add the source `https://iamgasgass.github.io/iLoaderX/iloaderx.json` to SideStore or AltStore, or install
@@ -647,6 +665,9 @@ Compared with SideInstaller 2.6.0 (`bea5f60`), as its licence asks:
   - the developer disk image's files are checked against its manifest;
   - clearer messages for Apple's error -29004, a connection lost while signing, a sign-in that can't
     reach Apple and a pairing port another app holds.
+- **Direct Connection**: install, refresh and the Tools without a loopback VPN, on Wi-Fi or with
+  Personal Hotspot on, with a lockdown pairing file made once on a computer
+  ([Direct Connection](#direct-connection-no-vpn); `rust-core/src/direct.rs`, `ios-app/DirectLink.swift`).
 - **How to use it**: siboot X in a-Shell or a-Shell mini first (recommended), then iSH and Node.js Lab; rootshell (WebAssembly is off
   in a current one) and Open Minis (gone from the App Store) for where they still run.
 - **Removed** what only the official SideInstaller publishes: the
