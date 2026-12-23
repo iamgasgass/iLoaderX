@@ -208,9 +208,9 @@ final class Engine {
         }
     }
 
-    /// True when there's a lockdown record for Direct Connection.
-    private(set) var directRecordExists: Bool = DirectLink.recordPath() != nil
-    /// This iPhone's own address lockdownd answers at, by the last look; nil
+    /// True when there's a pairing file Direct Connection opens with.
+    private(set) var directRecordExists: Bool = !DirectLink.routes().isEmpty
+    /// This iPhone's own address it answers at, by the last look; nil
     /// when it doesn't, or Direct Connection isn't used.
     private(set) var directHost: String?
     /// The loopback itself is up, whatever `directHost` says.
@@ -3809,51 +3809,68 @@ final class Engine {
         return false
     }
 
-    /// The check under Settings › Direct Connection. It needs no record, so it
-    /// tells whether one is worth making.
+    /// The check under Settings › Direct Connection: whether a tunnel opens.
     @MainActor
-    func checkDirectConnection() async -> DirectLink.Finding {
+    func checkDirectConnection() async -> DirectLink.Check {
         await askLocalNetwork()
-        let hosts = DirectLink.hosts()
-        let finding = await Self.look(at: hosts)
-        log("Direct Connection check: \(hosts.isEmpty ? "no Wi-Fi or Personal Hotspot address" : hosts.joined(separator: ", ")) → \(finding.host.map { "answered at \($0)" } ?? finding.answer.map { "\($0)" } ?? "nothing to ask").")
-        if usesDirect { keepDirectLook(hosts, finding) }
-        return finding
+        let check = await withCheckedContinuation { continuation in
+            deviceQueue.async { continuation.resume(returning: DirectLink.check()) }
+        }
+        log("Direct Connection check: \(check.works ? "it works" : "it doesn't open").")
+        reloadDirectRecord()
+        return check
     }
 
-    /// Looks again whether there's a record, after a pairing file changed.
+    /// Looks again whether there's a way in, after a pairing file changed.
     @MainActor
     func reloadDirectRecord() {
-        let exists = DirectLink.recordPath() != nil
+        let exists = !DirectLink.routes().isEmpty
         if directRecordExists != exists { directRecordExists = exists }
         lastDirectLook = nil
         refreshNetworkStatus()
     }
 
-    /// Imports the lockdown pairing file Direct Connection uses, beside the
-    /// pairing file in use, or as that too when there's none. Returns why it
-    /// couldn't, for the user.
+    /// What importing a pairing file for Direct Connection came to.
+    enum DirectImport: Equatable {
+        /// Its lockdown record is kept: ready to check.
+        case kept
+        /// A Remote pairing file, which only the check can tell about. The
+        /// text says so.
+        case needsCheck(String)
+        case failed(String)
+    }
+
+    /// Imports a pairing file for Direct Connection. A lockdown record is kept
+    /// beside the pairing file in use. Any kind becomes that one too when this
+    /// iPhone has none, so what connects through Loopback can use it.
     @MainActor
-    func importDirectRecord(from url: URL) -> String? {
+    func importDirectRecord(from url: URL) -> DirectImport {
         defer { Self.discardInboxCopy(url) }
         let name = url.lastPathComponent
         do {
             let data = try Self.readImport(from: url)
-            guard try DirectLink.keepRecord(from: data) else {
-                log("⛔️ Direct Connection: \(name) holds no lockdown record.")
-                return L("%@ holds no lockdown record, which Direct Connection needs. In idevice_pair, choose “Lockdown”, not “Remote pairing”.", name)
+            let kind = PairingFileKind.of(data: data)
+            guard kind.isUsable else {
+                log("⛔️ Direct Connection: \(name) isn't a pairing file.")
+                return .failed(L("%@ isn't a pairing file. Pick the file your computer made — a .mobiledevicepairing or .plist holding this iPhone's pair record.", name))
             }
-            log("Direct Connection: kept the lockdown record in \(name).")
+            let kept = try DirectLink.keepRecord(from: data)
+            // Another iPhone selected in Tools › Devices would take it as its own.
             if otherDevice == nil, !fileExistsNonEmpty(PrivateStore.pairingFile.path) {
-                try adoptPairingFile(data, kind: PairingFileKind.of(data: data), name: name)
+                try adoptPairingFile(data, kind: kind, name: name)
             }
+            closeDeviceLink()
+            reloadDirectRecord()
+            guard !kept else {
+                log("Direct Connection: kept the lockdown record in \(name).")
+                return .kept
+            }
+            log("Direct Connection: \(name) holds a Remote pairing record only. The check tells whether this iPhone opens with one.")
+            return .needsCheck(L("%@ is a Remote pairing file, which the rest of iLoader X uses. Tap “Check Direct Connection” to see whether this iPhone opens with it too. If it doesn't, make a Lockdown one.", name))
         } catch {
             log("⛔️ Direct Connection: couldn't import \(name): \(error)")
-            return L("Couldn't import %@: %@", name, error.localizedDescription)
+            return .failed(L("Couldn't import %@: %@", name, error.localizedDescription))
         }
-        closeDeviceLink()
-        reloadDirectRecord()
-        return nil
     }
 
     /// Publish only what changed, so the poll doesn't redraw every view.
@@ -5317,6 +5334,9 @@ final class Engine {
         // Imported files usually already contain a lockdown record: use them
         // as-is instead of pairing again.
         let kind = PairingFileKind.of(path: rpPairingPath)
+        if kind.hasLockdown, !kind.hasRemotePairing, let both = addingRemotePairing(to: rpPairingPath, udid: udid) {
+            return both
+        }
         if kind.hasLockdown {
             // pymobiledevice3 and idevicepair omit the UDID, which minimuxer
             // needs, so add it when known.
@@ -5376,6 +5396,43 @@ final class Engine {
         } catch {
             log("⚠️ Couldn't add the lockdown record to the pairing file (\(short(error))). Writing the RPPairing record on its own — StikDebug (sideloaded) and SideStore nightlies from 20 September 2026 on read that; older SideStore builds and Feather won't.")
             return rpPairingPath
+        }
+    }
+
+    /// The pairing file at `path`, which holds a lockdown record alone, with a
+    /// Remote pairing record made beside it over Direct Connection. From iOS
+    /// 26.4 on, SideStore and StikDebug connect with that kind only, through
+    /// the loopback, as does iLoader X where Direct Connection doesn't answer:
+    /// so it becomes this iPhone's pairing file too, and is made once.
+    ///
+    /// Nil where the lockdown record is enough, or when none could be made.
+    /// Runs on `deviceQueue`.
+    private func addingRemotePairing(to path: String, udid: String?) -> String? {
+        guard !Self.lockdownWorksOverLoopback, otherDevice == nil,
+              path == PrivateStore.pairingFile.path, DirectLink.isEnabled,
+              let record = DirectLink.recordPath() else { return nil }
+        let finding = DirectLink.look(at: DirectLink.hosts())
+        guard let host = finding.host else {
+            log("⚠️ The pairing file holds only a lockdown record, which SideStore and StikDebug can't use from iOS 26.4 on, and Direct Connection doesn't answer now to add a Remote pairing one.")
+            return nil
+        }
+        do {
+            log("The pairing file holds only a lockdown record, which SideStore and StikDebug can't use from iOS 26.4 on. Asking this iPhone for a Remote pairing record as well …")
+            attention.begin()
+            defer { attention.end() }
+            let remote = try connection.remotePairingRecord(recordPath: record, at: host)
+            guard PairingFileKind.of(data: remote).hasRemotePairing else {
+                throw EngineError.message("the record that came back isn't a Remote pairing one")
+            }
+            let merged = try CompositePairingFile.merge(lockdown: Data(contentsOf: URL(fileURLWithPath: path)),
+                                                        rpPairing: remote, udid: udid)
+            try merged.write(to: PrivateStore.pairingFile, options: .atomic)
+            CompositePairingFile.invalidateMerged()
+            log("The pairing file carries both records now.")
+            return path
+        } catch {
+            log("⚠️ Couldn't add a Remote pairing record (\(short(error))). SideStore and StikDebug won't connect with this pairing file: pair this iPhone in Tools › Pairing, on Wi-Fi, then write the pairing file into them again.")
+            return nil
         }
     }
 

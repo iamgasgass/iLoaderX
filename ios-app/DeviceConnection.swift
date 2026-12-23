@@ -376,9 +376,9 @@ final class DeviceConnection {
         // Direct Connection first: it needs no VPN. Only to this iPhone, as
         // the file below is another one's otherwise.
         let wantsDirect = allowLockdownMinting && DirectLink.isEnabled
-        if wantsDirect, let record = DirectLink.recordPath() {
-            if try connectDirectly(recordPath: record, loopbackIP: deviceIP, hostname: hostname) { return }
-        }
+        let direct = wantsDirect ? DirectLink.routes() : []
+        if !direct.isEmpty,
+           try connectDirectly(direct, loopbackIP: deviceIP, hostname: hostname) { return }
         try connectThroughLoopback(deviceIP: deviceIP, pairingFilePath: pairingFilePath,
                                    hostname: hostname, allowLockdownMinting: allowLockdownMinting,
                                    remotePort: remotePort)
@@ -466,34 +466,37 @@ final class DeviceConnection {
     private static let directTunnelLimit: Int32 = 20_000
     private static let directHeartbeatLimit: Int32 = 8_000
 
-    /// Opens the tunnel at this iPhone's own address with the lockdown record
-    /// at `recordPath`, without a loopback VPN (`DirectLink`). False when it
-    /// didn't open and the loopback, up at `loopbackIP`, can be tried instead.
-    /// Throws why when it can't be.
-    private func connectDirectly(recordPath: String, loopbackIP: String, hostname: String) throws -> Bool {
+    /// Opens the tunnel at this iPhone's own address one of the ways in
+    /// `routes`, without a loopback VPN (`DirectLink`). False when it didn't
+    /// open and the loopback, up at `loopbackIP`, can be tried instead. Throws
+    /// why when it can't be.
+    private func connectDirectly(_ routes: [DirectLink.Route], loopbackIP: String,
+                                 hostname: String) throws -> Bool {
         let hosts = DirectLink.hosts()
         var finding = DirectLink.Finding.noAddress
+        // What the first way said, which is the one to tell about.
         var failure: FFIError?
-        for host in hosts {
-            let (answer, summary) = DirectLink.probe(host)
-            guard answer == .answered else {
-                Engine.shared.log("Direct Connection: \(host):\(Self.lockdownPort) \(summary).")
-                finding = DirectLink.Finding(host: nil, answer: answer)
-                continue
-            }
-            do {
-                try connectCoreDeviceProxy(deviceIP: host, pairingFilePath: recordPath,
-                                           hostname: hostname, direct: true)
-                Engine.shared.log("Direct Connection: tunnel open at \(host), without a loopback VPN.")
-                return true
-            } catch {
-                let raw = (error as? FFIError) ?? fail(String(describing: error))
-                Engine.shared.log("Direct Connection: lockdownd answered at \(host), but the tunnel didn't open (\(raw)).")
-                failure = raw
-                if DirectLink.isInvalidHost(raw.message) {
-                    // Another of its addresses would say the same.
-                    DirectLink.refuse(recordAt: recordPath)
-                    break
+        route: for route in routes {
+            for host in hosts {
+                let (answer, summary) = DirectLink.probe(host, for: route)
+                guard answer == .answered else {
+                    Engine.shared.log("Direct Connection (\(route.name)): \(host) \(summary).")
+                    if finding.answer == nil { finding = DirectLink.Finding(host: nil, answer: answer) }
+                    continue
+                }
+                do {
+                    try openDirect(route, at: host, hostname: hostname)
+                    Engine.shared.log("Direct Connection (\(route.name)): tunnel open at \(host), without a loopback VPN.")
+                    return true
+                } catch {
+                    let raw = (error as? FFIError) ?? fail(String(describing: error))
+                    Engine.shared.log("Direct Connection (\(route.name)): \(host) answered, but the tunnel didn't open (\(raw)).")
+                    if failure == nil { failure = raw }
+                    if case .lockdown(let record) = route, DirectLink.isInvalidHost(raw.message) {
+                        // Another of its addresses would say the same.
+                        DirectLink.refuse(recordAt: record)
+                        continue route
+                    }
                 }
             }
         }
@@ -509,6 +512,67 @@ final class DeviceConnection {
                                  underlying: failure ?? fail("no direct route to lockdownd"))
     }
 
+    /// Opens the tunnel at `host`, one of this iPhone's own addresses, by
+    /// `route`.
+    private func openDirect(_ route: DirectLink.Route, at host: String, hostname: String) throws {
+        switch route {
+        case .lockdown(let record):
+            try connectCoreDeviceProxy(deviceIP: host, pairingFilePath: record,
+                                       hostname: hostname, direct: true)
+        case .remotePairing(let file):
+            var pf: OpaquePointer?
+            try check(rp_pairing_file_read(file, &pf), "failed to read pairing file at \(file)")
+            guard let pairingFile = pf else { throw fail("pairing file handle was null") }
+            defer { rp_pairing_file_free(pairingFile) }
+            var newAdapter: OpaquePointer?
+            var newHandshake: OpaquePointer?
+            var reason: UnsafeMutablePointer<CChar>?
+            let code = si_direct_pairing_tunnel_new(host, Self.rsdPort, pairingFile, hostname,
+                                                    Self.directTunnelLimit, &newAdapter, &newHandshake, &reason)
+            try checkDirect(code, reason)
+            guard newAdapter != nil, newHandshake != nil else {
+                throw fail("tunnel created without valid handles")
+            }
+            disconnect()
+            adapter = newAdapter
+            handshake = newHandshake
+        }
+    }
+
+    /// Opens a tunnel by `route` at `host` on a connection of its own, and
+    /// closes it. Nil when it opened, else what idevice said. Blocks.
+    static func tryDirect(_ route: DirectLink.Route, at host: String) -> String? {
+        let connection = DeviceConnection()
+        defer { connection.disconnect() }
+        do {
+            try connection.openDirect(route, at: host, hostname: "iLoader X")
+            Engine.shared.log("Direct Connection check (\(route.name)): the tunnel opened at \(host).")
+            return nil
+        } catch {
+            Engine.shared.log("Direct Connection check (\(route.name)): \(host) answered, but the tunnel didn't open (\(error)).")
+            return (error as? FFIError)?.message ?? String(describing: error)
+        }
+    }
+
+    /// How long this iPhone has to give a new Remote pairing record.
+    private static let remoteRecordLimit: Int32 = 60_000
+
+    /// Makes a Remote pairing record with the lockdown record at `recordPath`,
+    /// without a loopback VPN, as a computer does over the cable: for the apps
+    /// that read only that kind. Blocks for up to `remoteRecordLimit`.
+    func remotePairingRecord(recordPath: String, at host: String, hostname: String = "iLoader X") throws -> Data {
+        let provider = try lockdownProvider(deviceIP: host, pairingFilePath: recordPath,
+                                            hostname: hostname, direct: true)
+        defer { idevice_provider_free(provider) }
+        var record: UnsafeMutablePointer<CChar>?
+        var reason: UnsafeMutablePointer<CChar>?
+        let code = si_direct_remote_record(provider, hostname, Self.remoteRecordLimit, &record, &reason)
+        defer { if let record { si_string_free(record) } }
+        try checkDirect(code, reason)
+        guard let record else { throw fail("no record came back") }
+        return Data(String(cString: record).utf8)
+    }
+
     /// Set once `allowDirectNextTime` has asked, so it does once a launch.
     private static var askedForWirelessLockdown = false
 
@@ -519,7 +583,7 @@ final class DeviceConnection {
     /// Best effort: it's only logged.
     private func allowDirectNextTime() {
         guard !Self.askedForWirelessLockdown, DirectLink.recordPath() != nil else { return }
-        let answer = DirectLink.look(at: DirectLink.hosts()).answer
+        let answer = DirectLink.hosts().first.map { DirectLink.probe($0).answer }
         guard answer == .refused || answer == .hungUp || answer == .timedOut else { return }
         Self.askedForWirelessLockdown = true
         do {

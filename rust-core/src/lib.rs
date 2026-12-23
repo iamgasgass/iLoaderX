@@ -241,10 +241,26 @@ pub unsafe extern "C" fn si_direct_probe(
     direct::probe_ffi(ip, wait_ms, out_summary)
 }
 
+/// `si_direct_probe` for the remote-pairing listener on `port`: whether it
+/// answers the RPPairing handshake's first message.
+///
+/// # Safety
+/// See `direct::probe_pairing_ffi`.
+#[no_mangle]
+pub unsafe extern "C" fn si_direct_probe_pairing(
+    ip: *const c_char,
+    port: u16,
+    wait_ms: i32,
+    out_summary: *mut *mut c_char,
+) -> i32 {
+    direct::probe_pairing_ffi(ip, port, wait_ms, out_summary)
+}
+
 /// A provider for idevice that reaches this iPhone at `ip` as
-/// `si_direct_probe` does, for the two functions below. Returns 0 on success, when it takes `pairing_file` over, and -1 when
-/// an argument is wrong, when `pairing_file` stays the caller's. Free
-/// `*out_provider` with `idevice_provider_free`.
+/// `si_direct_probe` does, for the functions below that take one. Returns 0 on
+/// success, when it takes `pairing_file` over, and -1 when an argument is
+/// wrong, when `pairing_file` stays the caller's. Free `*out_provider` with
+/// `idevice_provider_free`.
 ///
 /// # Safety
 /// See `direct::provider_ffi`.
@@ -291,6 +307,53 @@ pub unsafe extern "C" fn si_direct_tunnel_new(
     out_error: *mut *mut c_char,
 ) -> i32 {
     direct::tunnel_ffi(provider, limit_ms, out_adapter, out_handshake, out_error)
+}
+
+/// `si_direct_tunnel_new` with an RPPairing record, through the remote-pairing
+/// listener on `port` of `ip`. Never pairs anew. `record` stays the caller's.
+///
+/// # Safety
+/// See `direct::pairing_tunnel_ffi`.
+#[no_mangle]
+#[allow(clippy::too_many_arguments)]
+pub unsafe extern "C" fn si_direct_pairing_tunnel_new(
+    ip: *const c_char,
+    port: u16,
+    record: *mut idevice_ffi::rp_pairing_file::RpPairingFileHandle,
+    label: *const c_char,
+    limit_ms: i32,
+    out_adapter: *mut *mut idevice_ffi::core_device_proxy::AdapterHandle,
+    out_handshake: *mut *mut idevice_ffi::rsd::RsdHandshakeHandle,
+    out_error: *mut *mut c_char,
+) -> i32 {
+    direct::pairing_tunnel_ffi(
+        ip,
+        port,
+        record,
+        label,
+        limit_ms,
+        out_adapter,
+        out_handshake,
+        out_error,
+    )
+}
+
+/// Makes a new RPPairing record over the tunnel a lockdown record opens
+/// through `provider`, for at most `limit_ms`. Blocks. Returns as
+/// `si_direct_heartbeat_connect` does, with the record's plist in
+/// `*out_record` (free it with `si_string_free`).
+///
+/// # Safety
+/// See `direct::remote_record_ffi`.
+#[no_mangle]
+pub unsafe extern "C" fn si_direct_remote_record(
+    provider: *mut idevice_ffi::provider::IdeviceProviderHandle,
+    label: *const c_char,
+    limit_ms: i32,
+    out_record: *mut *mut c_char,
+    out_error: *mut *mut c_char,
+) -> i32 {
+    direct::remote_record_ffi(provider, label, limit_ms, out_record, out_error)
 }
 
 // ---------------------------------------------------------------------------

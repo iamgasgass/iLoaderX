@@ -2047,8 +2047,6 @@ let spanishStrings: [String: String] = [
         "Firma de otro equipo, así que se instalará una copia nueva sin sus datos, junto a la antigua: %@.",
 
     // MARK: - Direct Connection
-    "%@ holds no lockdown record, which Direct Connection needs. In idevice_pair, choose “Lockdown”, not “Remote pairing”.":
-        "%@ no contiene un registro lockdown, que la Conexión directa necesita. En idevice_pair, elige “Lockdown”, no “Remote pairing”.",
     "Add these actions, in this order: Set Personal Hotspot to Off, Wait 1 second, Set Personal Hotspot to On.":
         "Añade estas acciones, en este orden: Definir Compartir Internet como No, Esperar 1 segundo, Definir Compartir Internet como Sí.",
     "Check":
@@ -2091,8 +2089,6 @@ let spanishStrings: [String: String] = [
         "Configurar la Conexión directa",
     "Status":
         "Estado",
-    "This iPhone answers without a VPN.":
-        "Este iPhone responde sin VPN.",
     "This iPhone doesn't answer on its own address. In Finder, iTunes or Apple Devices on your computer, turn on “Show this iPhone when on Wi-Fi”, then check again.":
         "Este iPhone no responde en su propia dirección. En el Finder, iTunes o Dispositivos Apple del ordenador, activa “Mostrar este iPhone cuando esté conectado a una red Wi-Fi” y vuelve a comprobarlo.",
     "This iPhone doesn't know the lockdown pairing file Direct Connection uses: it's for another iPhone, or this one was erased or its computers' trust reset since. Make a new one on a computer and import it under Settings › Direct Connection.":
@@ -2113,4 +2109,12 @@ let spanishStrings: [String: String] = [
         "iLoader X deja Compartir Internet activado. Desactívalo en el centro de control cuando termines.",
     "iOS blocked the connection. Turn on Local Network for iLoader X in Settings › Privacy & Security › Local Network, then check again.":
         "iOS bloqueó la conexión. Activa iLoader X en Ajustes › Privacidad y seguridad › Red local y vuelve a comprobarlo.",
+    "%@ is a Remote pairing file, which the rest of iLoader X uses. Tap “Check Direct Connection” to see whether this iPhone opens with it too. If it doesn't, make a Lockdown one.":
+        "%@ es un archivo Remote pairing, el que usa el resto de iLoader X. Toca “Comprobar la Conexión directa” para ver si este iPhone también se abre con él. Si no, crea uno Lockdown.",
+    "Direct Connection works: iLoader X reached this iPhone without a VPN.":
+        "La Conexión directa funciona: iLoader X llegó a este iPhone sin VPN.",
+    "This iPhone answers without a VPN, but doesn't open Direct Connection with a Remote pairing file. Make a Lockdown one with the steps above, then import it.":
+        "Este iPhone responde sin VPN, pero no abre la Conexión directa con un archivo Remote pairing. Crea uno Lockdown con los pasos de arriba y luego impórtalo.",
+    "This iPhone answers without a VPN. Now it needs a Lockdown pairing file: make it with the steps above, then import it.":
+        "Este iPhone responde sin VPN. Ahora hace falta un archivo de emparejamiento Lockdown: créalo con los pasos de arriba y luego impórtalo.",
 ]

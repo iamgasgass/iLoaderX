@@ -1974,8 +1974,6 @@ let turkishStrings: [String: String] = [
         "Başka bir ekip imzaladığı için eskisinin yanına, verileri olmadan yeni bir kopya olarak yüklenecek: %@.",
 
     // MARK: - Direct Connection
-    "%@ holds no lockdown record, which Direct Connection needs. In idevice_pair, choose “Lockdown”, not “Remote pairing”.":
-        "%@ içinde Doğrudan Bağlantı'nın gerektirdiği lockdown kaydı yok. idevice_pair'de “Remote pairing” yerine “Lockdown” seç.",
     "Add these actions, in this order: Set Personal Hotspot to Off, Wait 1 second, Set Personal Hotspot to On.":
         "Şu eylemleri bu sırayla ekle: Kişisel Erişim Noktası'nı Kapalı yap, 1 saniye bekle, Kişisel Erişim Noktası'nı Açık yap.",
     "Check":
@@ -2018,8 +2016,6 @@ let turkishStrings: [String: String] = [
         "Doğrudan Bağlantı'yı ayarla",
     "Status":
         "Durum",
-    "This iPhone answers without a VPN.":
-        "Bu iPhone VPN olmadan yanıt veriyor.",
     "This iPhone doesn't answer on its own address. In Finder, iTunes or Apple Devices on your computer, turn on “Show this iPhone when on Wi-Fi”, then check again.":
         "Bu iPhone kendi adresinde yanıt vermiyor. Bilgisayarındaki Finder, iTunes veya Apple Aygıtları'nda “Wi-Fi üzerindeyken bu iPhone'u göster” seçeneğini aç, sonra yeniden denetle.",
     "This iPhone doesn't know the lockdown pairing file Direct Connection uses: it's for another iPhone, or this one was erased or its computers' trust reset since. Make a new one on a computer and import it under Settings › Direct Connection.":
@@ -2040,4 +2036,12 @@ let turkishStrings: [String: String] = [
         "iLoader X, Kişisel Erişim Noktası'nı açık bırakır. İşin bitince Denetim Merkezi'nden kapat.",
     "iOS blocked the connection. Turn on Local Network for iLoader X in Settings › Privacy & Security › Local Network, then check again.":
         "iOS bağlantıyı engelledi. Ayarlar › Gizlilik ve Güvenlik › Yerel Ağ bölümünde iLoader X'i aç, sonra yeniden denetle.",
+    "%@ is a Remote pairing file, which the rest of iLoader X uses. Tap “Check Direct Connection” to see whether this iPhone opens with it too. If it doesn't, make a Lockdown one.":
+        "%@, iLoader X'in geri kalanının kullandığı türden bir Remote pairing dosyası. Bu iPhone'un onunla da açılıp açılmadığını görmek için “Doğrudan Bağlantı'yı denetle”ye dokun. Açılmazsa bir Lockdown dosyası oluştur.",
+    "Direct Connection works: iLoader X reached this iPhone without a VPN.":
+        "Doğrudan Bağlantı çalışıyor: iLoader X bu iPhone'a VPN olmadan ulaştı.",
+    "This iPhone answers without a VPN, but doesn't open Direct Connection with a Remote pairing file. Make a Lockdown one with the steps above, then import it.":
+        "Bu iPhone VPN olmadan yanıt veriyor, ama Remote pairing dosyasıyla Doğrudan Bağlantı'yı açmıyor. Yukarıdaki adımlarla bir Lockdown dosyası oluştur, sonra içe aktar.",
+    "This iPhone answers without a VPN. Now it needs a Lockdown pairing file: make it with the steps above, then import it.":
+        "Bu iPhone VPN olmadan yanıt veriyor. Şimdi bir Lockdown eşleme dosyası gerekiyor: yukarıdaki adımlarla oluştur, sonra içe aktar.",
 ]

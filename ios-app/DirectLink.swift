@@ -16,8 +16,12 @@ import UniformTypeIdentifiers
 //
 // It needs two things:
 //
-// - a lockdown pair record, made once on a computer: from iOS 27 on, iOS
-//   doesn't give an app one, and a remote pairing record doesn't open lockdownd;
+// - a pairing file. A lockdown one, made once on a computer, is the way
+//   that's known: from iOS 27 on, iOS doesn't give an app one. A Remote
+//   pairing one, which this iPhone makes by pairing with itself, has a route
+//   of its own through the remote-pairing listener. iOS has been seen to close
+//   such a tunnel to itself, so it's used only once the check under Settings
+//   has opened it (`remotePairingWorks`);
 // - an address of the iPhone's own on a network. Wi-Fi gives one, whether or
 //   not it reaches the internet. On mobile data alone Personal Hotspot does,
 //   which `HotspotWake` turns on through a shortcut.
@@ -138,6 +142,48 @@ enum DirectLink {
                                                    format: .xml, options: 0)
     }
 
+    // MARK: Ways in
+
+    /// How a direct tunnel is opened, with the pairing file it takes.
+    enum Route: Equatable {
+        case lockdown(record: String)
+        case remotePairing(file: String)
+
+        var name: String {
+            switch self {
+            case .lockdown: "lockdown"
+            case .remotePairing: "Remote pairing"
+            }
+        }
+    }
+
+    private static let remotePairingWorksKey = "directRemotePairingWorks"
+
+    /// The check has opened a tunnel with a Remote pairing file on this iPhone.
+    static var remotePairingWorks: Bool {
+        get { UserDefaults.standard.bool(forKey: remotePairingWorksKey) }
+        set { UserDefaults.standard.set(newValue, forKey: remotePairingWorksKey) }
+    }
+
+    /// This iPhone's own pairing file, when it holds a Remote pairing record.
+    static func remotePairingFile() -> String? {
+        let path = PrivateStore.pairingFile.path
+        return PairingFileKind.of(path: path).hasRemotePairing ? path : nil
+    }
+
+    /// The ways to try, best first. Empty when there's none, and Direct
+    /// Connection then changes nothing.
+    static func routes() -> [Route] {
+        routes(record: recordPath(), remotePairing: remotePairingFile(), works: remotePairingWorks)
+    }
+
+    static func routes(record: String?, remotePairing: String?, works: Bool) -> [Route] {
+        var routes: [Route] = []
+        if let record { routes.append(.lockdown(record: record)) }
+        if works, let remotePairing { routes.append(.remotePairing(file: remotePairing)) }
+        return routes
+    }
+
     // MARK: Addresses
 
     /// An interface's IPv4 address, with the interface's flags.
@@ -194,21 +240,95 @@ enum DirectLink {
     /// thread. The second value is for the log.
     static func probe(_ host: String) -> (answer: Answer, summary: String) {
         var summary: UnsafeMutablePointer<CChar>?
-        let code = si_direct_probe(host, probeWait, &summary)
+        return said(si_direct_probe(host, probeWait, &summary), summary)
+    }
+
+    /// Asks what `route` connects to at `host` whether it's there. Blocks.
+    static func probe(_ host: String, for route: Route) -> (answer: Answer, summary: String) {
+        guard case .remotePairing = route else { return probe(host) }
+        var summary: UnsafeMutablePointer<CChar>?
+        return said(si_direct_probe_pairing(host, DeviceConnection.rsdPort, probeWait, &summary), summary)
+    }
+
+    /// A probe's result, with its line for the log, which is freed.
+    private static func said(_ code: Int32, _ summary: UnsafeMutablePointer<CChar>?)
+        -> (answer: Answer, summary: String) {
         let said = summary.map { String(cString: $0) } ?? "result \(code)"
         if let summary { si_string_free(summary) }
         return (Answer(rawValue: code) ?? .failed, said)
     }
 
-    /// Looks at `hosts` in turn, up to the first lockdownd answers at. Blocks.
+    /// Looks at `hosts` in turn, up to the first that answers one of the ways
+    /// there are (`routes()`), or lockdownd's when there are none. Blocks.
     static func look(at hosts: [String]) -> Finding {
-        var last: Answer?
+        let routes = routes()
+        // The first way's answer is the one to tell about.
+        var first: Answer?
         for host in hosts {
-            let (answer, _) = probe(host)
-            if answer == .answered { return Finding(host: host, answer: .answered) }
-            last = answer
+            for route in routes.isEmpty ? [.lockdown(record: "")] : routes {
+                let answer = probe(host, for: route).answer
+                if answer == .answered { return Finding(host: host, answer: .answered) }
+                first = first ?? answer
+            }
         }
-        return Finding(host: nil, answer: last)
+        return Finding(host: nil, answer: first)
+    }
+
+    // MARK: The check
+
+    /// What the check under Settings › Direct Connection came to.
+    struct Check: Equatable {
+        /// A tunnel opened, so the rest of iLoader X can use it.
+        let works: Bool
+        /// The same, for the user.
+        let message: String
+    }
+
+    /// Opens a tunnel each way there's a file for, at each of this iPhone's
+    /// addresses, on a connection of its own that's closed again. Unlike a
+    /// look, which only asks whether something answers, it says whether the
+    /// pairing file is taken. Blocks for up to a minute at worst.
+    static func check() -> Check {
+        let hosts = hosts()
+        guard !hosts.isEmpty else { return Check(works: false, message: explanation(of: .noAddress)) }
+        let record = recordPath()
+        let pairing = remotePairingFile()
+        var finding = Finding.noAddress
+        var failure: String?
+        var lockdownAnswers = false
+        for host in hosts {
+            let (answer, summary) = probe(host)
+            Engine.shared.log("Direct Connection check: lockdownd at \(host) \(answer == .answered ? "answered" : summary).")
+            if finding.answer == nil { finding = Finding(host: nil, answer: answer) }
+            guard answer == .answered else { continue }
+            lockdownAnswers = true
+            guard let record, failure == nil else { continue }
+            guard let error = DeviceConnection.tryDirect(.lockdown(record: record), at: host) else {
+                return Check(works: true, message: L("Direct Connection works: iLoader X reached this iPhone without a VPN."))
+            }
+            if isInvalidHost(error) { refuse(recordAt: record) }
+            failure = error
+        }
+        if let pairing {
+            for host in hosts {
+                let route = Route.remotePairing(file: pairing)
+                let (answer, summary) = probe(host, for: route)
+                guard answer == .answered else {
+                    Engine.shared.log("Direct Connection check: the pairing port at \(host) \(summary).")
+                    continue
+                }
+                if DeviceConnection.tryDirect(route, at: host) == nil {
+                    remotePairingWorks = true
+                    return Check(works: true, message: L("Direct Connection works: iLoader X reached this iPhone without a VPN."))
+                }
+                remotePairingWorks = false
+            }
+        }
+        if let failure { return Check(works: false, message: advice(for: failure)) }
+        guard lockdownAnswers else { return Check(works: false, message: explanation(of: finding)) }
+        return Check(works: false, message: pairing == nil
+            ? L("This iPhone answers without a VPN. Now it needs a Lockdown pairing file: make it with the steps above, then import it.")
+            : L("This iPhone answers without a VPN, but doesn't open Direct Connection with a Remote pairing file. Make a Lockdown one with the steps above, then import it."))
     }
 
     // MARK: What to say
@@ -233,8 +353,6 @@ enum DirectLink {
             L("This iPhone has no Wi-Fi or Personal Hotspot address now. Join any Wi-Fi, or turn on Personal Hotspot.")
         case .blocked?:
             L("iOS blocked the connection. Turn on Local Network for iLoader X in Settings › Privacy & Security › Local Network, then check again.")
-        case .answered?:
-            L("This iPhone answers without a VPN.")
         default:
             L("This iPhone doesn't answer on its own address. In Finder, iTunes or Apple Devices on your computer, turn on “Show this iPhone when on Wi-Fi”, then check again.")
         }
@@ -337,10 +455,10 @@ struct DirectLinkSetup: View {
     @Environment(\.openURL) private var openURL
     @State private var showImporter = false
     @State private var checking = false
-    /// What the last check found.
-    @State private var result: DirectLink.Finding?
-    /// Why the last import failed.
-    @State private var importError: String?
+    /// What the last check came to.
+    @State private var result: DirectLink.Check?
+    /// What the last import came to, when there's more to say or do.
+    @State private var importNote: Engine.DirectImport?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 24) {
@@ -352,7 +470,7 @@ struct DirectLinkSetup: View {
         .sheet(isPresented: $showImporter) {
             FileImporterRepresentableView(allowedContentTypes: UTType.pairingFileTypes) { urls in
                 guard let url = urls.first else { return }
-                importError = engine.importDirectRecord(from: url)
+                importNote = engine.importDirectRecord(from: url)
                 result = nil
             }
             .ignoresSafeArea()
@@ -367,28 +485,41 @@ struct DirectLinkSetup: View {
                 L("Open idevice_pair on the computer, pick this iPhone, choose “Lockdown”, and save the file. A pairing file exported from iLoader works too."),
                 L("Send the file to this iPhone, then import it here."),
             ])
-            HStack(spacing: 8) {
-                Button { showImporter = true } label: {
-                    Label(engine.directRecordExists ? L("Replace") : L("Import pairing file"),
-                          systemImage: "square.and.arrow.down")
-                }
-                .buttonStyle(SecondaryButtonStyle(), sound: .tap)
-                .disabled(engine.isRunning)
-                Button { openURL(Self.idevicePair) } label: {
-                    Label(L("Get idevice_pair"), systemImage: "arrow.up.right")
-                }
-                .buttonStyle(SecondaryButtonStyle(), sound: .tap)
+            // Side by side where both fit on one line each, as in English.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) { pairingButtons }
+                VStack(alignment: .leading, spacing: 8) { pairingButtons }
             }
             .controlSize(.small)
-            if let importError {
-                note(importError, systemImage: "exclamationmark.triangle", color: Theme.negative)
+            switch importNote {
+            case .failed(let text)?:
+                note(text, systemImage: "exclamationmark.triangle", color: Theme.negative)
+            case .needsCheck(let text)?:
+                note(text, systemImage: "info.circle", color: .secondary)
+            case .kept?, nil:
+                EmptyView()
             }
         }
     }
 
+    @ViewBuilder private var pairingButtons: some View {
+        Button { showImporter = true } label: {
+            Label(engine.directRecordExists ? L("Replace") : L("Import pairing file"),
+                  systemImage: "square.and.arrow.down")
+                .lineLimit(1)
+        }
+        .buttonStyle(SecondaryButtonStyle(), sound: .tap)
+        .disabled(engine.isRunning || checking)
+        Button { openURL(Self.idevicePair) } label: {
+            Label(L("Get idevice_pair"), systemImage: "arrow.up.right")
+                .lineLimit(1)
+        }
+        .buttonStyle(SecondaryButtonStyle(), sound: .tap)
+    }
+
     private var check: some View {
         VStack(alignment: .leading, spacing: 12) {
-            heading(L("Check"), done: result?.host != nil)
+            heading(L("Check"), done: result?.works == true)
             Button {
                 checking = true
                 Task {
@@ -403,11 +534,12 @@ struct DirectLinkSetup: View {
             }
             .buttonStyle(SecondaryButtonStyle(), sound: .tap)
             .controlSize(.small)
-            .disabled(checking)
+            // It opens a tunnel of its own, which a run's needn't share.
+            .disabled(checking || engine.isRunning)
             if let result {
-                note(DirectLink.explanation(of: result),
-                     systemImage: result.host != nil ? "checkmark.circle" : "exclamationmark.triangle",
-                     color: result.host != nil ? Theme.positive : Theme.warning)
+                note(result.message,
+                     systemImage: result.works ? "checkmark.circle" : "exclamationmark.triangle",
+                     color: result.works ? Theme.positive : Theme.warning)
             }
         }
     }

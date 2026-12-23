@@ -1997,8 +1997,6 @@ let japaneseStrings: [String: String] = [
         "別のチームの署名のため、古いコピーとは別に、データのない新しいコピーとしてインストールされます: %@。",
 
     // MARK: - Direct Connection
-    "%@ holds no lockdown record, which Direct Connection needs. In idevice_pair, choose “Lockdown”, not “Remote pairing”.":
-        "%@ には、直接接続に必要な lockdown レコードがありません。idevice_pair では「Remote pairing」ではなく「Lockdown」を選んでください。",
     "Add these actions, in this order: Set Personal Hotspot to Off, Wait 1 second, Set Personal Hotspot to On.":
         "次のアクションをこの順に追加します: インターネット共有をオフに設定、1 秒待機、インターネット共有をオンに設定。",
     "Check":
@@ -2041,8 +2039,6 @@ let japaneseStrings: [String: String] = [
         "直接接続を設定",
     "Status":
         "状態",
-    "This iPhone answers without a VPN.":
-        "この iPhone は VPN なしで応答しています。",
     "This iPhone doesn't answer on its own address. In Finder, iTunes or Apple Devices on your computer, turn on “Show this iPhone when on Wi-Fi”, then check again.":
         "この iPhone は自身のアドレスで応答しません。コンピュータの Finder、iTunes、または Apple デバイスで「Wi-Fi がオンになっているときにこの iPhone を表示」をオンにしてから、もう一度確認してください。",
     "This iPhone doesn't know the lockdown pairing file Direct Connection uses: it's for another iPhone, or this one was erased or its computers' trust reset since. Make a new one on a computer and import it under Settings › Direct Connection.":
@@ -2063,4 +2059,12 @@ let japaneseStrings: [String: String] = [
         "iLoader X はインターネット共有をオンのままにします。使い終わったらコントロールセンターでオフにしてください。",
     "iOS blocked the connection. Turn on Local Network for iLoader X in Settings › Privacy & Security › Local Network, then check again.":
         "iOS が接続をブロックしました。「設定 › プライバシーとセキュリティ › ローカルネットワーク」で iLoader X をオンにしてから、もう一度確認してください。",
+    "%@ is a Remote pairing file, which the rest of iLoader X uses. Tap “Check Direct Connection” to see whether this iPhone opens with it too. If it doesn't, make a Lockdown one.":
+        "%@ は Remote pairing ファイルで、iLoader X のほかの機能が使う種類です。「直接接続を確認」をタップして、この iPhone がこのファイルでも開くか確認してください。開かない場合は、Lockdown ファイルを作成してください。",
+    "Direct Connection works: iLoader X reached this iPhone without a VPN.":
+        "直接接続は機能しています。iLoader X は VPN なしでこの iPhone に接続できました。",
+    "This iPhone answers without a VPN, but doesn't open Direct Connection with a Remote pairing file. Make a Lockdown one with the steps above, then import it.":
+        "この iPhone は VPN なしで応答しますが、Remote pairing ファイルでは直接接続を開きません。上の手順で Lockdown ファイルを作成してから読み込んでください。",
+    "This iPhone answers without a VPN. Now it needs a Lockdown pairing file: make it with the steps above, then import it.":
+        "この iPhone は VPN なしで応答しています。次に Lockdown ペアリングファイルが必要です。上の手順で作成してから読み込んでください。",
 ]

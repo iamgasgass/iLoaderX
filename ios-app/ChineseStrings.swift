@@ -1978,8 +1978,6 @@ let chineseStrings: [String: String] = [
         "由其他团队签名，因此会在旧副本旁安装为不含数据的新副本：%@。",
 
     // MARK: - Direct Connection
-    "%@ holds no lockdown record, which Direct Connection needs. In idevice_pair, choose “Lockdown”, not “Remote pairing”.":
-        "%@ 不含直接连接所需的 lockdown 记录。请在 idevice_pair 中选择“Lockdown”，而不是“Remote pairing”。",
     "Add these actions, in this order: Set Personal Hotspot to Off, Wait 1 second, Set Personal Hotspot to On.":
         "按此顺序添加这些操作：将个人热点设为关闭、等待 1 秒、将个人热点设为打开。",
     "Check":
@@ -2022,8 +2020,6 @@ let chineseStrings: [String: String] = [
         "设置直接连接",
     "Status":
         "状态",
-    "This iPhone answers without a VPN.":
-        "这部 iPhone 无需 VPN 即可应答。",
     "This iPhone doesn't answer on its own address. In Finder, iTunes or Apple Devices on your computer, turn on “Show this iPhone when on Wi-Fi”, then check again.":
         "这部 iPhone 在自己的地址上没有应答。请在电脑的“访达”、iTunes 或“Apple 设备”中打开“接入 Wi-Fi 时显示此 iPhone”，然后再次检查。",
     "This iPhone doesn't know the lockdown pairing file Direct Connection uses: it's for another iPhone, or this one was erased or its computers' trust reset since. Make a new one on a computer and import it under Settings › Direct Connection.":
@@ -2044,4 +2040,12 @@ let chineseStrings: [String: String] = [
         "iLoader X 会让个人热点保持打开。用完后请在控制中心关闭。",
     "iOS blocked the connection. Turn on Local Network for iLoader X in Settings › Privacy & Security › Local Network, then check again.":
         "iOS 阻止了连接。请在“设置 › 隐私与安全性 › 本地网络”中打开 iLoader X，然后再次检查。",
+    "%@ is a Remote pairing file, which the rest of iLoader X uses. Tap “Check Direct Connection” to see whether this iPhone opens with it too. If it doesn't, make a Lockdown one.":
+        "%@ 是 Remote pairing 文件，也就是 iLoader X 其他功能所用的类型。轻点“检查直接连接”，看看这部 iPhone 能否也用它打开。如果不能，请生成 Lockdown 文件。",
+    "Direct Connection works: iLoader X reached this iPhone without a VPN.":
+        "直接连接可用：iLoader X 无需 VPN 即连接到了这部 iPhone。",
+    "This iPhone answers without a VPN, but doesn't open Direct Connection with a Remote pairing file. Make a Lockdown one with the steps above, then import it.":
+        "这部 iPhone 无需 VPN 即可应答，但无法用 Remote pairing 文件打开直接连接。请按上述步骤生成 Lockdown 文件，然后导入。",
+    "This iPhone answers without a VPN. Now it needs a Lockdown pairing file: make it with the steps above, then import it.":
+        "这部 iPhone 无需 VPN 即可应答。现在需要 Lockdown 配对文件：请按上述步骤生成，然后导入。",
 ]

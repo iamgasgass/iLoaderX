@@ -1830,6 +1830,13 @@ always did: `StartSession` → CoreDeviceProxy → RSD.
   export). From iOS 27 on lockdownd doesn't pair on-device ("iOS 27: lockdownd
   won't pair on-device" above), and an RPPairing record opens only the
   remote-pairing listener, which is closed on mobile data.
+- Or, maybe, the RPPairing record this iPhone makes itself. The same socket
+  dials the listener at 49152 and the port `createListener` opens
+  (`si_direct_pairing_tunnel_new`). A plain socket to en0 got `close_notify`
+  there ("The RPPairing `createListener` route cannot work on-device" above),
+  and whether the one bound to `lo0` does better is unknown. So only the check
+  in Settings tries it, and only once it opened (`DirectLink.remotePairingWorks`)
+  does `connect`.
 - An address of its own. Mobile data's `pdp_ip` isn't one lockdownd serves, so
   without Wi-Fi it takes Personal Hotspot, which the carrier's plan has to
   include. An app can't turn that on: a shortcut the user makes does (Off,
@@ -1853,6 +1860,12 @@ always did: `StartSession` → CoreDeviceProxy → RSD.
   loopback, `loopbackUp` with the loopback alone. `directReady()` turns on
   Personal Hotspot, only inside an action the user started and once for each.
 - Mobile Data Mode is offered only when Direct Connection doesn't answer.
+- **Check Direct Connection** opens a real tunnel, with each file there is, on a
+  connection of its own (`DirectLink.check`); the poll only asks who answers.
+- A pairing file with a lockdown record alone gets an RPPairing one beside it
+  before it's handed over (`Engine.addingRemotePairing`, `si_direct_remote_record`:
+  the tunnel's untrusted tunnelservice, as idevice's `tunnel_pair_usb`), since
+  SideStore and StikDebug can't use a lockdown one from iOS 26.4 on. Best effort.
 
 **Tested.** `cargo test --lib direct` against a stand-in lockdownd, and
 `ios-tests/DirectLinkTests.swift`. **Not yet run on an iPhone**: whether iOS

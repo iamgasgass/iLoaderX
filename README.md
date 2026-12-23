@@ -343,7 +343,9 @@ data with Personal Hotspot on. New, and **not yet confirmed on an iPhone**. Set 
    Finder, iTunes or Apple Devices, and save a **Lockdown** pairing file with
    [idevice_pair](https://github.com/jkcoxson/idevice_pair/releases/latest) (iLoader's exported file works
    too). iOS 27 doesn't let an app make this file by itself.
-2. Import the file there, then tap **Check Direct Connection**.
+2. Import the file there, then tap **Check Direct Connection**, which opens a real connection and closes it.
+   The check also tries the **Remote pairing** file iLoader X already has: if your iPhone opens with it, no
+   computer is needed.
 3. For mobile data without Wi-Fi: in Shortcuts, make one named exactly **iLoader X Hotspot** with **Set
    Personal Hotspot** Off, **Wait** 1 second, **Set Personal Hotspot** On, then turn on **Turn on Personal
    Hotspot when needed**. Your plan has to include Personal Hotspot.

@@ -2040,8 +2040,6 @@ let vietnameseStrings: [String: String] = [
         "Do nhóm khác ký nên sẽ được cài thành bản mới không có dữ liệu, bên cạnh bản cũ: %@.",
 
     // MARK: - Direct Connection
-    "%@ holds no lockdown record, which Direct Connection needs. In idevice_pair, choose “Lockdown”, not “Remote pairing”.":
-        "%@ không có bản ghi lockdown mà Kết nối trực tiếp cần. Trong idevice_pair, hãy chọn “Lockdown”, không phải “Remote pairing”.",
     "Add these actions, in this order: Set Personal Hotspot to Off, Wait 1 second, Set Personal Hotspot to On.":
         "Thêm các tác vụ này theo đúng thứ tự: Đặt Điểm truy cập cá nhân thành Tắt, Đợi 1 giây, Đặt Điểm truy cập cá nhân thành Bật.",
     "Check":
@@ -2084,8 +2082,6 @@ let vietnameseStrings: [String: String] = [
         "Thiết lập Kết nối trực tiếp",
     "Status":
         "Trạng thái",
-    "This iPhone answers without a VPN.":
-        "iPhone này trả lời mà không cần VPN.",
     "This iPhone doesn't answer on its own address. In Finder, iTunes or Apple Devices on your computer, turn on “Show this iPhone when on Wi-Fi”, then check again.":
         "iPhone này không trả lời ở địa chỉ của chính nó. Trong Finder, iTunes hoặc Thiết bị Apple trên máy tính, bật “Hiển thị iPhone này khi có Wi-Fi” rồi kiểm tra lại.",
     "This iPhone doesn't know the lockdown pairing file Direct Connection uses: it's for another iPhone, or this one was erased or its computers' trust reset since. Make a new one on a computer and import it under Settings › Direct Connection.":
@@ -2106,4 +2102,12 @@ let vietnameseStrings: [String: String] = [
         "iLoader X để Điểm truy cập cá nhân bật. Khi xong, hãy tắt trong Trung tâm điều khiển.",
     "iOS blocked the connection. Turn on Local Network for iLoader X in Settings › Privacy & Security › Local Network, then check again.":
         "iOS đã chặn kết nối. Bật iLoader X trong Cài đặt › Quyền riêng tư & Bảo mật › Mạng cục bộ rồi kiểm tra lại.",
+    "%@ is a Remote pairing file, which the rest of iLoader X uses. Tap “Check Direct Connection” to see whether this iPhone opens with it too. If it doesn't, make a Lockdown one.":
+        "%@ là tệp Remote pairing, loại mà phần còn lại của iLoader X dùng. Chạm “Kiểm tra Kết nối trực tiếp” để xem iPhone này có mở được bằng tệp đó không. Nếu không, hãy tạo tệp Lockdown.",
+    "Direct Connection works: iLoader X reached this iPhone without a VPN.":
+        "Kết nối trực tiếp hoạt động: iLoader X đã tới được iPhone này mà không cần VPN.",
+    "This iPhone answers without a VPN, but doesn't open Direct Connection with a Remote pairing file. Make a Lockdown one with the steps above, then import it.":
+        "iPhone này trả lời mà không cần VPN, nhưng không mở Kết nối trực tiếp bằng tệp Remote pairing. Hãy tạo tệp Lockdown theo các bước ở trên rồi nhập vào.",
+    "This iPhone answers without a VPN. Now it needs a Lockdown pairing file: make it with the steps above, then import it.":
+        "iPhone này trả lời mà không cần VPN. Giờ cần một tệp ghép nối Lockdown: hãy tạo theo các bước ở trên rồi nhập vào.",
 ]

@@ -12,7 +12,7 @@
 //! So it needs an address of the iPhone's own that lockdownd serves: Wi-Fi's,
 //! or Personal Hotspot's when there's no Wi-Fi. Mobile data's own address
 //! (`pdp_ip0`) is a point-to-point link's and doesn't count.
-//! `NetworkStatus.directCandidates` picks them.
+//! `DirectLink.hosts` picks them.
 //!
 //! What runs on top is the classic route: a lockdown pair record opens a
 //! session, CoreDeviceProxy opens the tunnel, and every service goes through
@@ -20,13 +20,20 @@
 //! `tunnel_create_usb` and `heartbeat_connect` do, with a time limit those
 //! don't have, and hand back the same handles, so nothing above changes.
 //!
+//! An RPPairing record, the kind this iPhone makes by pairing with itself, has
+//! a route of its own, [`pairing_tunnel`]: the remote-pairing listener, dialled
+//! the same way. Whether iOS keeps such a tunnel open to itself is what the
+//! app's check finds out. And a lockdown record can have an RPPairing one made
+//! beside it, over the tunnel it opens ([`remote_record`]), for the apps that
+//! read only that.
+//!
 //! The technique is the one SideKite 2.3.1 ships, learned from how it behaves;
 //! the code here is iLoader X's own.
 
 use std::ffi::{c_char, c_void};
 use std::future::Future;
 use std::io;
-use std::net::{Ipv4Addr, SocketAddr, SocketAddrV6};
+use std::net::{IpAddr, Ipv4Addr, SocketAddr, SocketAddrV6};
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::pin::Pin;
 use std::time::Duration;
@@ -35,11 +42,16 @@ use idevice::core_device_proxy::CoreDeviceProxy;
 use idevice::heartbeat::HeartbeatClient;
 use idevice::pairing_file::PairingFile;
 use idevice::provider::IdeviceProvider;
+use idevice::remote_pairing::{
+    connect_tls_psk_tunnel_native, RemotePairingClient, RpPairingFile, RpPairingSocket,
+};
 use idevice::rsd::RsdHandshake;
-use idevice::{Idevice, IdeviceError, IdeviceService};
+use idevice::tcp::handle::AdapterHandle as TunnelAdapter;
+use idevice::{Idevice, IdeviceError, IdeviceService, RemoteXpcClient};
 use idevice_ffi::core_device_proxy::AdapterHandle;
 use idevice_ffi::heartbeat::HeartbeatClientHandle;
 use idevice_ffi::provider::IdeviceProviderHandle;
+use idevice_ffi::rp_pairing_file::RpPairingFileHandle;
 use idevice_ffi::rsd::RsdHandshakeHandle;
 use idevice_ffi::IdevicePairingFile;
 use tokio::net::{TcpSocket, TcpStream};
@@ -180,6 +192,157 @@ async fn probe(ip: Ipv4Addr, port: u16, limit: Duration) -> (i32, String) {
     }
 }
 
+/// [`probe`] for the remote-pairing listener: the first message a tunnel sends
+/// it (`attemptPairVerify`), which needs no pairing file.
+async fn probe_pairing(ip: Ipv4Addr, port: u16, limit: Duration) -> (i32, String) {
+    let stream = match dial(ip, port, limit).await {
+        Ok(stream) => stream,
+        Err(e) => return refusal(&e),
+    };
+    let mut client = RemotePairingClient::new(RpPairingSocket::new(stream), "iLoader X");
+    match timeout(limit, client.attempt_pair_verify()).await {
+        Ok(Ok(_)) => (ANSWERED, "the pairing service answered".into()),
+        Ok(Err(e)) => (
+            HUNG_UP,
+            format!("took the connection, but isn't the pairing service ({e:?})"),
+        ),
+        Err(_) => (TIMED_OUT, "took the connection and said nothing".into()),
+    }
+}
+
+/// Listeners asked for before giving up: iOS drops one after a handshake that
+/// fails.
+const PAIRING_LISTENERS: usize = 2;
+/// How often a listener that isn't accepting yet is dialled, and the pause
+/// between.
+const LISTENER_DIALS: usize = 6;
+const LISTENER_PAUSE: Duration = Duration::from_millis(200);
+
+/// Opens the tunnel with an RPPairing record at `ip`, on the socket [`dial`]
+/// uses for both connections. Never pairs anew: a record the iPhone doesn't
+/// know fails.
+async fn pairing_tunnel(
+    ip: Ipv4Addr,
+    port: u16,
+    record: &mut RpPairingFile,
+    label: &str,
+) -> Result<(TunnelAdapter, RsdHandshake), IdeviceError> {
+    let stream = dial(ip, port, CONNECT_LIMIT).await?;
+    let mut client = RemotePairingClient::new(RpPairingSocket::new(stream), label);
+    client.attempt_pair_verify().await?;
+    client
+        .validate_pairing(record)
+        .await
+        .map_err(|e| at("pair-verify", e))?;
+    let mut failure = None;
+    for _ in 0..PAIRING_LISTENERS {
+        let port = client
+            .create_tcp_listener()
+            .await
+            .map_err(|e| at("createListener", e))?;
+        let stream = dial_listener(ip, port).await?;
+        match connect_tls_psk_tunnel_native(stream, client.encryption_key()).await {
+            Ok(tunnel) => {
+                let (client_ip, server_ip) = (
+                    parsed(&tunnel.info.client_address)?,
+                    parsed(&tunnel.info.server_address)?,
+                );
+                let (mtu, rsd) = (tunnel.info.mtu as usize, tunnel.info.server_rsd_port);
+                let mut adapter = idevice::tcp::adapter::Adapter::new(
+                    Box::new(tunnel.into_inner()),
+                    client_ip,
+                    server_ip,
+                );
+                // As idevice's own tunnels cap it.
+                adapter.set_mss(mtu.min(8192).saturating_sub(60));
+                return services(adapter.to_async_handle(), rsd).await;
+            }
+            Err(e) => failure = Some(at("tunnel handshake", e)),
+        }
+    }
+    Err(failure.unwrap_or_else(|| IdeviceError::InternalError("no listener".into())))
+}
+
+/// Dials the listener `createListener` opened, again when it isn't accepting
+/// yet.
+async fn dial_listener(ip: Ipv4Addr, port: u16) -> Result<TcpStream, IdeviceError> {
+    let mut tries = 1;
+    loop {
+        match dial(ip, port, CONNECT_LIMIT).await {
+            Err(e) if e.kind() == io::ErrorKind::ConnectionRefused && tries < LISTENER_DIALS => {
+                tries += 1;
+                tokio::time::sleep(LISTENER_PAUSE).await;
+            }
+            dialled => return dialled.map_err(|e| at("tunnel port", e.into())),
+        }
+    }
+}
+
+/// `e`, with how far it got.
+fn at(stage: &str, e: IdeviceError) -> IdeviceError {
+    IdeviceError::InternalError(format!("{stage}: {e:?}"))
+}
+
+fn parsed(address: &str) -> Result<IpAddr, IdeviceError> {
+    address
+        .parse()
+        .map_err(|_| IdeviceError::InternalError(format!("not an address: {address}")))
+}
+
+/// The list of services at the far end of an open tunnel.
+async fn services(
+    mut adapter: TunnelAdapter,
+    port: u16,
+) -> Result<(TunnelAdapter, RsdHandshake), IdeviceError> {
+    let stream = adapter
+        .connect(port)
+        .await
+        .map_err(|e| IdeviceError::InternalError(e.to_string()))?;
+    let handshake = RsdHandshake::new(stream).await?;
+    Ok((adapter, handshake))
+}
+
+/// CoreDeviceProxy's tunnel through `provider`.
+async fn lockdown_tunnel(
+    provider: &dyn IdeviceProvider,
+) -> Result<(TunnelAdapter, RsdHandshake), IdeviceError> {
+    let proxy = CoreDeviceProxy::connect(provider).await?;
+    let port = proxy.tunnel_info().server_rsd_port;
+    let adapter = proxy
+        .create_software_tunnel()
+        .map_err(|e| IdeviceError::InternalError(e.to_string()))?
+        .to_async_handle();
+    services(adapter, port).await
+}
+
+/// Makes a new RPPairing record over a lockdown record's tunnel, as a
+/// computer does over the cable: the iPhone trusts the tunnel already, so it
+/// shows no code. Returns the record's file.
+async fn remote_record(
+    provider: &dyn IdeviceProvider,
+    label: &str,
+) -> Result<Vec<u8>, IdeviceError> {
+    let (mut adapter, handshake) = lockdown_tunnel(provider).await?;
+    let service = handshake
+        .services
+        .get("com.apple.internal.dt.coredevice.untrusted.tunnelservice")
+        .ok_or(IdeviceError::ServiceNotFound)?;
+    let stream = adapter
+        .connect(service.port)
+        .await
+        .map_err(|e| IdeviceError::InternalError(e.to_string()))?;
+    let mut connection = RemoteXpcClient::new(stream).await?;
+    connection.do_handshake().await?;
+    let _ = connection.recv_root().await?;
+    let mut record = RpPairingFile::generate(label);
+    let mut client = RemotePairingClient::new(connection, label);
+    // The code a device that asks for none expects.
+    client
+        .connect(&mut record, async || "000000".to_string())
+        .await?;
+    Ok(record.to_bytes())
+}
+
 /// Why the connection didn't open.
 fn refusal(e: &io::Error) -> (i32, String) {
     match e.kind() {
@@ -205,6 +368,33 @@ unsafe fn address(text: *const c_char) -> Option<Ipv4Addr> {
 /// `ip` must be null or a valid C string, and `out_summary` null or writable;
 /// `*out_summary` is freed with `si_string_free`.
 pub unsafe fn probe_ffi(ip: *const c_char, wait_ms: i32, out_summary: *mut *mut c_char) -> i32 {
+    probed_ffi(ip, wait_ms, out_summary, |ip, limit| {
+        probe(ip, LOCKDOWN_PORT, limit)
+    })
+}
+
+/// `si_direct_probe_pairing`: [`probe_ffi`] for the remote-pairing listener on
+/// `port`.
+///
+/// # Safety
+/// As [`probe_ffi`].
+pub unsafe fn probe_pairing_ffi(
+    ip: *const c_char,
+    port: u16,
+    wait_ms: i32,
+    out_summary: *mut *mut c_char,
+) -> i32 {
+    probed_ffi(ip, wait_ms, out_summary, |ip, limit| {
+        probe_pairing(ip, port, limit)
+    })
+}
+
+unsafe fn probed_ffi<F: Future<Output = (i32, String)>>(
+    ip: *const c_char,
+    wait_ms: i32,
+    out_summary: *mut *mut c_char,
+    look: impl FnOnce(Ipv4Addr, Duration) -> F,
+) -> i32 {
     let (code, summary) = match address(ip) {
         None => (INVALID, "not an IPv4 address".to_string()),
         Some(ip) => {
@@ -214,7 +404,7 @@ pub unsafe fn probe_ffi(ip: *const c_char, wait_ms: i32, out_summary: *mut *mut 
                     .enable_all()
                     .build()
                 {
-                    Ok(rt) => rt.block_on(probe(ip, LOCKDOWN_PORT, limit)),
+                    Ok(rt) => rt.block_on(look(ip, limit)),
                     Err(e) => (FAILED, format!("no runtime to connect with ({e})")),
                 }
             }))
@@ -332,24 +522,77 @@ pub unsafe fn tunnel_ffi(
         return INVALID;
     }
     let provider: &dyn IdeviceProvider = &*(*provider).0;
-    let internal = |e: String| IdeviceError::InternalError(e);
-    let work = async move {
-        let proxy = CoreDeviceProxy::connect(provider).await?;
-        let port = proxy.tunnel_info().server_rsd_port;
-        let mut adapter = proxy
-            .create_software_tunnel()
-            .map_err(|e| internal(e.to_string()))?
-            .to_async_handle();
-        let stream = adapter
-            .connect(port)
-            .await
-            .map_err(|e| internal(e.to_string()))?;
-        let handshake = RsdHandshake::new(stream).await?;
-        Ok((adapter, handshake))
+    limited(
+        limit_ms,
+        out_error,
+        lockdown_tunnel(provider),
+        |(adapter, handshake)| {
+            *out_adapter = Box::into_raw(Box::new(AdapterHandle(adapter)));
+            *out_handshake = Box::into_raw(Box::new(RsdHandshakeHandle(handshake)));
+        },
+    )
+}
+
+/// `si_direct_pairing_tunnel_new`: [`tunnel_ffi`] with an RPPairing record,
+/// through the remote-pairing listener on `port`. `record` stays the caller's.
+///
+/// # Safety
+/// `ip` and `label` must be null or valid C strings, `record` null or from
+/// `rp_pairing_file_read`, and the rest null or writable.
+#[allow(clippy::too_many_arguments)]
+pub unsafe fn pairing_tunnel_ffi(
+    ip: *const c_char,
+    port: u16,
+    record: *mut RpPairingFileHandle,
+    label: *const c_char,
+    limit_ms: i32,
+    out_adapter: *mut *mut AdapterHandle,
+    out_handshake: *mut *mut RsdHandshakeHandle,
+    out_error: *mut *mut c_char,
+) -> i32 {
+    let (Some(ip), Some(label)) = (address(ip), req_str(label)) else {
+        return INVALID;
     };
-    limited(limit_ms, out_error, work, |(adapter, handshake)| {
-        *out_adapter = Box::into_raw(Box::new(AdapterHandle(adapter)));
-        *out_handshake = Box::into_raw(Box::new(RsdHandshakeHandle(handshake)));
+    if record.is_null() || out_adapter.is_null() || out_handshake.is_null() {
+        return INVALID;
+    }
+    let record = &mut (*record).0;
+    limited(
+        limit_ms,
+        out_error,
+        async move { pairing_tunnel(ip, port, record, &label).await },
+        |(adapter, handshake)| {
+            *out_adapter = Box::into_raw(Box::new(AdapterHandle(adapter)));
+            *out_handshake = Box::into_raw(Box::new(RsdHandshakeHandle(handshake)));
+        },
+    )
+}
+
+/// `si_direct_remote_record`: [`remote_record`], as the text of its plist.
+///
+/// # Safety
+/// `provider` must be null or from `provider_ffi`, `label` null or a valid C
+/// string, and the rest null or writable.
+pub unsafe fn remote_record_ffi(
+    provider: *mut IdeviceProviderHandle,
+    label: *const c_char,
+    limit_ms: i32,
+    out_record: *mut *mut c_char,
+    out_error: *mut *mut c_char,
+) -> i32 {
+    let Some(label) = req_str(label) else {
+        return INVALID;
+    };
+    if provider.is_null() || out_record.is_null() {
+        return INVALID;
+    }
+    let provider: &dyn IdeviceProvider = &*(*provider).0;
+    let work = async move {
+        String::from_utf8(remote_record(provider, &label).await?)
+            .map_err(|_| IdeviceError::InternalError("the record isn't text".into()))
+    };
+    limited(limit_ms, out_error, work, |record| {
+        *out_record = cstr(record)
     })
 }
 
@@ -582,5 +825,88 @@ mod tests {
             crate::ffi_util::string_free(why);
         }
         assert!(started.elapsed() < Duration::from_secs(5));
+    }
+
+    /// Takes every connection, reads what comes first, and answers `reply`.
+    async fn answering(reply: Vec<u8>) -> u16 {
+        let listener = TcpListener::bind((HERE, 0)).await.unwrap();
+        let port = listener.local_addr().unwrap().port();
+        tokio::spawn(async move {
+            while let Ok((mut stream, _)) = listener.accept().await {
+                let _ = stream.read(&mut [0; 512]).await;
+                let _ = stream.write_all(&reply).await;
+            }
+        });
+        port
+    }
+
+    /// The pairing service's answer to `attemptPairVerify`, framed.
+    fn pairing_reply() -> Vec<u8> {
+        let body = r#"{"message":{"plain":{"_0":{"response":{"_1":{"handshake":{"_0":
+            {"wireProtocolVersion":26}}}}}}},"originatedBy":"device","sequenceNumber":0}"#;
+        let mut frame = b"RPPairing".to_vec();
+        frame.extend_from_slice(&(body.len() as u16).to_be_bytes());
+        frame.extend_from_slice(body.as_bytes());
+        frame
+    }
+
+    #[tokio::test]
+    async fn only_the_pairing_service_answers_its_probe() {
+        let service = answering(pairing_reply()).await;
+        assert_eq!(probe_pairing(HERE, service, LIMIT).await.0, ANSWERED);
+        let other = answering(b"HTTP/1.1 400 Bad Request\r\n\r\n".to_vec()).await;
+        assert_eq!(probe_pairing(HERE, other, LIMIT).await.0, HUNG_UP);
+        let closed = {
+            let gone = TcpListener::bind((HERE, 0)).await.unwrap();
+            gone.local_addr().unwrap().port()
+        };
+        assert_eq!(probe_pairing(HERE, closed, LIMIT).await.0, REFUSED);
+    }
+
+    /// A service that hangs up instead of verifying the record fails there,
+    /// and no new pairing is tried.
+    #[tokio::test]
+    async fn a_record_that_is_not_verified_says_so() {
+        let port = answering(pairing_reply()).await;
+        let mut record = RpPairingFile::generate("test");
+        let before = record.to_bytes();
+        let failed = pairing_tunnel(HERE, port, &mut record, "test").await;
+        let said = format!("{:?}", failed.err().unwrap());
+        assert!(said.contains("pair-verify"), "{said}");
+        assert_eq!(record.to_bytes(), before);
+    }
+
+    #[test]
+    fn the_pairing_calls_check_their_arguments() {
+        let (mut adapter, mut handshake) = (null_mut(), null_mut());
+        let (mut why, mut text) = (null_mut(), null_mut());
+        let good = CString::new("192.0.2.1").unwrap();
+        let mut record = RpPairingFileHandle(RpPairingFile::generate("test"));
+        unsafe {
+            for (ip, file) in [
+                (std::ptr::null(), &mut record as *mut _),
+                (good.as_ptr(), null_mut()),
+            ] {
+                assert_eq!(
+                    pairing_tunnel_ffi(
+                        ip,
+                        49152,
+                        file,
+                        good.as_ptr(),
+                        50,
+                        &mut adapter,
+                        &mut handshake,
+                        &mut why
+                    ),
+                    INVALID
+                );
+            }
+            assert_eq!(
+                remote_record_ffi(null_mut(), good.as_ptr(), 50, &mut text, &mut why),
+                INVALID
+            );
+            assert_eq!(probe_pairing_ffi(std::ptr::null(), 1, 50, null_mut()), INVALID);
+        }
+        assert!(adapter.is_null() && handshake.is_null() && text.is_null() && why.is_null());
     }
 }

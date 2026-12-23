@@ -87,6 +87,16 @@ struct DirectLinkTests {
         #expect(!DirectLink.isUsable(try plist(remote), refused: nil))
     }
 
+    @Test("Lockdown goes first; Remote pairing only once the check has opened with it")
+    func routes() {
+        #expect(DirectLink.routes(record: nil, remotePairing: nil, works: true).isEmpty)
+        #expect(DirectLink.routes(record: nil, remotePairing: "/r", works: false).isEmpty)
+        #expect(DirectLink.routes(record: nil, remotePairing: "/r", works: true) == [.remotePairing(file: "/r")])
+        #expect(DirectLink.routes(record: "/l", remotePairing: "/r", works: false) == [.lockdown(record: "/l")])
+        #expect(DirectLink.routes(record: "/l", remotePairing: "/r", works: true)
+            == [.lockdown(record: "/l"), .remotePairing(file: "/r")])
+    }
+
     @Test("The shortcut is run by name and comes back to iLoader X")
     @MainActor
     func shortcutLink() throws {

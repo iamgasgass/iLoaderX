@@ -1998,8 +1998,6 @@ let koreanStrings: [String: String] = [
         "다른 팀이 서명했으므로 이전 사본 옆에 데이터 없는 새 사본으로 설치됩니다: %@.",
 
     // MARK: - Direct Connection
-    "%@ holds no lockdown record, which Direct Connection needs. In idevice_pair, choose “Lockdown”, not “Remote pairing”.":
-        "%@에는 직접 연결에 필요한 lockdown 기록이 없습니다. idevice_pair에서 “Remote pairing”이 아닌 “Lockdown”을 선택하세요.",
     "Add these actions, in this order: Set Personal Hotspot to Off, Wait 1 second, Set Personal Hotspot to On.":
         "다음 동작을 이 순서대로 추가하세요: 개인용 핫스팟을 끔으로 설정, 1초 기다리기, 개인용 핫스팟을 켬으로 설정.",
     "Check":
@@ -2042,8 +2040,6 @@ let koreanStrings: [String: String] = [
         "직접 연결 설정",
     "Status":
         "상태",
-    "This iPhone answers without a VPN.":
-        "이 iPhone은 VPN 없이 응답합니다.",
     "This iPhone doesn't answer on its own address. In Finder, iTunes or Apple Devices on your computer, turn on “Show this iPhone when on Wi-Fi”, then check again.":
         "이 iPhone이 자신의 주소에서 응답하지 않습니다. 컴퓨터의 Finder, iTunes 또는 Apple 기기에서 “Wi-Fi에 연결되어 있을 때 이 iPhone 보기”를 켠 다음 다시 확인하세요.",
     "This iPhone doesn't know the lockdown pairing file Direct Connection uses: it's for another iPhone, or this one was erased or its computers' trust reset since. Make a new one on a computer and import it under Settings › Direct Connection.":
@@ -2064,4 +2060,12 @@ let koreanStrings: [String: String] = [
         "iLoader X는 개인용 핫스팟을 켜 둡니다. 다 쓴 후 제어 센터에서 끄세요.",
     "iOS blocked the connection. Turn on Local Network for iLoader X in Settings › Privacy & Security › Local Network, then check again.":
         "iOS가 연결을 차단했습니다. 설정 › 개인정보 보호 및 보안 › 로컬 네트워크에서 iLoader X를 켠 다음 다시 확인하세요.",
+    "%@ is a Remote pairing file, which the rest of iLoader X uses. Tap “Check Direct Connection” to see whether this iPhone opens with it too. If it doesn't, make a Lockdown one.":
+        "%@은(는) iLoader X의 다른 기능에서 쓰는 Remote pairing 파일입니다. “직접 연결 확인”을 탭하여 이 iPhone이 이 파일로도 열리는지 확인하세요. 열리지 않으면 Lockdown 파일을 만드세요.",
+    "Direct Connection works: iLoader X reached this iPhone without a VPN.":
+        "직접 연결이 작동합니다. iLoader X가 VPN 없이 이 iPhone에 연결했습니다.",
+    "This iPhone answers without a VPN, but doesn't open Direct Connection with a Remote pairing file. Make a Lockdown one with the steps above, then import it.":
+        "이 iPhone은 VPN 없이 응답하지만 Remote pairing 파일로는 직접 연결을 열지 않습니다. 위 단계에 따라 Lockdown 파일을 만든 다음 가져오세요.",
+    "This iPhone answers without a VPN. Now it needs a Lockdown pairing file: make it with the steps above, then import it.":
+        "이 iPhone은 VPN 없이 응답합니다. 이제 Lockdown 페어링 파일이 필요합니다. 위 단계에 따라 만든 다음 가져오세요.",
 ]

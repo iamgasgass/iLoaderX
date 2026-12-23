@@ -177,6 +177,7 @@ struct AdapterHandle;
 struct HeartbeatClientHandle;
 struct IdevicePairingFile;
 struct IdeviceProviderHandle;
+struct RpPairingFileHandle;
 struct RsdHandshakeHandle;
 
 // Whether this iPhone's lockdownd answers (QueryType) at `ip`, one of the
@@ -189,10 +190,17 @@ struct RsdHandshakeHandle;
 // si_string_free().
 int32_t si_direct_probe(const char *ip, int32_t wait_ms, char **out_summary);
 
+// si_direct_probe for the remote-pairing listener on `port`: whether it answers
+// the RPPairing handshake's first message. Needs no pairing file.
+int32_t si_direct_probe_pairing(const char *ip,
+                                uint16_t port,
+                                int32_t wait_ms,
+                                char **out_summary);
+
 // A provider for idevice that reaches this iPhone at `ip` the same way, for
-// the two functions below. Returns 0 on success, when it takes `pairing_file` over, and -1 when an argument is
-// wrong, when `pairing_file` stays the caller's. Free `*out_provider` with
-// idevice_provider_free().
+// the functions below that take one. Returns 0 on success, when it takes
+// `pairing_file` over, and -1 when an argument is wrong, when `pairing_file`
+// stays the caller's. Free `*out_provider` with idevice_provider_free().
 int32_t si_direct_provider_new(const char *ip,
                                struct IdevicePairingFile *pairing_file,
                                const char *label,
@@ -216,6 +224,27 @@ int32_t si_direct_tunnel_new(struct IdeviceProviderHandle *provider,
                              struct AdapterHandle **out_adapter,
                              struct RsdHandshakeHandle **out_handshake,
                              char **out_error);
+
+// si_direct_tunnel_new with an RPPairing record, through the remote-pairing
+// listener on `port` of `ip`. Never pairs anew. `record` stays the caller's.
+int32_t si_direct_pairing_tunnel_new(const char *ip,
+                                     uint16_t port,
+                                     struct RpPairingFileHandle *record,
+                                     const char *label,
+                                     int32_t limit_ms,
+                                     struct AdapterHandle **out_adapter,
+                                     struct RsdHandshakeHandle **out_handshake,
+                                     char **out_error);
+
+// Makes a new RPPairing record over the tunnel a lockdown record opens through
+// a provider from si_direct_provider_new, for at most limit_ms. BLOCKS. Returns
+// as si_direct_heartbeat_connect does, with the record's plist in
+// `*out_record`; free it with si_string_free().
+int32_t si_direct_remote_record(struct IdeviceProviderHandle *provider,
+                                const char *label,
+                                int32_t limit_ms,
+                                char **out_record,
+                                char **out_error);
 
 // ---------------------------------------------------------------------------
 // Loopback — the WireGuard app's server, and the loopback's test
