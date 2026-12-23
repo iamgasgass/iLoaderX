@@ -7,7 +7,7 @@
 **Install SideStore and LiveContainer directly on your iPhone. No PC required.**
 
 <!-- release:line:start -->
-**Version 1.7.4** (2026-12-18) · Bundle ID `com.iamgasgass.iloaderx` · iOS 17.4+ (iOS 27 pairs with itself) · built with Xcode 27.2 / iOS 27.2 SDK
+**Version 1.7.5** (2026-12-21) · Bundle ID `com.iamgasgass.iloaderx` · iOS 17.4+ (iOS 27 pairs with itself) · built with Xcode 27.2 / iOS 27.2 SDK
 <!-- release:line:end -->
 
 [![Install](https://img.shields.io/badge/Install-iLoader%20X-AC1A32?style=for-the-badge)](https://iamgasgass.github.io/iLoaderX/)
@@ -46,7 +46,10 @@ further:
   given JIT over Wi-Fi.
 - **Tools › Profiles**: every provisioning profile with the apps it covers, and Remove the unneeded.
 - **Quick refresh**: a refresh renews only the apps' provisioning profiles, in seconds, where it can.
-- **JIT as StikDebug does it**, LiveContainer's relaunches and multitask windows included.
+- **Sign with your own certificate**: a `.p12` and its provisioning profile, or the `.zip` they came in, in
+  place of the Apple ID, as many as you like.
+- **JIT as StikDebug does it**, LiveContainer's relaunches and multitask windows included, and from Shortcuts:
+  **Enable JIT** opens an app with JIT on.
 - **Appearance**: Black background for OLED screens, three app icons of its own (Liquid Glass, iOS 6 and
   siboot X), and siboot X's look for its tiles.
 - **Every string translated** in all languages.
@@ -544,7 +547,8 @@ Compared with SideInstaller 2.6.0 (`bea5f60`), as its licence asks:
   (another certificate, an App ID gone, a profile not installed) is signed again in full, and the
   answer says which apps and why: “SideStore was signed again: it was signed with another
   certificate.” Madeira, which is handed its sign-in on each signing, is always signed in full;
-  another team's app is skipped, as before. (`rust-core/src/quick.rs`, `si_quick_profiles`,
+  an app another team signed was skipped, and since 1.7.6 is installed anew beside its old copy
+  (below). (`rust-core/src/quick.rs`, `si_quick_profiles`,
   `ios-app/QuickRefresh.swift`, `SideloadedAppsManager.quickRefresh()`,
   `DeviceConnection.installProvisioningProfiles(_:)`). Full screen, siboot X's other new option,
   is for its browser page; iLoader X is a native app with no browser bar, so it has none.
@@ -570,12 +574,56 @@ Compared with SideInstaller 2.6.0 (`bea5f60`), as its licence asks:
 - **An address on any keypad** (1.7.5): an address is typed on the numbers-and-punctuation
   keyboard, which has a dot in every language (the decimal pad had only a comma in Italian), and a
   comma typed is taken as a dot (`DeviceTargets.typedAddress`).
-- **Every Mach-O library is signed** (on `xtools`, after 1.7.5; issue #1, pull request #2 by
-  kzorin52): a library not named `*.dylib`, such as Reynard's Gecko engine `Frameworks/XUL`, kept
-  its old signature and the app exited at launch. Every file whose header says it's a Mach-O
-  executable, dylib or bundle (thin, or fat by its first slice) is now signed, as zsign does; the
-  main executable is still signed on its own with the app's entitlements
-  (`rust-core/vendor/apple-codesign-quick`, change 3).
+- **Every Mach-O library is signed** (1.7.6; issue #1, pull request #2 by kzorin52): a library not
+  named `*.dylib`, such as Reynard's Gecko engine `Frameworks/XUL`, kept its old signature and the
+  app exited at launch. Every file whose header says it's a Mach-O executable, dylib or bundle
+  (thin, or fat by its first slice) is now signed, as zsign does; the main executable is still
+  signed on its own with the app's entitlements (`rust-core/vendor/apple-codesign-quick`, change 3).
+- **Sign with your own certificate** (1.7.6, **Settings › Signing**; the Rust core and the store from
+  SideInstaller 2.6): import a `.p12` and the provisioning profile made for it, or the `.zip` they
+  came in (the password its readme names is tried first), and installs and refreshes sign with it
+  in place of the Apple ID, with nothing asked of Apple: no sign-in, App ID or seven days, until the
+  profile or the certificate runs out. As many as you like are kept, and one signs, or the Apple ID;
+  the same certificate imported again with a renewed profile takes the earlier one's place. A profile
+  for the App Store or another platform, one made for another certificate and an expired pair are
+  refused, saying why, and so is SideStore under a profile without its app group, as it wouldn't
+  start. The files stay out of backups and the password is in this iPhone's keychain
+  (`rust-core/src/identity.rs`, `si_identity_inspect`, `si_sign_ipa_with_identity`,
+  `ios-app/ImportedCertificates.swift`, `SigningSettingsView.swift`). It's apart from Tools ›
+  Certificates › Import a certificate and from the one siboot X hands over: those are certificates
+  the Apple ID signs with.
+- **A refresh that can't go over the old app** (1.7.6, as siboot X's): iOS doesn't take an app signed
+  by another team as an update, so it's installed anew beside the old copy, without its data, and the
+  answer names the old one: “Delete the old copy of Feather.” Refresh all says before it starts which
+  apps those are. At the next refresh the new copy is signed over itself, its data kept, and the old
+  one is left alone and named until it's deleted. The same when going from the Apple ID to a
+  certificate and back; an app of the same team keeps its bundle ID and data. The refresh from
+  Shortcuts doesn't ask, and says the same in its report (`RefreshTarget`, `RefreshOutcome.oldCopies`
+  and `oldCopiesLine` in `ios-app/AppsView.swift`, `ios-app/AppsShortcuts.swift`).
+- **Enable JIT in Shortcuts** (1.7.6): an action that opens an app with JIT on, with the mode picked
+  for it on the JIT page, from a Home Screen shortcut or an automation. An app whose JIT iLoader X is
+  keeping on is only brought to the front; any other copy already running is quit first
+  (`ios-app/JITShortcuts.swift`).
+- **Mobile Data Mode through a full-tunnel VPN** (1.7.6): some mihomo (Clash Meta) apps send every
+  route through their own tunnel, whatever Loopback.yaml says, and still hand 10.7.0.1 back. The
+  Airplane Mode popup went by the route alone and waited for ever (“Airplane Mode is on, but Loopback
+  isn't connected”); it now asks 10.7.0.1 afresh at each look, as outside Airplane Mode
+  (`NetworkStatus.tunnelIsUp`).
+- **Fixes from SideInstaller and BariStore** (1.7.6):
+  - an install whose answer was lost is looked for on the iPhone, over a new tunnel, and not sent
+    again (`DeviceConnection.confirm`);
+  - opening the tunnel has a time limit, and Location gives up after three failed sends, saying so;
+  - the Apple ID can be changed while a sign-in or a page is loading, without a crash or the old
+    account's data, and can't while an app is being signed with it;
+  - a cancelled install stops before signing, and so does an imported app that needs a newer iOS;
+  - each IPA is unpacked in a folder of its own, deleted once done with;
+  - an install link whose IPA address isn't encoded keeps what follows its `&`;
+  - a file opened during an install or a refresh is left out, with an alert;
+  - Tools › Pairing lists every copy of an app, and a revoked certificate isn't said to have failed
+    when only the list didn't reload;
+  - the developer disk image's files are checked against its manifest;
+  - clearer messages for Apple's error -29004, a connection lost while signing, a sign-in that can't
+    reach Apple and a pairing port another app holds.
 - **How to use it**: siboot X in a-Shell or a-Shell mini first (recommended), then iSH and Node.js Lab; rootshell (WebAssembly is off
   in a current one) and Open Minis (gone from the App Store) for where they still run.
 - **Removed** what only the official SideInstaller publishes: the
@@ -590,26 +638,23 @@ Compared with SideInstaller 2.6.0 (`bea5f60`), as its licence asks:
 ## Releases
 
 <!-- release:latest:start -->
-### Latest: iLoader X 1.7.4 (2026-12-18)
+### Latest: iLoader X 1.7.5 (2026-12-21)
 
-**Other iPhones on the same Wi-Fi, Profiles and more** (from siboot X)
+**Quick refresh, a steadier Tools › Devices and the siboot X icon** (from siboot X)
 
-- **Tools › Devices**: pair another iPhone on the same Wi-Fi once (Pair another iPhone, or Pair at an address), select it, and Install, My apps, Sideloaded apps, Profiles, the Tools and JIT work on it over Wi-Fi. Look on this Wi-Fi finds a paired iPhone again by its RemotePairing service when its address changes. Laid out as siboot X: This iPhone and Other devices.
-- **Import pairing file** in Tools › Pairing and in Pair, with siboot 2.4.0's rules: for another iPhone it keeps its remote pairing; a file the iPhone refuses is dropped instead of failing again.
-- **Tools › Profiles**: every provisioning profile with the apps it covers; Remove the unneeded takes away expired, unused and replaced ones.
-- **Increased Memory Limit** asked for in one request and judged by what the new profile grants (as GetMoreRam).
-- **Install links to LiveContainer**: `iloaderx://install?url=…&lc=1`, as `sibootx install <url> --lc`.
-- **Customize a custom IPA** from Install › Advanced, with Save, as for SideStore.
-- New strings translated in all nine languages.
+- **Quick refresh** (Settings › Refresh, on by default): a refresh renews only the provisioning profiles of the apps it can, in seconds, without signing and sending each app again, and says which apps were signed again in full and why.
+- **Tools › Devices, steadier**: the other iPhone is dialled at its address on this Wi-Fi, never at this iPhone’s; Look on this Wi-Fi also asks every address of the Wi-Fi one by one, finds the iPhone next to you again, and the log says who answered. A paired iPhone whose address was taken by another device is found where it is now. Keep the other iPhone unlocked with its screen on while you look.
+- **An address on any keypad**: the address field has a dot in every language (the Italian keypad had only a comma), and a comma typed counts as a dot.
+- **siboot X icon**: a third choice in Settings › App Icon.
 
 Confirmed working on an iPhone.
 
 | File | |
 |---|---|
-| [`iLoaderX.ipa`](https://github.com/iamgasgass/iLoaderX/releases/download/v1.7.4/iLoaderX.ipa) | SideStore, AltStore, LiveContainer, Sideloadly · 19.7 MB · SHA-256 `bc283c5c4fe074616add2367fa63731050e395c2ecbb2644d441b87444bdc018` |
-| [`iLoaderX.tipa`](https://github.com/iamgasgass/iLoaderX/releases/download/v1.7.4/iLoaderX.tipa) | TrollStore |
+| [`iLoaderX.ipa`](https://github.com/iamgasgass/iLoaderX/releases/download/v1.7.5/iLoaderX.ipa) | SideStore, AltStore, LiveContainer, Sideloadly · 24.0 MB · SHA-256 `4c49b429f396fb34d7f2fadb036b728dc8f684e4f158ccd36c8b568d6adb6c1a` |
+| [`iLoaderX.tipa`](https://github.com/iamgasgass/iLoaderX/releases/download/v1.7.5/iLoaderX.tipa) | TrollStore |
 
-Release page: <https://github.com/iamgasgass/iLoaderX/releases/tag/v1.7.4>
+Release page: <https://github.com/iamgasgass/iLoaderX/releases/tag/v1.7.5>
 <!-- release:latest:end -->
 
 Each release has `iLoaderX.ipa` and `iLoaderX.tipa`:
