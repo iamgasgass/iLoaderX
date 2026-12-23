@@ -112,8 +112,8 @@ the a-Shell and rootshell engine, as siboot X credits it.
 | AltStore / SideStore source | `https://iamgasgass.github.io/iLoaderX/iloaderx.json` |
 | Latest IPA (unsigned) | <https://github.com/iamgasgass/iLoaderX/releases/latest/download/iLoaderX.ipa> |
 
-Then turn on [Loopback](#loopback) in [Clash Mi](https://apps.apple.com/app/id6744321968) (Mobile
-Data Mode too) or [WireGuard](https://apps.apple.com/app/id1441195209) (or connect LocalDevVPN, where
+Then turn on [Loopback](#loopback) in [Clash Mi](https://apps.apple.com/app/id6744321968) or
+[Clash Meta](https://apps.apple.com/app/id6809623222) (Mobile Data Mode too, in both) or [WireGuard](https://apps.apple.com/app/id1441195209) (or connect LocalDevVPN, where
 it's still installed), pair (iOS 27 pairs with itself; iOS 17.4 – 26
 imports a pairing file made on a computer), sign in with your Apple ID and install SideStore or
 LiveContainer from the Install tab.
@@ -123,8 +123,8 @@ LiveContainer from the Install tab.
 Every way without a computer needs **iOS 27 or later, Wi-Fi, Developer Mode on** and your Apple
 Account (a free one works), and **Loopback** ([below](#loopback)), now that
 [LocalDevVPN](https://apps.apple.com/app/id6755608044) was taken down from the App Store (December
-2026): **in Clash Mi**, which hands connections back by itself, as LocalDevVPN did, Mobile Data Mode
-(beta) included, or **in WireGuard**, which siboot X (2.8.0 in a-Shell and Node.js Lab, 1.6.0 in iSH)
+2026): **in Clash Mi** or **in Clash Meta**, each with its own profile, which hand connections back by
+themselves, as LocalDevVPN did, Mobile Data Mode (beta) included, or **in WireGuard**, which siboot X (2.8.0 in a-Shell and Node.js Lab, 1.6.0 in iSH)
 and iLoader X answer themselves. Where LocalDevVPN is still installed, it works as before.
 
 ### With siboot X in a-Shell or a-Shell mini (recommended)
@@ -138,7 +138,7 @@ installing are confirmed on an iPhone in a-Shell (siboot X 2.6.1, December 2026)
 
 1. **Turn on Developer Mode.** Settings › Privacy & Security › Developer Mode, then restart. Not
    there yet? It appears once siboot X is waiting to pair, so turn it on then.
-2. **Turn on Loopback.** On Wi-Fi, in Clash Mi or WireGuard ([how](#loopback)). siboot X shows how
+2. **Turn on Loopback.** On Wi-Fi, in Clash Mi, Clash Meta or WireGuard ([how](#loopback)). siboot X shows how
    when it's off, and saves Loopback.conf from its page.
 3. **Run siboot X.** Paste this into a-Shell (or a-Shell mini) and press Return:
 
@@ -170,8 +170,8 @@ Store, the same way. Pairing and installing are confirmed on an iPhone in iSH (s
 
 1. **Turn on Developer Mode.** Settings › Privacy & Security › Developer Mode, then restart. Not
    there yet? It appears once siboot X is waiting to pair, so turn it on then.
-2. **Turn on Loopback.** On Wi-Fi, in Clash Mi or WireGuard ([how](#loopback)). siboot X shows
-   WireGuard's way when it's off. Clash Mi works in iSH since siboot X 1.6.1.
+2. **Turn on Loopback.** On Wi-Fi, in Clash Mi, Clash Meta or WireGuard ([how](#loopback)). siboot X shows
+   WireGuard's way when it's off. Clash Mi and Clash Meta work in iSH since siboot X 1.6.1.
 3. **Location for iSH: Always** (Settings › Privacy & Security › Location Services › iSH, or when iSH
    asks). It keeps siboot X running while you're in Safari and Settings; the location is never kept or
    sent.
@@ -202,7 +202,7 @@ siboot X also runs in [Node.js Lab](https://apps.apple.com/app/id1550710789), fr
 the a-Shell version written again in JavaScript, with the same page and tools. Confirmed working on
 an iPhone (siboot X 2.6.1, December 2026).
 
-1. **Developer Mode** on, and **Loopback** on in Clash Mi or WireGuard, on Wi-Fi ([how](#loopback)).
+1. **Developer Mode** on, and **Loopback** on in Clash Mi, Clash Meta or WireGuard, on Wi-Fi ([how](#loopback)).
 2. **Save [`app.js`](https://github.com/iamgasgass/sibootX/blob/main/nodelab/bin/app.js)** in Node.js
    Lab's root folder: the Files app's On My iPhone › Node.js Lab › root, the **Local** tab in Node.js
    Lab.
@@ -262,16 +262,19 @@ siboot X pairs, signs and installs iLoader X, and hands it the pairing and the c
 iLoader X and siboot X reach the iPhone through a VPN that hands its connections to 10.7.0.1 back to
 it, so the iPhone takes them as a computer's. LocalDevVPN did that until it was taken down from the
 App Store (December 2026); where it's still installed, it works as before. Otherwise use Loopback in
-**Clash Mi** or in **WireGuard**, both free on the App Store. Setup page, in English and Italian:
-[iamgasgass.github.io/iLoaderX/loopback.html](https://iamgasgass.github.io/iLoaderX/loopback.html).
+**Clash Mi**, in **Clash Meta** or in **WireGuard**, from the App Store. Setup page for Clash Mi and
+WireGuard, in English and Italian:
+[iamgasgass.github.io/iLoaderX/loopback.html](https://iamgasgass.github.io/iLoaderX/loopback.html);
+Clash Meta is [below](#in-clash-meta).
 
-| | Clash Mi | WireGuard |
-|---|---|---|
-| Hands connections back | by itself, as LocalDevVPN did | through iLoader X or siboot X, while they run |
-| Mobile Data Mode (beta) | yes: it keeps going in Airplane Mode | no: it stops in Airplane Mode, so join Wi-Fi |
-| iLoader X | yes | yes |
-| siboot X in a-Shell, a-Shell mini, Node.js Lab | yes | yes |
-| siboot X in iSH | yes, since 1.6.1 | yes |
+| | Clash Mi | Clash Meta | WireGuard |
+|---|---|---|---|
+| Profile | [`Loopback.yaml`](https://iamgasgass.github.io/iLoaderX/Loopback.yaml) | [`LoopbackMETA.yaml`](https://iamgasgass.github.io/iLoaderX/LoopbackMETA.yaml) | [`Loopback.conf`](https://iamgasgass.github.io/iLoaderX/loopback.html#wireguard) |
+| Hands connections back | by itself, as LocalDevVPN did | by itself, as LocalDevVPN did | through iLoader X or siboot X, while they run |
+| Mobile Data Mode (beta) | yes: it keeps going in Airplane Mode | yes, since iLoader X 1.7.6 and siboot X 2.10.2 (1.9.2 in iSH) | no: it stops in Airplane Mode, so join Wi-Fi |
+| iLoader X | yes | yes | yes |
+| siboot X in a-Shell, a-Shell mini, Node.js Lab | yes | yes | yes |
+| siboot X in iSH | yes, since 1.6.1 | yes, since 1.6.1 | yes |
 
 #### In Clash Mi
 
@@ -293,6 +296,28 @@ App Store (December 2026); where it's still installed, it works as before. Other
   and iSH (1.7.0): Clash Mi keeps going in Airplane Mode.
 - In a Shortcut, **Set VPN** connects **Clash Mi**.
 
+#### In Clash Meta
+
+[Clash Meta](https://apps.apple.com/app/id6809623222) (mihomo) has a profile of its own,
+[`LoopbackMETA.yaml`](https://iamgasgass.github.io/iLoaderX/LoopbackMETA.yaml) (`site/LoopbackMETA.yaml`):
+
+- In Clash Meta, add `https://iamgasgass.github.io/iLoaderX/LoopbackMETA.yaml` as a profile, or
+  download the file and import it. **Add to Clash Mi** on the Loopback page is for Clash Mi only.
+- Choose that profile and connect. iLoader X and siboot X needn't stay open.
+- As in Clash Mi, mihomo's `loopback-address` hands every connection for 10.7.0.1 back to the iPhone,
+  and there's no proxy: everything else goes out directly.
+- Clash Meta builds the VPN from its own TUN settings: every route goes through its tunnel
+  (198.18.0.1), not only 10.7.x.x, whatever the profile's routes say. iLoader X takes such a
+  full-tunnel VPN by asking 10.7.0.1 itself, in Airplane Mode too since 1.7.6.
+- The profile differs from Clash Mi's in what it leaves out of the VPN (only 203.0.113.0/24, a test
+  network with no real address, in place of 0.0.0.0/0), in its tunnel's address where an app takes it
+  from the profile (10.7.0.2/30, which holds 10.7.0.1), and in its DNS: plain servers only, since a
+  DNS-over-TLS connection opened before Airplane Mode is dead after it.
+- **Mobile Data Mode (beta)** works through it from **iLoader X 1.7.6** (confirmed on an iPhone,
+  December 2026) and from **siboot X 2.10.2** in a-Shell and Node.js Lab, **1.9.2** in iSH. Earlier
+  versions work with it on Wi-Fi.
+- In a Shortcut, **Set VPN** connects **Clash Meta**.
+
 #### In WireGuard
 
 WireGuard can't hand packets back by itself, so iLoader X answers it, as its WireGuard server at
@@ -307,9 +332,9 @@ siboot X 2.8.0 in a-Shell and Node.js Lab, 1.6.0 in iSH). That means:
   settings, turn on **EMProxy (WireGuard) Server**.
 - One app at a time holds the port: while SideStore, iLoader X or siboot X's terminal holds it in
   the background, the others say to close it.
-- WireGuard stops in Airplane Mode, so Mobile Data Mode needs Clash Mi (or LocalDevVPN).
+- WireGuard stops in Airplane Mode, so Mobile Data Mode needs Clash Mi or Clash Meta (or LocalDevVPN).
 
-iOS connects one VPN at a time: Clash Mi or WireGuard's Loopback, not both.
+iOS connects one VPN at a time: Clash Mi, Clash Meta or WireGuard's Loopback, not two of them.
 
 ### Already sideloading
 
@@ -430,7 +455,7 @@ Compared with SideInstaller 2.6.0 (`bea5f60`), as its licence asks:
   Overview (`index.html`, with the app's Install and My apps screens drawn in CSS), Install
   (`install.html`: laid out as sideinstaller.net's install guide, with siboot X in a-Shell, iSH and Node.js Lab,
   the terms to accept first, a QR code on a computer, and the Shortcuts), Help (`help.html`: revoked certificates, BariStore,
-  siboot X, Open Minis, LocalDevVPN…), Loopback (`loopback.html`: Loopback.yaml for Clash Mi, Mobile Data Mode included, and Loopback.conf for WireGuard), Terms, in English and Italian, dark garnet like the app; the source
+  siboot X, Open Minis, LocalDevVPN…), Loopback (`loopback.html`: Loopback.yaml for Clash Mi, Mobile Data Mode included, and Loopback.conf for WireGuard; `LoopbackMETA.yaml` beside it, for Clash Meta), Terms, in English and Italian, dark garnet like the app; the source
   `iloaderx.json` carries each IPA's SHA-256.
 - **SideInstaller 2.2.0** (JIT, Sources, Shortcuts, ARMSX3 pairing, a current Mac for
   sign-in) merged in with all of the above kept: its default source is iLoader X's
@@ -605,7 +630,8 @@ Compared with SideInstaller 2.6.0 (`bea5f60`), as its licence asks:
   keeping on is only brought to the front; any other copy already running is quit first
   (`ios-app/JITShortcuts.swift`).
 - **Mobile Data Mode through a full-tunnel VPN** (1.7.6): some mihomo (Clash Meta) apps send every
-  route through their own tunnel, whatever Loopback.yaml says, and still hand 10.7.0.1 back. The
+  route through their own tunnel, whatever the profile says, and still hand 10.7.0.1 back
+  ([Clash Meta](#in-clash-meta), with LoopbackMETA.yaml). The
   Airplane Mode popup went by the route alone and waited for ever (“Airplane Mode is on, but Loopback
   isn't connected”); it now asks 10.7.0.1 afresh at each look, as outside Airplane Mode
   (`NetworkStatus.tunnelIsUp`).
