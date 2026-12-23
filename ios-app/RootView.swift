@@ -75,7 +75,8 @@ struct RootView: View {
     @ObservedObject private var devicesManager = DevicesManager.shared
     @StateObject private var sideBySideManager = SideBySideManager()
     @StateObject private var sourcesManager = SourcesManager()
-    @StateObject private var jitManager = JITManager()
+    /// The app's own, shared with the Shortcuts actions.
+    @ObservedObject private var jitManager = JITManager.shared
     /// What the sign-in sheet showed last, so it keeps its content while it
     /// slides away after the sign-in clears it.
     @State private var shownSignInSheet: SignInSheet?

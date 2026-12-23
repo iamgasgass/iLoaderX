@@ -1907,4 +1907,71 @@ let chineseStrings: [String: String] = [
         "下载的 %@ 不完整或已过期。请稍后再试。",
     "The connection to the iPhone dropped during the install, and the app isn't on it. Try again.":
         "安装过程中与 iPhone 的连接中断，App 未安装到设备上。请重试。",
+    // Signing with a certificate of one's own, and JIT from Shortcuts
+    "%@ can't have JIT: it isn't on this iPhone, or it wasn't signed for development.":
+        "%@ 无法使用 JIT：它不在这台 iPhone 上，或者不是以开发方式签名的。",
+    "%@ quit before JIT was on.": "%@ 在 JIT 开启之前就退出了。",
+    "%@ will be signed again with your certificate and installed over the copy on this device. It keeps its data.":
+        "%@ 将用你的证书重新签名，并覆盖安装到本设备上的副本。数据会保留。",
+    "%d apps will be signed again with your certificate and installed over the copies on this device. They keep their data.":
+        "%d 个应用将用你的证书重新签名，并覆盖安装到本设备上的副本。数据会保留。",
+    "A new identifier installs a separate copy of the app, with its own data.":
+        "新的标识符会安装一份独立的应用副本，拥有自己的数据。",
+    "Ad Hoc": "Ad Hoc",
+    "Apple ID": "Apple ID",
+    "Certificate": "证书",
+    "Choose Files": "选择文件",
+    "Couldn't read the files: %@": "无法读取文件：%@",
+    "Couldn't save the certificate: %@": "无法保存证书：%@",
+    "Development": "开发",
+    "Enterprise": "企业",
+    "Import Certificate": "导入证书",
+    "Installed as %@ by team %@, which isn't how it would be signed now: refreshing it here would install a second copy. Under Settings › Signing, pick what it was signed with.":
+        "已由团队 %2$@ 安装为 %1$@，与现在的签名方式不同：在这里续签会安装第二个副本。请在“设置 › 签名”中选择当初签名所用的方式。",
+    "Its signing lasts until %@, when your certificate or profile runs out.":
+        "它的签名有效期至 %@，届时你的证书或描述文件将到期。",
+    "Next: set up %@": "下一步：设置 %@",
+    "Pick the .p12 and the .mobileprovision, together or one at a time, or the .zip they came in.":
+        "选择 .p12 和 .mobileprovision（可以一起选，也可以分别选），或者选择装有它们的 .zip。",
+    "Provisioning profile": "描述文件",
+    "Refreshed.": "已续签。",
+    "Remove this certificate?": "移除此证书？",
+    "SideStore can't be signed with your certificate: its profile has no SideStore app group, and SideStore won't start without one. Pick your Apple ID under Settings › Signing, then install SideStore again.":
+        "SideStore 无法用你的证书签名：它的描述文件没有 SideStore 的 App Group，而 SideStore 没有它就无法启动。请在“设置 › 签名”中选择你的 Apple ID，然后重新安装 SideStore。",
+    "Sign it with your certificate": "用你的证书签名",
+    "Signed with your certificate, it installs as %@.": "用你的证书签名后，它将以 %@ 安装。",
+    "Signs with your certificate “%@”": "使用你的证书“%@”签名",
+    "Tap “%@” under “Enterprise App”, then tap Trust.": "在“企业级 App”下轻点“%@”，然后轻点“信任”。",
+    "That .zip doesn't hold a .p12 and a .mobileprovision.": "该 .zip 中没有 .p12 和 .mobileprovision。",
+    "That password doesn't open the .p12 file.": "该密码无法打开此 .p12 文件。",
+    "The .p12's password, if it has one. It's kept in this iPhone's keychain.":
+        ".p12 的密码（如有）。它保存在本机的钥匙串中。",
+    "The certificate “%@” can't be read anymore. Import it again under Settings › Signing.":
+        "证书“%@”已无法读取。请在“设置 › 签名”中重新导入。",
+    "The saved password no longer opens your certificate. Import it again under Settings › Signing.":
+        "已保存的密码无法再打开你的证书。请在“设置 › 签名”中重新导入。",
+    "This certificate has expired.": "此证书已过期。",
+    "This iPhone isn't in its provisioning profile.": "这台 iPhone 不在它的描述文件中。",
+    "This iPhone isn't paired yet. Continue in iLoader X to pair it.":
+        "这台 iPhone 尚未配对。请在 iLoader X 中继续进行配对。",
+    "This is an App Store profile: iOS takes apps signed with it only from the App Store or TestFlight. Use a development, ad hoc or enterprise profile.":
+        "这是 App Store 描述文件：用它签名的 App 只能通过 App Store 或 TestFlight 安装。请使用开发、Ad Hoc 或企业描述文件。",
+    "This provisioning profile has expired.": "此描述文件已过期。",
+    "This provisioning profile isn't for iOS.": "此描述文件不适用于 iOS。",
+    "This provisioning profile wasn't made for this certificate. Use the profile that lists it.":
+        "此描述文件不是为这个证书生成的。请使用列有该证书的描述文件。",
+    "Until %@": "有效期至 %@",
+    "Use your certificate": "使用你的证书",
+    "Your provisioning profile “%@” doesn't list this iPhone (%@). Add the iPhone to it in your developer account, then download the profile again and import it under Settings › Signing.":
+        "你的描述文件“%@”中没有这台 iPhone（%@）。请在开发者账户中将这台 iPhone 加入该描述文件，然后重新下载描述文件，并在“设置 › 签名”中导入。",
+    "iLoader X can't tell who issued this certificate, so iOS wouldn't trust apps signed with it. Export the .p12 again with its issuer included.":
+        "iLoader X 无法确定此证书的签发者，因此 iOS 不会信任用它签名的 App。请重新导出 .p12，并包含签发者的证书。",
+    "iLoader X is keeping JIT on for %@. Quit it first, then try again.":
+        "iLoader X 正在为 %@ 保持 JIT。请先退出它，然后重试。",
+    "iLoader X will download this .ipa, then sign it with your certificate and install it. Only go ahead if you trust where the link came from.":
+        "iLoader X 将下载此 .ipa，用你的证书签名后安装。只有在你信任该链接来源时才继续。",
+    "“%@” and its provisioning profile will be deleted from this iPhone. Apps already signed with it keep working until it runs out.":
+        "“%@”及其描述文件将从本机删除。已用它签名的 App 在到期前仍可使用。",
+    "“%@” has run out. Import a new certificate and profile under Settings › Signing, or pick your Apple ID there.":
+        "“%@”已到期。请在“设置 › 签名”中导入新的证书和描述文件，或在那里改用你的 Apple ID。",
 ]

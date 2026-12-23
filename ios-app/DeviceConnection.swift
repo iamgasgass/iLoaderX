@@ -2772,6 +2772,19 @@ final class DebugServerSession {
         return pid
     }
 
+    /// Opens `bundleID` as tapping its icon does: a copy already running, one
+    /// being debugged included, is only brought to the front. Safe from any
+    /// thread.
+    func open(bundleID: String) throws {
+        dvtLock.lock()
+        defer { dvtLock.unlock() }
+        guard let processControl else { throw Self.closed }
+        var pid: UInt64 = 0
+        try check(bundleID.withCString { id in
+            process_control_launch_app(processControl, id, nil, 0, nil, 0, false, false, &pid)
+        }, "process_control_launch_app(\(bundleID)) failed")
+    }
+
     /// The processes running on the device, from DVT, to find an app again
     /// when it relaunches itself (`JITSession`). Safe from any thread.
     func runningProcesses() throws -> [RunningProcess] {

@@ -138,6 +138,11 @@ lzma-rs = "0.3"
 ruzstd = "0.9"
 bzip2 = "0.6"  # its default backend, libbz2-rs-sys, is pure Rust too
 
+# Signing with an imported certificate and provisioning profile
+# (`identity.rs`): isideload's signer, called directly since nothing is asked
+# of Apple. The same crate isideload signs with, patched below.
+apple-codesign-quick = "0.1.0"
+
 # idevice's OPACK decoder rejects the back-reference tags (0xA0-0xC4) that a
 # device emits when a pair record repeats a string — an iPad reporting `name`
 # equal to `model` sends 0xAB, and pairing died on "unsupported OPACK tag: 0xab"

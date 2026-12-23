@@ -277,10 +277,14 @@ struct ContentView: View {
         } label: {
             Label(L("From the website"), systemImage: "safari")
         }
+        // A certificate picked under Settings › Signing signs it in place of
+        // the Apple ID.
         Button {
             if let url = URL(string: UpdateChecker.releaseIPAURL) { engine.installLinkedIPA(url, customize: false) }
         } label: {
-            Label(L("Sign it with your Apple ID"), systemImage: "signature")
+            Label(SigningIdentityStore.shared.selected == nil ? L("Sign it with your Apple ID")
+                                                              : L("Sign it with your certificate"),
+                  systemImage: "signature")
         }
         .disabled(engine.isRunning || engine.isImportingIPA)
         if engine.liveContainerInstalled {
@@ -349,6 +353,13 @@ struct ContentView: View {
                         }
                     }
                     .transition(.opacity)
+                }
+                if let imported = SigningIdentityStore.shared.selected {
+                    Label(L("Signs with your certificate “%@”", imported.info.displayName),
+                          systemImage: "checkmark.seal")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(2)
                 }
             }
             // On the whole card, so it also resizes smoothly when the slot goes.
@@ -1046,7 +1057,7 @@ struct ContentView: View {
                 ForEach(Array(Step.allCases.enumerated()), id: \.element) { idx, step in
                     // Resolved here so the row redraws on a language change.
                     StepRow(step: step,
-                            title: step.title(for: engine.installSource),
+                            title: engine.stepTitle(step),
                             state: engine.stepStates[step] ?? .pending,
                             installProgress: engine.installProgress,
                             isLast: idx == Step.allCases.count - 1)
@@ -1066,7 +1077,7 @@ struct ContentView: View {
         let step = currentStep
         return ZStack {
             CurrentStepRow(step: step,
-                           title: step.title(for: engine.installSource),
+                           title: engine.stepTitle(step),
                            state: engine.stepStates[step] ?? .pending,
                            installProgress: engine.installProgress,
                            index: (Step.allCases.firstIndex(of: step) ?? 0) + 1,
@@ -1376,7 +1387,9 @@ struct InstallPopup: View {
     }
 
     private var installLinkMessage: String {
-        let base = L("iLoader X will download this .ipa, then sign it with your Apple ID and install it. Only go ahead if you trust where the link came from.")
+        let base = SigningIdentityStore.shared.selected == nil
+            ? L("iLoader X will download this .ipa, then sign it with your Apple ID and install it. Only go ahead if you trust where the link came from.")
+            : L("iLoader X will download this .ipa, then sign it with your certificate and install it. Only go ahead if you trust where the link came from.")
         guard let current = engine.customIPAName else { return base }
         return base + " " + L("It replaces %@, the custom .ipa you have now.", current)
     }

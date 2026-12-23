@@ -1900,4 +1900,74 @@ let turkishStrings: [String: String] = [
         "İndirilen %@ kopyası eksik veya güncel değil. Daha sonra tekrar deneyin.",
     "The connection to the iPhone dropped during the install, and the app isn't on it. Try again.":
         "Yükleme sırasında iPhone bağlantısı kesildi ve uygulama iPhone'da yok. Tekrar deneyin.",
+    // Signing with a certificate of one's own, and JIT from Shortcuts
+    "%@ can't have JIT: it isn't on this iPhone, or it wasn't signed for development.":
+        "%@ JIT kullanamaz: bu iPhone'da değil ya da geliştirme için imzalanmamış.",
+    "%@ quit before JIT was on.": "%@, JIT açılmadan kapandı.",
+    "%@ will be signed again with your certificate and installed over the copy on this device. It keeps its data.":
+        "%@ sertifikanla yeniden imzalanıp bu cihazdaki kopyanın üzerine yüklenecek. Verileri korunur.",
+    "%d apps will be signed again with your certificate and installed over the copies on this device. They keep their data.":
+        "%d uygulama sertifikanla yeniden imzalanıp bu cihazdaki kopyaların üzerine yüklenecek. Verileri korunur.",
+    "A new identifier installs a separate copy of the app, with its own data.":
+        "Yeni bir tanımlayıcı, uygulamanın kendi verileriyle ayrı bir kopyasını yükler.",
+    "Ad Hoc": "Ad Hoc",
+    "Apple ID": "Apple kimliği",
+    "Certificate": "Sertifika",
+    "Choose Files": "Dosyaları Seç",
+    "Couldn't read the files: %@": "Dosyalar okunamadı: %@",
+    "Couldn't save the certificate: %@": "Sertifika kaydedilemedi: %@",
+    "Development": "Geliştirme",
+    "Enterprise": "Kurumsal",
+    "Import Certificate": "Sertifikayı İçe Aktar",
+    "Installed as %@ by team %@, which isn't how it would be signed now: refreshing it here would install a second copy. Under Settings › Signing, pick what it was signed with.":
+        "%@ olarak %@ ekibince yüklenmiş; şimdi böyle imzalanmaz: burada yenilemek ikinci bir kopya yükler. Ayarlar › İmzalama altında, neyle imzalandıysa onu seç.",
+    "Its signing lasts until %@, when your certificate or profile runs out.":
+        "İmzası, sertifikanın veya profilin süresinin dolduğu %@ tarihine kadar geçerli.",
+    "Next: set up %@": "Sıradaki: %@ kurulumu",
+    "Pick the .p12 and the .mobileprovision, together or one at a time, or the .zip they came in.":
+        ".p12 ve .mobileprovision dosyalarını birlikte ya da tek tek seç veya geldikleri .zip dosyasını seç.",
+    "Provisioning profile": "Sağlama profili",
+    "Refreshed.": "Yenilendi.",
+    "Remove this certificate?": "Bu sertifika kaldırılsın mı?",
+    "SideStore can't be signed with your certificate: its profile has no SideStore app group, and SideStore won't start without one. Pick your Apple ID under Settings › Signing, then install SideStore again.":
+        "SideStore sertifikanla imzalanamıyor: profilinde SideStore uygulama grubu yok ve SideStore bu olmadan açılmıyor. Ayarlar › İmzalama bölümünden Apple kimliğini seç, sonra SideStore'u yeniden yükle.",
+    "Sign it with your certificate": "Sertifikanla imzala",
+    "Signed with your certificate, it installs as %@.":
+        "Sertifikanla imzalandığında %@ olarak yüklenir.",
+    "Signs with your certificate “%@”": "“%@” sertifikanla imzalar",
+    "Tap “%@” under “Enterprise App”, then tap Trust.":
+        "“Kurumsal Uygulama” altındaki “%@” ögesine dokun, sonra Güven'e dokun.",
+    "That .zip doesn't hold a .p12 and a .mobileprovision.":
+        "Bu .zip dosyasında .p12 ve .mobileprovision yok.",
+    "That password doesn't open the .p12 file.": "Bu parola .p12 dosyasını açmıyor.",
+    "The .p12's password, if it has one. It's kept in this iPhone's keychain.":
+        "Varsa .p12 dosyasının parolası. Bu iPhone'un anahtar zincirinde saklanır.",
+    "The certificate “%@” can't be read anymore. Import it again under Settings › Signing.":
+        "“%@” sertifikası artık okunamıyor. Ayarlar › İmzalama bölümünden yeniden içe aktar.",
+    "The saved password no longer opens your certificate. Import it again under Settings › Signing.":
+        "Kayıtlı parola artık sertifikanı açmıyor. Ayarlar › İmzalama bölümünden yeniden içe aktar.",
+    "This certificate has expired.": "Bu sertifikanın süresi doldu.",
+    "This iPhone isn't in its provisioning profile.": "Bu iPhone sağlama profilinde yok.",
+    "This iPhone isn't paired yet. Continue in iLoader X to pair it.":
+        "Bu iPhone henüz eşlenmedi. Eşlemek için iLoader X'te devam et.",
+    "This is an App Store profile: iOS takes apps signed with it only from the App Store or TestFlight. Use a development, ad hoc or enterprise profile.":
+        "Bu bir App Store profili: iOS bununla imzalanan uygulamaları yalnızca App Store'dan veya TestFlight'tan kabul eder. Geliştirme, ad hoc ya da kurumsal bir profil kullan.",
+    "This provisioning profile has expired.": "Bu sağlama profilinin süresi doldu.",
+    "This provisioning profile isn't for iOS.": "Bu sağlama profili iOS için değil.",
+    "This provisioning profile wasn't made for this certificate. Use the profile that lists it.":
+        "Bu sağlama profili bu sertifika için oluşturulmamış. Sertifikayı içeren profili kullan.",
+    "Until %@": "%@ tarihine kadar",
+    "Use your certificate": "Sertifikanı kullan",
+    "Your provisioning profile “%@” doesn't list this iPhone (%@). Add the iPhone to it in your developer account, then download the profile again and import it under Settings › Signing.":
+        "“%@” sağlama profilin bu iPhone'u (%@) içermiyor. Geliştirici hesabında iPhone'u profile ekle, ardından profili yeniden indir ve Ayarlar › İmzalama bölümünden içe aktar.",
+    "iLoader X can't tell who issued this certificate, so iOS wouldn't trust apps signed with it. Export the .p12 again with its issuer included.":
+        "iLoader X bu sertifikayı kimin verdiğini anlayamıyor, bu yüzden iOS bununla imzalanan uygulamalara güvenmez. .p12 dosyasını, sertifikayı vereni de içerecek şekilde yeniden dışa aktar.",
+    "iLoader X is keeping JIT on for %@. Quit it first, then try again.":
+        "iLoader X, %@ için JIT'i açık tutuyor. Önce onu kapat, sonra yeniden dene.",
+    "iLoader X will download this .ipa, then sign it with your certificate and install it. Only go ahead if you trust where the link came from.":
+        "iLoader X bu .ipa'yı indirir, sertifikanla imzalar ve yükler. Yalnızca bağlantının geldiği yere güveniyorsan devam et.",
+    "“%@” and its provisioning profile will be deleted from this iPhone. Apps already signed with it keep working until it runs out.":
+        "“%@” ve sağlama profili bu iPhone'dan silinecek. Bununla imzalanmış uygulamalar süresi dolana kadar çalışmaya devam eder.",
+    "“%@” has run out. Import a new certificate and profile under Settings › Signing, or pick your Apple ID there.":
+        "“%@” süresi doldu. Ayarlar › İmzalama bölümünden yeni bir sertifika ve profil içe aktar ya da orada Apple kimliğini seç.",
 ]

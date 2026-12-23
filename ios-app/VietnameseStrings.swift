@@ -1966,4 +1966,74 @@ let vietnameseStrings: [String: String] = [
         "Bản %@ vừa tải về không đầy đủ hoặc đã cũ. Hãy thử lại sau.",
     "The connection to the iPhone dropped during the install, and the app isn't on it. Try again.":
         "Kết nối với iPhone bị ngắt trong khi cài đặt và ứng dụng chưa có trên máy. Hãy thử lại.",
+    // Signing with a certificate of one's own, and JIT from Shortcuts
+    "%@ can't have JIT: it isn't on this iPhone, or it wasn't signed for development.":
+        "%@ không thể dùng JIT: ứng dụng không có trên iPhone này, hoặc không được ký để phát triển.",
+    "%@ quit before JIT was on.": "%@ đã thoát trước khi JIT được bật.",
+    "%@ will be signed again with your certificate and installed over the copy on this device. It keeps its data.":
+        "%@ sẽ được ký lại bằng chứng chỉ của bạn và cài đè lên bản đang có trên thiết bị này. Ứng dụng giữ nguyên dữ liệu.",
+    "%d apps will be signed again with your certificate and installed over the copies on this device. They keep their data.":
+        "%d ứng dụng sẽ được ký lại bằng chứng chỉ của bạn và cài đè lên các bản đang có trên thiết bị này. Chúng giữ nguyên dữ liệu.",
+    "A new identifier installs a separate copy of the app, with its own data.":
+        "Mã định danh mới sẽ cài một bản sao riêng của ứng dụng, với dữ liệu riêng.",
+    "Ad Hoc": "Ad Hoc",
+    "Apple ID": "Apple ID",
+    "Certificate": "Chứng chỉ",
+    "Choose Files": "Chọn tệp",
+    "Couldn't read the files: %@": "Không thể đọc các tệp: %@",
+    "Couldn't save the certificate: %@": "Không thể lưu chứng chỉ: %@",
+    "Development": "Phát triển",
+    "Enterprise": "Doanh nghiệp",
+    "Import Certificate": "Nhập chứng chỉ",
+    "Installed as %@ by team %@, which isn't how it would be signed now: refreshing it here would install a second copy. Under Settings › Signing, pick what it was signed with.":
+        "Được cài dưới tên %@ bởi nhóm %@, khác với cách ký hiện tại: gia hạn ở đây sẽ cài thêm một bản thứ hai. Trong Cài đặt › Ký, hãy chọn thứ đã dùng để ký ứng dụng.",
+    "Its signing lasts until %@, when your certificate or profile runs out.":
+        "Chữ ký của nó có hiệu lực đến %@, khi chứng chỉ hoặc hồ sơ của bạn hết hạn.",
+    "Next: set up %@": "Tiếp theo: thiết lập %@",
+    "Pick the .p12 and the .mobileprovision, together or one at a time, or the .zip they came in.":
+        "Chọn tệp .p12 và .mobileprovision, cùng lúc hoặc lần lượt từng tệp, hoặc tệp .zip chứa chúng.",
+    "Provisioning profile": "Hồ sơ cấp phép",
+    "Refreshed.": "Đã gia hạn.",
+    "Remove this certificate?": "Xóa chứng chỉ này?",
+    "SideStore can't be signed with your certificate: its profile has no SideStore app group, and SideStore won't start without one. Pick your Apple ID under Settings › Signing, then install SideStore again.":
+        "Không thể ký SideStore bằng chứng chỉ của bạn: hồ sơ của chứng chỉ không có nhóm ứng dụng SideStore, và SideStore sẽ không khởi động nếu thiếu nhóm đó. Hãy chọn Apple ID của bạn trong Cài đặt › Ký, rồi cài lại SideStore.",
+    "Sign it with your certificate": "Ký bằng chứng chỉ của bạn",
+    "Signed with your certificate, it installs as %@.":
+        "Khi ký bằng chứng chỉ của bạn, nó sẽ được cài với tên %@.",
+    "Signs with your certificate “%@”": "Ký bằng chứng chỉ của bạn “%@”",
+    "Tap “%@” under “Enterprise App”, then tap Trust.":
+        "Chạm vào “%@” trong mục “Ứng dụng doanh nghiệp”, rồi chạm vào Tin cậy.",
+    "That .zip doesn't hold a .p12 and a .mobileprovision.":
+        "Tệp .zip đó không chứa tệp .p12 và .mobileprovision.",
+    "That password doesn't open the .p12 file.": "Mật khẩu đó không mở được tệp .p12.",
+    "The .p12's password, if it has one. It's kept in this iPhone's keychain.":
+        "Mật khẩu của tệp .p12, nếu có. Mật khẩu được lưu trong keychain của iPhone này.",
+    "The certificate “%@” can't be read anymore. Import it again under Settings › Signing.":
+        "Không còn đọc được chứng chỉ “%@”. Hãy nhập lại trong Cài đặt › Ký.",
+    "The saved password no longer opens your certificate. Import it again under Settings › Signing.":
+        "Mật khẩu đã lưu không còn mở được chứng chỉ của bạn. Hãy nhập lại trong Cài đặt › Ký.",
+    "This certificate has expired.": "Chứng chỉ này đã hết hạn.",
+    "This iPhone isn't in its provisioning profile.": "iPhone này không có trong hồ sơ cấp phép.",
+    "This iPhone isn't paired yet. Continue in iLoader X to pair it.":
+        "iPhone này chưa được ghép nối. Hãy tiếp tục trong iLoader X để ghép nối.",
+    "This is an App Store profile: iOS takes apps signed with it only from the App Store or TestFlight. Use a development, ad hoc or enterprise profile.":
+        "Đây là hồ sơ App Store: iOS chỉ chấp nhận ứng dụng được ký bằng hồ sơ này khi cài từ App Store hoặc TestFlight. Hãy dùng hồ sơ phát triển, ad hoc hoặc doanh nghiệp.",
+    "This provisioning profile has expired.": "Hồ sơ cấp phép này đã hết hạn.",
+    "This provisioning profile isn't for iOS.": "Hồ sơ cấp phép này không dành cho iOS.",
+    "This provisioning profile wasn't made for this certificate. Use the profile that lists it.":
+        "Hồ sơ cấp phép này không được tạo cho chứng chỉ này. Hãy dùng hồ sơ có chứa chứng chỉ đó.",
+    "Until %@": "Đến %@",
+    "Use your certificate": "Dùng chứng chỉ của bạn",
+    "Your provisioning profile “%@” doesn't list this iPhone (%@). Add the iPhone to it in your developer account, then download the profile again and import it under Settings › Signing.":
+        "Hồ sơ cấp phép “%@” của bạn không có iPhone này (%@). Hãy thêm iPhone vào hồ sơ trong tài khoản nhà phát triển, rồi tải lại hồ sơ và nhập trong Cài đặt › Ký.",
+    "iLoader X can't tell who issued this certificate, so iOS wouldn't trust apps signed with it. Export the .p12 again with its issuer included.":
+        "iLoader X không xác định được ai đã cấp chứng chỉ này, nên iOS sẽ không tin cậy các ứng dụng được ký bằng nó. Hãy xuất lại tệp .p12 kèm cả chứng chỉ của bên cấp.",
+    "iLoader X is keeping JIT on for %@. Quit it first, then try again.":
+        "iLoader X đang giữ JIT cho %@. Hãy thoát ứng dụng đó trước, rồi thử lại.",
+    "iLoader X will download this .ipa, then sign it with your certificate and install it. Only go ahead if you trust where the link came from.":
+        "iLoader X sẽ tải .ipa này xuống, ký bằng chứng chỉ của bạn rồi cài đặt. Chỉ tiếp tục nếu bạn tin nguồn của liên kết.",
+    "“%@” and its provisioning profile will be deleted from this iPhone. Apps already signed with it keep working until it runs out.":
+        "“%@” và hồ sơ cấp phép của nó sẽ bị xóa khỏi iPhone này. Các ứng dụng đã được ký bằng nó vẫn hoạt động cho đến khi hết hạn.",
+    "“%@” has run out. Import a new certificate and profile under Settings › Signing, or pick your Apple ID there.":
+        "“%@” đã hết hạn. Hãy nhập chứng chỉ và hồ sơ mới trong Cài đặt › Ký, hoặc chọn Apple ID của bạn ở đó.",
 ]

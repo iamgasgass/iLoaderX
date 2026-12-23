@@ -16,8 +16,8 @@ import UIKit
 // doesn't have (its own translations are in the *Strings.swift tables). What
 // they report when they run goes through `L`, like the rest of the app.
 //
-// The actions are in LocationShortcuts.swift, AppsShortcuts.swift and
-// DeviceShortcuts.swift.
+// The actions are in LocationShortcuts.swift, AppsShortcuts.swift,
+// JITShortcuts.swift and DeviceShortcuts.swift.
 
 /// What a Shortcuts action stops with; Shortcuts shows its text.
 struct ShortcutError: Error, CustomLocalizedStringResourceConvertible {
@@ -75,15 +75,17 @@ enum Shortcuts {
     /// needed” is on, it asks to bring iLoader X forward; what runs next
     /// opens LocalDevVPN and comes back. Otherwise the action stops and says
     /// how to turn Loopback on. WireGuard is up by its route alone, so it's
-    /// asked whether anything comes back through it.
-    static func ensureTunnel<Intent: ForegroundContinuableIntent>(for intent: Intent) async throws {
+    /// asked whether anything comes back through it. `opensNew` is for an
+    /// action that opens a tunnel of its own (JIT) whatever is open already.
+    static func ensureTunnel<Intent: ForegroundContinuableIntent>(for intent: Intent,
+                                                                  opensNew: Bool = false) async throws {
         let engine = Engine.shared
         await engine.settleNetworkStatus()
         guard !engine.vpnConnected else {
             if await engine.wireGuardProblem() != nil {
                 throw ShortcutError(Loopback.notOnMessage(deviceIP: engine.deviceHost))
             }
-            try await offerMobileDataMode(for: intent)
+            try await offerMobileDataMode(for: intent, opensNew: opensNew)
             return
         }
         guard engine.startsVPNWhenNeeded else {
@@ -98,8 +100,9 @@ enum Shortcuts {
     /// and has Airplane Mode turned on in iLoader X: from the background,
     /// the action asks to come forward first. A tunnel Mobile Data Mode kept
     /// open needs none of that.
-    private static func offerMobileDataMode<Intent: ForegroundContinuableIntent>(for intent: Intent) async throws {
-        guard NetworkStatus.links().mobileDataOnly, !MobileDataMode.shared.mayHaveOpenTunnel,
+    private static func offerMobileDataMode<Intent: ForegroundContinuableIntent>(for intent: Intent,
+                                                                                 opensNew: Bool) async throws {
+        guard NetworkStatus.links().mobileDataOnly, opensNew || !MobileDataMode.shared.mayHaveOpenTunnel,
               !isInForeground else { return }
         try await intent.requestToContinueInForeground(
             Shortcuts.dialog(L("This iPhone is on mobile data. Continue in iLoader X to use Mobile Data Mode.")))
@@ -200,6 +203,11 @@ struct SideInstallerShortcuts: AppShortcutsProvider {
                     phrases: ["Install \(\.$app) with \(.applicationName)"],
                     shortTitle: "Install App",
                     systemImageName: "square.and.arrow.down")
+        AppShortcut(intent: EnableJITIntent(),
+                    phrases: ["Enable JIT with \(.applicationName)",
+                              "Open an app with JIT in \(.applicationName)"],
+                    shortTitle: "Enable JIT",
+                    systemImageName: "bolt.fill")
         AppShortcut(intent: ConnectLocalDevVPNIntent(),
                     phrases: ["Connect LocalDevVPN with \(.applicationName)"],
                     shortTitle: "Connect LocalDevVPN",

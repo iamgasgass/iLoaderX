@@ -58,6 +58,7 @@ struct SettingsView: View {
         NavigationStack {
             Form {
                 accountSection
+                SigningSection()
                 languageSection
                 AppearanceSection()
                 AppIconSection()

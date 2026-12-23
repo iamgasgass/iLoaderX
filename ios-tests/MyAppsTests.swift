@@ -16,7 +16,7 @@ struct MyAppsTests {
 
     private func job(_ bundleID: String, team: String?) -> RefreshJob {
         RefreshJob(bundleID: bundleID, name: bundleID,
-                   ipa: URL(fileURLWithPath: "/tmp/\(bundleID).ipa"), teamID: team)
+                   ipa: URL(fileURLWithPath: "/tmp/\(bundleID).ipa"), ipaBundleID: bundleID, teamID: team)
     }
 
     /// A scratch suite, emptied first, so the test leaves the app's own alone.

@@ -12,7 +12,8 @@ struct ShortcutsTests {
 
     private func job(_ name: String, _ state: RefreshJob.State) -> RefreshJob {
         RefreshJob(bundleID: "com.example.\(name)", name: name,
-                   ipa: URL(fileURLWithPath: "/tmp/\(name).ipa"), teamID: nil, state: state)
+                   ipa: URL(fileURLWithPath: "/tmp/\(name).ipa"), ipaBundleID: "com.example.\(name)",
+                   teamID: nil, state: state)
     }
 
     /// The headline is translated, so only its line is counted.
@@ -27,6 +28,22 @@ struct ShortcutsTests {
         let lines = try Shortcuts.report(outcome).components(separatedBy: "\n")
         #expect(lines.count == 2)
         #expect(lines.last == "Feather: No route to host")
+    }
+
+    @Test("An app picked for JIT keeps its bundle ID, read from the device or not")
+    func jitApp() {
+        let read = JITAppEntity(JITApp(bundleID: "com.example.emu", name: "Emu", version: "1.0"))
+        #expect(read.id == "com.example.emu")
+        #expect(read.name == "Emu")
+        let unread = JITAppEntity(placeholder: "com.example.emu")
+        #expect(unread.id == read.id)
+        #expect(unread.name == read.id)
+    }
+
+    @Test("Nothing is reopened for JIT while iLoader X keeps it on for no app")
+    func nothingToReopen() async {
+        let name = await JITManager.shared.reopenForShortcut("com.example.emu")
+        #expect(name == nil)
     }
 
     @Test("A refresh that refreshed nothing stops the shortcut, saying why")

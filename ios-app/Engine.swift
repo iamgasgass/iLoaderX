@@ -583,11 +583,32 @@ final class Engine {
     /// True while something signs with a saved Apple ID. Changing the Apple ID
     /// would sign it out halfway, so Settings waits for it to end.
     var savedAccountInUse: Bool {
-        isRunning || refreshUsesSavedAccount || sideBySideUsesSavedAccount
+        (isRunning && runIdentity == nil) || refreshUsesSavedAccount || sideBySideUsesSavedAccount
     }
     /// Team ID of the signed-in account, parsed from the sign-in summary. Only
     /// apps signed by this team can be refreshed in place.
     private(set) var signingTeamID: String?
+    /// The imported certificate the run going now signs with (Settings ›
+    /// Signing, `SigningIdentityStore`), read when it started; nil when it
+    /// signs with the Apple ID.
+    private(set) var runIdentity: SigningFiles?
+    /// The same for a refresh, read by `prepareRefresh`.
+    @ObservationIgnored private var refreshIdentity: SigningFiles?
+
+    /// True when Install signs with an imported certificate: the one the run
+    /// going now started with, or, between runs, the one picked in Settings.
+    var signsWithImportedCertificate: Bool {
+        isRunning ? runIdentity != nil : SigningIdentityStore.shared.selected != nil
+    }
+
+    /// The certificate the refresh going now signs with, nil for the Apple ID.
+    var refreshCertificate: SigningIdentityInfo? { refreshIdentity?.info }
+
+    /// The checklist's label for `step`.
+    func stepTitle(_ step: Step) -> String {
+        step == .signIn && signsWithImportedCertificate ? L("Use your certificate")
+                                                        : step.title(for: installSource)
+    }
     var downloadedIPAPath: String?
     // Source, channel and picked version (nil: latest) the current download
     // corresponds to.
@@ -785,10 +806,25 @@ final class Engine {
             log("⛔️ iOS \(osVersionText) can't create its own pairing file. Import one under “Pairing file”, then tap Install again.")
             return
         }
-        guard !normalizedAppleID.isEmpty, !applePassword.isEmpty else {
-            setGuide(Guides.account)
-            log("⛔️ No Apple ID saved. Add one in Settings › Account, then tap Install again.")
-            return
+        // A certificate imported under Settings › Signing signs in place of the
+        // Apple ID, which then needn't be there.
+        let identity: SigningFiles?
+        if let imported = SigningIdentityStore.shared.selected {
+            do {
+                identity = try usableIdentity(imported)
+            } catch {
+                let message = (error as? LocalizedError)?.errorDescription ?? String(describing: error)
+                lastError = ErrorHelp.explained(message)
+                log("⛔️ \(message)")
+                return
+            }
+        } else {
+            guard !normalizedAppleID.isEmpty, !applePassword.isEmpty else {
+                setGuide(Guides.account)
+                log("⛔️ No Apple ID saved. Add one in Settings › Account, then tap Install again.")
+                return
+            }
+            identity = nil
         }
         // Installing a build this iOS can't run would only use up an App ID.
         if let needed = installSource.minimumOSMajorVersion,
@@ -797,6 +833,14 @@ final class Engine {
             lastError = ErrorHelp.explained(L("%@ needs iOS %@ or later. This iPhone runs iOS %@.",
                                               installSource.displayName, "\(needed)", osVersionText))
             log("⛔️ \(installSource.displayName) needs iOS \(needed) or later; this iPhone runs iOS \(osVersionText).")
+            return
+        }
+        // SideStore signed with a profile that grants it no app group stops at
+        // "App Group Container Inaccessible" every time it's opened.
+        if let identity, !identity.info.canSignSideStore,
+           installSource == .sideStore || (installSource == .custom && customIPABuild == .sideStore) {
+            lastError = ErrorHelp.explained(L("SideStore can't be signed with your certificate: its profile has no SideStore app group, and SideStore won't start without one. Pick your Apple ID under Settings › Signing, then install SideStore again."))
+            log("⛔️ The profile “\(identity.info.profile.name)” grants no app group SideStore accepts, so SideStore wouldn't start. Not installing it with this certificate: pick your Apple ID under Settings › Signing, then tap Install again.")
             return
         }
         // A custom install needs its IPA before anything else runs.
@@ -859,6 +903,7 @@ final class Engine {
             }
         }
         resetRun()
+        runIdentity = identity
         isRunning = true
         log("=== Starting one-click install ===")
         // Its progress outside the app, and background time to carry on there.
@@ -927,6 +972,7 @@ final class Engine {
             }
             stopBackgroundWork()
             discardSignedApp()
+            runIdentity = nil
             isRunning = false
             isCancelling = false
             pairingPIN = nil
@@ -1616,6 +1662,11 @@ final class Engine {
     /// device link, or signs in now when none was.
     @MainActor
     private func signInStep() async throws {
+        if let identity = runIdentity {
+            log("Signing with your certificate \(identity.info.certificate.name) and the profile “\(identity.info.profile.name)”: no Apple ID sign-in.")
+            setStep(.signIn, .done)
+            return
+        }
         do {
             guard let started = backgroundSignIn else { return try await signIn() }
             backgroundSignIn = nil
@@ -1647,7 +1698,7 @@ final class Engine {
     /// device link.
     @MainActor
     private func startBackgroundSignIn() {
-        guard backgroundSignIn == nil, !hasAppleSession else { return }
+        guard backgroundSignIn == nil, !hasAppleSession, runIdentity == nil else { return }
         let run = finishedRuns
         backgroundSignIn = Task { @MainActor in
             try await self.signIn(updatingChecklist: false, run: run)
@@ -2536,7 +2587,8 @@ final class Engine {
     /// thing first and stops on a shortfall itself.
     @MainActor
     private func confirmAppIDCost() async throws {
-        guard hasAppleSession, let ipa = downloadedIPAPath else { return }
+        // An imported certificate's profile has its App ID already.
+        guard runIdentity == nil, hasAppleSession, let ipa = downloadedIPAPath else { return }
         // As the Customize sheet left it: a new bundle ID is a new App ID.
         let ipaURL = URL(fileURLWithPath: ipa)
         guard let bundleID = IPALibrary.appInfo(at: ipaURL)
@@ -2607,6 +2659,7 @@ final class Engine {
 
     @MainActor
     private func signApp() async throws {
+        if let identity = runIdentity { return try await signApp(with: identity) }
         guard let ipa = downloadedIPAPath else { throw EngineError.message(L("No SideStore IPA downloaded.")) }
         // The signer registers this UDID with the team first, or Apple refuses
         // the provisioning profile with error 8220.
@@ -2652,6 +2705,75 @@ final class Engine {
             }
             throw error
         }
+    }
+
+    /// Signs the run's app with an imported certificate and its profile.
+    /// Nothing is asked of Apple, so there's no App ID, device or certificate
+    /// to register.
+    @MainActor
+    private func signApp(with identity: SigningFiles) async throws {
+        guard let ipa = downloadedIPAPath else { throw EngineError.message(L("No SideStore IPA downloaded.")) }
+        let udid = deviceUDID ?? ""
+        setStep(.sign, .active)
+        let path = try await onSignQueue {
+            try self.performSign(with: identity, ipa: ipa, udid: udid)
+        }
+        signedAppPath = path
+        signedDisplayName = signedAppName()
+        setStep(.sign, .done)
+    }
+
+    /// `performSign` with an imported certificate (`si_sign_ipa_with_identity`):
+    /// the profile has to list `udid`, unless it's an enterprise one.
+    private func performSign(with identity: SigningFiles, ipa: String, udid: String) throws -> String {
+        // As the Customize sheet left it: changed, and with its entitlements.
+        let customized = try IPACustomizer.prepare(ipa: ipa, store: .forInstall(of: URL(fileURLWithPath: ipa))) {
+            log($0)
+        }
+        let ipa = customized?.app ?? ipa
+        // What was unpacked to be changed goes again unless it gets signed.
+        var isSigned = false
+        defer { if !isSigned { Self.discardUnpackedApp(at: ipa) } }
+        log("Signing \(ipa) with your certificate …")
+        var signed: UnsafeMutablePointer<CChar>?
+        var error: UnsafeMutablePointer<CChar>?
+        let rc = si_sign_ipa_with_identity(ipa, identity.p12Path, identity.password, identity.profilePath,
+                                           udid, customized?.entitlements, &signed, &error)
+        if rc == 0 {
+            isSigned = true
+            let path = signed.map { String(cString: $0) } ?? ""
+            signed.map { si_string_free($0) }
+            log("Signed bundle at \(path)")
+            return path
+        }
+        let msg = error.map { String(cString: $0) } ?? "rc=\(rc)"
+        error.map { si_string_free($0) }
+        log("Sign FAILED: \(msg)")
+        switch rc {
+        case 3:
+            throw EngineError.message(ErrorHelp.explained(L("The saved password no longer opens your certificate. Import it again under Settings › Signing.")))
+        case 5:
+            throw EngineError.message(ErrorHelp.explained(L("Your provisioning profile “%@” doesn't list this iPhone (%@). Add the iPhone to it in your developer account, then download the profile again and import it under Settings › Signing.",
+                                                            identity.info.profile.name, udid)))
+        default:
+            throw EngineError.message(L("Signing failed: %@", msg))
+        }
+    }
+
+    /// The files to sign with `imported`, once it's known to be good still.
+    private func usableIdentity(_ imported: ImportedCertificate) throws -> SigningFiles {
+        guard !imported.info.isExpired else {
+            throw EngineError.message(ErrorHelp.explained(L("“%@” has run out. Import a new certificate and profile under Settings › Signing, or pick your Apple ID there.",
+                                                            imported.info.displayName)))
+        }
+        return try SigningIdentityStore.shared.files(for: imported)
+    }
+
+    /// Logs a certificate just imported, as it will sign.
+    func logImportedCertificate(_ info: SigningIdentityInfo, from source: String) {
+        let until = info.expires.formatted(.iso8601.year().month().day())
+        let devices = info.profile.allDevices ? "any device" : "\(info.profile.devices.count) device(s)"
+        log("Imported \(source): \(info.certificate.name), team \(info.profile.teamID), profile “\(info.profile.name)” (\(info.profile.kind.rawValue), App ID \(info.profile.appID), \(devices)), good until \(until). Install and refreshes sign with it now, in place of the Apple ID.")
     }
 
     /// Every app gets Increased Memory Limit on its App ID before the profile is
@@ -2890,6 +3012,7 @@ final class Engine {
         let ip = deviceHost
         let source = installSource
         let signingIn = backgroundSignIn
+        let importedCertificate = runIdentity != nil
         devicePreparation = Task { @MainActor in
             // Never throws; the fallback is only there for the queue's signature.
             let placement = (try? await self.onDeviceQueue {
@@ -2899,7 +3022,8 @@ final class Engine {
             // Only SideStore reads the file as it's written here; Madeira takes
             // the RPPairing record on its own, after the install. Signing names
             // the app "<base>.<team ID>", so the team has to be known.
-            guard source.sideStoreHome != nil, let base = source.pairingBundleIDBase else {
+            guard source.sideStoreHome != nil, let base = source.pairingBundleIDBase,
+                  !importedCertificate else {
                 return PreparedPairing(placement: placement, writtenInto: nil)
             }
             if let signingIn { _ = await signingIn.result }
@@ -3143,6 +3267,12 @@ final class Engine {
     /// signing with. Errors are logged, never thrown.
     @MainActor
     private func accountConfigJSON(source: InstallSource) async -> String? {
+        if runIdentity != nil {
+            if signedAppIsMadeira(source) || accountConfigRemoteRelativePath(source: source) != nil {
+                log("Signed with your certificate, so no Apple ID sign-in is handed to \(source.displayName).")
+            }
+            return nil
+        }
         if signedAppIsMadeira(source) { return await madeiraSigningAccountJSON() }
         guard accountConfigRemoteRelativePath(source: source) != nil else { return nil }
         guard hasAppleSession else {
@@ -3284,6 +3414,18 @@ final class Engine {
         finished = true
         defer { lastSteps = guide }
         let source = installedBuild
+        // iOS checks a paid account's apps itself; an enterprise one's
+        // developer is trusted once, under its own heading.
+        if let identity = runIdentity, !identity.info.isFreeAccountProfile {
+            setGuide(Guides.afterImportedSigning(
+                identity.info, appName: installedAppName,
+                madeira: signedAppIsMadeira(source) ? madeiraHandoff : nil,
+                altStorePairing: source == .altStore ? altStoreHoldsPairing : nil))
+            let needsTrust = identity.info.profile.kind == .enterprise
+            let until = identity.info.expires.formatted(.iso8601.year().month().day())
+            log("✅ Done — \(installedSourceName) is installed, signed with your certificate until \(until).\(needsTrust ? " One trust step left (see the card)." : "")")
+            return
+        }
         if signedAppIsMadeira(source) {
             setGuide(Guides.trustMadeira(holding: madeiraHandoff))
         } else if source == .altStore {
@@ -4460,6 +4602,15 @@ final class Engine {
             throw EngineError.message(L("iOS %@ isn't supported — iLoader X needs iOS %@ or later.",
                                         osVersionText, Engine.minimumTunnelOSText))
         }
+        // Signing with an imported certificate needs neither the Apple ID nor
+        // the internet.
+        if let imported = SigningIdentityStore.shared.selected {
+            refreshIdentity = try usableIdentity(imported)
+            try await ensurePairingConnection()
+            log("Refreshing with your certificate \(imported.info.certificate.name) and the profile “\(imported.info.profile.name)”: no Apple ID sign-in.")
+            return
+        }
+        refreshIdentity = nil
         guard !normalizedAppleID.isEmpty, !applePassword.isEmpty else {
             throw EngineError.message(L("No Apple ID saved. Add one in Settings › Account."))
         }
@@ -4473,19 +4624,24 @@ final class Engine {
     /// installd treats it as an upgrade and app data is kept.
     @MainActor
     func refreshInstalledApp(named name: String, ipaPath: String) async throws {
-        guard hasAppleSession else { throw EngineError.message(L("Not signed in.")) }
+        let identity = refreshIdentity
+        guard identity != nil || hasAppleSession else { throw EngineError.message(L("Not signed in.")) }
         let udid = deviceUDID ?? ""
         let device = deviceName ?? ""
         log("=== Refreshing \(name) from \((ipaPath as NSString).lastPathComponent) ===")
         let path = activePairingPath
         // The app before this one may have needed Airplane Mode again.
-        try await MobileDataMode.shared.requireInternet(.signing)
+        if identity == nil { try await MobileDataMode.shared.requireInternet(.signing) }
         let signed: String
         do {
-            signed = try await withAppleSession {
-                try self.performSign(session: $0, ipa: ipaPath, udid: udid, deviceName: device,
-                                     pairingFilePath: path,
-                                     forMadeira: Self.isMadeira(ipaPath: ipaPath))
+            if let identity {
+                signed = try await onSignQueue { try self.performSign(with: identity, ipa: ipaPath, udid: udid) }
+            } else {
+                signed = try await withAppleSession {
+                    try self.performSign(session: $0, ipa: ipaPath, udid: udid, deviceName: device,
+                                         pairingFilePath: path,
+                                         forMadeira: Self.isMadeira(ipaPath: ipaPath))
+                }
             }
         } catch EngineError.certExists {
             // Don't set `certConflict`: its retry button starts a full install
@@ -4507,7 +4663,11 @@ final class Engine {
             try await confirmInstall(lost, ip: ip, path: path)
         }
         installProgress = 1
-        log("\(name) refreshed — its seven days start again now.")
+        if let identity {
+            log("\(name) refreshed with your certificate, good until \(identity.info.expires.formatted(.iso8601.year().month().day())).")
+        } else {
+            log("\(name) refreshed — its seven days start again now.")
+        }
     }
 
     /// One app for Quick refresh (Settings › Refresh): its bundle ID as
@@ -5503,6 +5663,39 @@ enum Guides {
                 L("Open %@ from your Home Screen — you're done.", appName),
             ],
             actionLabel: nil, actionURLString: nil)
+    }
+
+    /// What's left after an install signed with an imported certificate. An
+    /// enterprise certificate's developer is trusted once, under “Enterprise
+    /// App”; a paid account's development and ad hoc apps need no trusting, as
+    /// iOS checks them itself, so only the app's own setup is left, if any.
+    /// Nil when nothing is.
+    static func afterImportedSigning(_ info: SigningIdentityInfo, appName: String,
+                                     madeira: MadeiraHandoff?, altStorePairing: Bool?) -> Guide? {
+        var guide: Guide
+        if let madeira {
+            guide = trustMadeira(holding: madeira)
+            // Madeira renews its signing with an Apple ID's sign-in, which it
+            // isn't given here.
+            let until = info.expires.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted)
+                .locale(Localizer.locale))
+            guide.steps[guide.steps.count - 1] = L("Its signing lasts until %@, when your certificate or profile runs out.", until)
+        } else if let altStorePairing {
+            guide = trustAltStore(holdingPairing: altStorePairing)
+        } else {
+            guide = trust(appName: appName)
+        }
+        if info.profile.kind == .enterprise {
+            let developer = info.certificate.teamName.isEmpty ? info.profile.teamName : info.certificate.teamName
+            guide.steps[1] = L("Tap “%@” under “Enterprise App”, then tap Trust.", developer)
+            return guide
+        }
+        guide.steps.removeFirst(2)
+        // Only “Open it from your Home Screen”, which needs no popup.
+        guard guide.steps.count > 1 else { return nil }
+        guide.title = L("Next: set up %@", appName)
+        guide.systemImage = "list.bullet"
+        return guide
     }
 
     /// The trust step for Madeira, followed by what its own setup still asks

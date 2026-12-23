@@ -1926,4 +1926,72 @@ let koreanStrings: [String: String] = [
         "다운로드한 %@ 파일이 불완전하거나 오래되었습니다. 나중에 다시 시도하세요.",
     "The connection to the iPhone dropped during the install, and the app isn't on it. Try again.":
         "설치하는 동안 iPhone과의 연결이 끊겼고 앱이 설치되지 않았습니다. 다시 시도하세요.",
+    // Signing with a certificate of one's own, and JIT from Shortcuts
+    "%@ can't have JIT: it isn't on this iPhone, or it wasn't signed for development.":
+        "%@ 앱은 JIT를 사용할 수 없습니다. 이 iPhone에 없거나 개발용으로 서명되지 않았습니다.",
+    "%@ quit before JIT was on.": "JIT가 켜지기 전에 %@ 앱이 종료되었습니다.",
+    "%@ will be signed again with your certificate and installed over the copy on this device. It keeps its data.":
+        "%@ 앱을 내 인증서로 다시 서명해 이 기기에 있는 앱 위에 설치합니다. 데이터는 그대로 유지됩니다.",
+    "%d apps will be signed again with your certificate and installed over the copies on this device. They keep their data.":
+        "앱 %d개를 내 인증서로 다시 서명해 이 기기에 있는 앱 위에 설치합니다. 데이터는 그대로 유지됩니다.",
+    "A new identifier installs a separate copy of the app, with its own data.":
+        "새 식별자를 쓰면 자체 데이터를 가진 별도의 앱 사본이 설치됩니다.",
+    "Ad Hoc": "Ad Hoc",
+    "Apple ID": "Apple ID",
+    "Certificate": "인증서",
+    "Choose Files": "파일 선택",
+    "Couldn't read the files: %@": "파일을 읽지 못했습니다: %@",
+    "Couldn't save the certificate: %@": "인증서를 저장하지 못했습니다: %@",
+    "Development": "개발",
+    "Enterprise": "엔터프라이즈",
+    "Import Certificate": "인증서 가져오기",
+    "Installed as %@ by team %@, which isn't how it would be signed now: refreshing it here would install a second copy. Under Settings › Signing, pick what it was signed with.":
+        "%@(으)로 팀 %@의 서명으로 설치되어 있어 지금의 서명 방식과 다릅니다. 여기서 갱신하면 두 번째 앱이 설치됩니다. 설정 › 서명에서 원래 서명에 쓴 것을 선택하세요.",
+    "Its signing lasts until %@, when your certificate or profile runs out.":
+        "서명은 인증서나 프로파일이 만료되는 %@까지 유지됩니다.",
+    "Next: set up %@": "다음 단계: %@ 설정",
+    "Pick the .p12 and the .mobileprovision, together or one at a time, or the .zip they came in.":
+        ".p12와 .mobileprovision을 함께 또는 하나씩 선택하거나, 둘이 들어 있던 .zip을 선택하세요.",
+    "Provisioning profile": "프로비저닝 프로파일",
+    "Refreshed.": "갱신했습니다.",
+    "Remove this certificate?": "이 인증서를 삭제하시겠습니까?",
+    "SideStore can't be signed with your certificate: its profile has no SideStore app group, and SideStore won't start without one. Pick your Apple ID under Settings › Signing, then install SideStore again.":
+        "SideStore는 내 인증서로 서명할 수 없습니다. 프로파일에 SideStore 앱 그룹이 없고, 앱 그룹 없이는 SideStore가 시작되지 않습니다. 설정 › 서명에서 Apple ID를 선택한 뒤 SideStore를 다시 설치하세요.",
+    "Sign it with your certificate": "인증서로 서명",
+    "Signed with your certificate, it installs as %@.": "내 인증서로 서명하면 %@(으)로 설치됩니다.",
+    "Signs with your certificate “%@”": "내 인증서 “%@”(으)로 서명",
+    "Tap “%@” under “Enterprise App”, then tap Trust.": "“엔터프라이즈 앱” 아래의 “%@”을(를) 탭한 뒤 신뢰를 탭하세요.",
+    "That .zip doesn't hold a .p12 and a .mobileprovision.":
+        "이 .zip에는 .p12와 .mobileprovision이 없습니다.",
+    "That password doesn't open the .p12 file.": "이 암호로는 .p12 파일을 열 수 없습니다.",
+    "The .p12's password, if it has one. It's kept in this iPhone's keychain.":
+        ".p12의 암호(있는 경우). 이 iPhone의 키체인에 보관됩니다.",
+    "The certificate “%@” can't be read anymore. Import it again under Settings › Signing.":
+        "인증서 “%@”을(를) 더 이상 읽을 수 없습니다. 설정 › 서명에서 다시 가져오세요.",
+    "The saved password no longer opens your certificate. Import it again under Settings › Signing.":
+        "저장된 암호로 더 이상 인증서를 열 수 없습니다. 설정 › 서명에서 다시 가져오세요.",
+    "This certificate has expired.": "이 인증서는 만료되었습니다.",
+    "This iPhone isn't in its provisioning profile.": "이 iPhone이 프로비저닝 프로파일에 없습니다.",
+    "This iPhone isn't paired yet. Continue in iLoader X to pair it.":
+        "이 iPhone은 아직 페어링되지 않았습니다. iLoader X에서 계속하여 페어링하세요.",
+    "This is an App Store profile: iOS takes apps signed with it only from the App Store or TestFlight. Use a development, ad hoc or enterprise profile.":
+        "App Store 프로파일입니다. 이 프로파일로 서명한 앱은 App Store나 TestFlight를 통해서만 설치할 수 있습니다. 개발, Ad Hoc 또는 엔터프라이즈 프로파일을 사용하세요.",
+    "This provisioning profile has expired.": "이 프로비저닝 프로파일은 만료되었습니다.",
+    "This provisioning profile isn't for iOS.": "이 프로비저닝 프로파일은 iOS용이 아닙니다.",
+    "This provisioning profile wasn't made for this certificate. Use the profile that lists it.":
+        "이 프로비저닝 프로파일은 이 인증서용으로 만들어지지 않았습니다. 이 인증서가 포함된 프로파일을 사용하세요.",
+    "Until %@": "%@까지",
+    "Use your certificate": "내 인증서 사용",
+    "Your provisioning profile “%@” doesn't list this iPhone (%@). Add the iPhone to it in your developer account, then download the profile again and import it under Settings › Signing.":
+        "프로비저닝 프로파일 “%@”에 이 iPhone(%@)이 없습니다. 개발자 계정에서 이 iPhone을 프로파일에 추가한 뒤, 프로파일을 다시 다운로드해 설정 › 서명에서 가져오세요.",
+    "iLoader X can't tell who issued this certificate, so iOS wouldn't trust apps signed with it. Export the .p12 again with its issuer included.":
+        "iLoader X가 이 인증서의 발급자를 알 수 없어, iOS가 이 인증서로 서명한 앱을 신뢰하지 않습니다. 발급자를 포함해 .p12를 다시 내보내세요.",
+    "iLoader X is keeping JIT on for %@. Quit it first, then try again.":
+        "iLoader X가 %@ 앱의 JIT를 유지하고 있습니다. 먼저 그 앱을 종료한 뒤 다시 시도하세요.",
+    "iLoader X will download this .ipa, then sign it with your certificate and install it. Only go ahead if you trust where the link came from.":
+        "iLoader X가 이 .ipa를 다운로드한 뒤 내 인증서로 서명하여 설치합니다. 링크의 출처를 신뢰하는 경우에만 진행하세요.",
+    "“%@” and its provisioning profile will be deleted from this iPhone. Apps already signed with it keep working until it runs out.":
+        "“%@” 및 프로비저닝 프로파일이 이 iPhone에서 삭제됩니다. 이미 이 인증서로 서명한 앱은 만료될 때까지 계속 작동합니다.",
+    "“%@” has run out. Import a new certificate and profile under Settings › Signing, or pick your Apple ID there.":
+        "“%@”이(가) 만료되었습니다. 설정 › 서명에서 새 인증서와 프로파일을 가져오거나, 그곳에서 Apple ID를 선택하세요.",
 ]

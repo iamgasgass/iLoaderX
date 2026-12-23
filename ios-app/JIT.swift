@@ -470,6 +470,30 @@ final class JITSession: @unchecked Sendable {
         }
     }
 
+    /// Brings the app back to the front, for a Shortcuts action run again
+    /// while the debugger is attached to it.
+    func bringToFront() async {
+        guard let debug = attachedDebug else { return }
+        let bundleID = bundleID, name = name
+        await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
+            // Not on the main thread: DVT answers over the tunnel.
+            DispatchQueue.global(qos: .userInitiated).async {
+                do {
+                    try debug.open(bundleID: bundleID)
+                } catch {
+                    Engine.shared.log("JIT: couldn't bring \(name) to the front (\(error)).")
+                }
+                done.resume()
+            }
+        }
+    }
+
+    private var attachedDebug: DebugServerSession? {
+        lock.lock()
+        defer { lock.unlock() }
+        return debug
+    }
+
     private var isQuitting: Bool {
         lock.lock()
         defer { lock.unlock() }
@@ -1212,8 +1236,13 @@ struct JITApp: Identifiable, Equatable {
 /// session at a time. Only UI state lives here; the session does the device
 /// work over its own tunnel, after the shared `Engine` has checked the link
 /// and mounted the developer disk image.
+///
+/// One for the app, so the Shortcuts actions (JITShortcuts.swift) see and
+/// drive the same session as the page.
 @MainActor
 final class JITManager: ObservableObject {
+
+    static let shared = JITManager()
 
     /// The session on the page, from when it starts until it ends.
     struct Status: Equatable {
@@ -1318,25 +1347,9 @@ final class JITManager: ObservableObject {
             lastError = nil
             engine.log("=== JIT: reading the device's apps ===")
         }
-        let target = currentTarget
         Task {
             do {
-                let read = { () async throws -> [[String: Any]] in
-                    if !quiet { try await self.ensurePairingFile() }
-                    return try await self.engine.installedAppPlists()
-                }
-                // Only what the user asked for offers Mobile Data Mode.
-                let plists = quiet ? try await read() : try await MobileDataMode.shared.run(.jit, read)
-                let own = Bundle.main.bundleIdentifier
-                apps = plists
-                    .compactMap(JITApp.init(plist:))
-                    // Debugging iLoader X would stop iLoader X; another
-                    // iPhone's copy is another app.
-                    .filter { !target.isEmpty || $0.bundleID != own }
-                    .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
-                hasLoaded = true
-                listedFor = target
-                engine.log("JIT: \(apps.count) app(s) a debugger can attach to.")
+                try await performLoad(quiet: quiet)
             } catch is CancellationError {
                 // The pairing popups were closed: nothing to report.
                 engine.log("JIT: pairing stopped.")
@@ -1351,6 +1364,27 @@ final class JITManager: ObservableObject {
             }
             isLoading = false
         }
+    }
+
+    /// Reads the device's apps. The caller holds `isLoading`.
+    private func performLoad(quiet: Bool) async throws {
+        let target = currentTarget
+        let read = { () async throws -> [[String: Any]] in
+            if !quiet { try await self.ensurePairingFile() }
+            return try await self.engine.installedAppPlists()
+        }
+        // Only what the user asked for offers Mobile Data Mode.
+        let plists = quiet ? try await read() : try await MobileDataMode.shared.run(.jit, read)
+        let own = Bundle.main.bundleIdentifier
+        apps = plists
+            .compactMap(JITApp.init(plist:))
+            // Debugging iLoader X would stop iLoader X; another
+            // iPhone's copy is another app.
+            .filter { !target.isEmpty || $0.bundleID != own }
+            .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+        hasLoaded = true
+        listedFor = target
+        engine.log("JIT: \(apps.count) app(s) a debugger can attach to.")
     }
 
     func mode(for app: JITApp) -> JITMode {
@@ -1390,21 +1424,7 @@ final class JITManager: ObservableObject {
         Task {
             await MobileDataMode.shared.run(.jit) {
                 do {
-                    try await getReady()
-                    // The session opens a tunnel of its own, which on mobile
-                    // data alone needs Airplane Mode. Another iPhone is
-                    // reached over Wi-Fi, never in Airplane Mode.
-                    if engine.otherDevice == nil {
-                        try await MobileDataMode.shared.prepareNewTunnel()
-                    }
-                    // Judged once connected: another iPhone's model and iOS
-                    // are what its connection has just told.
-                    let jitProtocol = jitProtocol(for: app)
-                    logDevice(jitProtocol)
-                    start(app, jitProtocol, target: engine.jitTarget)
-                    startingBundleID = nil
-                    // Airplane Mode stays on until the session's tunnel is up.
-                    await waitUntilConnected()
+                    try await openSession(for: app)
                 } catch is CancellationError {
                     engine.log("JIT: stopped before the session started.")
                 } catch {
@@ -1415,6 +1435,107 @@ final class JITManager: ObservableObject {
                 startingBundleID = nil
             }
         }
+    }
+
+    /// Gets the device ready and starts `app`'s session, returning once it
+    /// has its tunnel or has ended. The caller holds `startingBundleID`.
+    private func openSession(for app: JITApp) async throws {
+        try await getReady()
+        // The session opens a tunnel of its own, which on mobile
+        // data alone needs Airplane Mode. Another iPhone is
+        // reached over Wi-Fi, never in Airplane Mode.
+        if engine.otherDevice == nil {
+            try await MobileDataMode.shared.prepareNewTunnel()
+        }
+        // Judged once connected: another iPhone's model and iOS
+        // are what its connection has just told.
+        let jitProtocol = jitProtocol(for: app)
+        logDevice(jitProtocol)
+        start(app, jitProtocol, target: engine.jitTarget)
+        startingBundleID = nil
+        // Airplane Mode stays on until the session's tunnel is up.
+        await waitUntilConnected()
+    }
+
+    // MARK: Shortcuts
+
+    /// How a session a Shortcuts action started went: JIT is on, or why not.
+    private var settled: Result<Void, ShortcutError>?
+    /// The action waiting for it, which reports it in place of a popup.
+    private var settleWaiter: CheckedContinuation<Void, Error>?
+    /// True from when an action starts a session until it knows how it went.
+    private var startedByShortcut = false
+
+    /// Reads the device afresh for a Shortcuts action, once the page's own
+    /// load is done.
+    func loadForShortcut() async throws {
+        while isLoading { try await Task.sleep(for: .milliseconds(250)) }
+        isLoading = true
+        defer { isLoading = false }
+        try await performLoad(quiet: false)
+    }
+
+    /// Brings the app with `bundleID` to the front and returns its name, when
+    /// iLoader X is keeping JIT on for it; nil otherwise.
+    func reopenForShortcut(_ bundleID: String) async -> String? {
+        guard let status, status.phase == .attached, status.app.bundleID == bundleID, let session,
+              listedFor == nil || listedFor == currentTarget else { return nil }
+        engine.log("JIT: already on for \(status.app.name); opening it.")
+        await session.bringToFront()
+        return status.app.name
+    }
+
+    /// Opens the app with `bundleID` with JIT on, as the page does, and
+    /// returns its name once JIT is on.
+    func enableForShortcut(_ bundleID: String) async throws -> String {
+        try requireNotBusy()
+        followTarget()
+        if !apps.contains(where: { $0.bundleID == bundleID }) { try await loadForShortcut() }
+        guard let app = apps.first(where: { $0.bundleID == bundleID }) else {
+            throw ShortcutError(L("%@ can't have JIT: it isn't on this iPhone, or it wasn't signed for development.", bundleID))
+        }
+        // The page may have started one while the apps were read.
+        try requireNotBusy()
+        lastError = nil
+        lastSuccess = nil
+        settled = nil
+        startedByShortcut = true
+        startingBundleID = app.bundleID
+        // Mounting the disk image can outlast the time iOS gives an action in
+        // the background; the session has a keep-alive of its own.
+        let gettingReady = KeepAlive()
+        gettingReady.startAudio()
+        defer {
+            gettingReady.stopAudio()
+            startingBundleID = nil
+            startedByShortcut = false
+        }
+        engine.log("=== JIT: \(app.name) (\(app.bundleID)), from Shortcuts ===")
+        try await MobileDataMode.shared.run(.jit) { try await openSession(for: app) }
+        if let settled {
+            try settled.get()
+        } else {
+            try await withCheckedThrowingContinuation { (waiter: CheckedContinuation<Void, Error>) in
+                settleWaiter = waiter
+            }
+        }
+        return app.name
+    }
+
+    /// One session at a time, and none during an install.
+    private func requireNotBusy() throws {
+        try Shortcuts.requireNoInstall()
+        guard isBusy else { return }
+        let name = status?.app.name ?? apps.first { $0.bundleID == startingBundleID }?.name ?? startingBundleID ?? ""
+        throw ShortcutError(L("iLoader X is keeping JIT on for %@. Quit it first, then try again.", name))
+    }
+
+    /// Tells the action that started the session how it went.
+    private func settle(_ result: Result<Void, ShortcutError>) {
+        guard startedByShortcut, settled == nil else { return }
+        settled = result
+        settleWaiter?.resume(with: result.mapError { $0 as Error })
+        settleWaiter = nil
     }
 
     /// Which iPhone JIT is for, and how its memory is handled there.
@@ -1577,6 +1698,7 @@ final class JITManager: ObservableObject {
                 end(outcome)
             } else {
                 status?.phase = phase
+                if phase == .attached { settle(.success(())) }
             }
         case .prepared(let bytes):
             status?.preparedBytes += bytes
@@ -1593,16 +1715,23 @@ final class JITManager: ObservableObject {
         session = nil
         sessionID = nil
         status = nil
+        // An action still waiting reports it itself, in place of a popup.
+        let reported = startedByShortcut && settled == nil
         switch outcome {
         case .detached(let afterServing):
-            lastSuccess = afterServing
-                ? L("%@ has the JIT memory it asked for, so iLoader X let go of it. JIT stays on until it quits.", name)
-                : L("JIT is on for %@ until it quits.", name)
+            settle(.success(()))
+            if !reported {
+                lastSuccess = afterServing
+                    ? L("%@ has the JIT memory it asked for, so iLoader X let go of it. JIT stays on until it quits.", name)
+                    : L("JIT is on for %@ until it quits.", name)
+            }
             engine.log("JIT: on for \(name).")
         case .appEnded:
+            settle(.failure(ShortcutError(L("%@ quit before JIT was on.", name))))
             engine.log("JIT: session for \(name) ended.")
         case .failed(let message):
-            lastError = message
+            settle(.failure(ShortcutError(message)))
+            if !reported { lastError = message }
         }
     }
 

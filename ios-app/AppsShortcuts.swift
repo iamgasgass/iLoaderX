@@ -181,7 +181,8 @@ extension Shortcuts {
         let jobs = outcome.jobs
         let refreshed = outcome.refreshed
         let headline = jobs.count == 1
-            ? (refreshed == 1 ? L("Refreshed. Its seven days start again now.")
+            ? (refreshed == 1 ? (outcome.withCertificate ? L("Refreshed.")
+                                                         : L("Refreshed. Its seven days start again now."))
                               : L("Nothing was refreshed."))
             : L("Refreshed %d of %d apps.", refreshed, jobs.count)
         let failures = jobs.compactMap { job -> String? in

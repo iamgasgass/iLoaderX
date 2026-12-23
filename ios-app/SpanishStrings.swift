@@ -1972,4 +1972,75 @@ let spanishStrings: [String: String] = [
         "La copia de %@ que se descargó está incompleta o desactualizada. Inténtalo de nuevo más tarde.",
     "The connection to the iPhone dropped during the install, and the app isn't on it. Try again.":
         "La conexión con el iPhone se cortó durante la instalación y la app no está instalada. Inténtalo de nuevo.",
+    // Signing with a certificate of one's own, and JIT from Shortcuts
+    "%@ can't have JIT: it isn't on this iPhone, or it wasn't signed for development.":
+        "%@ no puede tener JIT: no está en este iPhone o no se firmó para desarrollo.",
+    "%@ quit before JIT was on.": "%@ se cerró antes de que el JIT estuviera activado.",
+    "%@ will be signed again with your certificate and installed over the copy on this device. It keeps its data.":
+        "%@ se firmará de nuevo con tu certificado y se instalará sobre la copia de este dispositivo. Conserva sus datos.",
+    "%d apps will be signed again with your certificate and installed over the copies on this device. They keep their data.":
+        "%d apps se firmarán de nuevo con tu certificado y se instalarán sobre las copias de este dispositivo. Conservan sus datos.",
+    "A new identifier installs a separate copy of the app, with its own data.":
+        "Un identificador nuevo instala una copia aparte de la app, con sus propios datos.",
+    "Ad Hoc": "Ad hoc",
+    "Apple ID": "Apple ID",
+    "Certificate": "Certificado",
+    "Choose Files": "Elegir archivos",
+    "Couldn't read the files: %@": "No se han podido leer los archivos: %@",
+    "Couldn't save the certificate: %@": "No se ha podido guardar el certificado: %@",
+    "Development": "Desarrollo",
+    "Enterprise": "Empresa",
+    "Import Certificate": "Importar certificado",
+    "Installed as %@ by team %@, which isn't how it would be signed now: refreshing it here would install a second copy. Under Settings › Signing, pick what it was signed with.":
+        "Instalada como %@ por el equipo %@, y ahora se firmaría de otra forma: renovarla aquí instalaría una segunda copia. En Ajustes › Firma, elige con qué se firmó.",
+    "Its signing lasts until %@, when your certificate or profile runs out.":
+        "Su firma dura hasta el %@, cuando caduca tu certificado o tu perfil.",
+    "Next: set up %@": "Siguiente paso: configurar %@",
+    "Pick the .p12 and the .mobileprovision, together or one at a time, or the .zip they came in.":
+        "Elige el .p12 y el .mobileprovision, a la vez o uno detrás de otro, o el .zip en el que llegaron.",
+    "Provisioning profile": "Perfil de aprovisionamiento",
+    "Refreshed.": "Renovada.",
+    "Remove this certificate?": "¿Eliminar este certificado?",
+    "SideStore can't be signed with your certificate: its profile has no SideStore app group, and SideStore won't start without one. Pick your Apple ID under Settings › Signing, then install SideStore again.":
+        "SideStore no se puede firmar con tu certificado: su perfil no tiene un grupo de apps de SideStore, y SideStore no arranca sin él. Elige tu Apple ID en Ajustes › Firma y vuelve a instalar SideStore.",
+    "Sign it with your certificate": "Firmarla con tu certificado",
+    "Signed with your certificate, it installs as %@.":
+        "Firmada con tu certificado, se instala como %@.",
+    "Signs with your certificate “%@”": "Firma con tu certificado “%@”",
+    "Tap “%@” under “Enterprise App”, then tap Trust.":
+        "Toca “%@” en “App empresarial” y luego toca Confiar.",
+    "That .zip doesn't hold a .p12 and a .mobileprovision.":
+        "Ese .zip no contiene un .p12 y un .mobileprovision.",
+    "That password doesn't open the .p12 file.": "Esa contraseña no abre el archivo .p12.",
+    "The .p12's password, if it has one. It's kept in this iPhone's keychain.":
+        "La contraseña del .p12, si tiene. Se guarda en el llavero de este iPhone.",
+    "The certificate “%@” can't be read anymore. Import it again under Settings › Signing.":
+        "El certificado “%@” ya no se puede leer. Vuelve a importarlo en Ajustes › Firma.",
+    "The saved password no longer opens your certificate. Import it again under Settings › Signing.":
+        "La contraseña guardada ya no abre tu certificado. Vuelve a importarlo en Ajustes › Firma.",
+    "This certificate has expired.": "Este certificado ha caducado.",
+    "This iPhone isn't in its provisioning profile.":
+        "Este iPhone no está en su perfil de aprovisionamiento.",
+    "This iPhone isn't paired yet. Continue in iLoader X to pair it.":
+        "Este iPhone aún no está emparejado. Continúa en iLoader X para emparejarlo.",
+    "This is an App Store profile: iOS takes apps signed with it only from the App Store or TestFlight. Use a development, ad hoc or enterprise profile.":
+        "Es un perfil de App Store: iOS solo acepta las apps firmadas con él desde App Store o TestFlight. Usa un perfil de desarrollo, ad hoc o de empresa.",
+    "This provisioning profile has expired.": "Este perfil de aprovisionamiento ha caducado.",
+    "This provisioning profile isn't for iOS.": "Este perfil de aprovisionamiento no es para iOS.",
+    "This provisioning profile wasn't made for this certificate. Use the profile that lists it.":
+        "Este perfil de aprovisionamiento no se creó para este certificado. Usa el perfil que lo incluye.",
+    "Until %@": "Hasta el %@",
+    "Use your certificate": "Usar tu certificado",
+    "Your provisioning profile “%@” doesn't list this iPhone (%@). Add the iPhone to it in your developer account, then download the profile again and import it under Settings › Signing.":
+        "Tu perfil de aprovisionamiento “%@” no incluye este iPhone (%@). Añade el iPhone al perfil en tu cuenta de desarrollador, vuelve a descargar el perfil e impórtalo en Ajustes › Firma.",
+    "iLoader X can't tell who issued this certificate, so iOS wouldn't trust apps signed with it. Export the .p12 again with its issuer included.":
+        "iLoader X no sabe quién emitió este certificado, así que iOS no confiaría en las apps firmadas con él. Vuelve a exportar el .p12 incluyendo su emisor.",
+    "iLoader X is keeping JIT on for %@. Quit it first, then try again.":
+        "iLoader X mantiene el JIT activado para %@. Ciérrala primero y vuelve a intentarlo.",
+    "iLoader X will download this .ipa, then sign it with your certificate and install it. Only go ahead if you trust where the link came from.":
+        "iLoader X descargará este .ipa, lo firmará con tu certificado y lo instalará. Continúa solo si confías en el origen del enlace.",
+    "“%@” and its provisioning profile will be deleted from this iPhone. Apps already signed with it keep working until it runs out.":
+        "“%@” y su perfil de aprovisionamiento se borrarán de este iPhone. Las apps ya firmadas con él seguirán funcionando hasta que caduque.",
+    "“%@” has run out. Import a new certificate and profile under Settings › Signing, or pick your Apple ID there.":
+        "“%@” ha caducado. Importa un certificado y un perfil nuevos en Ajustes › Firma, o elige ahí tu Apple ID.",
 ]

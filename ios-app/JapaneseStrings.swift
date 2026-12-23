@@ -1924,4 +1924,73 @@ let japaneseStrings: [String: String] = [
         "ダウンロードした%@は不完全か、古いものです。しばらくしてからもう一度お試しください。",
     "The connection to the iPhone dropped during the install, and the app isn't on it. Try again.":
         "インストール中にiPhoneとの接続が切れ、アプリはインストールされていません。もう一度お試しください。",
+    // Signing with a certificate of one's own, and JIT from Shortcuts
+    "%@ can't have JIT: it isn't on this iPhone, or it wasn't signed for development.":
+        "%@ は JIT を使えません。この iPhone にないか、開発用に署名されていません。",
+    "%@ quit before JIT was on.": "%@ は JIT が有効になる前に終了しました。",
+    "%@ will be signed again with your certificate and installed over the copy on this device. It keeps its data.":
+        "%@ をあなたの証明書で署名し直し、この端末にあるコピーに上書きインストールします。データはそのまま残ります。",
+    "%d apps will be signed again with your certificate and installed over the copies on this device. They keep their data.":
+        "%d 個のアプリをあなたの証明書で署名し直し、この端末にあるコピーに上書きインストールします。データはそのまま残ります。",
+    "A new identifier installs a separate copy of the app, with its own data.":
+        "新しい識別子にすると、独自のデータを持つ別のアプリとしてインストールされます。",
+    "Ad Hoc": "Ad Hoc",
+    "Apple ID": "Apple ID",
+    "Certificate": "証明書",
+    "Choose Files": "ファイルを選択",
+    "Couldn't read the files: %@": "ファイルを読み込めませんでした：%@",
+    "Couldn't save the certificate: %@": "証明書を保存できませんでした：%@",
+    "Development": "開発",
+    "Enterprise": "エンタープライズ",
+    "Import Certificate": "証明書をインポート",
+    "Installed as %@ by team %@, which isn't how it would be signed now: refreshing it here would install a second copy. Under Settings › Signing, pick what it was signed with.":
+        "%@ としてチーム %@ の署名でインストールされており、今の署名方法とは異なります。ここで更新すると 2 つ目のコピーがインストールされます。「設定 › 署名」で、元の署名に使ったものを選んでください。",
+    "Its signing lasts until %@, when your certificate or profile runs out.":
+        "署名は %@ まで有効です。その日に証明書かプロファイルの期限が切れます。",
+    "Next: set up %@": "次の手順：%@ の設定",
+    "Pick the .p12 and the .mobileprovision, together or one at a time, or the .zip they came in.":
+        ".p12 と .mobileprovision を一緒に、または 1 つずつ選ぶか、それらが入っていた .zip を選んでください。",
+    "Provisioning profile": "プロビジョニングプロファイル",
+    "Refreshed.": "更新しました。",
+    "Remove this certificate?": "この証明書を削除しますか？",
+    "SideStore can't be signed with your certificate: its profile has no SideStore app group, and SideStore won't start without one. Pick your Apple ID under Settings › Signing, then install SideStore again.":
+        "SideStore は自分の証明書では署名できません。プロファイルに SideStore の App Group がなく、それがないと SideStore は起動しません。「設定 › 署名」で Apple ID を選んでから、SideStore をもう一度インストールしてください。",
+    "Sign it with your certificate": "証明書で署名",
+    "Signed with your certificate, it installs as %@.": "自分の証明書で署名すると、%@ としてインストールされます。",
+    "Signs with your certificate “%@”": "自分の証明書「%@」で署名",
+    "Tap “%@” under “Enterprise App”, then tap Trust.":
+        "「エンタープライズ App」の下にある「%@」をタップし、「信頼」をタップしてください。",
+    "That .zip doesn't hold a .p12 and a .mobileprovision.":
+        "この .zip には .p12 と .mobileprovision が入っていません。",
+    "That password doesn't open the .p12 file.": "このパスワードでは .p12 ファイルを開けません。",
+    "The .p12's password, if it has one. It's kept in this iPhone's keychain.":
+        ".p12 のパスワード（ある場合）。この iPhone のキーチェーンに保存されます。",
+    "The certificate “%@” can't be read anymore. Import it again under Settings › Signing.":
+        "証明書「%@」を読み込めなくなりました。「設定 › 署名」でもう一度インポートしてください。",
+    "The saved password no longer opens your certificate. Import it again under Settings › Signing.":
+        "保存されたパスワードでは証明書を開けなくなりました。「設定 › 署名」でもう一度インポートしてください。",
+    "This certificate has expired.": "この証明書は期限切れです。",
+    "This iPhone isn't in its provisioning profile.": "この iPhone はプロビジョニングプロファイルに含まれていません。",
+    "This iPhone isn't paired yet. Continue in iLoader X to pair it.":
+        "この iPhone はまだペアリングされていません。iLoader X で続けてペアリングしてください。",
+    "This is an App Store profile: iOS takes apps signed with it only from the App Store or TestFlight. Use a development, ad hoc or enterprise profile.":
+        "これは App Store 用のプロファイルです。これで署名したアプリは App Store または TestFlight からしかインストールできません。開発用、Ad Hoc、またはエンタープライズのプロファイルを使ってください。",
+    "This provisioning profile has expired.": "このプロビジョニングプロファイルは期限切れです。",
+    "This provisioning profile isn't for iOS.": "このプロビジョニングプロファイルは iOS 用ではありません。",
+    "This provisioning profile wasn't made for this certificate. Use the profile that lists it.":
+        "このプロビジョニングプロファイルはこの証明書用に作られたものではありません。この証明書を含むプロファイルを使ってください。",
+    "Until %@": "%@ まで",
+    "Use your certificate": "自分の証明書を使用",
+    "Your provisioning profile “%@” doesn't list this iPhone (%@). Add the iPhone to it in your developer account, then download the profile again and import it under Settings › Signing.":
+        "プロビジョニングプロファイル「%@」にこの iPhone（%@）が含まれていません。デベロッパアカウントでこの iPhone をプロファイルに追加し、プロファイルをダウンロードし直して「設定 › 署名」でインポートしてください。",
+    "iLoader X can't tell who issued this certificate, so iOS wouldn't trust apps signed with it. Export the .p12 again with its issuer included.":
+        "iLoader X はこの証明書の発行元を特定できないため、iOS はこれで署名したアプリを信頼しません。発行元の証明書を含めて .p12 を書き出し直してください。",
+    "iLoader X is keeping JIT on for %@. Quit it first, then try again.":
+        "iLoader X が %@ の JIT を維持しています。先にそのアプリを終了してから、もう一度お試しください。",
+    "iLoader X will download this .ipa, then sign it with your certificate and install it. Only go ahead if you trust where the link came from.":
+        "iLoader X はこの .ipa をダウンロードし、あなたの証明書で署名してインストールします。リンクの出どころを信頼できる場合のみ続けてください。",
+    "“%@” and its provisioning profile will be deleted from this iPhone. Apps already signed with it keep working until it runs out.":
+        "「%@」とそのプロビジョニングプロファイルがこの iPhone から削除されます。すでにこれで署名したアプリは、期限が切れるまで使えます。",
+    "“%@” has run out. Import a new certificate and profile under Settings › Signing, or pick your Apple ID there.":
+        "「%@」の期限が切れました。「設定 › 署名」で新しい証明書とプロファイルをインポートするか、そこで Apple ID を選んでください。",
 ]
