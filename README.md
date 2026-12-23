@@ -7,7 +7,7 @@
 **Install SideStore and LiveContainer directly on your iPhone. No PC required.**
 
 <!-- release:line:start -->
-**Version 1.7.5** (2026-12-21) · Bundle ID `com.iamgasgass.iloaderx` · iOS 17.4+ (iOS 27 pairs with itself) · built with Xcode 27.2 / iOS 27.2 SDK
+**Version 1.7.6** (2026-12-23) · Bundle ID `com.iamgasgass.iloaderx` · iOS 17.4+ (iOS 27 pairs with itself) · built with Xcode 27.2 / iOS 27.2 SDK
 <!-- release:line:end -->
 
 [![Install](https://img.shields.io/badge/Install-iLoader%20X-AC1A32?style=for-the-badge)](https://iamgasgass.github.io/iLoaderX/)
@@ -661,23 +661,24 @@ Compared with SideInstaller 2.6.0 (`bea5f60`), as its licence asks:
 ## Releases
 
 <!-- release:latest:start -->
-### Latest: iLoader X 1.7.5 (2026-12-21)
+### Latest: iLoader X 1.7.6 (2026-12-23)
 
-**Quick refresh, a steadier Tools › Devices and the siboot X icon** (from siboot X)
+**Your own certificate, JIT from Shortcuts, and refreshes that no longer stop**
 
-- **Quick refresh** (Settings › Refresh, on by default): a refresh renews only the provisioning profiles of the apps it can, in seconds, without signing and sending each app again, and says which apps were signed again in full and why.
-- **Tools › Devices, steadier**: the other iPhone is dialled at its address on this Wi-Fi, never at this iPhone’s; Look on this Wi-Fi also asks every address of the Wi-Fi one by one, finds the iPhone next to you again, and the log says who answered. A paired iPhone whose address was taken by another device is found where it is now. Keep the other iPhone unlocked with its screen on while you look.
-- **An address on any keypad**: the address field has a dot in every language (the Italian keypad had only a comma), and a comma typed counts as a dot.
-- **siboot X icon**: a third choice in Settings › App Icon.
-
-Confirmed working on an iPhone.
+- **Sign with your own certificate** (Settings › Signing): a .p12 and its provisioning profile, or the .zip they came in, sign installs and refreshes in place of the Apple ID, with nothing asked of Apple, until the profile or the certificate runs out. Keep as many as you like, and pick which one signs, or the Apple ID.
+- **Enable JIT in Shortcuts**: an action that opens an app with JIT on, with the mode picked for it on the JIT page.
+- **A refresh that can't go over the old app** (one signed by another team) installs a new copy beside it and says which old copy to delete. The new copy starts without the old one's data; Refresh all says so before it starts. From then on the new copy is refreshed over itself, its data kept.
+- **Every Mach-O library is signed**, not only those named .dylib: apps such as Reynard no longer exit at launch (by kzorin52).
+- **Mobile Data Mode** works through Clash Meta (mihomo) apps that send every route through their own tunnel and hand 10.7.0.1 back.
+- **Fixes** (from SideInstaller and BariStore): an install whose answer was lost is looked for on the iPhone instead of failing; opening the tunnel has a time limit; a cancelled install, or an app that needs a newer iOS, stops before signing; the Apple ID can be changed while a sign-in is loading; install links with an unencoded address work; the developer disk image is checked before it's used; clearer error messages.
+- New strings translated in all nine languages.
 
 | File | |
 |---|---|
-| [`iLoaderX.ipa`](https://github.com/iamgasgass/iLoaderX/releases/download/v1.7.5/iLoaderX.ipa) | SideStore, AltStore, LiveContainer, Sideloadly · 24.0 MB · SHA-256 `4c49b429f396fb34d7f2fadb036b728dc8f684e4f158ccd36c8b568d6adb6c1a` |
-| [`iLoaderX.tipa`](https://github.com/iamgasgass/iLoaderX/releases/download/v1.7.5/iLoaderX.tipa) | TrollStore |
+| [`iLoaderX.ipa`](https://github.com/iamgasgass/iLoaderX/releases/download/v1.7.6/iLoaderX.ipa) | SideStore, AltStore, LiveContainer, Sideloadly · 24.3 MB · SHA-256 `925f61c160ccdfecce29372988fe32281a4fbdb9c3e22fbbfed44b4711baf187` |
+| [`iLoaderX.tipa`](https://github.com/iamgasgass/iLoaderX/releases/download/v1.7.6/iLoaderX.tipa) | TrollStore |
 
-Release page: <https://github.com/iamgasgass/iLoaderX/releases/tag/v1.7.5>
+Release page: <https://github.com/iamgasgass/iLoaderX/releases/tag/v1.7.6>
 <!-- release:latest:end -->
 
 Each release has `iLoaderX.ipa` and `iLoaderX.tipa`:
