@@ -119,9 +119,8 @@ struct DirectLinkTests {
 
     @Test("A direct failure never pairs this iPhone again")
     func noRepair() {
-        let error = DeviceConnection.TunnelError(
-            kind: TunnelFailureRsdUnreachable, advice: "",
-            underlying: DeviceConnection.FFIError(code: -1, subCode: 0, message: "InvalidHostID"), direct: true)
+        let error = DeviceConnection.TunnelError.direct(
+            advice: "", underlying: DeviceConnection.FFIError(code: -1, subCode: 0, message: "InvalidHostID"))
         #expect(!error.repairingCouldHelp)
         #expect(!Engine.pairingFileRefused(error))
     }

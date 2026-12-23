@@ -111,6 +111,15 @@ final class DeviceConnection {
         /// which has a pair record of its own: it says nothing about the
         /// pairing file in use.
         var direct = false
+
+        /// A Direct Connection that failed with no loopback to go on with.
+        /// Counted as unreachable, so nothing pairs again: that makes a remote
+        /// pairing record, which doesn't help here.
+        static func direct(advice: String, underlying: FFIError) -> TunnelError {
+            TunnelError(kind: TunnelFailureRsdUnreachable, advice: advice,
+                        underlying: underlying, direct: true)
+        }
+
         var description: String { advice }
         var errorDescription: String? { advice }
 
@@ -495,13 +504,9 @@ final class DeviceConnection {
             Engine.shared.log("Direct Connection isn't available now\(hosts.isEmpty ? " (no Wi-Fi or Personal Hotspot address)" : ""). Trying the loopback …")
             return false
         }
-        // Unreachable, so nothing pairs again: that makes a remote pairing
-        // record, which doesn't help here.
-        throw TunnelError(kind: TunnelFailureRsdUnreachable,
-                          advice: failure.map { DirectLink.advice(for: $0.message) }
-                              ?? DirectLink.explanation(of: finding),
-                          underlying: failure ?? fail("no direct route to lockdownd"),
-                          direct: true)
+        throw TunnelError.direct(advice: failure.map { DirectLink.advice(for: $0.message) }
+                                     ?? DirectLink.explanation(of: finding),
+                                 underlying: failure ?? fail("no direct route to lockdownd"))
     }
 
     /// Set once `allowDirectNextTime` has asked, so it does once a launch.
