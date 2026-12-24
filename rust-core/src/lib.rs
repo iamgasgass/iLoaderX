@@ -190,7 +190,37 @@ pub unsafe extern "C" fn si_find_pairing_port(
     out_port: *mut u16,
     out_summary: *mut *mut c_char,
 ) -> i32 {
-    pairing_port::find_ffi(device_ip, tried, tried_count, out_port, out_summary)
+    pairing_port::find_ffi(
+        device_ip,
+        tried,
+        tried_count,
+        pairing_port::Way::Loopback,
+        out_port,
+        out_summary,
+    )
+}
+
+/// `si_find_pairing_port` at one of this iPhone's own addresses, without a
+/// loopback VPN (see `direct`).
+///
+/// # Safety
+/// See `pairing_port::find_ffi`.
+#[no_mangle]
+pub unsafe extern "C" fn si_direct_find_pairing_port(
+    ip: *const c_char,
+    tried: *const u16,
+    tried_count: usize,
+    out_port: *mut u16,
+    out_summary: *mut *mut c_char,
+) -> i32 {
+    pairing_port::find_ffi(
+        ip,
+        tried,
+        tried_count,
+        pairing_port::Way::Direct,
+        out_port,
+        out_summary,
+    )
 }
 
 /// Ask `device_ip:port` for the RPPairing handshake (`attemptPairVerify`), as

@@ -128,6 +128,7 @@ pub unsafe fn find_ffi(
     device_ip: *const c_char,
     tried: *const u16,
     tried_count: usize,
+    way: Way,
     out_port: *mut u16,
     out_summary: *mut *mut c_char,
 ) -> i32 {
@@ -144,7 +145,7 @@ pub unsafe fn find_ffi(
             } else {
                 std::slice::from_raw_parts(tried, tried_count)
             };
-            catch_unwind(AssertUnwindSafe(|| find(ip, tried))).unwrap_or_else(|_| Report {
+            catch_unwind(AssertUnwindSafe(|| find(ip, tried, way))).unwrap_or_else(|_| Report {
                 code: STOPPED,
                 port: 0,
                 summary: "the search stopped on an internal error".into(),
@@ -162,7 +163,7 @@ pub unsafe fn find_ffi(
 
 /// Knock on `ip`'s dynamic ports, except lockdownd's and those already
 /// `tried`, in order, until one answers as the pairing service. Blocks.
-pub fn find(ip: IpAddr, tried: &[u16]) -> Report {
+pub fn find(ip: IpAddr, tried: &[u16], way: Way) -> Report {
     let runtime = match tokio::runtime::Builder::new_current_thread()
         .enable_all()
         .build()
@@ -179,7 +180,7 @@ pub fn find(ip: IpAddr, tried: &[u16]) -> Report {
     let ports = others(tried, DYNAMIC_PORTS);
     let count = ports.len();
     let started = Instant::now();
-    let search = runtime.block_on(knock_on(ip, ports, &KNOCKS));
+    let search = runtime.block_on(knock_on(ip, ports, way, &KNOCKS));
     report(&search, ip, count, started.elapsed(), &KNOCKS)
 }
 
@@ -398,11 +399,25 @@ enum Stop {
     Failed { port: u16, error: std::io::Error },
 }
 
+/// How the connections go out.
+#[derive(Clone, Copy)]
+pub enum Way {
+    /// Through the loopback VPN, on a plain socket.
+    Loopback,
+    /// To one of this iPhone's own addresses, on Direct Connection's socket.
+    Direct,
+}
+
 /// Knock on each of `ports` at `ip`, as `knocks` says.
-async fn knock_on(ip: IpAddr, ports: Vec<u16>, knocks: &Knocks) -> Search {
+async fn knock_on(ip: IpAddr, ports: Vec<u16>, way: Way, knocks: &Knocks) -> Search {
     let (connect, answer) = (knocks.connect, knocks.answer);
-    search(ports, knocks.width, move |port| {
-        knock(SocketAddr::new(ip, port), connect, answer)
+    search(ports, knocks.width, move |port| async move {
+        match (way, ip) {
+            (Way::Direct, IpAddr::V4(own)) => {
+                knock_over(crate::direct::dial(own, port, connect), connect, answer).await
+            }
+            _ => knock(SocketAddr::new(ip, port), connect, answer).await,
+        }
     })
     .await
 }
@@ -524,7 +539,16 @@ enum Knock {
 /// Connect to `addr`, and ask whatever takes the connection for the RPPairing
 /// handshake.
 async fn knock(addr: SocketAddr, connect: Duration, answer: Duration) -> Knock {
-    match timeout(connect, TcpStream::connect(addr)).await {
+    knock_over(TcpStream::connect(addr), connect, answer).await
+}
+
+/// [`knock`] on what `connecting` connects to.
+async fn knock_over(
+    connecting: impl Future<Output = std::io::Result<TcpStream>>,
+    connect: Duration,
+    answer: Duration,
+) -> Knock {
+    match timeout(connect, connecting).await {
         Err(_) => Knock::Silent,
         Ok(Err(e)) => match e.kind() {
             ErrorKind::TimedOut => Knock::Silent,
@@ -800,7 +824,13 @@ mod tests {
         let mut ports = vec![closed; 200];
         ports.extend([silent, other, closed, service]);
 
-        let search = knock_on(LOOPBACK, ports, &QUICK).await;
+        let search = knock_on(LOOPBACK, ports.clone(), Way::Loopback, &QUICK).await;
+        // Direct Connection's socket finds the same one.
+        let direct = knock_on(LOOPBACK, ports, Way::Direct, &QUICK).await;
+        assert!(matches!(
+            (&search, &direct),
+            (Search::Found { port: a, .. }, Search::Found { port: b, .. }) if a == b
+        ));
         let Search::Found {
             port,
             found,
@@ -829,7 +859,7 @@ mod tests {
             other_service().await,
             silent_service().await,
         );
-        let search = knock_on(LOOPBACK, vec![closed, other, silent], &QUICK).await;
+        let search = knock_on(LOOPBACK, vec![closed, other, silent], Way::Loopback, &QUICK).await;
         let Search::NotFound { open } = &search else {
             panic!("{search:?}");
         };
@@ -849,7 +879,7 @@ mod tests {
     #[tokio::test]
     async fn ports_that_all_take_the_connection_are_not_this_iphones() {
         let other = other_service().await;
-        let search = knock_on(LOOPBACK, vec![other; MOST_OPEN + 5], &QUICK).await;
+        let search = knock_on(LOOPBACK, vec![other; MOST_OPEN + 5], Way::Loopback, &QUICK).await;
         let Search::Stopped {
             why: Stop::Open { open },
             ..
@@ -1033,7 +1063,7 @@ mod tests {
     fn a_bad_address_is_said_and_null_outputs_are_left_alone() {
         let (mut port, mut text) = (7u16, std::ptr::null_mut());
         let ip = c"not an address";
-        let code = unsafe { find_ffi(ip.as_ptr(), std::ptr::null(), 3, &mut port, &mut text) };
+        let code = unsafe { find_ffi(ip.as_ptr(), std::ptr::null(), 3, Way::Loopback, &mut port, &mut text) };
         assert_eq!((code, port), (INVALID, 0));
         let said = unsafe { std::ffi::CStr::from_ptr(text) }
             .to_str()
@@ -1046,6 +1076,7 @@ mod tests {
                 std::ptr::null(),
                 std::ptr::null(),
                 0,
+                Way::Direct,
                 std::ptr::null_mut(),
                 std::ptr::null_mut(),
             )

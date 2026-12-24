@@ -336,7 +336,8 @@ iOS connects one VPN at a time: Clash Mi, Clash Meta or WireGuard's Loopback, no
 ### Direct Connection (no VPN)
 
 iLoader X can also reach the iPhone at its own address, with no loopback VPN: on any Wi-Fi, or on mobile
-data with Personal Hotspot on. New, and **not yet confirmed on an iPhone**. Set it up in
+data with Personal Hotspot on. New: an iPhone answers this way, but
+installing through it is **not yet confirmed**. Set it up in
 **Settings › Direct Connection**:
 
 1. Once, on a computer: connect the iPhone with a cable, turn on **Show this iPhone when on Wi-Fi** in

@@ -1868,10 +1868,13 @@ always did: `StartSession` → CoreDeviceProxy → RSD.
   SideStore and StikDebug can't use a lockdown one from iOS 26.4 on. Best effort.
 
 **Tested.** `cargo test --lib direct` against a stand-in lockdownd, and
-`ios-tests/DirectLinkTests.swift`. **Not yet run on an iPhone**: whether iOS
-27.2 still lets the socket through, whether iOS 26.4+'s lockdownd takes the
-session at that address, and how long Personal Hotspot keeps its address with
-no device joined.
+`ios-tests/DirectLinkTests.swift`. On the user's iPhone (2026-12-24, no VPN,
+Personal Hotspot on): lockdownd answered at 172.20.10.1, so iOS lets the socket
+through and lockdownd doesn't hang up on it as it does through the loopback; the
+remote-pairing listener refused at 49152 there. The check now looks for it on
+its other ports too (`si_direct_find_pairing_port`). **Not yet seen on an
+iPhone**: a tunnel opened with a lockdown record, the listener on Wi-Fi's
+address, and how long Personal Hotspot keeps its address with no device joined.
 
 ## Loopback (WireGuard)
 

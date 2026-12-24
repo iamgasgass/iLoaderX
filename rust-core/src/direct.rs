@@ -122,7 +122,7 @@ fn set_int(socket: &TcpSocket, option: libc::c_int, value: libc::c_int) -> io::R
 }
 
 /// Connects to `port` on `ip`, one of this iPhone's own addresses.
-async fn dial(ip: Ipv4Addr, port: u16, limit: Duration) -> io::Result<TcpStream> {
+pub(crate) async fn dial(ip: Ipv4Addr, port: u16, limit: Duration) -> io::Result<TcpStream> {
     let socket = match socket() {
         // A test machine whose kernel has no IPv6 (a Linux container) still
         // tests what's said over the connection. Never in the app, and never

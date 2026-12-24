@@ -165,6 +165,51 @@ enum DirectLink {
         set { UserDefaults.standard.set(newValue, forKey: remotePairingWorksKey) }
     }
 
+    private static let remotePairingPortKey = "directRemotePairingPort"
+
+    /// The remote-pairing listener's port: 49152, unless the check found it on
+    /// another. It moves with a restart, and the check looks again then.
+    static var remotePairingPort: UInt16 {
+        get { UInt16(exactly: UserDefaults.standard.integer(forKey: remotePairingPortKey)).flatMap { $0 == 0 ? nil : $0 }
+            ?? DeviceConnection.rsdPort }
+        set { UserDefaults.standard.set(Int(newValue), forKey: remotePairingPortKey) }
+    }
+
+    /// Looks for the remote-pairing listener at `host` where it isn't on
+    /// `remotePairingPort`: on 49152, on the port this iPhone advertises, then
+    /// on every other. True once it answers, and `remotePairingPort` is its
+    /// port. Blocks for seconds, half a minute at worst.
+    private static func findRemotePairing(at host: String) -> Bool {
+        let log = { (line: String) in Engine.shared.log("Direct Connection check: \(line)") }
+        func answers(_ port: UInt16) -> Bool {
+            var summary: UnsafeMutablePointer<CChar>?
+            let (answer, text) = said(si_direct_probe_pairing(host, port, probeWait, &summary), summary)
+            log("the pairing port \(port) at \(host): \(text).")
+            return answer == .answered
+        }
+        var tried: [UInt16] = []
+        for port in [remotePairingPort, DeviceConnection.rsdPort] where !tried.contains(port) {
+            tried.append(port)
+            if answers(port) { remotePairingPort = port; return true }
+        }
+        let advert = NetworkStatus.ownRemotePairingAdvert()
+        log("this iPhone's remote pairing advertisement: \(advert.summary).")
+        if let port = advert.port, !tried.contains(port) {
+            tried.append(port)
+            if answers(port) { remotePairingPort = port; return true }
+        }
+        var port: UInt16 = 0
+        var summary: UnsafeMutablePointer<CChar>?
+        let code = tried.withUnsafeBufferPointer {
+            si_direct_find_pairing_port(host, $0.baseAddress, $0.count, &port, &summary)
+        }
+        log("knocking on the other ports at \(host): \(summary.map { String(cString: $0) } ?? "result \(code)").")
+        if let summary { si_string_free(summary) }
+        guard code == 0, port != 0 else { return false }
+        remotePairingPort = port
+        return true
+    }
+
     /// This iPhone's own pairing file, when it holds a Remote pairing record.
     static func remotePairingFile() -> String? {
         let path = PrivateStore.pairingFile.path
@@ -247,7 +292,7 @@ enum DirectLink {
     static func probe(_ host: String, for route: Route) -> (answer: Answer, summary: String) {
         guard case .remotePairing = route else { return probe(host) }
         var summary: UnsafeMutablePointer<CChar>?
-        return said(si_direct_probe_pairing(host, DeviceConnection.rsdPort, probeWait, &summary), summary)
+        return said(si_direct_probe_pairing(host, remotePairingPort, probeWait, &summary), summary)
     }
 
     /// A probe's result, with its line for the log, which is freed.
@@ -290,6 +335,7 @@ enum DirectLink {
     /// pairing file is taken. Blocks for up to a minute at worst.
     static func check() -> Check {
         let hosts = Self.hosts()
+        Engine.shared.log("Direct Connection check: \(NetworkStatus.links().summary); addresses to try: \(hosts.isEmpty ? "none" : hosts.joined(separator: ", ")).")
         guard !hosts.isEmpty else { return Check(works: false, message: explanation(of: .noAddress)) }
         let record = recordPath()
         let pairing = Self.remotePairingFile()
@@ -312,11 +358,7 @@ enum DirectLink {
         if let pairing {
             for host in hosts {
                 let route = Route.remotePairing(file: pairing)
-                let (answer, summary) = probe(host, for: route)
-                guard answer == .answered else {
-                    Engine.shared.log("Direct Connection check: the pairing port at \(host) \(summary).")
-                    continue
-                }
+                guard findRemotePairing(at: host) else { continue }
                 if DeviceConnection.tryDirect(route, at: host) == nil {
                     remotePairingWorks = true
                     return Check(works: true, message: L("Direct Connection works: iLoader X reached this iPhone without a VPN."))

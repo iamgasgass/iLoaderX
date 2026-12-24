@@ -197,6 +197,14 @@ int32_t si_direct_probe_pairing(const char *ip,
                                 int32_t wait_ms,
                                 char **out_summary);
 
+// si_find_pairing_port at `ip`, one of this iPhone's own addresses, on the same
+// socket.
+int32_t si_direct_find_pairing_port(const char *ip,
+                                    const uint16_t *tried,
+                                    size_t tried_count,
+                                    uint16_t *out_port,
+                                    char **out_summary);
+
 // A provider for idevice that reaches this iPhone at `ip` the same way, for
 // the functions below that take one. Returns 0 on success, when it takes
 // `pairing_file` over, and -1 when an argument is wrong, when `pairing_file`
