@@ -1875,15 +1875,23 @@ remote-pairing listener refused at 49152 there. The check now looks for it on
 its other ports too (`si_direct_find_pairing_port`). A second run the same day
 found it where this iPhone advertises it (51899), on Wi-Fi's address and on
 Personal Hotspot's with Wi-Fi off: it takes the connection and resets it on the
-first message, as it did for 10.7.1.1 in October. The guess is that it turns
-away a peer with the address it was reached at, since the one coming from the
-loopback VPN's far end is answered. So the check then tries every other pair of
-this iPhone's addresses, IPv6 ones too, and interface to bind to
-(`rust-core/src/roads.rs`, `si_direct_find_road`), and keeps the first road
-that's answered. Without a lockdown record it also asks lockdownd for one on
-this socket (`si_direct_lockdown_record`): the resets of `Pair` noted for iOS 27
-were all seen on other routes. **Not yet seen on an iPhone**: any other road
-answered, lockdownd pairing this way, a tunnel opened with a lockdown record, and how long Personal Hotspot keeps its address with no device joined.
+first message, as it did for 10.7.1.1 in October. A third run tried
+it from and to every pair of this iPhone's addresses, IPv4 and IPv6 (`lo0`,
+Wi-Fi, Personal Hotspot, mobile data), bound to `lo0`, to the interface and to
+none: 0 of 272 answered, so the search was taken out again (it's in a9e7823,
+`rust-core/src/roads.rs`). All of them stay on this iPhone, and the listener
+seems to turn that away unless it comes in through a VPN. Don't try more of
+these.
+
+lockdownd, on the same socket, does talk: `GetValue(DevicePublicKey)` gets
+`GetProhibited`, not a reset, so `Pair`, which idevice sends only after it, was
+never asked there. The check therefore reads the key through the loopback when
+it's up (over RSD iOS 27 gives it), keeps it (`DirectLink.DeviceKey`), and sends
+`Pair` with it on the direct socket (`si_direct_lockdown_record`, idevice's
+`pair_with`). Over RSD the same `Pair` got `InvalidHostID` without a Trust
+prompt; if this one does too, only a computer can make the record. **Not yet
+seen on an iPhone**: that answer, a tunnel opened with a lockdown record, and
+how long Personal Hotspot keeps its address with no device joined.
 
 ## Loopback (WireGuard)
 

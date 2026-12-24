@@ -2110,6 +2110,8 @@ let vietnameseStrings: [String: String] = [
         "iPhone này trả lời mà không cần VPN, nhưng không mở Kết nối trực tiếp bằng tệp Remote pairing. Hãy tạo tệp Lockdown theo các bước ở trên rồi nhập vào.",
     "If this iPhone asks whether to trust iLoader X, tap Trust and enter the passcode.":
         "Nếu iPhone này hỏi có tin cậy iLoader X không, hãy chạm Tin cậy và nhập mật mã.",
+    "This iPhone answers without a VPN, but has no Lockdown pairing file yet. Turn on Loopback once and check again: iLoader X then asks this iPhone for one. If that doesn't work, make it on a computer with the steps above.":
+        "iPhone này trả lời mà không cần VPN nhưng chưa có tệp ghép nối Lockdown. Hãy bật Loopback một lần rồi kiểm tra lại: iLoader X sẽ yêu cầu iPhone này cung cấp một tệp. Nếu không được, hãy tạo trên máy tính theo các bước ở trên.",
     "This iPhone answers without a VPN. Now it needs a Lockdown pairing file: make it with the steps above, then import it.":
         "iPhone này trả lời mà không cần VPN. Giờ cần một tệp ghép nối Lockdown: hãy tạo theo các bước ở trên rồi nhập vào.",
 ]

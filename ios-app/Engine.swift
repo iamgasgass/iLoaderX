@@ -3813,8 +3813,10 @@ final class Engine {
     @MainActor
     func checkDirectConnection() async -> DirectLink.Check {
         await askLocalNetwork()
+        // This iPhone's, whichever is selected in Tools › Devices.
+        let loopbackIP = NetworkStatus.host(deviceIP)
         let check = await withCheckedContinuation { continuation in
-            deviceQueue.async { continuation.resume(returning: DirectLink.check()) }
+            deviceQueue.async { continuation.resume(returning: DirectLink.check(loopbackIP: loopbackIP)) }
         }
         log("Direct Connection check: \(check.works ? "it works" : "it doesn't open").")
         reloadDirectRecord()

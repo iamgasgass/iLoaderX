@@ -2067,6 +2067,8 @@ let japaneseStrings: [String: String] = [
         "この iPhone は VPN なしで応答しますが、Remote pairing ファイルでは直接接続を開きません。上の手順で Lockdown ファイルを作成してから読み込んでください。",
     "If this iPhone asks whether to trust iLoader X, tap Trust and enter the passcode.":
         "この iPhone で iLoader X を信頼するか尋ねられたら、“信頼”をタップしてパスコードを入力してください。",
+    "This iPhone answers without a VPN, but has no Lockdown pairing file yet. Turn on Loopback once and check again: iLoader X then asks this iPhone for one. If that doesn't work, make it on a computer with the steps above.":
+        "この iPhone は VPN なしで応答しますが、Lockdown ペアリングファイルがまだありません。一度 Loopback をオンにしてもう一度確認すると、iLoader X がこの iPhone に要求します。うまくいかない場合は、上の手順でコンピュータで作成してください。",
     "This iPhone answers without a VPN. Now it needs a Lockdown pairing file: make it with the steps above, then import it.":
         "この iPhone は VPN なしで応答しています。次に Lockdown ペアリングファイルが必要です。上の手順で作成してから読み込んでください。",
 ]

@@ -285,9 +285,6 @@ impl LockdownClient {
         system_buid: impl Into<String>,
         host_name: Option<&str>,
     ) -> Result<crate::pairing_file::PairingFile, IdeviceError> {
-        let host_id = host_id.into();
-        let system_buid = system_buid.into();
-
         let pub_key = self.get_value(Some("DevicePublicKey"), None).await?;
         let pub_key = match pub_key.as_data().map(|x| x.to_vec()) {
             Some(p) => p,
@@ -301,7 +298,7 @@ impl LockdownClient {
 
         let wifi_mac = self.get_value(Some("WiFiAddress"), None).await?;
         let wifi_mac = match wifi_mac.as_string() {
-            Some(w) => w,
+            Some(w) => w.to_string(),
             None => {
                 tracing::warn!("Did not get WiFiAddress string");
                 return Err(IdeviceError::UnexpectedResponse(
@@ -310,7 +307,28 @@ impl LockdownClient {
             }
         };
 
-        let ca = crate::ca::generate_certificates(&pub_key, None).unwrap();
+        self.pair_with(host_id, system_buid, host_name, pub_key, wifi_mac)
+            .await
+    }
+
+    /// [`Self::pair`] with the device's `DevicePublicKey` and `WiFiAddress`
+    /// already known, for a lockdownd that doesn't give them out on this
+    /// connection (`GetProhibited`).
+    #[cfg(feature = "pair")]
+    pub async fn pair_with(
+        &mut self,
+        host_id: impl Into<String>,
+        system_buid: impl Into<String>,
+        host_name: Option<&str>,
+        pub_key: Vec<u8>,
+        wifi_mac: String,
+    ) -> Result<crate::pairing_file::PairingFile, IdeviceError> {
+        let host_id = host_id.into();
+        let system_buid = system_buid.into();
+
+        let ca = crate::ca::generate_certificates(&pub_key, None).map_err(|e| {
+            IdeviceError::InternalError(format!("couldn't make the pairing certificates: {e}"))
+        })?;
         let mut pair_record = crate::plist!(dict {
             "DevicePublicKey": pub_key,
             "DeviceCertificate": ca.dev_cert,

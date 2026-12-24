@@ -191,32 +191,23 @@ struct RsdHandshakeHandle;
 int32_t si_direct_probe(const char *ip, int32_t wait_ms, char **out_summary);
 
 // si_direct_probe for the remote-pairing listener on `port`: whether it answers
-// the RPPairing handshake's first message. Needs no pairing file. `road` is one
-// from si_direct_find_road, or NULL for the usual one.
-int32_t si_direct_probe_pairing(const char *road,
-                                const char *ip,
+// the RPPairing handshake's first message. Needs no pairing file.
+int32_t si_direct_probe_pairing(const char *ip,
                                 uint16_t port,
                                 int32_t wait_ms,
                                 char **out_summary);
 
-// Look for a way to reach the remote-pairing listener on `port` of `ip` that it
-// answers on: another of this iPhone's addresses to go to or to come from, or
-// another interface to go through. BLOCKS for seconds. Returns 0 with it in
-// `*out_road`, 1 when there's none, -1 when `ip` isn't IPv4. Free both strings
-// with si_string_free().
-int32_t si_direct_find_road(const char *ip,
-                            uint16_t port,
-                            char **out_road,
-                            char **out_summary);
-
 // Ask lockdownd at `ip` to pair, which has the iPhone ask whether to trust this
 // host, for at most limit_ms. BLOCKS. Returns as si_direct_heartbeat_connect
 // does, with the lockdown record's plist in `*out_record`; free it with
-// si_string_free().
+// si_string_free(). `public_key` (PEM) and `wifi` are lockdownd's DevicePublicKey
+// and WiFiAddress; NULL asks it for them.
 int32_t si_direct_lockdown_record(const char *ip,
                                   const char *host_id,
                                   const char *system_buid,
                                   const char *label,
+                                  const char *public_key,
+                                  const char *wifi,
                                   int32_t limit_ms,
                                   char **out_record,
                                   char **out_error);
@@ -258,10 +249,8 @@ int32_t si_direct_tunnel_new(struct IdeviceProviderHandle *provider,
                              char **out_error);
 
 // si_direct_tunnel_new with an RPPairing record, through the remote-pairing
-// listener on `port` of `ip`, by `road` (NULL for the usual one). Never pairs
-// anew. `record` stays the caller's.
-int32_t si_direct_pairing_tunnel_new(const char *road,
-                                     const char *ip,
+// listener on `port` of `ip`. Never pairs anew. `record` stays the caller's.
+int32_t si_direct_pairing_tunnel_new(const char *ip,
                                      uint16_t port,
                                      struct RpPairingFileHandle *record,
                                      const char *label,
