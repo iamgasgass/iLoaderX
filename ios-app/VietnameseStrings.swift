@@ -2104,8 +2104,12 @@ let vietnameseStrings: [String: String] = [
         "iOS đã chặn kết nối. Bật iLoader X trong Cài đặt › Quyền riêng tư & Bảo mật › Mạng cục bộ rồi kiểm tra lại.",
     "%@ is a Remote pairing file, which the rest of iLoader X uses. Tap “Check Direct Connection” to see whether this iPhone opens with it too. If it doesn't, make a Lockdown one.":
         "%@ là tệp Remote pairing, loại mà phần còn lại của iLoader X dùng. Chạm “Kiểm tra Kết nối trực tiếp” để xem iPhone này có mở được bằng tệp đó không. Nếu không, hãy tạo tệp Lockdown.",
-    "Direct Connection works: iLoader X reached this iPhone without a VPN.":
-        "Kết nối trực tiếp hoạt động: iLoader X đã tới được iPhone này mà không cần VPN.",
+    "Direct Connection works with the Lockdown file: iLoader X reached this iPhone without a VPN.":
+        "Kết nối trực tiếp hoạt động với tệp Lockdown: iLoader X đã tới được iPhone này mà không cần VPN.",
+    "Direct Connection works with the Remote pairing file: iLoader X reached this iPhone without a VPN.":
+        "Kết nối trực tiếp hoạt động với tệp Remote pairing: iLoader X đã tới được iPhone này mà không cần VPN.",
+    "%@ is a Remote pairing file. Direct Connection doesn't need it: it keeps using the Lockdown file it already has.":
+        "%@ là tệp Remote pairing. Kết nối trực tiếp không cần tệp này: nó vẫn dùng tệp Lockdown đã có.",
     "This iPhone answers without a VPN, but doesn't open Direct Connection with a Remote pairing file. Make a Lockdown one with the steps above, then import it.":
         "iPhone này trả lời mà không cần VPN, nhưng không mở Kết nối trực tiếp bằng tệp Remote pairing. Hãy tạo tệp Lockdown theo các bước ở trên rồi nhập vào.",
     "This iPhone answers without a VPN. Now it needs a Lockdown pairing file: make it with the steps above, then import it.":

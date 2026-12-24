@@ -1646,7 +1646,11 @@ final class Engine {
         if let other = otherDevice {
             try connectOther(other, pairingPath: path)
         } else {
-            log("Pairing file OK (\(size) bytes). Connecting over TCP/RSD \(ip):\(DeviceConnection.rsdPort) …")
+            // `connect` goes to the loopback's address only when it can't go directly.
+            let direct = DirectLink.routesNow().first
+            log("Pairing file OK (\(size) bytes). "
+                + (direct.map { "Trying Direct Connection (\($0.name)) first, without a loopback VPN …" }
+                    ?? "Connecting over TCP/RSD \(ip):\(DeviceConnection.rsdPort) …"))
             try connection.connect(deviceIP: ip, pairingFilePath: path)
         }
         log("Tunnel + RSD handshake established.")
@@ -3517,6 +3521,11 @@ final class Engine {
         publishNetwork(vpn: vpn, wifi: wifi,
                        vpnText: vpn ? "tunnel up" : "no tunnel (start a loopback VPN)")
         log("Network: \(detail)")
+        // The first look at Direct Connection is still running at launch.
+        if !vpn, usesDirect {
+            log("VPN(loopback)=no tunnel, Wi-Fi=\(wifiStatus). Direct Connection is set up and goes first: Loopback is needed only when it doesn't open.")
+            return
+        }
         log("VPN(loopback)=\(vpnStatus), Wi-Fi=\(wifiStatus). RSD target \(deviceHost):\(DeviceConnection.rsdPort).")
         if !vpn { log("⚠️ No tunnel on \(deviceHost)'s subnet — turn on Loopback (WireGuard, LocalDevVPN, …).") }
         if vpn, let app = Loopback.current(deviceIP: deviceHost) { log("Loopback: \(app.name).") }
@@ -3822,7 +3831,7 @@ final class Engine {
         let check = await withCheckedContinuation { continuation in
             deviceQueue.async { continuation.resume(returning: DirectLink.check()) }
         }
-        log("Direct Connection check: \(check.works ? "it works" : "it doesn't open").")
+        log("Direct Connection check: \(check.opened.map { "it works (\($0.name))" } ?? "it doesn't open").")
         reloadDirectRecord()
         return check
     }
@@ -3843,7 +3852,17 @@ final class Engine {
         /// A Remote pairing file, which only the check can tell about. The
         /// text says so.
         case needsCheck(String)
+        /// A Remote pairing file, while there's a lockdown record, which goes
+        /// first and stays in use. The text says so.
+        case notNeeded(String)
         case failed(String)
+
+        /// `name` holds a Remote pairing record only.
+        static func remotePairingOnly(_ name: String, hasRecord: Bool) -> DirectImport {
+            hasRecord
+                ? .notNeeded(L("%@ is a Remote pairing file. Direct Connection doesn't need it: it keeps using the Lockdown file it already has.", name))
+                : .needsCheck(L("%@ is a Remote pairing file, which the rest of iLoader X uses. Tap “Check Direct Connection” to see whether this iPhone opens with it too. If it doesn't, make a Lockdown one.", name))
+        }
     }
 
     /// Imports a pairing file for Direct Connection. A lockdown record is kept
@@ -3871,8 +3890,11 @@ final class Engine {
                 log("Direct Connection: kept the lockdown record in \(name).")
                 return .kept
             }
-            log("Direct Connection: \(name) holds a Remote pairing record only. The check tells whether this iPhone opens with one.")
-            return .needsCheck(L("%@ is a Remote pairing file, which the rest of iLoader X uses. Tap “Check Direct Connection” to see whether this iPhone opens with it too. If it doesn't, make a Lockdown one.", name))
+            let hasRecord = DirectLink.recordPath() != nil
+            log("Direct Connection: \(name) holds a Remote pairing record only. "
+                + (hasRecord ? "The lockdown record there is stays in use."
+                    : "The check tells whether this iPhone opens with one."))
+            return .remotePairingOnly(name, hasRecord: hasRecord)
         } catch {
             log("⛔️ Direct Connection: couldn't import \(name): \(error)")
             return .failed(L("Couldn't import %@: %@", name, error.localizedDescription))

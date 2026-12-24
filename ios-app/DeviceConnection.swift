@@ -376,7 +376,7 @@ final class DeviceConnection {
         // Direct Connection first: it needs no VPN. Only to this iPhone, as
         // the file below is another one's otherwise.
         let wantsDirect = allowLockdownMinting && DirectLink.isEnabled
-        let direct = wantsDirect && !DirectLink.isHeldOff ? DirectLink.routes() : []
+        let direct = wantsDirect ? DirectLink.routesNow() : []
         if !direct.isEmpty,
            try connectDirectly(direct, loopbackIP: deviceIP, hostname: hostname) { return }
         try connectThroughLoopback(deviceIP: deviceIP, pairingFilePath: pairingFilePath,
@@ -507,7 +507,7 @@ final class DeviceConnection {
         }
         // A full-tunnel VPN may loop back too, which only dialling tells.
         if Self.loopbackMayBeUp(at: loopbackIP) {
-            Engine.shared.log("Direct Connection isn't available now\(hosts.isEmpty ? " (no Wi-Fi or Personal Hotspot address)" : ""). Trying the loopback …")
+            Engine.shared.log("Direct Connection isn't available now\(hosts.isEmpty ? " (no Wi-Fi or Personal Hotspot address)" : ""). Trying the loopback, \(loopbackIP):\(Self.rsdPort) …")
             return false
         }
         throw TunnelError.direct(advice: failure.map { DirectLink.advice(for: $0.message) }

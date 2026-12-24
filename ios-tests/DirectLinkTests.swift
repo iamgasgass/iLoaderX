@@ -129,6 +129,26 @@ struct DirectLinkTests {
             == [.lockdown(record: "/l"), .remotePairing(file: "/r")])
     }
 
+    @Test("The check names the file that opened the tunnel")
+    func opened() {
+        let lockdown = DirectLink.Check.opened(by: .lockdown(record: "/l"))
+        let remote = DirectLink.Check.opened(by: .remotePairing(file: "/r"))
+        #expect(lockdown.works && lockdown.opened?.name == "lockdown")
+        #expect(remote.works && remote.opened?.name == "Remote pairing")
+        #expect(lockdown.message != remote.message)
+        let failed = DirectLink.Check.failed("no")
+        #expect(!failed.works && failed.message == "no")
+    }
+
+    @Test("A Remote pairing file doesn't take the lockdown record's place")
+    func remoteOnlyImport() {
+        guard case .notNeeded(let kept) = Engine.DirectImport.remotePairingOnly("rp.plist", hasRecord: true),
+              case .needsCheck(let check) = Engine.DirectImport.remotePairingOnly("rp.plist", hasRecord: false)
+        else { Issue.record("not what the import should say"); return }
+        #expect(kept.contains("rp.plist") && check.contains("rp.plist"))
+        #expect(kept != check)
+    }
+
     @Test("The shortcut is run by name and comes back to iLoader X")
     @MainActor
     func shortcutLink() throws {

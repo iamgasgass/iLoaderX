@@ -266,6 +266,12 @@ enum DirectLink {
         routes(record: recordPath(), remotePairing: remotePairingFile(), works: remotePairingWorks)
     }
 
+    /// The ways `DeviceConnection.connect` tries before the loopback: none
+    /// while the setting is off, or after one just didn't open (`isHeldOff`).
+    static func routesNow() -> [Route] {
+        isEnabled && !isHeldOff ? routes() : []
+    }
+
     static func routes(record: String?, remotePairing: String?, works: Bool) -> [Route] {
         var routes: [Route] = []
         if let record { routes.append(.lockdown(record: record)) }
@@ -425,22 +431,43 @@ enum DirectLink {
 
     /// What the check under Settings › Direct Connection came to.
     struct Check: Equatable {
-        /// A tunnel opened, so the rest of iLoader X can use it.
-        let works: Bool
+        /// The way a tunnel opened, nil when none did.
+        let opened: Route?
         /// The same, for the user.
         let message: String
+
+        /// A tunnel opened, so the rest of iLoader X can use it.
+        var works: Bool { opened != nil }
+
+        /// It opened by `route`. The message names the file: with both kinds
+        /// there, nothing else tells which one opened it.
+        static func opened(by route: Route) -> Check {
+            let message = switch route {
+            case .lockdown:
+                L("Direct Connection works with the Lockdown file: iLoader X reached this iPhone without a VPN.")
+            case .remotePairing:
+                L("Direct Connection works with the Remote pairing file: iLoader X reached this iPhone without a VPN.")
+            }
+            return Check(opened: route, message: message)
+        }
+
+        static func failed(_ message: String) -> Check {
+            Check(opened: nil, message: message)
+        }
     }
 
     /// Opens a tunnel each way there's a file for, at each of this iPhone's
     /// addresses, on a connection of its own that's closed again. Unlike a
     /// look, which only asks whether something answers, it says whether the
-    /// pairing file is taken. It doesn't ask lockdownd to pair: iOS answers
+    /// pairing file is taken. It stops at the first way that opens, so a
+    /// Remote pairing file isn't tried once a lockdown record has opened one.
+    /// It doesn't ask lockdownd to pair: iOS answers
     /// `PairingProhibitedOverThisConnection`, so a computer makes the record.
     /// Blocks for up to a minute at worst.
     static func check() -> Check {
         let hosts = Self.hosts()
         Engine.shared.log("Direct Connection check: \(NetworkStatus.links().summary); addresses to try: \(hosts.isEmpty ? "none" : hosts.joined(separator: ", ")).")
-        guard !hosts.isEmpty else { return Check(works: false, message: explanation(of: .noAddress)) }
+        guard !hosts.isEmpty else { return .failed(explanation(of: .noAddress)) }
         let record = recordPath()
         let pairing = Self.remotePairingFile()
         var finding = Finding.noAddress
@@ -454,9 +481,10 @@ enum DirectLink {
             guard answer == .answered else { continue }
             lockdownHost = lockdownHost ?? host
             guard let record, failure == nil else { continue }
-            guard let error = DeviceConnection.tryDirect(.lockdown(record: record), at: host) else {
+            let route = Route.lockdown(record: record)
+            guard let error = DeviceConnection.tryDirect(route, at: host) else {
                 goAhead()
-                return Check(works: true, message: L("Direct Connection works: iLoader X reached this iPhone without a VPN."))
+                return .opened(by: route)
             }
             if isInvalidHost(error) { refuse(recordAt: record) }
             failure = error
@@ -468,7 +496,7 @@ enum DirectLink {
                 if DeviceConnection.tryDirect(route, at: host) == nil {
                     remotePairingWorks = true
                     goAhead()
-                    return Check(works: true, message: L("Direct Connection works: iLoader X reached this iPhone without a VPN."))
+                    return .opened(by: route)
                 }
                 remotePairingWorks = false
             }
@@ -476,10 +504,10 @@ enum DirectLink {
         if let failure {
             // Nothing counts on a way that was just seen not to open.
             if !isLocked(failure) { holdOff(at: hosts) }
-            return Check(works: false, message: advice(for: failure))
+            return .failed(advice(for: failure))
         }
-        guard lockdownHost != nil else { return Check(works: false, message: explanation(of: finding)) }
-        return Check(works: false, message: pairing == nil
+        guard lockdownHost != nil else { return .failed(explanation(of: finding)) }
+        return .failed(pairing == nil
             ? L("This iPhone answers without a VPN. Now it needs a Lockdown pairing file: make it with the steps above, then import it.")
             : L("This iPhone answers without a VPN, but doesn't open Direct Connection with a Remote pairing file. Make a Lockdown one with the steps above, then import it."))
     }
@@ -646,7 +674,7 @@ struct DirectLinkSetup: View {
             switch importNote {
             case .failed(let text)?:
                 note(text, systemImage: "exclamationmark.triangle", color: Theme.negative)
-            case .needsCheck(let text)?:
+            case .needsCheck(let text)?, .notNeeded(let text)?:
                 note(text, systemImage: "info.circle", color: .secondary)
             case .kept?, nil:
                 EmptyView()

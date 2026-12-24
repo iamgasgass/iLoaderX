@@ -336,9 +336,8 @@ iOS connects one VPN at a time: Clash Mi, Clash Meta or WireGuard's Loopback, no
 ### Direct Connection (no VPN)
 
 iLoader X can also reach the iPhone at its own address, with no loopback VPN: on any Wi-Fi, or on mobile
-data with Personal Hotspot on. New: an iPhone answers this way, but
-installing through it is **not yet confirmed**. Set it up in
-**Settings › Direct Connection**:
+data with Personal Hotspot on. Installing this way is **confirmed on an iPhone** (iPhone 14 Pro, iOS 27.0.1),
+on Wi-Fi and with Personal Hotspot alone. Set it up in **Settings › Direct Connection**:
 
 1. Once, on a computer: connect the iPhone with a cable, turn on **Show this iPhone when on Wi-Fi** in
    Finder, iTunes or Apple Devices, and save a **Lockdown** pairing file with
@@ -346,13 +345,15 @@ installing through it is **not yet confirmed**. Set it up in
    too). iOS 27 doesn't let an app make this file by itself.
 2. Import the file there, then tap **Check Direct Connection**, which opens a real connection and closes it.
    The **Remote pairing** file iLoader X makes by itself isn't enough: iOS 27 closed the connection to it, and
-   doesn't give an app a Lockdown one (`PairingProhibitedOverThisConnection`).
+   doesn't give an app a Lockdown one (`PairingProhibitedOverThisConnection`). The check says which file opened
+   the connection, and importing a Remote pairing file leaves the Lockdown one in use.
 3. For mobile data without Wi-Fi: in Shortcuts, make one named exactly **iLoader X Hotspot** with **Set
    Personal Hotspot** Off, **Wait** 1 second, **Set Personal Hotspot** On, then turn on **Turn on Personal
    Hotspot when needed**. Your plan has to include Personal Hotspot.
 
 Signing still needs the internet, to reach Apple. When the iPhone doesn't answer directly, or answers and the
-connection doesn't open, iLoader X goes on with Loopback and Mobile Data Mode as before.
+connection doesn't open, iLoader X goes on with Loopback and Mobile Data Mode as before. Only iLoader X connects
+this way: what SideStore refreshes by itself still needs Loopback.
 
 ### Already sideloading
 

@@ -1834,9 +1834,9 @@ always did: `StartSession` → CoreDeviceProxy → RSD.
   dials the listener at 49152 and the port `createListener` opens
   (`si_direct_pairing_tunnel_new`). A plain socket to en0 got `close_notify`
   there ("The RPPairing `createListener` route cannot work on-device" above),
-  and whether the one bound to `lo0` does better is unknown. So only the check
-  in Settings tries it, and only once it opened (`DirectLink.remotePairingWorks`)
-  does `connect`.
+  and on iOS 27.0.1 the one bound to `lo0` does no better ("Tested" below). So
+  only the check in Settings tries it, and only once it opened
+  (`DirectLink.remotePairingWorks`) does `connect`.
 - An address of its own. Mobile data's `pdp_ip` isn't one lockdownd serves, so
   without Wi-Fi it takes Personal Hotspot, which the carrier's plan has to
   include. An app can't turn that on: a shortcut the user makes does (Off,
@@ -1905,9 +1905,24 @@ A lockdown record idevice can't read is refused at import
 `a_lockdown_record_opens_the_tunnel` (`direct.rs`) runs the lockdown way on the
 direct sockets against a stand-in with real TLS: `StartSession`, the record's
 host certificate, `StartService`, CoreDeviceProxy's own connection and the
-tunnel's handshake. **Not yet seen on an iPhone**: a tunnel opened with a
-computer's record, and how long Personal Hotspot keeps its address with no
-device joined.
+tunnel's handshake.
+
+**Confirmed on an iPhone** (iPhone15,2, iOS 27.0.1, 2026-12-24, a0d5bd5's build,
+no VPN, a lockdown record made on a computer): the check opened a tunnel at
+Wi-Fi's address and at Personal Hotspot's. One-click install of LiveContainer +
+SideStore went through to `Install request completed` twice at Wi-Fi's address
+(Personal Hotspot was on too, but Wi-Fi's goes first) and once at 172.20.10.1,
+off any Wi-Fi network, in 15 to 20 s. Wi-Fi has to stay on for Personal Hotspot and only
+leave its network (Control Center): switched off in Settings, iOS offers the
+hotspot over Bluetooth and USB alone, which hasn't been tried. **Not yet seen**:
+how long Personal Hotspot keeps its address with no device joined.
+
+**Which file opened it.** The check stops at the first way that opens, lockdown
+first, so with a lockdown record there an imported Remote pairing file isn't
+tried at all; "it works" alone read as if it had been. The check's message and
+its log line name the file, and the import says the lockdown record stays in use
+(`DirectImport.notNeeded`). The log names the loopback's address only when the
+loopback is dialled (`DirectLink.routesNow`).
 
 ## Loopback (WireGuard)
 

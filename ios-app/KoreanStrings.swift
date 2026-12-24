@@ -2062,8 +2062,12 @@ let koreanStrings: [String: String] = [
         "iOS가 연결을 차단했습니다. 설정 › 개인정보 보호 및 보안 › 로컬 네트워크에서 iLoader X를 켠 다음 다시 확인하세요.",
     "%@ is a Remote pairing file, which the rest of iLoader X uses. Tap “Check Direct Connection” to see whether this iPhone opens with it too. If it doesn't, make a Lockdown one.":
         "%@은(는) iLoader X의 다른 기능에서 쓰는 Remote pairing 파일입니다. “직접 연결 확인”을 탭하여 이 iPhone이 이 파일로도 열리는지 확인하세요. 열리지 않으면 Lockdown 파일을 만드세요.",
-    "Direct Connection works: iLoader X reached this iPhone without a VPN.":
-        "직접 연결이 작동합니다. iLoader X가 VPN 없이 이 iPhone에 연결했습니다.",
+    "Direct Connection works with the Lockdown file: iLoader X reached this iPhone without a VPN.":
+        "직접 연결이 Lockdown 파일로 작동합니다. iLoader X가 VPN 없이 이 iPhone에 연결했습니다.",
+    "Direct Connection works with the Remote pairing file: iLoader X reached this iPhone without a VPN.":
+        "직접 연결이 Remote pairing 파일로 작동합니다. iLoader X가 VPN 없이 이 iPhone에 연결했습니다.",
+    "%@ is a Remote pairing file. Direct Connection doesn't need it: it keeps using the Lockdown file it already has.":
+        "%@은(는) Remote pairing 파일입니다. 직접 연결에는 필요하지 않으며, 이미 있는 Lockdown 파일을 계속 사용합니다.",
     "This iPhone answers without a VPN, but doesn't open Direct Connection with a Remote pairing file. Make a Lockdown one with the steps above, then import it.":
         "이 iPhone은 VPN 없이 응답하지만 Remote pairing 파일로는 직접 연결을 열지 않습니다. 위 단계에 따라 Lockdown 파일을 만든 다음 가져오세요.",
     "This iPhone answers without a VPN. Now it needs a Lockdown pairing file: make it with the steps above, then import it.":

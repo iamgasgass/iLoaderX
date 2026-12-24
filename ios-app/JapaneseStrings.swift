@@ -2061,8 +2061,12 @@ let japaneseStrings: [String: String] = [
         "iOS が接続をブロックしました。「設定 › プライバシーとセキュリティ › ローカルネットワーク」で iLoader X をオンにしてから、もう一度確認してください。",
     "%@ is a Remote pairing file, which the rest of iLoader X uses. Tap “Check Direct Connection” to see whether this iPhone opens with it too. If it doesn't, make a Lockdown one.":
         "%@ は Remote pairing ファイルで、iLoader X のほかの機能が使う種類です。「直接接続を確認」をタップして、この iPhone がこのファイルでも開くか確認してください。開かない場合は、Lockdown ファイルを作成してください。",
-    "Direct Connection works: iLoader X reached this iPhone without a VPN.":
-        "直接接続は機能しています。iLoader X は VPN なしでこの iPhone に接続できました。",
+    "Direct Connection works with the Lockdown file: iLoader X reached this iPhone without a VPN.":
+        "直接接続は Lockdown ファイルで機能しています。iLoader X は VPN なしでこの iPhone に接続できました。",
+    "Direct Connection works with the Remote pairing file: iLoader X reached this iPhone without a VPN.":
+        "直接接続は Remote pairing ファイルで機能しています。iLoader X は VPN なしでこの iPhone に接続できました。",
+    "%@ is a Remote pairing file. Direct Connection doesn't need it: it keeps using the Lockdown file it already has.":
+        "%@ は Remote pairing ファイルです。直接接続には必要ありません。すでにある Lockdown ファイルを引き続き使用します。",
     "This iPhone answers without a VPN, but doesn't open Direct Connection with a Remote pairing file. Make a Lockdown one with the steps above, then import it.":
         "この iPhone は VPN なしで応答しますが、Remote pairing ファイルでは直接接続を開きません。上の手順で Lockdown ファイルを作成してから読み込んでください。",
     "This iPhone answers without a VPN. Now it needs a Lockdown pairing file: make it with the steps above, then import it.":

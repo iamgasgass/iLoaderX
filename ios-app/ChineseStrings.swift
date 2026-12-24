@@ -2042,8 +2042,12 @@ let chineseStrings: [String: String] = [
         "iOS 阻止了连接。请在“设置 › 隐私与安全性 › 本地网络”中打开 iLoader X，然后再次检查。",
     "%@ is a Remote pairing file, which the rest of iLoader X uses. Tap “Check Direct Connection” to see whether this iPhone opens with it too. If it doesn't, make a Lockdown one.":
         "%@ 是 Remote pairing 文件，也就是 iLoader X 其他功能所用的类型。轻点“检查直接连接”，看看这部 iPhone 能否也用它打开。如果不能，请生成 Lockdown 文件。",
-    "Direct Connection works: iLoader X reached this iPhone without a VPN.":
-        "直接连接可用：iLoader X 无需 VPN 即连接到了这部 iPhone。",
+    "Direct Connection works with the Lockdown file: iLoader X reached this iPhone without a VPN.":
+        "直接连接可通过 Lockdown 文件使用：iLoader X 无需 VPN 即连接到了这部 iPhone。",
+    "Direct Connection works with the Remote pairing file: iLoader X reached this iPhone without a VPN.":
+        "直接连接可通过 Remote pairing 文件使用：iLoader X 无需 VPN 即连接到了这部 iPhone。",
+    "%@ is a Remote pairing file. Direct Connection doesn't need it: it keeps using the Lockdown file it already has.":
+        "%@ 是 Remote pairing 文件。直接连接不需要它：会继续使用已有的 Lockdown 文件。",
     "This iPhone answers without a VPN, but doesn't open Direct Connection with a Remote pairing file. Make a Lockdown one with the steps above, then import it.":
         "这部 iPhone 无需 VPN 即可应答，但无法用 Remote pairing 文件打开直接连接。请按上述步骤生成 Lockdown 文件，然后导入。",
     "This iPhone answers without a VPN. Now it needs a Lockdown pairing file: make it with the steps above, then import it.":
