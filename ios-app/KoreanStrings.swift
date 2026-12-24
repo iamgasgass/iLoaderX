@@ -2066,6 +2066,8 @@ let koreanStrings: [String: String] = [
         "직접 연결이 작동합니다. iLoader X가 VPN 없이 이 iPhone에 연결했습니다.",
     "This iPhone answers without a VPN, but doesn't open Direct Connection with a Remote pairing file. Make a Lockdown one with the steps above, then import it.":
         "이 iPhone은 VPN 없이 응답하지만 Remote pairing 파일로는 직접 연결을 열지 않습니다. 위 단계에 따라 Lockdown 파일을 만든 다음 가져오세요.",
+    "If this iPhone asks whether to trust iLoader X, tap Trust and enter the passcode.":
+        "이 iPhone에서 iLoader X을(를) 신뢰할지 물으면 신뢰를 탭하고 암호를 입력하세요.",
     "This iPhone answers without a VPN. Now it needs a Lockdown pairing file: make it with the steps above, then import it.":
         "이 iPhone은 VPN 없이 응답합니다. 이제 Lockdown 페어링 파일이 필요합니다. 위 단계에 따라 만든 다음 가져오세요.",
 ]

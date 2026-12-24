@@ -2115,6 +2115,8 @@ let spanishStrings: [String: String] = [
         "La Conexión directa funciona: iLoader X llegó a este iPhone sin VPN.",
     "This iPhone answers without a VPN, but doesn't open Direct Connection with a Remote pairing file. Make a Lockdown one with the steps above, then import it.":
         "Este iPhone responde sin VPN, pero no abre la Conexión directa con un archivo Remote pairing. Crea uno Lockdown con los pasos de arriba y luego impórtalo.",
+    "If this iPhone asks whether to trust iLoader X, tap Trust and enter the passcode.":
+        "Si este iPhone pregunta si debe confiar en iLoader X, toca Confiar e introduce el código.",
     "This iPhone answers without a VPN. Now it needs a Lockdown pairing file: make it with the steps above, then import it.":
         "Este iPhone responde sin VPN. Ahora hace falta un archivo de emparejamiento Lockdown: créalo con los pasos de arriba y luego impórtalo.",
 ]

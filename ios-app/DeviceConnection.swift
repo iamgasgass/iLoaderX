@@ -527,7 +527,8 @@ final class DeviceConnection {
             var newAdapter: OpaquePointer?
             var newHandshake: OpaquePointer?
             var reason: UnsafeMutablePointer<CChar>?
-            let code = si_direct_pairing_tunnel_new(host, DirectLink.remotePairingPort, pairingFile, hostname,
+            let code = si_direct_pairing_tunnel_new(DirectLink.remotePairingRoad, host, DirectLink.remotePairingPort,
+                                                    pairingFile, hostname,
                                                     Self.directTunnelLimit, &newAdapter, &newHandshake, &reason)
             try checkDirect(code, reason)
             guard newAdapter != nil, newHandshake != nil else {

@@ -2042,6 +2042,8 @@ let turkishStrings: [String: String] = [
         "Doğrudan Bağlantı çalışıyor: iLoader X bu iPhone'a VPN olmadan ulaştı.",
     "This iPhone answers without a VPN, but doesn't open Direct Connection with a Remote pairing file. Make a Lockdown one with the steps above, then import it.":
         "Bu iPhone VPN olmadan yanıt veriyor, ama Remote pairing dosyasıyla Doğrudan Bağlantı'yı açmıyor. Yukarıdaki adımlarla bir Lockdown dosyası oluştur, sonra içe aktar.",
+    "If this iPhone asks whether to trust iLoader X, tap Trust and enter the passcode.":
+        "Bu iPhone, iLoader X’e güvenilip güvenilmeyeceğini sorarsa Güven’e dokun ve parolayı gir.",
     "This iPhone answers without a VPN. Now it needs a Lockdown pairing file: make it with the steps above, then import it.":
         "Bu iPhone VPN olmadan yanıt veriyor. Şimdi bir Lockdown eşleme dosyası gerekiyor: yukarıdaki adımlarla oluştur, sonra içe aktar.",
 ]

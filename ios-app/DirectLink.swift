@@ -175,17 +175,47 @@ enum DirectLink {
         set { UserDefaults.standard.set(Int(newValue), forKey: remotePairingPortKey) }
     }
 
+    private static let remotePairingRoadKey = "directRemotePairingRoad"
+
+    /// How the remote-pairing listener is reached: which of this iPhone's
+    /// addresses to go to and come from (rust-core/src/roads.rs). Nil for the
+    /// usual way, unless the check found another that it answers on.
+    static var remotePairingRoad: String? {
+        get { UserDefaults.standard.string(forKey: remotePairingRoadKey) }
+        set { UserDefaults.standard.set(newValue, forKey: remotePairingRoadKey) }
+    }
+
     /// Looks for the remote-pairing listener at `host` where it isn't on
     /// `remotePairingPort`: on 49152, on the port this iPhone advertises, then
-    /// on every other. True once it answers, and `remotePairingPort` is its
-    /// port. Blocks for seconds, half a minute at worst.
+    /// on every other. Where one takes the connection and hangs up, it's asked
+    /// again by every other road there is. True once it answers, and
+    /// `remotePairingPort` and `remotePairingRoad` lead to it. Blocks for
+    /// seconds, half a minute at worst.
     private static func findRemotePairing(at host: String) -> Bool {
         let log = { (line: String) in Engine.shared.log("Direct Connection check: \(line)") }
         func answers(_ port: UInt16) -> Bool {
             var summary: UnsafeMutablePointer<CChar>?
-            let (answer, text) = said(si_direct_probe_pairing(host, port, probeWait, &summary), summary)
-            log("the pairing port \(port) at \(host): \(text).")
+            let (answer, text) = said(si_direct_probe_pairing(remotePairingRoad, host, port, probeWait, &summary), summary)
+            log("the pairing port \(port) at \(host)\(remotePairingRoad.map { " (\($0))" } ?? ""): \(text).")
             return answer == .answered
+        }
+        func answersOnAnotherRoad(_ port: UInt16) -> Bool {
+            var road: UnsafeMutablePointer<CChar>?
+            var summary: UnsafeMutablePointer<CChar>?
+            let code = si_direct_find_road(host, port, &road, &summary)
+            log("other roads to port \(port) at \(host): \(summary.map { String(cString: $0) } ?? "result \(code)").")
+            if let summary { si_string_free(summary) }
+            guard let road else { return false }
+            defer { si_string_free(road) }
+            guard code == 0 else { return false }
+            remotePairingRoad = String(cString: road)
+            remotePairingPort = port
+            return true
+        }
+        // The road kept from last time, then everything by the usual one.
+        if remotePairingRoad != nil {
+            if answers(remotePairingPort) { return true }
+            remotePairingRoad = nil
         }
         var tried: [UInt16] = []
         for port in [remotePairingPort, DeviceConnection.rsdPort] where !tried.contains(port) {
@@ -194,18 +224,40 @@ enum DirectLink {
         }
         let advert = NetworkStatus.ownRemotePairingAdvert()
         log("this iPhone's remote pairing advertisement: \(advert.summary).")
-        if let port = advert.port, !tried.contains(port) {
-            tried.append(port)
-            if answers(port) { remotePairingPort = port; return true }
+        if let port = advert.port {
+            if !tried.contains(port) {
+                tried.append(port)
+                if answers(port) { remotePairingPort = port; return true }
+            }
+            if answersOnAnotherRoad(port) { return true }
         }
         var port: UInt16 = 0
         var summary: UnsafeMutablePointer<CChar>?
         let code = tried.withUnsafeBufferPointer {
             si_direct_find_pairing_port(host, $0.baseAddress, $0.count, &port, &summary)
         }
+        // It knocks by the usual road.
         log("knocking on the other ports at \(host): \(summary.map { String(cString: $0) } ?? "result \(code)").")
         if let summary { si_string_free(summary) }
         guard code == 0, port != 0 else { return false }
+        remotePairingPort = port
+        remotePairingRoad = nil
+        return true
+    }
+
+    /// When the listener was last looked for because it had moved.
+    private static let movedLock = NSLock()
+    private static var lastMoved: Date?
+
+    /// Asks this iPhone's advertisement for the listener's port again, once a
+    /// minute at most: a restart moves it. True when it's another port.
+    private static func followRemotePairing() -> Bool {
+        movedLock.lock()
+        let due = lastMoved.map { Date().timeIntervalSince($0) > 60 } ?? true
+        if due { lastMoved = Date() }
+        movedLock.unlock()
+        guard due, let port = NetworkStatus.ownRemotePairingAdvert().port, port != remotePairingPort else { return false }
+        Engine.shared.log("Direct Connection: the pairing port moved from \(remotePairingPort) to \(port).")
         remotePairingPort = port
         return true
     }
@@ -291,8 +343,13 @@ enum DirectLink {
     /// Asks what `route` connects to at `host` whether it's there. Blocks.
     static func probe(_ host: String, for route: Route) -> (answer: Answer, summary: String) {
         guard case .remotePairing = route else { return probe(host) }
-        var summary: UnsafeMutablePointer<CChar>?
-        return said(si_direct_probe_pairing(host, remotePairingPort, probeWait, &summary), summary)
+        func ask() -> (answer: Answer, summary: String) {
+            var summary: UnsafeMutablePointer<CChar>?
+            return said(si_direct_probe_pairing(remotePairingRoad, host, remotePairingPort, probeWait, &summary), summary)
+        }
+        let first = ask()
+        guard first.answer != .answered, !Thread.isMainThread, followRemotePairing() else { return first }
+        return ask()
     }
 
     /// A probe's result, with its line for the log, which is freed.
@@ -332,7 +389,8 @@ enum DirectLink {
     /// Opens a tunnel each way there's a file for, at each of this iPhone's
     /// addresses, on a connection of its own that's closed again. Unlike a
     /// look, which only asks whether something answers, it says whether the
-    /// pairing file is taken. Blocks for up to a minute at worst.
+    /// pairing file is taken. Blocks for up to two minutes at worst, most of
+    /// it for the user to answer the Trust prompt.
     static func check() -> Check {
         let hosts = Self.hosts()
         Engine.shared.log("Direct Connection check: \(NetworkStatus.links().summary); addresses to try: \(hosts.isEmpty ? "none" : hosts.joined(separator: ", ")).")
@@ -341,13 +399,14 @@ enum DirectLink {
         let pairing = Self.remotePairingFile()
         var finding = Finding.noAddress
         var failure: String?
-        var lockdownAnswers = false
+        // The first address lockdownd answered at.
+        var lockdownHost: String?
         for host in hosts {
             let (answer, summary) = probe(host)
             Engine.shared.log("Direct Connection check: lockdownd at \(host) \(answer == .answered ? "answered" : summary).")
             if finding.answer == nil { finding = Finding(host: nil, answer: answer) }
             guard answer == .answered else { continue }
-            lockdownAnswers = true
+            lockdownHost = lockdownHost ?? host
             guard let record, failure == nil else { continue }
             guard let error = DeviceConnection.tryDirect(.lockdown(record: record), at: host) else {
                 return Check(works: true, message: L("Direct Connection works: iLoader X reached this iPhone without a VPN."))
@@ -366,11 +425,54 @@ enum DirectLink {
                 remotePairingWorks = false
             }
         }
+        // Without a record this iPhone takes, it's asked for one of its own.
+        if let host = lockdownHost, recordPath() == nil, askForRecord(at: host),
+           let record = recordPath() {
+            guard let error = DeviceConnection.tryDirect(.lockdown(record: record), at: host) else {
+                return Check(works: true, message: L("Direct Connection works: iLoader X reached this iPhone without a VPN."))
+            }
+            failure = error
+        }
         if let failure { return Check(works: false, message: advice(for: failure)) }
-        guard lockdownAnswers else { return Check(works: false, message: explanation(of: finding)) }
+        guard lockdownHost != nil else { return Check(works: false, message: explanation(of: finding)) }
         return Check(works: false, message: pairing == nil
             ? L("This iPhone answers without a VPN. Now it needs a Lockdown pairing file: make it with the steps above, then import it.")
             : L("This iPhone answers without a VPN, but doesn't open Direct Connection with a Remote pairing file. Make a Lockdown one with the steps above, then import it."))
+    }
+
+    /// How long the user has to answer the Trust prompt.
+    private static let trustWait: Int32 = 60_000
+
+    /// Has lockdownd at `host` pair with iLoader X, as it does with a computer,
+    /// and keeps the record. This iPhone may ask whether to trust it. Not every
+    /// iOS lets an app: where it doesn't, the log says what it answered, and a
+    /// computer has to make the record. Blocks for up to `trustWait`.
+    private static func askForRecord(at host: String) -> Bool {
+        let log = { (line: String) in Engine.shared.log("Direct Connection check: \(line)") }
+        log("asking lockdownd at \(host) for a pair record. If this iPhone asks, tap Trust …")
+        var record: UnsafeMutablePointer<CChar>?
+        var reason: UnsafeMutablePointer<CChar>?
+        let code = si_direct_lockdown_record(host, CompositePairingFile.hostID, CompositePairingFile.systemBUID,
+                                             "iLoader X", trustWait, &record, &reason)
+        defer {
+            if let record { si_string_free(record) }
+            if let reason { si_string_free(reason) }
+        }
+        guard code == 0, let record else {
+            log("lockdownd gave no pair record (\(reason.map { String(cString: $0) } ?? "result \(code)")).")
+            return false
+        }
+        do {
+            guard try keepRecord(from: Data(String(cString: record).utf8)) else {
+                log("lockdownd paired, but the record can't be used.")
+                return false
+            }
+        } catch {
+            log("couldn't keep the pair record (\(error)).")
+            return false
+        }
+        log("lockdownd gave a pair record.")
+        return true
     }
 
     // MARK: What to say
@@ -578,7 +680,10 @@ struct DirectLinkSetup: View {
             .controlSize(.small)
             // It opens a tunnel of its own, which a run's needn't share.
             .disabled(checking || engine.isRunning)
-            if let result {
+            if checking {
+                note(L("If this iPhone asks whether to trust iLoader X, tap Trust and enter the passcode."),
+                     systemImage: "info.circle", color: .secondary)
+            } else if let result {
                 note(result.message,
                      systemImage: result.works ? "checkmark.circle" : "exclamationmark.triangle",
                      color: result.works ? Theme.positive : Theme.warning)

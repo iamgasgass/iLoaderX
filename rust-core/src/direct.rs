@@ -40,6 +40,7 @@ use std::time::Duration;
 
 use idevice::core_device_proxy::CoreDeviceProxy;
 use idevice::heartbeat::HeartbeatClient;
+use idevice::lockdown::LockdownClient;
 use idevice::pairing_file::PairingFile;
 use idevice::provider::IdeviceProvider;
 use idevice::remote_pairing::{
@@ -58,6 +59,7 @@ use tokio::net::{TcpSocket, TcpStream};
 use tokio::time::timeout;
 
 use crate::ffi_util::{cstr, req_str};
+use crate::roads::{self, Road};
 
 /// `si_direct_probe`'s results. lockdownd answered; nothing listens there
 /// (refused); nothing came back in time; iOS wouldn't let the app connect
@@ -84,20 +86,31 @@ fn mapped(ip: Ipv4Addr, port: u16) -> SocketAddr {
 }
 
 /// The socket the connection goes out on: IPv6, open to IPv4-mapped
-/// addresses, and on Apple's systems bound to `lo0`.
-fn socket() -> io::Result<TcpSocket> {
+/// addresses, and on Apple's systems bound to the `bound` interface.
+pub(crate) fn socket(bound: Option<u32>) -> io::Result<TcpSocket> {
     let socket = TcpSocket::new_v6()?;
     set_int(&socket, libc::IPV6_V6ONLY, 0)?;
     #[cfg(target_vendor = "apple")]
-    {
-        // SAFETY: a NUL-terminated literal.
-        let lo0 = unsafe { libc::if_nametoindex(c"lo0".as_ptr()) };
-        if lo0 == 0 {
-            return Err(io::Error::last_os_error());
-        }
-        set_int(&socket, libc::IPV6_BOUND_IF, lo0 as libc::c_int)?;
+    if let Some(index) = bound {
+        set_int(&socket, libc::IPV6_BOUND_IF, index as libc::c_int)?;
     }
+    #[cfg(not(target_vendor = "apple"))]
+    let _ = bound;
     Ok(socket)
+}
+
+/// `lo0`'s index (a Linux machine running the tests has `lo`).
+pub(crate) fn loopback_index() -> io::Result<u32> {
+    let name = if cfg!(target_vendor = "apple") {
+        c"lo0"
+    } else {
+        c"lo"
+    };
+    // SAFETY: a NUL-terminated literal.
+    match unsafe { libc::if_nametoindex(name.as_ptr()) } {
+        0 => Err(io::Error::last_os_error()),
+        index => Ok(index),
+    }
 }
 
 /// Sets one of the socket's integer `IPPROTO_IPV6` options.
@@ -123,7 +136,7 @@ fn set_int(socket: &TcpSocket, option: libc::c_int, value: libc::c_int) -> io::R
 
 /// Connects to `port` on `ip`, one of this iPhone's own addresses.
 pub(crate) async fn dial(ip: Ipv4Addr, port: u16, limit: Duration) -> io::Result<TcpStream> {
-    let socket = match socket() {
+    let socket = match socket(Some(loopback_index()?)) {
         // A test machine whose kernel has no IPv6 (a Linux container) still
         // tests what's said over the connection. Never in the app, and never
         // on a Mac, where the tests use the socket the app does.
@@ -194,8 +207,13 @@ async fn probe(ip: Ipv4Addr, port: u16, limit: Duration) -> (i32, String) {
 
 /// [`probe`] for the remote-pairing listener: the first message a tunnel sends
 /// it (`attemptPairVerify`), which needs no pairing file.
-async fn probe_pairing(ip: Ipv4Addr, port: u16, limit: Duration) -> (i32, String) {
-    let stream = match dial(ip, port, limit).await {
+pub(crate) async fn probe_pairing(
+    road: &Road,
+    ip: Ipv4Addr,
+    port: u16,
+    limit: Duration,
+) -> (i32, String) {
+    let stream = match roads::dial(road, ip, port, limit).await {
         Ok(stream) => stream,
         Err(e) => return refusal(&e),
     };
@@ -218,16 +236,17 @@ const PAIRING_LISTENERS: usize = 2;
 const LISTENER_DIALS: usize = 6;
 const LISTENER_PAUSE: Duration = Duration::from_millis(200);
 
-/// Opens the tunnel with an RPPairing record at `ip`, on the socket [`dial`]
-/// uses for both connections. Never pairs anew: a record the iPhone doesn't
+/// Opens the tunnel with an RPPairing record at `ip`, by `road` for both
+/// connections. Never pairs anew: a record the iPhone doesn't
 /// know fails.
 async fn pairing_tunnel(
+    road: &Road,
     ip: Ipv4Addr,
     port: u16,
     record: &mut RpPairingFile,
     label: &str,
 ) -> Result<(TunnelAdapter, RsdHandshake), IdeviceError> {
-    let stream = dial(ip, port, CONNECT_LIMIT).await?;
+    let stream = roads::dial(road, ip, port, CONNECT_LIMIT).await?;
     let mut client = RemotePairingClient::new(RpPairingSocket::new(stream), label);
     client.attempt_pair_verify().await?;
     client
@@ -240,7 +259,7 @@ async fn pairing_tunnel(
             .create_tcp_listener()
             .await
             .map_err(|e| at("createListener", e))?;
-        let stream = dial_listener(ip, port).await?;
+        let stream = dial_listener(road, ip, port).await?;
         match connect_tls_psk_tunnel_native(stream, client.encryption_key()).await {
             Ok(tunnel) => {
                 let (client_ip, server_ip) = (
@@ -265,10 +284,10 @@ async fn pairing_tunnel(
 
 /// Dials the listener `createListener` opened, again when it isn't accepting
 /// yet.
-async fn dial_listener(ip: Ipv4Addr, port: u16) -> Result<TcpStream, IdeviceError> {
+async fn dial_listener(road: &Road, ip: Ipv4Addr, port: u16) -> Result<TcpStream, IdeviceError> {
     let mut tries = 1;
     loop {
-        match dial(ip, port, CONNECT_LIMIT).await {
+        match roads::dial(road, ip, port, CONNECT_LIMIT).await {
             Err(e) if e.kind() == io::ErrorKind::ConnectionRefused && tries < LISTENER_DIALS => {
                 tries += 1;
                 tokio::time::sleep(LISTENER_PAUSE).await;
@@ -313,6 +332,36 @@ async fn lockdown_tunnel(
         .map_err(|e| IdeviceError::InternalError(e.to_string()))?
         .to_async_handle();
     services(adapter, port).await
+}
+
+/// Asks lockdownd at `ip` to pair, which has the iPhone ask to trust this
+/// host, and returns the lockdown record's plist. From iOS 26.4 on lockdownd
+/// hangs up on whoever asks through a loopback VPN, and on iOS 27 on another
+/// iPhone that asks over Wi-Fi; it answers Direct Connection's socket, so it's
+/// asked there.
+async fn lockdown_record(
+    ip: Ipv4Addr,
+    port: u16,
+    host_id: &str,
+    system_buid: &str,
+    label: &str,
+) -> Result<Vec<u8>, IdeviceError> {
+    let stream = dial(ip, port, CONNECT_LIMIT).await?;
+    let mut client = LockdownClient::new(Idevice::new(Box::new(stream), label));
+    // Asked first on its own, so what fails can be told apart.
+    client
+        .get_value(Some("DevicePublicKey"), None)
+        .await
+        .map_err(|e| at("DevicePublicKey", e))?;
+    let mut record = client
+        .pair(host_id, system_buid, Some(label))
+        .await
+        .map_err(|e| at("Pair", e))?;
+    // Nice to have, for the apps that want it in the file.
+    if let Ok(udid) = client.get_value(Some("UniqueDeviceID"), None).await {
+        record.udid = udid.as_string().map(str::to_string);
+    }
+    record.serialize()
 }
 
 /// Makes a new RPPairing record over a lockdown record's tunnel, as a
@@ -373,19 +422,55 @@ pub unsafe fn probe_ffi(ip: *const c_char, wait_ms: i32, out_summary: *mut *mut 
     })
 }
 
-/// `si_direct_probe_pairing`: [`probe_ffi`] for the remote-pairing listener on
-/// `port`.
+/// The road written in `text`, the usual one when it's null.
+unsafe fn road(text: *const c_char) -> Option<Road> {
+    if text.is_null() {
+        return Some(Road::usual());
+    }
+    Road::parse(&req_str(text)?)
+}
+
+/// `si_direct_find_road`: a road the remote-pairing listener on `port` answers
+/// on ([`roads::find`]), written to `*out_road`. 0 when there's one, else 1.
 ///
 /// # Safety
-/// As [`probe_ffi`].
+/// As [`probe_ffi`], with `out_road` null or writable.
+pub unsafe fn find_road_ffi(
+    ip: *const c_char,
+    port: u16,
+    out_road: *mut *mut c_char,
+    out_summary: *mut *mut c_char,
+) -> i32 {
+    let mut found = None;
+    let slot = &mut found;
+    let code = probed_ffi(ip, 1, out_summary, |ip, _| async move {
+        let (road, said) = roads::find(ip, port).await;
+        *slot = road;
+        (i32::from(slot.is_none()), said)
+    });
+    if let (Some(road), false) = (found, out_road.is_null()) {
+        *out_road = cstr(road.to_string());
+    }
+    code
+}
+
+/// `si_direct_probe_pairing`: [`probe_ffi`] for the remote-pairing listener on
+/// `port`, by `road_text`.
+///
+/// # Safety
+/// As [`probe_ffi`], with `road_text` null or a valid C string.
 pub unsafe fn probe_pairing_ffi(
+    road_text: *const c_char,
     ip: *const c_char,
     port: u16,
     wait_ms: i32,
     out_summary: *mut *mut c_char,
 ) -> i32 {
-    probed_ffi(ip, wait_ms, out_summary, |ip, limit| {
-        probe_pairing(ip, port, limit)
+    let Some(road) = road(road_text) else {
+        return INVALID;
+    };
+    probed_ffi(ip, wait_ms, out_summary, |ip, limit| async move {
+        probe_pairing(&road, ip, port, limit).await
     })
 }
 
@@ -534,13 +619,15 @@ pub unsafe fn tunnel_ffi(
 }
 
 /// `si_direct_pairing_tunnel_new`: [`tunnel_ffi`] with an RPPairing record,
-/// through the remote-pairing listener on `port`. `record` stays the caller's.
+/// through the remote-pairing listener on `port`, by `road_text`. `record`
+/// stays the caller's.
 ///
 /// # Safety
-/// `ip` and `label` must be null or valid C strings, `record` null or from
+/// `road_text`, `ip` and `label` must be null or valid C strings, `record` null or from
 /// `rp_pairing_file_read`, and the rest null or writable.
 #[allow(clippy::too_many_arguments)]
 pub unsafe fn pairing_tunnel_ffi(
+    road_text: *const c_char,
     ip: *const c_char,
     port: u16,
     record: *mut RpPairingFileHandle,
@@ -550,7 +637,7 @@ pub unsafe fn pairing_tunnel_ffi(
     out_handshake: *mut *mut RsdHandshakeHandle,
     out_error: *mut *mut c_char,
 ) -> i32 {
-    let (Some(ip), Some(label)) = (address(ip), req_str(label)) else {
+    let (Some(road), Some(ip), Some(label)) = (road(road_text), address(ip), req_str(label)) else {
         return INVALID;
     };
     if record.is_null() || out_adapter.is_null() || out_handshake.is_null() {
@@ -560,12 +647,46 @@ pub unsafe fn pairing_tunnel_ffi(
     limited(
         limit_ms,
         out_error,
-        async move { pairing_tunnel(ip, port, record, &label).await },
+        async move { pairing_tunnel(&road, ip, port, record, &label).await },
         |(adapter, handshake)| {
             *out_adapter = Box::into_raw(Box::new(AdapterHandle(adapter)));
             *out_handshake = Box::into_raw(Box::new(RsdHandshakeHandle(handshake)));
         },
     )
+}
+
+/// `si_direct_lockdown_record`: [`lockdown_record`], as the text of its plist.
+///
+/// # Safety
+/// The strings must be null or valid C strings, and the rest null or writable.
+pub unsafe fn lockdown_record_ffi(
+    ip: *const c_char,
+    host_id: *const c_char,
+    system_buid: *const c_char,
+    label: *const c_char,
+    limit_ms: i32,
+    out_record: *mut *mut c_char,
+    out_error: *mut *mut c_char,
+) -> i32 {
+    let (Some(ip), Some(host_id), Some(buid), Some(label)) = (
+        address(ip),
+        req_str(host_id),
+        req_str(system_buid),
+        req_str(label),
+    ) else {
+        return INVALID;
+    };
+    if out_record.is_null() {
+        return INVALID;
+    }
+    let work = async move {
+        let record = lockdown_record(ip, LOCKDOWN_PORT, &host_id, &buid, &label).await?;
+        String::from_utf8(record)
+            .map_err(|_| IdeviceError::InternalError("the record isn't text".into()))
+    };
+    limited(limit_ms, out_error, work, |record| {
+        *out_record = cstr(record)
+    })
 }
 
 /// `si_direct_remote_record`: [`remote_record`], as the text of its plist.
@@ -853,14 +974,14 @@ mod tests {
     #[tokio::test]
     async fn only_the_pairing_service_answers_its_probe() {
         let service = answering(pairing_reply()).await;
-        assert_eq!(probe_pairing(HERE, service, LIMIT).await.0, ANSWERED);
+        assert_eq!(probe_pairing(&Road::usual(), HERE, service, LIMIT).await.0, ANSWERED);
         let other = answering(b"HTTP/1.1 400 Bad Request\r\n\r\n".to_vec()).await;
-        assert_eq!(probe_pairing(HERE, other, LIMIT).await.0, HUNG_UP);
+        assert_eq!(probe_pairing(&Road::usual(), HERE, other, LIMIT).await.0, HUNG_UP);
         let closed = {
             let gone = TcpListener::bind((HERE, 0)).await.unwrap();
             gone.local_addr().unwrap().port()
         };
-        assert_eq!(probe_pairing(HERE, closed, LIMIT).await.0, REFUSED);
+        assert_eq!(probe_pairing(&Road::usual(), HERE, closed, LIMIT).await.0, REFUSED);
     }
 
     /// A service that hangs up instead of verifying the record fails there,
@@ -870,7 +991,7 @@ mod tests {
         let port = answering(pairing_reply()).await;
         let mut record = RpPairingFile::generate("test");
         let before = record.to_bytes();
-        let failed = pairing_tunnel(HERE, port, &mut record, "test").await;
+        let failed = pairing_tunnel(&Road::usual(), HERE, port, &mut record, "test").await;
         let said = format!("{:?}", failed.err().unwrap());
         assert!(said.contains("pair-verify"), "{said}");
         assert_eq!(record.to_bytes(), before);
@@ -889,6 +1010,7 @@ mod tests {
             ] {
                 assert_eq!(
                     pairing_tunnel_ffi(
+                        std::ptr::null(),
                         ip,
                         49152,
                         file,
@@ -905,8 +1027,35 @@ mod tests {
                 remote_record_ffi(null_mut(), good.as_ptr(), 50, &mut text, &mut why),
                 INVALID
             );
-            assert_eq!(probe_pairing_ffi(std::ptr::null(), 1, 50, null_mut()), INVALID);
+            assert_eq!(probe_pairing_ffi(std::ptr::null(), std::ptr::null(), 1, 50, null_mut()), INVALID);
         }
         assert!(adapter.is_null() && handshake.is_null() && text.is_null() && why.is_null());
+    }
+
+    /// lockdownd that answers with an error to a request says at which.
+    #[tokio::test]
+    async fn a_refused_pairing_says_where() {
+        let body = b"<?xml version=\"1.0\" encoding=\"UTF-8\"?><plist version=\"1.0\"><dict>\
+            <key>Error</key><string>PasswordProtected</string></dict></plist>";
+        let mut reply = (body.len() as u32).to_be_bytes().to_vec();
+        reply.extend_from_slice(body);
+        let port = answering(reply).await;
+        let failed = lockdown_record(HERE, port, "HOST", "BUID", "test").await;
+        let said = format!("{:?}", failed.err().unwrap());
+        assert!(said.contains("DevicePublicKey"), "{said}");
+        assert!(said.contains("PasswordProtected"), "{said}");
+    }
+
+    #[test]
+    fn a_road_has_to_be_one() {
+        let bad = CString::new("over the hills").unwrap();
+        let here = CString::new("127.0.0.1").unwrap();
+        unsafe {
+            assert_eq!(
+                probe_pairing_ffi(bad.as_ptr(), here.as_ptr(), 1, 50, null_mut()),
+                INVALID
+            );
+            assert_eq!(road(std::ptr::null()), Some(Road::usual()));
+        }
     }
 }

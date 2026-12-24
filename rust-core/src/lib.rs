@@ -22,6 +22,7 @@ mod p12;
 mod pairing;
 mod pairing_port;
 mod quick;
+mod roads;
 mod team;
 mod wireguard;
 
@@ -272,18 +273,58 @@ pub unsafe extern "C" fn si_direct_probe(
 }
 
 /// `si_direct_probe` for the remote-pairing listener on `port`: whether it
-/// answers the RPPairing handshake's first message.
+/// answers the RPPairing handshake's first message. `road` is one from
+/// `si_direct_find_road`, or null for the usual one.
 ///
 /// # Safety
 /// See `direct::probe_pairing_ffi`.
 #[no_mangle]
 pub unsafe extern "C" fn si_direct_probe_pairing(
+    road: *const c_char,
     ip: *const c_char,
     port: u16,
     wait_ms: i32,
     out_summary: *mut *mut c_char,
 ) -> i32 {
-    direct::probe_pairing_ffi(ip, port, wait_ms, out_summary)
+    direct::probe_pairing_ffi(road, ip, port, wait_ms, out_summary)
+}
+
+/// Look for a way to reach the remote-pairing listener on `port` of `ip` that
+/// it answers on: another of this iPhone's addresses to go to or to come from,
+/// or another interface to go through (see `roads`). Blocks for seconds.
+/// Returns 0 with it in `*out_road`, 1 when there's none, and -1 when `ip`
+/// isn't an IPv4 address. Free both strings with `si_string_free`.
+///
+/// # Safety
+/// See `direct::find_road_ffi`.
+#[no_mangle]
+pub unsafe extern "C" fn si_direct_find_road(
+    ip: *const c_char,
+    port: u16,
+    out_road: *mut *mut c_char,
+    out_summary: *mut *mut c_char,
+) -> i32 {
+    direct::find_road_ffi(ip, port, out_road, out_summary)
+}
+
+/// Ask lockdownd at `ip` to pair, which has the iPhone ask whether to trust
+/// this host, for at most `limit_ms`. Blocks. Returns as
+/// `si_direct_heartbeat_connect` does, with the lockdown record's plist in
+/// `*out_record` (free it with `si_string_free`).
+///
+/// # Safety
+/// See `direct::lockdown_record_ffi`.
+#[no_mangle]
+pub unsafe extern "C" fn si_direct_lockdown_record(
+    ip: *const c_char,
+    host_id: *const c_char,
+    system_buid: *const c_char,
+    label: *const c_char,
+    limit_ms: i32,
+    out_record: *mut *mut c_char,
+    out_error: *mut *mut c_char,
+) -> i32 {
+    direct::lockdown_record_ffi(ip, host_id, system_buid, label, limit_ms, out_record, out_error)
 }
 
 /// A provider for idevice that reaches this iPhone at `ip` as
@@ -340,13 +381,15 @@ pub unsafe extern "C" fn si_direct_tunnel_new(
 }
 
 /// `si_direct_tunnel_new` with an RPPairing record, through the remote-pairing
-/// listener on `port` of `ip`. Never pairs anew. `record` stays the caller's.
+/// listener on `port` of `ip`, by `road` (null for the usual one). Never pairs
+/// anew. `record` stays the caller's.
 ///
 /// # Safety
 /// See `direct::pairing_tunnel_ffi`.
 #[no_mangle]
 #[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn si_direct_pairing_tunnel_new(
+    road: *const c_char,
     ip: *const c_char,
     port: u16,
     record: *mut idevice_ffi::rp_pairing_file::RpPairingFileHandle,
@@ -357,6 +400,7 @@ pub unsafe extern "C" fn si_direct_pairing_tunnel_new(
     out_error: *mut *mut c_char,
 ) -> i32 {
     direct::pairing_tunnel_ffi(
+        road,
         ip,
         port,
         record,

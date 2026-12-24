@@ -1872,9 +1872,18 @@ always did: `StartSession` → CoreDeviceProxy → RSD.
 Personal Hotspot on): lockdownd answered at 172.20.10.1, so iOS lets the socket
 through and lockdownd doesn't hang up on it as it does through the loopback; the
 remote-pairing listener refused at 49152 there. The check now looks for it on
-its other ports too (`si_direct_find_pairing_port`). **Not yet seen on an
-iPhone**: a tunnel opened with a lockdown record, the listener on Wi-Fi's
-address, and how long Personal Hotspot keeps its address with no device joined.
+its other ports too (`si_direct_find_pairing_port`). A second run the same day
+found it where this iPhone advertises it (51899), on Wi-Fi's address and on
+Personal Hotspot's with Wi-Fi off: it takes the connection and resets it on the
+first message, as it did for 10.7.1.1 in October. The guess is that it turns
+away a peer with the address it was reached at, since the one coming from the
+loopback VPN's far end is answered. So the check then tries every other pair of
+this iPhone's addresses, IPv6 ones too, and interface to bind to
+(`rust-core/src/roads.rs`, `si_direct_find_road`), and keeps the first road
+that's answered. Without a lockdown record it also asks lockdownd for one on
+this socket (`si_direct_lockdown_record`): the resets of `Pair` noted for iOS 27
+were all seen on other routes. **Not yet seen on an iPhone**: any other road
+answered, lockdownd pairing this way, a tunnel opened with a lockdown record, and how long Personal Hotspot keeps its address with no device joined.
 
 ## Loopback (WireGuard)
 

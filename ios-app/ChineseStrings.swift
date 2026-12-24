@@ -2046,6 +2046,8 @@ let chineseStrings: [String: String] = [
         "直接连接可用：iLoader X 无需 VPN 即连接到了这部 iPhone。",
     "This iPhone answers without a VPN, but doesn't open Direct Connection with a Remote pairing file. Make a Lockdown one with the steps above, then import it.":
         "这部 iPhone 无需 VPN 即可应答，但无法用 Remote pairing 文件打开直接连接。请按上述步骤生成 Lockdown 文件，然后导入。",
+    "If this iPhone asks whether to trust iLoader X, tap Trust and enter the passcode.":
+        "如果这部 iPhone 询问是否信任 iLoader X，请轻点“信任”并输入密码。",
     "This iPhone answers without a VPN. Now it needs a Lockdown pairing file: make it with the steps above, then import it.":
         "这部 iPhone 无需 VPN 即可应答。现在需要 Lockdown 配对文件：请按上述步骤生成，然后导入。",
 ]
