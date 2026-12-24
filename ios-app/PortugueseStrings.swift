@@ -2102,10 +2102,12 @@ let portugueseStrings: [String: String] = [
         "A Conexão Direta funciona: o iLoader X alcançou este iPhone sem VPN.",
     "This iPhone answers without a VPN, but doesn't open Direct Connection with a Remote pairing file. Make a Lockdown one with the steps above, then import it.":
         "Este iPhone responde sem VPN, mas não abre a Conexão Direta com um arquivo Remote pairing. Crie um Lockdown com os passos acima e importe-o.",
-    "If this iPhone asks whether to trust iLoader X, tap Trust and enter the passcode.":
-        "Se este iPhone perguntar se deve confiar no iLoader X, toque em Confiar e digite o código.",
-    "This iPhone answers without a VPN, but has no Lockdown pairing file yet. Turn on Loopback once and check again: iLoader X then asks this iPhone for one. If that doesn't work, make it on a computer with the steps above.":
-        "Este iPhone responde sem VPN, mas ainda não tem um arquivo de pareamento Lockdown. Ative o Loopback uma vez e verifique de novo: o iLoader X pedirá um a este iPhone. Se não funcionar, crie-o em um computador com os passos acima.",
     "This iPhone answers without a VPN. Now it needs a Lockdown pairing file: make it with the steps above, then import it.":
         "Este iPhone responde sem VPN. Agora é preciso um arquivo de pareamento Lockdown: crie-o com os passos acima e importe-o.",
+    "Didn't open":
+        "Não abriu",
+    "Until it opens, installing and refreshing work with Loopback on.":
+        "Enquanto ela não abrir, instalar e atualizar funcionam com o Loopback ativado.",
+    "its Lockdown record is incomplete. Save the file again with idevice_pair.":
+        "o registro Lockdown dele está incompleto. Salve o arquivo de novo com o idevice_pair.",
 ]

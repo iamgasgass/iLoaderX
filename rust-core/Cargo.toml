@@ -173,6 +173,13 @@ isideload = { path = "vendor/isideload" }
 [patch.crates-io]
 apple-codesign-quick = { path = "vendor/apple-codesign-quick" }
 
+# The stand-in lockdownd that Direct Connection's tests open a session and a
+# tunnel with (`direct.rs`) answers over TLS. In the tree via idevice, at these
+# versions and with the same crypto.
+[dev-dependencies]
+rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "std", "tls12"] }
+tokio-rustls = { version = "0.26", default-features = false, features = ["aws_lc_rs", "tls12"] }
+
 [profile.release]
 opt-level = 3
 lto = "thin"

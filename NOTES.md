@@ -1883,15 +1883,31 @@ none: 0 of 272 answered, so the search was taken out again (it's in a9e7823,
 seems to turn that away unless it comes in through a VPN. Don't try more of
 these.
 
-lockdownd, on the same socket, does talk: `GetValue(DevicePublicKey)` gets
-`GetProhibited`, not a reset, so `Pair`, which idevice sends only after it, was
-never asked there. The check therefore reads the key through the loopback when
-it's up (over RSD iOS 27 gives it), keeps it (`DirectLink.DeviceKey`), and sends
-`Pair` with it on the direct socket (`si_direct_lockdown_record`, idevice's
-`pair_with`). Over RSD the same `Pair` got `InvalidHostID` without a Trust
-prompt; if this one does too, only a computer can make the record. **Not yet
-seen on an iPhone**: that answer, a tunnel opened with a lockdown record, and
-how long Personal Hotspot keeps its address with no device joined.
+**No record without a computer.** lockdownd, on the same socket, does talk, but
+`GetValue(DevicePublicKey)` gets `GetProhibited`. With the key read through the
+loopback instead (2010a6c), `Pair` was sent on the direct socket and iOS 27.0.1
+answered `PairingProhibitedOverThisConnection` (2026-12-24, on Wi-Fi's address,
+Loopback on and off). That is iOS's rule for the connection, not something wrong
+with the request, so the app no longer asks: `Pair`, the key and idevice's
+`pair_with` are out again. The record comes from a computer, once.
+
+**When it answers but doesn't open.** lockdownd answers `QueryType` whether or
+not a tunnel then opens, so `directHost` alone kept `vpnConnected` true: Install
+didn't ask for Loopback or start LocalDevVPN, and stopped at the same place each
+time. A tunnel that didn't open is now a `DirectLink.Setback`: for 5 minutes, at
+the same addresses, `usesDirect` is false and `connect` skips it. A check that
+opens one, a new pairing file, turning the setting off and on, or another
+network ends it. `Engine.openDeviceLink` goes on through the loopback at once
+where it's up or LocalDevVPN can be started. A locked iPhone doesn't count.
+A lockdown record idevice can't read is refused at import
+(`DirectLink.isReadable`).
+
+`a_lockdown_record_opens_the_tunnel` (`direct.rs`) runs the lockdown way on the
+direct sockets against a stand-in with real TLS: `StartSession`, the record's
+host certificate, `StartService`, CoreDeviceProxy's own connection and the
+tunnel's handshake. **Not yet seen on an iPhone**: a tunnel opened with a
+computer's record, and how long Personal Hotspot keeps its address with no
+device joined.
 
 ## Loopback (WireGuard)
 

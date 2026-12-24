@@ -40,7 +40,6 @@ use std::time::Duration;
 
 use idevice::core_device_proxy::CoreDeviceProxy;
 use idevice::heartbeat::HeartbeatClient;
-use idevice::lockdown::LockdownClient;
 use idevice::pairing_file::PairingFile;
 use idevice::provider::IdeviceProvider;
 use idevice::remote_pairing::{
@@ -316,55 +315,6 @@ async fn lockdown_tunnel(
     services(adapter, port).await
 }
 
-/// What lockdownd wants signed into a pair record, and doesn't give out on
-/// every connection.
-struct DeviceKey {
-    /// `DevicePublicKey`, in PEM.
-    public_key: Vec<u8>,
-    /// `WiFiAddress`.
-    wifi: String,
-}
-
-/// Asks lockdownd at `ip` to pair, which has the iPhone ask to trust this
-/// host, and returns the lockdown record's plist.
-///
-/// From iOS 26.4 on lockdownd hangs up on whoever asks through a loopback VPN.
-/// It answers Direct Connection's socket, but on iOS 27 refuses it
-/// `DevicePublicKey` (`GetProhibited`, 2026-12-24), so that comes as `known`,
-/// read once through a tunnel. Without it lockdownd is asked.
-async fn lockdown_record(
-    ip: Ipv4Addr,
-    port: u16,
-    host_id: &str,
-    system_buid: &str,
-    label: &str,
-    known: Option<DeviceKey>,
-) -> Result<Vec<u8>, IdeviceError> {
-    let stream = dial(ip, port, CONNECT_LIMIT).await?;
-    let mut client = LockdownClient::new(Idevice::new(Box::new(stream), label));
-    let paired = match known {
-        Some(key) => {
-            client
-                .pair_with(host_id, system_buid, Some(label), key.public_key, key.wifi)
-                .await
-        }
-        None => {
-            // Asked first on its own, so what fails can be told apart.
-            client
-                .get_value(Some("DevicePublicKey"), None)
-                .await
-                .map_err(|e| at("DevicePublicKey", e))?;
-            client.pair(host_id, system_buid, Some(label)).await
-        }
-    };
-    let mut record = paired.map_err(|e| at("Pair", e))?;
-    // Nice to have, for the apps that want it in the file.
-    if let Ok(udid) = client.get_value(Some("UniqueDeviceID"), None).await {
-        record.udid = udid.as_string().map(str::to_string);
-    }
-    record.serialize()
-}
-
 /// Makes a new RPPairing record over a lockdown record's tunnel, as a
 /// computer does over the cable: the iPhone trusts the tunnel already, so it
 /// shows no code. Returns the record's file.
@@ -618,54 +568,6 @@ pub unsafe fn pairing_tunnel_ffi(
     )
 }
 
-/// `si_direct_lockdown_record`: [`lockdown_record`], as the text of its plist.
-/// `public_key` and `wifi` are null when they aren't known.
-///
-/// # Safety
-/// The strings must be null or valid C strings, and the rest null or writable.
-#[allow(clippy::too_many_arguments)]
-pub unsafe fn lockdown_record_ffi(
-    ip: *const c_char,
-    host_id: *const c_char,
-    system_buid: *const c_char,
-    label: *const c_char,
-    public_key: *const c_char,
-    wifi: *const c_char,
-    limit_ms: i32,
-    out_record: *mut *mut c_char,
-    out_error: *mut *mut c_char,
-) -> i32 {
-    let (Some(ip), Some(host_id), Some(buid), Some(label)) = (
-        address(ip),
-        req_str(host_id),
-        req_str(system_buid),
-        req_str(label),
-    ) else {
-        return INVALID;
-    };
-    if out_record.is_null() {
-        return INVALID;
-    }
-    let known = match (public_key.is_null(), wifi.is_null()) {
-        (true, _) | (_, true) => None,
-        _ => match (req_str(public_key), req_str(wifi)) {
-            (Some(key), Some(wifi)) => Some(DeviceKey {
-                public_key: key.into_bytes(),
-                wifi,
-            }),
-            _ => return INVALID,
-        },
-    };
-    let work = async move {
-        let record = lockdown_record(ip, LOCKDOWN_PORT, &host_id, &buid, &label, known).await?;
-        String::from_utf8(record)
-            .map_err(|_| IdeviceError::InternalError("the record isn't text".into()))
-    };
-    limited(limit_ms, out_error, work, |record| {
-        *out_record = cstr(record)
-    })
-}
-
 /// `si_direct_remote_record`: [`remote_record`], as the text of its plist.
 ///
 /// # Safety
@@ -699,6 +601,10 @@ mod tests {
     use super::*;
     use std::ffi::CString;
     use std::ptr::null_mut;
+    use std::sync::Arc;
+
+    use rustls::client::danger::HandshakeSignatureValid;
+    use rustls::pki_types::{pem::PemObject, CertificateDer, PrivateKeyDer, UnixTime};
     use tokio::io::{AsyncReadExt, AsyncWriteExt};
     use tokio::net::TcpListener;
 
@@ -1008,50 +914,227 @@ mod tests {
         assert!(adapter.is_null() && handshake.is_null() && text.is_null() && why.is_null());
     }
 
-    /// lockdownd that answers with an error to a request says at which.
-    #[tokio::test]
-    async fn a_refused_pairing_says_where() {
-        let body = b"<?xml version=\"1.0\" encoding=\"UTF-8\"?><plist version=\"1.0\"><dict>\
-            <key>Error</key><string>GetProhibited</string></dict></plist>";
-        let mut reply = (body.len() as u32).to_be_bytes().to_vec();
-        reply.extend_from_slice(body);
-        let port = answering(reply).await;
-        let failed = lockdown_record(HERE, port, "HOST", "BUID", "test", None).await;
-        let said = format!("{:?}", failed.err().unwrap());
-        assert!(said.contains("DevicePublicKey"), "{said}");
-        assert!(said.contains("GetProhibited"), "{said}");
+    // The whole lockdown way: a session, CoreDeviceProxy and its tunnel.
+
+    const HOST_KEY: &[u8] = include_bytes!("../testdata/direct/host.key");
+    const HOST_CERT: &[u8] = include_bytes!("../testdata/direct/host.pem");
+    const DEVICE_KEY: &[u8] = include_bytes!("../testdata/direct/device.key");
+    const DEVICE_CERT: &[u8] = include_bytes!("../testdata/direct/device.pem");
+
+    /// A lockdown pairing file as a computer saves it, read as the app does.
+    fn saved_record() -> PairingFile {
+        let mut record = plist::Dictionary::new();
+        for (key, pem) in [
+            ("DeviceCertificate", DEVICE_CERT),
+            ("HostCertificate", HOST_CERT),
+            ("HostPrivateKey", HOST_KEY),
+            ("RootCertificate", HOST_CERT),
+            ("RootPrivateKey", HOST_KEY),
+        ] {
+            record.insert(key.into(), plist::Value::Data(pem.to_vec()));
+        }
+        for (key, text) in [
+            ("HostID", "HOST"),
+            ("SystemBUID", "BUID"),
+            ("WiFiMACAddress", "00:00:00:00:00:00"),
+        ] {
+            record.insert(key.into(), text.into());
+        }
+        let mut file = Vec::new();
+        plist::to_writer_xml(&mut file, &record).unwrap();
+        PairingFile::from_bytes(&file).unwrap()
     }
 
-    /// With the key known, `Pair` is the first thing asked, and what lockdownd
-    /// answers to it comes back.
-    #[tokio::test]
-    async fn a_known_key_goes_straight_to_pair() {
-        let body = b"<?xml version=\"1.0\" encoding=\"UTF-8\"?><plist version=\"1.0\"><dict>\
-            <key>Error</key><string>PairingProhibitedOverThisConnection</string></dict></plist>";
-        let mut reply = (body.len() as u32).to_be_bytes().to_vec();
-        reply.extend_from_slice(body);
-        let port = answering(reply).await;
-        let key = |pem: &str| {
-            Some(DeviceKey {
-                public_key: pem.as_bytes().to_vec(),
-                wifi: "00:00:00:00:00:00".into(),
-            })
-        };
-        let failed = lockdown_record(HERE, port, "HOST", "BUID", "test", key(PUBLIC_KEY)).await;
-        let said = format!("{:?}", failed.err().unwrap());
-        assert!(said.contains("Pair: "), "{said}");
-        assert!(said.contains("PairingProhibitedOverThisConnection"), "{said}");
+    /// Takes only the host certificate of [`saved_record`], as lockdownd does.
+    #[derive(Debug)]
+    struct OnlyTheHost(rustls::crypto::CryptoProvider);
 
-        // One that isn't a key fails, and doesn't stop the app.
-        let failed = lockdown_record(HERE, port, "HOST", "BUID", "test", key("no")).await;
-        let said = format!("{:?}", failed.err().unwrap());
-        assert!(said.contains("certificates"), "{said}");
+    impl rustls::server::danger::ClientCertVerifier for OnlyTheHost {
+        fn root_hint_subjects(&self) -> &[rustls::DistinguishedName] {
+            &[]
+        }
+
+        fn verify_client_cert(
+            &self,
+            cert: &CertificateDer<'_>,
+            _: &[CertificateDer<'_>],
+            _: UnixTime,
+        ) -> Result<rustls::server::danger::ClientCertVerified, rustls::Error> {
+            if *cert == CertificateDer::from_pem_slice(HOST_CERT).unwrap() {
+                Ok(rustls::server::danger::ClientCertVerified::assertion())
+            } else {
+                Err(rustls::Error::General("another host".into()))
+            }
+        }
+
+        fn verify_tls12_signature(
+            &self,
+            message: &[u8],
+            cert: &CertificateDer<'_>,
+            dss: &rustls::DigitallySignedStruct,
+        ) -> Result<HandshakeSignatureValid, rustls::Error> {
+            let algorithms = &self.0.signature_verification_algorithms;
+            rustls::crypto::verify_tls12_signature(message, cert, dss, algorithms)
+        }
+
+        fn verify_tls13_signature(
+            &self,
+            message: &[u8],
+            cert: &CertificateDer<'_>,
+            dss: &rustls::DigitallySignedStruct,
+        ) -> Result<HandshakeSignatureValid, rustls::Error> {
+            let algorithms = &self.0.signature_verification_algorithms;
+            rustls::crypto::verify_tls13_signature(message, cert, dss, algorithms)
+        }
+
+        fn supported_verify_schemes(&self) -> Vec<rustls::SignatureScheme> {
+            self.0
+                .signature_verification_algorithms
+                .supported_schemes()
+        }
     }
 
-    /// A throwaway RSA key, as lockdownd writes its own.
-    const PUBLIC_KEY: &str = "-----BEGIN RSA PUBLIC KEY-----\n\
-        MIGJAoGBAKTs0d2ZyYuPy2MxktNWovAHeJt7nBk/Db6RE3Ia9SUpsnf2PnaSAo/s\n\
-        Iiti0GRjr4zUr31ohCLZ5G5M5T5TAGRh+qDE9GPrL2EKYqdgUK69oLy7DMZg+nVm\n\
-        fEyXxllOAJ4TCeOO046N7FTlTqPzlDK5V00GDCIFImKxXPAwocPPAgMBAAE=\n\
-        -----END RSA PUBLIC KEY-----\n";
+    /// The iPhone's end of TLS.
+    fn device_tls() -> tokio_rustls::TlsAcceptor {
+        let crypto = rustls::crypto::aws_lc_rs::default_provider();
+        let config = rustls::ServerConfig::builder_with_provider(Arc::new(crypto.clone()))
+            .with_safe_default_protocol_versions()
+            .unwrap()
+            .with_client_cert_verifier(Arc::new(OnlyTheHost(crypto)))
+            .with_single_cert(
+                vec![CertificateDer::from_pem_slice(DEVICE_CERT).unwrap()],
+                PrivateKeyDer::from_pem_slice(DEVICE_KEY).unwrap(),
+            )
+            .unwrap();
+        Arc::new(config).into()
+    }
+
+    /// Reads one request, checks which it is, and answers with `answer`'s keys.
+    async fn serve<S: AsyncReadExt + AsyncWriteExt + Unpin>(
+        stream: &mut S,
+        request: &str,
+        answer: &[(&str, plist::Value)],
+    ) -> plist::Dictionary {
+        let mut asked = vec![0; stream.read_u32().await.unwrap() as usize];
+        stream.read_exact(&mut asked).await.unwrap();
+        let asked: plist::Dictionary = plist::from_bytes(&asked).unwrap();
+        assert_eq!(asked["Request"].as_string(), Some(request));
+        let mut reply = plist::Dictionary::new();
+        reply.insert("Request".into(), request.into());
+        for (key, value) in answer {
+            reply.insert((*key).into(), value.clone());
+        }
+        let mut body = Vec::new();
+        plist::to_writer_xml(&mut body, &reply).unwrap();
+        stream.write_u32(body.len() as u32).await.unwrap();
+        stream.write_all(&body).await.unwrap();
+        stream.flush().await.unwrap();
+        asked
+    }
+
+    /// lockdownd's side of a CoreDeviceProxy tunnel, up to the tunnel's own
+    /// handshake; it then keeps the connection until the other end closes it.
+    async fn device(lockdownd: TcpListener) {
+        let (mut stream, _) = lockdownd.accept().await.unwrap();
+        serve(&mut stream, "GetValue", &[("Value", "27.0.1".into())]).await;
+        let session = serve(
+            &mut stream,
+            "StartSession",
+            &[("EnableSessionSSL", true.into()), ("SessionID", "S".into())],
+        )
+        .await;
+        assert_eq!(session["HostID"].as_string(), Some("HOST"));
+        assert_eq!(session["SystemBUID"].as_string(), Some("BUID"));
+
+        let mut stream = device_tls().accept(stream).await.unwrap();
+        serve(&mut stream, "GetValue", &[("Value", "UDID".into())]).await;
+        let service = TcpListener::bind((HERE, 0)).await.unwrap();
+        let port = service.local_addr().unwrap().port();
+        let asked = serve(
+            &mut stream,
+            "StartService",
+            &[
+                ("Port", plist::Value::Integer(port.into())),
+                ("EnableServiceSSL", true.into()),
+            ],
+        )
+        .await;
+        assert_eq!(
+            asked["Service"].as_string(),
+            Some("com.apple.internal.devicecompute.CoreDeviceProxy")
+        );
+
+        let (proxy, _) = service.accept().await.unwrap();
+        let mut proxy = device_tls().accept(proxy).await.unwrap();
+        let mut magic = [0; 8];
+        proxy.read_exact(&mut magic).await.unwrap();
+        assert_eq!(&magic, b"CDTunnel");
+        let mut request = vec![0; proxy.read_u16().await.unwrap() as usize];
+        proxy.read_exact(&mut request).await.unwrap();
+        let request: serde_json::Value = serde_json::from_slice(&request).unwrap();
+        assert_eq!(request["type"], "clientHandshakeRequest");
+        let reply = serde_json::json!({
+            "type": "serverHandshakeResponse",
+            "clientParameters": { "address": "fd00::2", "mtu": 16000, "netmask": "ffff:ffff:ffff:ffff::" },
+            "serverAddress": "fd00::1",
+            "serverRSDPort": 50000,
+        })
+        .to_string();
+        proxy.write_all(b"CDTunnel").await.unwrap();
+        proxy.write_u16(reply.len() as u16).await.unwrap();
+        proxy.write_all(reply.as_bytes()).await.unwrap();
+        proxy.flush().await.unwrap();
+        let _ = proxy.read(&mut [0; 1]).await;
+    }
+
+    /// [`DirectProvider`], with the stand-in's port for lockdownd's.
+    #[derive(Debug)]
+    struct Elsewhere(DirectProvider, u16);
+
+    impl IdeviceProvider for Elsewhere {
+        fn connect(
+            &self,
+            port: u16,
+        ) -> Pin<Box<dyn Future<Output = Result<Idevice, IdeviceError>> + Send>> {
+            self.0
+                .connect(if port == LOCKDOWN_PORT { self.1 } else { port })
+        }
+
+        fn label(&self) -> &str {
+            self.0.label()
+        }
+
+        fn get_pairing_file(
+            &self,
+        ) -> Pin<Box<dyn Future<Output = Result<PairingFile, IdeviceError>> + Send>> {
+            self.0.get_pairing_file()
+        }
+    }
+
+    /// With a computer's record, the direct sockets carry everything up to the
+    /// tunnel: lockdownd's session over TLS, and CoreDeviceProxy's own
+    /// connection.
+    #[tokio::test]
+    async fn a_lockdown_record_opens_the_tunnel() {
+        let lockdownd = TcpListener::bind((HERE, 0)).await.unwrap();
+        let port = lockdownd.local_addr().unwrap().port();
+        let device = tokio::spawn(device(lockdownd));
+        let provider = Elsewhere(
+            DirectProvider {
+                ip: HERE,
+                pairing_file: saved_record(),
+                label: "test".into(),
+            },
+            port,
+        );
+        let proxy = timeout(Duration::from_secs(20), CoreDeviceProxy::connect(&provider))
+            .await
+            .expect("in time")
+            .expect("a tunnel");
+        assert_eq!(proxy.tunnel_info().client_address, "fd00::2");
+        assert_eq!(proxy.tunnel_info().server_address, "fd00::1");
+        assert_eq!(proxy.tunnel_info().server_rsd_port, 50000);
+        drop(proxy);
+        device.await.expect("the stand-in's checks");
+    }
 }

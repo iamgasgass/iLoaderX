@@ -56,6 +56,7 @@ struct ProblemReport {
             Detail(label: "Direct Connection",
                    value: !engine.directConnection ? "off"
                        : !engine.directRecordExists ? "on, no pairing file for it"
+                       : DirectLink.isHeldOff ? "on, didn't open"
                        : engine.directHost == nil ? "on, no answer" : "on, answers",
                    shown: engine.directConnection ? L("on") : L("off")),
             Detail(label: "Loopback app", value: engine.loopbackApp?.name ?? "–"),

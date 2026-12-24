@@ -286,40 +286,6 @@ pub unsafe extern "C" fn si_direct_probe_pairing(
     direct::probe_pairing_ffi(ip, port, wait_ms, out_summary)
 }
 
-/// Ask lockdownd at `ip` to pair, which has the iPhone ask whether to trust
-/// this host, for at most `limit_ms`. Blocks. Returns as
-/// `si_direct_heartbeat_connect` does, with the lockdown record's plist in
-/// `*out_record` (free it with `si_string_free`). `public_key` (PEM) and `wifi`
-/// are lockdownd's `DevicePublicKey` and `WiFiAddress`; null asks it for them.
-///
-/// # Safety
-/// See `direct::lockdown_record_ffi`.
-#[no_mangle]
-#[allow(clippy::too_many_arguments)]
-pub unsafe extern "C" fn si_direct_lockdown_record(
-    ip: *const c_char,
-    host_id: *const c_char,
-    system_buid: *const c_char,
-    label: *const c_char,
-    public_key: *const c_char,
-    wifi: *const c_char,
-    limit_ms: i32,
-    out_record: *mut *mut c_char,
-    out_error: *mut *mut c_char,
-) -> i32 {
-    direct::lockdown_record_ffi(
-        ip,
-        host_id,
-        system_buid,
-        label,
-        public_key,
-        wifi,
-        limit_ms,
-        out_record,
-        out_error,
-    )
-}
-
 /// A provider for idevice that reaches this iPhone at `ip` as
 /// `si_direct_probe` does, for the functions below that take one. Returns 0 on
 /// success, when it takes `pairing_file` over, and -1 when an argument is

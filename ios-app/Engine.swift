@@ -193,6 +193,7 @@ final class Engine {
         didSet {
             guard directConnection != oldValue else { return }
             UserDefaults.standard.set(directConnection, forKey: DirectLink.enabledKey)
+            DirectLink.goAhead()
             log("Direct Connection \(directConnection ? "on" : "off").")
             refreshNetworkStatus()
         }
@@ -1311,19 +1312,21 @@ final class Engine {
             return try await pairAndConnectOther(other, signsInEarly: signsInEarly)
         }
         let path = PairingController.pairingFilePath()
-        let reused = fileExistsNonEmpty(path)
+        // Not made by this run, so a new one may do better.
+        var reused = fileExistsNonEmpty(path)
         if reused {
             log(importedPairingName == nil
                 ? "Found an existing pairing file — trying it first."
                 : "Using the pairing file you imported (\(importedPairingName ?? "")).")
             pairingFilePath = path
             setStep(.pair, .done)
-        } else if mobileDataOnly, directHost != nil, let record = DirectLink.recordPath(),
+        } else if directHost != nil, let record = DirectLink.recordPath(),
                   let data = FileManager.default.contents(atPath: record) {
-            // Pairing with itself needs Wi-Fi or Airplane Mode, and the
-            // computer's record opens the link as it is.
+            // The computer's record opens the link as it is, on Wi-Fi too:
+            // no code to type, and below iOS 27 no other file to ask for.
             log("No pairing file, so using Direct Connection's.")
             try adoptPairingFile(data, kind: PairingFileKind.of(data: data), name: L("Direct Connection"))
+            reused = true
             setStep(.pair, .done)
         } else {
             try await pair()
@@ -3687,9 +3690,12 @@ final class Engine {
     private static let directAnswerLifetime: TimeInterval = 30
     private static let directSilenceLifetime: TimeInterval = 10
 
-    /// True when this iPhone may be reached directly: the setting is on and
-    /// there's a record to do it with. Never another iPhone.
-    var usesDirect: Bool { directConnection && directRecordExists && otherDevice == nil }
+    /// True when this iPhone may be reached directly: the setting is on,
+    /// there's a record to do it with, and it didn't just fail to open a
+    /// tunnel (`DirectLink.isHeldOff`). Never another iPhone.
+    var usesDirect: Bool {
+        directConnection && directRecordExists && otherDevice == nil && !DirectLink.isHeldOff
+    }
 
     /// True when what the user starts next turns on Personal Hotspot by
     /// itself, so the UI needn't ask for the loopback first.
@@ -3813,10 +3819,8 @@ final class Engine {
     @MainActor
     func checkDirectConnection() async -> DirectLink.Check {
         await askLocalNetwork()
-        // This iPhone's, whichever is selected in Tools › Devices.
-        let loopbackIP = NetworkStatus.host(deviceIP)
         let check = await withCheckedContinuation { continuation in
-            deviceQueue.async { continuation.resume(returning: DirectLink.check(loopbackIP: loopbackIP)) }
+            deviceQueue.async { continuation.resume(returning: DirectLink.check()) }
         }
         log("Direct Connection check: \(check.works ? "it works" : "it doesn't open").")
         reloadDirectRecord()
@@ -4714,8 +4718,26 @@ final class Engine {
     /// kept already; when the dial is refused all the same, because the kept
     /// tunnel had closed or Airplane Mode went off too soon, it asks again and
     /// dials once more.
+    ///
+    /// When Direct Connection was counted on and didn't open, it goes on
+    /// through the loopback: on already, or LocalDevVPN started for it.
     @MainActor
     private func openDeviceLink<T>(_ connect: @escaping () throws -> T) async throws -> T {
+        do {
+            return try await dialDeviceLink(connect)
+        } catch let error as DeviceConnection.TunnelError
+            where error.direct && !DirectLink.isLocked(error.underlying.message) {
+            // The last look said it answers, which no longer counts.
+            reloadDirectRecord()
+            guard await tunnelUp() else { throw error }
+            log("Direct Connection didn't open (\(short(error))). Trying once more, with what's up now …")
+            return try await dialDeviceLink(connect)
+        }
+    }
+
+    /// `openDeviceLink`, without going on from Direct Connection.
+    @MainActor
+    private func dialDeviceLink<T>(_ connect: @escaping () throws -> T) async throws -> T {
         let mode = MobileDataMode.shared
         // A kept tunnel is tried first, inside `connect`. On Wi-Fi this turns
         // Mobile Data Mode off, and the tunnel opens the usual way.

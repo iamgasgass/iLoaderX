@@ -376,16 +376,13 @@ final class DeviceConnection {
         // Direct Connection first: it needs no VPN. Only to this iPhone, as
         // the file below is another one's otherwise.
         let wantsDirect = allowLockdownMinting && DirectLink.isEnabled
-        let direct = wantsDirect ? DirectLink.routes() : []
+        let direct = wantsDirect && !DirectLink.isHeldOff ? DirectLink.routes() : []
         if !direct.isEmpty,
            try connectDirectly(direct, loopbackIP: deviceIP, hostname: hostname) { return }
         try connectThroughLoopback(deviceIP: deviceIP, pairingFilePath: pairingFilePath,
                                    hostname: hostname, allowLockdownMinting: allowLockdownMinting,
                                    remotePort: remotePort)
-        if wantsDirect {
-            allowDirectNextTime()
-            keepDeviceKey()
-        }
+        if wantsDirect { allowDirectNextTime() }
     }
 
     /// `connect` through the loopback, or to another iPhone at its address.
@@ -490,6 +487,7 @@ final class DeviceConnection {
                 do {
                     try openDirect(route, at: host, hostname: hostname)
                     Engine.shared.log("Direct Connection (\(route.name)): tunnel open at \(host), without a loopback VPN.")
+                    DirectLink.goAhead()
                     return true
                 } catch {
                     let raw = (error as? FFIError) ?? fail(String(describing: error))
@@ -502,6 +500,10 @@ final class DeviceConnection {
                     }
                 }
             }
+        }
+        if let failure, !DirectLink.isLocked(failure.message) {
+            DirectLink.holdOff(at: hosts)
+            Engine.shared.log("Direct Connection didn't open, so it's left out for now: Loopback is used until a check under Settings › Direct Connection opens it.")
         }
         // A full-tunnel VPN may loop back too, which only dialling tells.
         if Self.loopbackMayBeUp(at: loopbackIP) {
@@ -519,66 +521,6 @@ final class DeviceConnection {
         let scan = NetworkStatus.scan(deviceIP: deviceIP)
         return scan.probeTarget != nil
             || NetworkStatus.tunnelIsUp(route: scan.route, fallbackMatch: scan.fallbackMatch, probe: nil)
-    }
-
-    /// This iPhone's public key, read through the loopback on a connection of
-    /// its own, for `DirectLink` to ask for a pair record with. Nil when the
-    /// loopback isn't up or doesn't open. Blocks.
-    static func deviceKey(loopbackIP: String, pairingFilePath: String) -> DirectLink.DeviceKey? {
-        guard loopbackMayBeUp(at: loopbackIP) else {
-            Engine.shared.log("Direct Connection check: Loopback is off, so this iPhone's public key can't be read through it.")
-            return nil
-        }
-        let connection = DeviceConnection()
-        defer { connection.disconnect() }
-        do {
-            try connection.connectRemotePairing(deviceIP: loopbackIP, pairingFilePath: pairingFilePath,
-                                                hostname: "iLoader X", findsMovedPort: true, firstPort: nil)
-            let key = try connection.readDeviceKey()
-            Engine.shared.log("Direct Connection check: read this iPhone's public key through Loopback.")
-            return key
-        } catch {
-            Engine.shared.log("Direct Connection check: couldn't read this iPhone's public key through Loopback (\(error)).")
-            return nil
-        }
-    }
-
-    /// lockdownd's `DevicePublicKey` and `WiFiAddress`, through the open tunnel.
-    private func readDeviceKey() throws -> DirectLink.DeviceKey {
-        guard let adapter, let handshake else { throw fail("not connected") }
-        var client: OpaquePointer?
-        try check(lockdownd_connect_rsd(adapter, handshake, &client), "lockdownd_connect_rsd failed")
-        guard let client else { throw fail("lockdownd client was null") }
-        defer { lockdownd_client_free(client) }
-
-        var key: plist_t?
-        try check(lockdownd_get_value(client, "DevicePublicKey", nil, &key), "reading DevicePublicKey failed")
-        defer { if let key { plist_free(key) } }
-        var bytes: UnsafeMutablePointer<CChar>?
-        var length: UInt64 = 0
-        if let key { plist_get_data_val(key, &bytes, &length) }
-        defer { if let bytes { plist_mem_free(bytes) } }
-        guard let bytes, length > 0,
-              let text = String(data: Data(bytes: bytes, count: Int(length)), encoding: .utf8)
-        else { throw fail("DevicePublicKey isn't a key") }
-
-        var wifi: plist_t?
-        try check(lockdownd_get_value(client, "WiFiAddress", nil, &wifi), "reading WiFiAddress failed")
-        defer { if let wifi { plist_free(wifi) } }
-        var address: UnsafeMutablePointer<CChar>?
-        if let wifi { plist_get_string_val(wifi, &address) }
-        defer { if let address { plist_mem_free(address) } }
-        guard let address else { throw fail("WiFiAddress isn't text") }
-        return DirectLink.DeviceKey(publicKey: text, wifi: String(cString: address))
-    }
-
-    /// Through a tunnel the loopback opened, keeps this iPhone's public key
-    /// for the check, while there's no lockdown record. Best effort.
-    private func keepDeviceKey() {
-        guard DirectLink.DeviceKey.kept == nil, DirectLink.recordPath() == nil,
-              let key = try? readDeviceKey() else { return }
-        DirectLink.DeviceKey.kept = key
-        Engine.shared.log("Direct Connection: kept this iPhone's public key. The check under Settings › Direct Connection can ask for a pairing file with it.")
     }
 
     /// Opens the tunnel at `host`, one of this iPhone's own addresses, by

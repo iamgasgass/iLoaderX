@@ -197,21 +197,6 @@ int32_t si_direct_probe_pairing(const char *ip,
                                 int32_t wait_ms,
                                 char **out_summary);
 
-// Ask lockdownd at `ip` to pair, which has the iPhone ask whether to trust this
-// host, for at most limit_ms. BLOCKS. Returns as si_direct_heartbeat_connect
-// does, with the lockdown record's plist in `*out_record`; free it with
-// si_string_free(). `public_key` (PEM) and `wifi` are lockdownd's DevicePublicKey
-// and WiFiAddress; NULL asks it for them.
-int32_t si_direct_lockdown_record(const char *ip,
-                                  const char *host_id,
-                                  const char *system_buid,
-                                  const char *label,
-                                  const char *public_key,
-                                  const char *wifi,
-                                  int32_t limit_ms,
-                                  char **out_record,
-                                  char **out_error);
-
 // si_find_pairing_port at `ip`, one of this iPhone's own addresses, on the same
 // socket.
 int32_t si_direct_find_pairing_port(const char *ip,

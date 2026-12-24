@@ -2042,10 +2042,12 @@ let turkishStrings: [String: String] = [
         "Doğrudan Bağlantı çalışıyor: iLoader X bu iPhone'a VPN olmadan ulaştı.",
     "This iPhone answers without a VPN, but doesn't open Direct Connection with a Remote pairing file. Make a Lockdown one with the steps above, then import it.":
         "Bu iPhone VPN olmadan yanıt veriyor, ama Remote pairing dosyasıyla Doğrudan Bağlantı'yı açmıyor. Yukarıdaki adımlarla bir Lockdown dosyası oluştur, sonra içe aktar.",
-    "If this iPhone asks whether to trust iLoader X, tap Trust and enter the passcode.":
-        "Bu iPhone, iLoader X’e güvenilip güvenilmeyeceğini sorarsa Güven’e dokun ve parolayı gir.",
-    "This iPhone answers without a VPN, but has no Lockdown pairing file yet. Turn on Loopback once and check again: iLoader X then asks this iPhone for one. If that doesn't work, make it on a computer with the steps above.":
-        "Bu iPhone VPN olmadan yanıt veriyor ama henüz bir Lockdown eşleme dosyası yok. Loopback’i bir kez aç ve yeniden denetle: iLoader X bu iPhone’dan bir tane ister. İşe yaramazsa yukarıdaki adımlarla bilgisayarda oluştur.",
     "This iPhone answers without a VPN. Now it needs a Lockdown pairing file: make it with the steps above, then import it.":
         "Bu iPhone VPN olmadan yanıt veriyor. Şimdi bir Lockdown eşleme dosyası gerekiyor: yukarıdaki adımlarla oluştur, sonra içe aktar.",
+    "Didn't open":
+        "Açılmadı",
+    "Until it opens, installing and refreshing work with Loopback on.":
+        "Açılana kadar yükleme ve yenileme, Loopback açıkken çalışır.",
+    "its Lockdown record is incomplete. Save the file again with idevice_pair.":
+        "Lockdown kaydı eksik. Dosyayı idevice_pair ile yeniden kaydedin.",
 ]

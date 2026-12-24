@@ -2046,10 +2046,12 @@ let chineseStrings: [String: String] = [
         "直接连接可用：iLoader X 无需 VPN 即连接到了这部 iPhone。",
     "This iPhone answers without a VPN, but doesn't open Direct Connection with a Remote pairing file. Make a Lockdown one with the steps above, then import it.":
         "这部 iPhone 无需 VPN 即可应答，但无法用 Remote pairing 文件打开直接连接。请按上述步骤生成 Lockdown 文件，然后导入。",
-    "If this iPhone asks whether to trust iLoader X, tap Trust and enter the passcode.":
-        "如果这部 iPhone 询问是否信任 iLoader X，请轻点“信任”并输入密码。",
-    "This iPhone answers without a VPN, but has no Lockdown pairing file yet. Turn on Loopback once and check again: iLoader X then asks this iPhone for one. If that doesn't work, make it on a computer with the steps above.":
-        "这部 iPhone 无需 VPN 即可应答，但还没有 Lockdown 配对文件。请打开一次 Loopback 并重新检查：iLoader X 会向这部 iPhone 请求一个。如果不行，请按上述步骤在电脑上生成。",
     "This iPhone answers without a VPN. Now it needs a Lockdown pairing file: make it with the steps above, then import it.":
         "这部 iPhone 无需 VPN 即可应答。现在需要 Lockdown 配对文件：请按上述步骤生成，然后导入。",
+    "Didn't open":
+        "未能打开",
+    "Until it opens, installing and refreshing work with Loopback on.":
+        "在它能打开之前，打开 Loopback 即可安装和刷新。",
+    "its Lockdown record is incomplete. Save the file again with idevice_pair.":
+        "其 Lockdown 记录不完整。请用 idevice_pair 重新保存文件。",
 ]

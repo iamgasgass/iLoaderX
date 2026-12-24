@@ -113,14 +113,38 @@ enum DirectLink {
 
     /// Keeps the lockdown half of a pairing file, so pairing this iPhone with
     /// itself later, which replaces the pairing file, doesn't lose it. False
-    /// when the file has none.
+    /// when the file has none. Throws for one idevice can't read, which would
+    /// never open anything.
     @discardableResult
     static func keepRecord(from data: Data) throws -> Bool {
         guard let record = lockdownHalf(of: data) else { return false }
+        guard isReadable(record) else { throw UnreadableRecord() }
         try record.write(to: PrivateStore.directPairRecord,
                          options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
         // The user picked it: it's tried again whatever was said before.
         UserDefaults.standard.removeObject(forKey: refusedHostKey)
+        goAhead()
+        return true
+    }
+
+    /// A lockdown record with a part missing or damaged.
+    struct UnreadableRecord: LocalizedError {
+        var errorDescription: String? {
+            L("its Lockdown record is incomplete. Save the file again with idevice_pair.")
+        }
+    }
+
+    /// Whether idevice takes `record`. It wants more of it than
+    /// `PairingFileKind` looks for: the root certificate, say.
+    static func isReadable(_ record: Data) -> Bool {
+        var file: OpaquePointer?
+        let error = record.withUnsafeBytes { bytes in
+            idevice_pairing_file_from_bytes(bytes.bindMemory(to: UInt8.self).baseAddress,
+                                            UInt(bytes.count), &file)
+        }
+        if let error { idevice_error_free(error) }
+        guard let file else { return false }
+        idevice_pairing_file_free(file)
         return true
     }
 
@@ -249,6 +273,59 @@ enum DirectLink {
         return routes
     }
 
+    // MARK: A tunnel that didn't open
+
+    /// lockdownd answers a look whether or not it then opens a tunnel, so one
+    /// that didn't open is remembered: for a while, at the same addresses,
+    /// Direct Connection counts as not there, and what's needed goes through
+    /// Loopback, which is asked for or started as without it. Otherwise every
+    /// install would stop at the same place.
+    struct Setback: Equatable {
+        let hosts: [String]
+        let date: Date
+
+        static let lifetime: TimeInterval = 5 * 60
+
+        func holds(at hosts: [String], now: Date) -> Bool {
+            self.hosts == hosts && (0..<Self.lifetime).contains(now.timeIntervalSince(date))
+        }
+    }
+
+    private static let setbackLock = NSLock()
+    private static var setback: Setback?
+
+    /// True while a tunnel that didn't open keeps Direct Connection from being
+    /// used. A check that opens one, a new pairing file, or another network
+    /// ends it.
+    static var isHeldOff: Bool {
+        setbackLock.lock()
+        let last = setback
+        setbackLock.unlock()
+        guard let last else { return false }
+        return last.holds(at: hosts(), now: Date())
+    }
+
+    /// lockdownd answered at one of `hosts`, and no tunnel opened.
+    static func holdOff(at hosts: [String]) {
+        setbackLock.lock()
+        setback = Setback(hosts: hosts, date: Date())
+        setbackLock.unlock()
+        Task { @MainActor in Engine.shared.reloadDirectRecord() }
+    }
+
+    /// Direct Connection may be used again.
+    static func goAhead() {
+        setbackLock.lock()
+        setback = nil
+        setbackLock.unlock()
+    }
+
+    /// The iPhone is locked, which says nothing about the pairing file.
+    static func isLocked(_ message: String) -> Bool {
+        let text = message.lowercased()
+        return text.contains("passwordprotected") || text.contains("devicelocked")
+    }
+
     // MARK: Addresses
 
     /// An interface's IPv4 address, with the interface's flags.
@@ -357,12 +434,10 @@ enum DirectLink {
     /// Opens a tunnel each way there's a file for, at each of this iPhone's
     /// addresses, on a connection of its own that's closed again. Unlike a
     /// look, which only asks whether something answers, it says whether the
-    /// pairing file is taken. Blocks for up to two minutes at worst, most of
-    /// it for the user to answer the Trust prompt.
-    ///
-    /// `loopbackIP` is where the loopback VPN would reach this iPhone: when
-    /// it's up, what `Pair` needs is read through it (`DeviceKey`).
-    static func check(loopbackIP: String) -> Check {
+    /// pairing file is taken. It doesn't ask lockdownd to pair: iOS answers
+    /// `PairingProhibitedOverThisConnection`, so a computer makes the record.
+    /// Blocks for up to a minute at worst.
+    static func check() -> Check {
         let hosts = Self.hosts()
         Engine.shared.log("Direct Connection check: \(NetworkStatus.links().summary); addresses to try: \(hosts.isEmpty ? "none" : hosts.joined(separator: ", ")).")
         guard !hosts.isEmpty else { return Check(works: false, message: explanation(of: .noAddress)) }
@@ -380,6 +455,7 @@ enum DirectLink {
             lockdownHost = lockdownHost ?? host
             guard let record, failure == nil else { continue }
             guard let error = DeviceConnection.tryDirect(.lockdown(record: record), at: host) else {
+                goAhead()
                 return Check(works: true, message: L("Direct Connection works: iLoader X reached this iPhone without a VPN."))
             }
             if isInvalidHost(error) { refuse(recordAt: record) }
@@ -391,97 +467,21 @@ enum DirectLink {
                 guard findRemotePairing(at: host) else { continue }
                 if DeviceConnection.tryDirect(route, at: host) == nil {
                     remotePairingWorks = true
+                    goAhead()
                     return Check(works: true, message: L("Direct Connection works: iLoader X reached this iPhone without a VPN."))
                 }
                 remotePairingWorks = false
             }
         }
-        // Without a record this iPhone takes, it's asked for one of its own.
-        var lacksKey = false
-        if let host = lockdownHost, recordPath() == nil {
-            if let pairing, let key = DeviceConnection.deviceKey(loopbackIP: loopbackIP, pairingFilePath: pairing) {
-                DeviceKey.kept = key
-            }
-            lacksKey = DeviceKey.kept == nil
+        if let failure {
+            // Nothing counts on a way that was just seen not to open.
+            if !isLocked(failure) { holdOff(at: hosts) }
+            return Check(works: false, message: advice(for: failure))
         }
-        if let host = lockdownHost, recordPath() == nil, askForRecord(at: host, key: DeviceKey.kept),
-           let record = recordPath() {
-            guard let error = DeviceConnection.tryDirect(.lockdown(record: record), at: host) else {
-                return Check(works: true, message: L("Direct Connection works: iLoader X reached this iPhone without a VPN."))
-            }
-            failure = error
-        }
-        if let failure { return Check(works: false, message: advice(for: failure)) }
         guard lockdownHost != nil else { return Check(works: false, message: explanation(of: finding)) }
-        if lacksKey, pairing != nil {
-            return Check(works: false, message: L("This iPhone answers without a VPN, but has no Lockdown pairing file yet. Turn on Loopback once and check again: iLoader X then asks this iPhone for one. If that doesn't work, make it on a computer with the steps above."))
-        }
         return Check(works: false, message: pairing == nil
             ? L("This iPhone answers without a VPN. Now it needs a Lockdown pairing file: make it with the steps above, then import it.")
             : L("This iPhone answers without a VPN, but doesn't open Direct Connection with a Remote pairing file. Make a Lockdown one with the steps above, then import it."))
-    }
-
-    /// What lockdownd wants signed into a pair record. On iOS 27 it doesn't
-    /// give it out on a direct connection (`GetProhibited`), only through a
-    /// tunnel this iPhone trusts, so it's read through the loopback once and
-    /// kept. Neither is a secret.
-    struct DeviceKey: Equatable {
-        /// `DevicePublicKey`, in PEM.
-        let publicKey: String
-        /// `WiFiAddress`.
-        let wifi: String
-
-        private static let publicKeyKey = "directDevicePublicKey"
-        private static let wifiKey = "directDeviceWiFiAddress"
-
-        static var kept: DeviceKey? {
-            get {
-                let defaults = UserDefaults.standard
-                guard let publicKey = defaults.string(forKey: publicKeyKey), !publicKey.isEmpty,
-                      let wifi = defaults.string(forKey: wifiKey) else { return nil }
-                return DeviceKey(publicKey: publicKey, wifi: wifi)
-            }
-            set {
-                UserDefaults.standard.set(newValue?.publicKey, forKey: publicKeyKey)
-                UserDefaults.standard.set(newValue?.wifi, forKey: wifiKey)
-            }
-        }
-    }
-
-    /// How long the user has to answer the Trust prompt.
-    private static let trustWait: Int32 = 60_000
-
-    /// Has lockdownd at `host` pair with iLoader X, as it does with a computer,
-    /// and keeps the record. This iPhone may ask whether to trust it. Not every
-    /// iOS lets an app: where it doesn't, the log says what it answered, and a
-    /// computer has to make the record. Blocks for up to `trustWait`.
-    private static func askForRecord(at host: String, key: DeviceKey?) -> Bool {
-        let log = { (line: String) in Engine.shared.log("Direct Connection check: \(line)") }
-        log("asking lockdownd at \(host) for a pair record, \(key == nil ? "without" : "with") this iPhone's public key. If this iPhone asks, tap Trust …")
-        var record: UnsafeMutablePointer<CChar>?
-        var reason: UnsafeMutablePointer<CChar>?
-        let code = si_direct_lockdown_record(host, CompositePairingFile.hostID, CompositePairingFile.systemBUID,
-                                             "iLoader X", key?.publicKey, key?.wifi,
-                                             trustWait, &record, &reason)
-        defer {
-            if let record { si_string_free(record) }
-            if let reason { si_string_free(reason) }
-        }
-        guard code == 0, let record else {
-            log("lockdownd gave no pair record (\(reason.map { String(cString: $0) } ?? "result \(code)")).")
-            return false
-        }
-        do {
-            guard try keepRecord(from: Data(String(cString: record).utf8)) else {
-                log("lockdownd paired, but the record can't be used.")
-                return false
-            }
-        } catch {
-            log("couldn't keep the pair record (\(error)).")
-            return false
-        }
-        log("lockdownd gave a pair record.")
-        return true
     }
 
     // MARK: What to say
@@ -489,11 +489,10 @@ enum DirectLink {
     /// Why a direct connection that lockdownd answered didn't open, for the
     /// user: from the raw idevice error.
     static func advice(for message: String) -> String {
-        let text = message.lowercased()
         if isInvalidHost(message) {
             return L("This iPhone doesn't know the lockdown pairing file Direct Connection uses: it's for another iPhone, or this one was erased or its computers' trust reset since. Make a new one on a computer and import it under Settings › Direct Connection.")
         }
-        if text.contains("passwordprotected") || text.contains("devicelocked") {
+        if isLocked(message) {
             return L("This iPhone is locked, so Direct Connection couldn't open. Unlock it, then try again.")
         }
         return L("Direct Connection reached this iPhone, but the connection didn't open. Keep the iPhone unlocked and try again. If it still fails, turn on Loopback, or make a new lockdown pairing file on a computer.")
@@ -689,13 +688,14 @@ struct DirectLinkSetup: View {
             .controlSize(.small)
             // It opens a tunnel of its own, which a run's needn't share.
             .disabled(checking || engine.isRunning)
-            if checking {
-                note(L("If this iPhone asks whether to trust iLoader X, tap Trust and enter the passcode."),
-                     systemImage: "info.circle", color: .secondary)
-            } else if let result {
+            if !checking, let result {
                 note(result.message,
                      systemImage: result.works ? "checkmark.circle" : "exclamationmark.triangle",
                      color: result.works ? Theme.positive : Theme.warning)
+                if !result.works {
+                    note(L("Until it opens, installing and refreshing work with Loopback on."),
+                         systemImage: "info.circle", color: .secondary)
+                }
             }
         }
     }

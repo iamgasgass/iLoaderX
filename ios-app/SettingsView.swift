@@ -310,6 +310,7 @@ struct SettingsView: View {
     private var directStatus: String {
         guard engine.otherDevice == nil else { return L("Not for another iPhone") }
         guard engine.directRecordExists else { return L("Needs a pairing file") }
+        if DirectLink.isHeldOff { return L("Didn't open") }
         if engine.directHost != nil { return L("Ready") }
         return engine.wakesHotspotWhenNeeded ? L("Ready, with Personal Hotspot") : L("No answer")
     }

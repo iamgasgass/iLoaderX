@@ -87,6 +87,38 @@ struct DirectLinkTests {
         #expect(!DirectLink.isUsable(try plist(remote), refused: nil))
     }
 
+    @Test("A record idevice can't read isn't kept")
+    func incomplete() throws {
+        // No root certificate, among others.
+        let data = try plist(lockdown)
+        #expect(!DirectLink.isReadable(data))
+        #expect(!DirectLink.isReadable(Data()))
+        #expect(throws: DirectLink.UnreadableRecord.self) { try DirectLink.keepRecord(from: data) }
+        // One with no lockdown half isn't an error: there's nothing to keep.
+        #expect(try !DirectLink.keepRecord(from: try plist(remote)))
+    }
+
+    @Test("A tunnel that didn't open counts for a while, at the same addresses")
+    func setback() {
+        let then = Date(timeIntervalSince1970: 1_000_000)
+        let setback = DirectLink.Setback(hosts: ["192.168.1.20"], date: then)
+        #expect(setback.holds(at: ["192.168.1.20"], now: then))
+        #expect(setback.holds(at: ["192.168.1.20"], now: then.addingTimeInterval(DirectLink.Setback.lifetime - 1)))
+        #expect(!setback.holds(at: ["192.168.1.20"], now: then.addingTimeInterval(DirectLink.Setback.lifetime)))
+        // The clock was set back.
+        #expect(!setback.holds(at: ["192.168.1.20"], now: then.addingTimeInterval(-1)))
+        #expect(!setback.holds(at: ["172.20.10.1"], now: then))
+        #expect(!setback.holds(at: [], now: then))
+    }
+
+    @Test("A locked iPhone isn't a pairing file that doesn't open")
+    func locked() {
+        #expect(DirectLink.isLocked("PasswordProtected"))
+        #expect(DirectLink.isLocked("DeviceLocked"))
+        #expect(!DirectLink.isLocked("InvalidHostID"))
+        #expect(!DirectLink.isLocked("no answer within 20 s"))
+    }
+
     @Test("Lockdown goes first; Remote pairing only once the check has opened with it")
     func routes() {
         #expect(DirectLink.routes(record: nil, remotePairing: nil, works: true).isEmpty)

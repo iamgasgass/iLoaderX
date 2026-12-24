@@ -345,14 +345,14 @@ installing through it is **not yet confirmed**. Set it up in
    [idevice_pair](https://github.com/jkcoxson/idevice_pair/releases/latest) (iLoader's exported file works
    too). iOS 27 doesn't let an app make this file by itself.
 2. Import the file there, then tap **Check Direct Connection**, which opens a real connection and closes it.
-   The check also tries the **Remote pairing** file iLoader X already has: if your iPhone opens with it, no
-   computer is needed.
+   The **Remote pairing** file iLoader X makes by itself isn't enough: iOS 27 closed the connection to it, and
+   doesn't give an app a Lockdown one (`PairingProhibitedOverThisConnection`).
 3. For mobile data without Wi-Fi: in Shortcuts, make one named exactly **iLoader X Hotspot** with **Set
    Personal Hotspot** Off, **Wait** 1 second, **Set Personal Hotspot** On, then turn on **Turn on Personal
    Hotspot when needed**. Your plan has to include Personal Hotspot.
 
-Signing still needs the internet, to reach Apple. When the iPhone doesn't answer directly, Loopback and
-Mobile Data Mode work as before.
+Signing still needs the internet, to reach Apple. When the iPhone doesn't answer directly, or answers and the
+connection doesn't open, iLoader X goes on with Loopback and Mobile Data Mode as before.
 
 ### Already sideloading
 

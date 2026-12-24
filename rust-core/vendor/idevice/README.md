@@ -25,7 +25,7 @@ keeps of its own.
 Changes 1–5 are this repo's own. Changes 6–11 are upstream fixes from after
 the pinned revision, taken from `master` @ `c8fff6d` (2026-11-22) because
 StikDebug ships them: they're in the idevice its 2026-11 builds link. The fork
-branch (`forks.txt`) has changes 1–4 as one commit each; changes 5–12 are in
+branch (`forks.txt`) has changes 1–4 as one commit each; changes 5–11 are in
 this folder only until they're committed there too, so `scripts/vendor-forks.sh
 check` reports them. To list the files again:
 `git -C ~/Desktop/SideInstaller-forks/idevice log --stat 7bd551c..sideinstaller -- idevice`,
@@ -190,18 +190,10 @@ dropped, so the caller got an AFC client on a connection with nothing behind
 it and a confusing failure on its first request. It's now
 `UnexpectedResponse("house_arrest VendContainer failed: …")`.
 
-**12. `src/services/lockdown.rs` — `pair_with`.**
-
-`pair` with the device's `DevicePublicKey` and `WiFiAddress` given by the
-caller. iOS 27's lockdownd answers `GetProhibited` for the first on Direct
-Connection's socket (NOTES.md, "Direct Connection"), before `Pair` is ever
-sent. `pair` calls it with what it read, and a key no certificate can be made
-from is an error instead of a panic. Not upstream.
-
 ## Moving to a newer upstream
 
 Rebase the fork branch onto the new revision (NOTES.md, "Vendored crates"),
-after committing changes 5–12 to it.
+after committing changes 5–11 to it.
 
 Upstream merged change 1 as `6fb49ae` (2026-09-12, "fix(rppairing): decode
 OPACK back-references"), copied from this file, so a rebase onto a revision
