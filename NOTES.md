@@ -1976,7 +1976,7 @@ mobile data still being on.
 
 ## Direct Connection
 
-Built on branch `xtools` (2026-12-23). This iPhone reached without a loopback
+In 1.8.0 (built from 2026-12-23 on). This iPhone reached without a loopback
 VPN: on any Wi-Fi, or on mobile data with Personal Hotspot on.
 
 **Why it works.** lockdownd listens on the iPhone's own Wi-Fi address
@@ -2093,6 +2093,9 @@ tried at all; "it works" alone read as if it had been. The check's message and
 its log line name the file, and the import says the lockdown record stays in use
 (`DirectImport.notNeeded`). The log names the loopback's address only when the
 loopback is dialled (`DirectLink.routesNow`).
+
+**1.8.0 as released** (the setup in Tools › Pairing, SideInstaller 2.7.0 merged):
+confirmed working by the owner on 25 December 2026.
 
 ## Loopback (WireGuard)
 

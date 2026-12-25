@@ -30,18 +30,20 @@ No computer: <a href="https://iamgasgass.github.io/iLoaderX/install.html">iamgas
 ---
 
 iLoader X is a fork of **[SideInstaller by FrizzleM](https://github.com/FrizzleM/SideInstaller)**
-(version 2.6.0, commit `bea5f60`; first forked at 2.1.1, `141d7ee`), redistributed in source form under its
+(version 2.7.0, commit `3b244a3`; first forked at 2.1.1, `141d7ee`), redistributed in source form under its
 [licence](LICENSE.md). It builds on SideInstaller's engine (on-device pairing, provisioning, signing and
 installing SideStore, LiveContainer and other IPAs), with every SideInstaller release merged in, and goes
 further:
 
 - **Installed with no computer** by [siboot X](https://github.com/iamgasgass/sibootX) on iOS 27, already
   paired: it imports by itself the certificate siboot X signed it with, so the two never revoke each other's.
+- **[Direct Connection](#direct-connection-no-vpn)**: installs, refreshes and the Tools with no VPN, on Wi-Fi or with
+  Personal Hotspot on, with a Lockdown pairing file made once on a computer.
 - **BariStore compatibility**: it reads and writes BariStore's certificates (`.p12`, AES-256 included) and
   pairing files.
 - **My apps › App IDs**: each App ID named after the app that holds it, the day it frees up, and how many of a
   free account's 10 are left.
-- **A richer Tools › Pairing**, with the iPhone's name, model, iOS and UDID.
+- **A richer Tools › Pairing**, with the iPhone's name, model, iOS and UDID, and Direct Connection's setup.
 - **Tools › Devices**: other iPhones on the same Wi-Fi, paired once and then installed to, refreshed and
   given JIT over Wi-Fi.
 - **Tools › Profiles**: every provisioning profile with the apps it covers, and Remove the unneeded.
@@ -116,7 +118,7 @@ Then turn on [Loopback](#loopback) in [Clash Mi](https://apps.apple.com/app/id67
 [Clash Meta](https://apps.apple.com/app/id6809623222) (Mobile Data Mode too, in both) or [WireGuard](https://apps.apple.com/app/id1441195209) (or connect LocalDevVPN, where
 it's still installed), pair (iOS 27 pairs with itself; iOS 17.4 – 26
 imports a pairing file made on a computer), sign in with your Apple ID and install SideStore or
-LiveContainer from the Install tab.
+LiveContainer from the Install tab. With [Direct Connection](#direct-connection-no-vpn) set up, no VPN is needed.
 
 ## How to use it
 
@@ -126,6 +128,10 @@ Account (a free one works), and **Loopback** ([below](#loopback)), now that
 2026): **in Clash Mi** or **in Clash Meta**, with the same profile, which hand connections back by
 themselves, as LocalDevVPN did, Mobile Data Mode (beta) included, or **in WireGuard**, which siboot X (2.8.0 in a-Shell and Node.js Lab, 1.6.0 in iSH)
 and iLoader X answer themselves. Where LocalDevVPN is still installed, it works as before.
+
+**No VPN at all?** With a Lockdown pairing file made once on a computer, iLoader X (1.8.0) and siboot X (2.11.0 in
+a-Shell and Node.js Lab, 1.10.0 in iSH) reach the iPhone directly, on Wi-Fi or with Personal Hotspot on:
+[Direct Connection](#direct-connection-no-vpn). Skip the Loopback step below then.
 
 ### With siboot X in a-Shell or a-Shell mini (recommended)
 
@@ -265,7 +271,7 @@ account is fine. Since about 20 December 2026 Apple refuses roughly half of all 
 never takes one it has refused.
 
 iLoader X 1.7.6 and older keep the refused identity, so trying again gives the same error. From
-1.8.0 on, iLoader X makes another and tries again by itself, and Apple asks for a verification code
+1.8.0 on, iLoader X makes another and tries again by itself, as siboot X does from 2.11.0 (1.10.0 in iSH), and Apple asks for a verification code
 once more. Leave Settings › Anisette Server on Auto, which goes on to a second server when one keeps
 being refused.
 
@@ -277,7 +283,8 @@ LiveContainer: it's a separate copy there, so it needs the pairing file and the 
 
 iLoader X and siboot X reach the iPhone through a VPN that hands its connections to 10.7.0.1 back to
 it, so the iPhone takes them as a computer's. LocalDevVPN did that until it was taken down from the
-App Store (December 2026); where it's still installed, it works as before. Otherwise use Loopback in
+App Store (December 2026); where it's still installed, it works as before.
+[Direct Connection](#direct-connection-no-vpn) needs none of this. Otherwise use Loopback in
 **Clash Mi**, in **Clash Meta** or in **WireGuard**, all free on the App Store. Setup page, in English
 and Italian:
 [iamgasgass.github.io/iLoaderX/loopback.html](https://iamgasgass.github.io/iLoaderX/loopback.html).
@@ -351,10 +358,11 @@ iOS connects one VPN at a time: Clash Mi, Clash Meta or WireGuard's Loopback, no
 
 ### Direct Connection (no VPN)
 
-iLoader X can also reach the iPhone at its own address, with no loopback VPN: on any Wi-Fi, or on mobile
+From 1.8.0 iLoader X can also reach the iPhone at its own address, with no loopback VPN: on any Wi-Fi, or on mobile
 data with Personal Hotspot on. Installing this way is **confirmed on an iPhone** (iPhone 14 Pro, iOS 27.0.1),
 on Wi-Fi and with Personal Hotspot alone. Set it up in **Tools › Pairing › Direct Connection**, where
-siboot X has it too (on every iOS iLoader X runs on):
+siboot X has it too, from 2.11.0 (1.10.0 in iSH), with the same Lockdown file. The page is there on every iOS
+iLoader X runs on.
 
 1. Once, on a computer: connect the iPhone with a cable, turn on **Show this iPhone when on Wi-Fi** in
    Finder, iTunes or Apple Devices, and save a **Lockdown** pairing file with
@@ -363,18 +371,19 @@ siboot X has it too (on every iOS iLoader X runs on):
 2. Tap **Import Lockdown pairing file** there, then **Check Direct Connection**, which opens a real connection and
    closes it. The card shows whether the iPhone answers and at which address, and the file it uses, which
    **Replace Lockdown pairing file** and **Remove Lockdown file** change. The pairing iLoader X uses for the rest stays.
-   The **Remote pairing** file iLoader X makes by itself can open it too, with no computer: it's used once the
-   check has opened a connection with it on this iPhone. The check says which file opened the connection, and
-   importing a Remote pairing file leaves the Lockdown one in use.
-3. For mobile data without Wi-Fi, open **On mobile data, without Wi-Fi** there: in Shortcuts, make one named exactly **iLoader X Hotspot** with **Set
+   The check tries the **Remote pairing** file iLoader X makes by itself too, and says which file opened the
+   connection. iOS 27.0.1 turned that one away in every test, so it's used only if a check has opened a connection
+   with it. Importing a Remote pairing file leaves the Lockdown one in use.
+3. For mobile data without a Wi-Fi network, turn on Personal Hotspot and leave Wi-Fi on. To have iLoader X turn it
+   on, open **On mobile data, without Wi-Fi** there: in Shortcuts, make one named exactly **iLoader X Hotspot** with **Set
    Personal Hotspot** Off, **Wait** 1 second, **Set Personal Hotspot** On, then turn on **Turn on Personal
    Hotspot when needed**. Your plan has to include Personal Hotspot.
 
 Signing still needs the internet, to reach Apple. When the iPhone doesn't answer directly, or answers and the
 connection doesn't open, iLoader X suggests the other network first (Wi-Fi or Personal Hotspot), then the
 **backup connection**: Loopback and Mobile Data Mode as before, under **Settings › Backup connection** with Device
-IP and Pause to switch VPNs. Loopback isn't mentioned until then. Only iLoader X connects
-this way: what SideStore refreshes by itself still needs Loopback.
+IP and Pause to switch VPNs. Loopback isn't mentioned until then. Only iLoader X and
+siboot X connect this way: what SideStore refreshes by itself still needs Loopback.
 
 ### Already sideloading
 
@@ -495,7 +504,7 @@ Compared with SideInstaller 2.7.0 (`3b244a3`), as its licence asks:
   Overview (`index.html`, with the app's Install and My apps screens drawn in CSS), Install
   (`install.html`: laid out as sideinstaller.net's install guide, with siboot X in a-Shell, iSH and Node.js Lab,
   the terms to accept first, a QR code on a computer, and the Shortcuts), Help (`help.html`: revoked certificates, BariStore,
-  siboot X, Open Minis, LocalDevVPN…), Loopback (`loopback.html`: Loopback.yaml for Clash Mi and Clash Meta, Mobile Data Mode included, and Loopback.conf for WireGuard), Terms, in English and Italian, dark garnet like the app; the source
+  siboot X, Open Minis, LocalDevVPN, Direct Connection…), Loopback (`loopback.html`: Loopback.yaml for Clash Mi and Clash Meta, Mobile Data Mode included, and Loopback.conf for WireGuard), Terms, in English and Italian, dark garnet like the app; the source
   `iloaderx.json` carries each IPA's SHA-256.
 - **SideInstaller 2.2.0** (JIT, Sources, Shortcuts, ARMSX3 pairing, a current Mac for
   sign-in) merged in with all of the above kept: its default source is iLoader X's
@@ -712,8 +721,9 @@ Compared with SideInstaller 2.7.0 (`3b244a3`), as its licence asks:
   - Left out: the certificate store and re-signing of the official app, its own release workflow, and its beta
     “Refresh with profiles only”, which iLoader X's Quick refresh already does.
 - **Direct Connection**: install, refresh and the Tools without a loopback VPN, on Wi-Fi or with
-  Personal Hotspot on, with a lockdown pairing file made once on a computer or, once the check has opened it,
-  the Remote pairing file the iPhone makes by itself. It's set up in Tools › Pairing
+  Personal Hotspot on, with a lockdown pairing file made once on a computer (or the Remote pairing file the
+  iPhone makes by itself, only if a check has opened a connection with it). It's set up in Tools › Pairing, as in
+  siboot X, and confirmed on an iPhone
   ([Direct Connection](#direct-connection-no-vpn); `rust-core/src/direct.rs`, `ios-app/DirectLink.swift`).
 - **How to use it**: siboot X in a-Shell or a-Shell mini first (recommended), then iSH and Node.js Lab; rootshell (WebAssembly is off
   in a current one) and Open Minis (gone from the App Store) for where they still run.

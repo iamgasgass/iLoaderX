@@ -68,7 +68,15 @@
       <details id="localdevvpn" data-reveal>
         <summary data-i18n="q.ldv">LocalDevVPN is gone from the App Store. What now?</summary>
         <div class="a" data-i18n="a.ldv"><p>Use Loopback in Clash Mi: get Clash Mi from the App Store, add Loopback.yaml to it and connect. Like LocalDevVPN, it hands connections back by itself, also in Airplane Mode, so Mobile Data Mode works through it. Clash Meta takes the same Loopback.yaml. Or use Loopback in WireGuard: add Loopback.conf to it and turn it on. iLoader X 1.7.0 answers WireGuard itself, so it works while iLoader X is open, and so does siboot X (2.8.0 in a-Shell and Node.js Lab, 1.6.0 in iSH), which installs iLoader X. If LocalDevVPN is still installed, it keeps working.</p>
-          <p><a href="loopback.html">Set up Loopback</a></p></div>
+          <p><a href="loopback.html">Set up Loopback</a> · <a href="#novpn">Without any VPN</a></p></div>
+      </details>
+      <details id="novpn" data-reveal>
+        <summary data-i18n="q.direct">Can I use it without any VPN?</summary>
+        <div class="a" data-i18n="a.direct"><p>Yes, with <b>Direct Connection</b>, on Wi-Fi or on mobile data with Personal Hotspot on and Wi-Fi left on. iLoader X has it from 1.8.0 and siboot X from 2.11.0 (1.10.0 in iSH). It needs a <b>Lockdown</b> pairing file, made once on a computer:</p>
+          <ol><li>Connect the iPhone to the computer with a cable and turn on <b>Show this iPhone when on Wi-Fi</b> in Finder, iTunes or Apple Devices.</li>
+          <li>In <a href="https://github.com/jkcoxson/idevice_pair/releases/latest">idevice_pair</a> choose <b>Lockdown</b>, click <b>Create</b>, save the file and send it to the iPhone.</li>
+          <li>In iLoader X or siboot X, open Tools › Pairing › Direct Connection: <b>Import Lockdown pairing file</b>, then <b>Check Direct Connection</b>.</li></ol>
+          <p>Loopback stays as the backup. What SideStore refreshes by itself still needs it.</p></div>
       </details>
       <details id="pairing" data-reveal>
         <summary data-i18n="q.pair">How do I pair on iOS 17.4 to 26?</summary>
@@ -76,7 +84,7 @@
       </details>
       <details id="mobiledata" data-reveal>
         <summary data-i18n="q.mobile">Can I use it on mobile data, without Wi-Fi?</summary>
-        <div class="a" data-i18n="a.mobile"><p>Yes, with Loopback in Clash Mi or Clash Meta: <b>Mobile Data Mode</b> (beta) asks you to turn Airplane Mode on while iLoader X connects, and off again when it needs the internet. It tells you when. Clash Mi and Clash Meta keep going in Airplane Mode, and so does LocalDevVPN where it's still installed; WireGuard stops, so with WireGuard join Wi-Fi. siboot X has it too, in a-Shell, Node.js Lab and iSH. Wi-Fi stays the stable way.</p><p><a href="loopback.html#clashmi">Set up Clash Mi</a> · <a href="loopback.html#clashmeta">Clash Meta</a></p></div>
+        <div class="a" data-i18n="a.mobile"><p>Yes. With a Lockdown pairing file, turn on Personal Hotspot and use <a href="#novpn">Direct Connection</a>, with no VPN. Or with Loopback in Clash Mi or Clash Meta: <b>Mobile Data Mode</b> (beta) asks you to turn Airplane Mode on while iLoader X connects, and off again when it needs the internet. It tells you when. Clash Mi and Clash Meta keep going in Airplane Mode, and so does LocalDevVPN where it's still installed; WireGuard stops, so with WireGuard join Wi-Fi. siboot X has it too, in a-Shell, Node.js Lab and iSH. Wi-Fi stays the stable way.</p><p><a href="loopback.html#clashmi">Set up Clash Mi</a> · <a href="loopback.html#clashmeta">Clash Meta</a></p></div>
       </details>
       <details id="free" data-reveal>
         <summary data-i18n="q.free">What are the limits of a free Apple ID?</summary>
