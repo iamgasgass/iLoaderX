@@ -49,7 +49,7 @@ struct InstallLinkTests {
     func written(address: String) throws {
         let download = try #require(URL(string: address))
         let link = try #require(DeepLink.installLink(for: download))
-        guard case .link(.install(let read)) = DeepLink.parse(link, answersSideStore: false) else {
+        guard case .link(.install(let read, _)) = DeepLink.parse(link, answersSideStore: false) else {
             Issue.record("\(link.absoluteString) wasn't read as an install link")
             return
         }
