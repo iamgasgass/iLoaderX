@@ -713,8 +713,7 @@ Compared with SideInstaller 2.7.0 (`3b244a3`), as its licence asks:
     “Refresh with profiles only”, which iLoader X's Quick refresh already does.
 - **Direct Connection**: install, refresh and the Tools without a loopback VPN, on Wi-Fi or with
   Personal Hotspot on, with a lockdown pairing file made once on a computer or, once the check has opened it,
-  the Remote pairing file the iPhone makes by itself
-  It's set up in Tools › Pairing
+  the Remote pairing file the iPhone makes by itself. It's set up in Tools › Pairing
   ([Direct Connection](#direct-connection-no-vpn); `rust-core/src/direct.rs`, `ios-app/DirectLink.swift`).
 - **How to use it**: siboot X in a-Shell or a-Shell mini first (recommended), then iSH and Node.js Lab; rootshell (WebAssembly is off
   in a current one) and Open Minis (gone from the App Store) for where they still run.

@@ -696,7 +696,7 @@ struct DirectLinkSetup: View {
                         .foregroundStyle(.secondary)
                 }
             }
-            if let why = engine.directSilence, !checking, result == nil {
+            if let why = engine.directSilence, !checking, result == nil, !engine.wakesHotspotWhenNeeded {
                 SetupNote(text: DirectLink.explanation(of: why), systemImage: "info.circle")
             }
             fileButtons
@@ -726,6 +726,10 @@ struct DirectLinkSetup: View {
         }
         // Off, or on again: what the last check said is of before.
         .onChange(of: engine.directConnection) { result = nil }
+        // Nor does "it works" hold once this iPhone stops answering.
+        .onChange(of: engine.directSilence) { _, silence in
+            if silence != nil, result?.works == true { result = nil }
+        }
     }
 
     // MARK: How it stands
