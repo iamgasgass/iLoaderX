@@ -7,7 +7,7 @@
 **Install SideStore and LiveContainer directly on your iPhone. No PC required.**
 
 <!-- release:line:start -->
-**Version 1.7.6** (2026-12-23) · Bundle ID `com.iamgasgass.iloaderx` · iOS 17.4+ (iOS 27 pairs with itself) · built with Xcode 27.2 / iOS 27.2 SDK
+**Version 1.8.0** (2026-12-25) · Bundle ID `com.iamgasgass.iloaderx` · iOS 17.4+ (iOS 27 pairs with itself) · built with Xcode 27.2 / iOS 27.2 SDK
 <!-- release:line:end -->
 
 [![Install](https://img.shields.io/badge/Install-iLoader%20X-AC1A32?style=for-the-badge)](https://iamgasgass.github.io/iLoaderX/)
@@ -739,24 +739,26 @@ Compared with SideInstaller 2.7.0 (`3b244a3`), as its licence asks:
 ## Releases
 
 <!-- release:latest:start -->
-### Latest: iLoader X 1.7.6 (2026-12-23)
+### Latest: iLoader X 1.8.0 (2026-12-25)
 
-**Your own certificate, JIT from Shortcuts, and refreshes that no longer stop**
+**Direct Connection: install without a VPN, and sign-in past Apple's error -29004** (with SideInstaller 2.7.0)
 
-- **Sign with your own certificate** (Settings › Signing): a .p12 and its provisioning profile, or the .zip they came in, sign installs and refreshes in place of the Apple ID, with nothing asked of Apple, until the profile or the certificate runs out. Keep as many as you like, and pick which one signs, or the Apple ID.
-- **Enable JIT in Shortcuts**: an action that opens an app with JIT on, with the mode picked for it on the JIT page.
-- **A refresh that can't go over the old app** (one signed by another team) installs a new copy beside it and says which old copy to delete. The new copy starts without the old one's data; Refresh all says so before it starts. From then on the new copy is refreshed over itself, its data kept.
-- **Every Mach-O library is signed**, not only those named .dylib: apps such as Reynard no longer exit at launch (by kzorin52).
-- **Mobile Data Mode** works through Clash Meta (mihomo) apps that send every route through their own tunnel and hand 10.7.0.1 back.
-- **Fixes** (from SideInstaller and BariStore): an install whose answer was lost is looked for on the iPhone instead of failing; opening the tunnel has a time limit; a cancelled install, or an app that needs a newer iOS, stops before signing; the Apple ID can be changed while a sign-in is loading; install links with an unencoded address work; the developer disk image is checked before it's used; clearer error messages.
-- New strings translated in all nine languages.
+- **Direct Connection** (Tools › Pairing): installs, refreshes and the Tools reach the iPhone at its own address, with no loopback VPN, on Wi-Fi or on mobile data with Personal Hotspot on. It takes a Lockdown pairing file, made once on a computer with idevice_pair, and siboot X takes the same one. Loopback and Mobile Data Mode stay as the backup, in Settings › Backup connection. A shortcut can turn on Personal Hotspot when it's needed.
+- **Sign-in gets past error -29004** (“possible environment mismatch”): when Apple refuses the anisette identity, iLoader X makes another and tries again, on a second server too. iLoader's anisette server is now the first one.
+- **Your colors** (Settings): a main and a secondary color, each from nine presets, a hex code or the color picker. The garnet stays the default.
+- **A steadier install**: it waits when the connection goes away, then goes on. **Pause to switch VPNs** is for where Apple is only reached through another VPN.
+- **Pairing**: a wrong code can be typed again, up to five times, and a right one is no longer refused now and then. It works on a Wi-Fi with IPv6 alone too.
+- **Safer**: the pairing file goes only to apps known to read it, the Shortcuts actions that hand it over or replace it ask first, and secrets in links stay out of the log.
+- **Shortcuts**: **Can iLoader X Connect** is new, and **Is Loopback On** is now **Is Backup Connection On**.
+- **Fixes** (from SideInstaller): links in an IPA that lead out of the app are left out; malformed IPAs, tweaks and tunnel answers no longer crash the app; iOS 17.4 to 17.x is let in.
+- New strings translated in all nine languages. Confirmed working on an iPhone.
 
 | File | |
 |---|---|
-| [`iLoaderX.ipa`](https://github.com/iamgasgass/iLoaderX/releases/download/v1.7.6/iLoaderX.ipa) | SideStore, AltStore, LiveContainer, Sideloadly · 24.3 MB · SHA-256 `925f61c160ccdfecce29372988fe32281a4fbdb9c3e22fbbfed44b4711baf187` |
-| [`iLoaderX.tipa`](https://github.com/iamgasgass/iLoaderX/releases/download/v1.7.6/iLoaderX.tipa) | TrollStore |
+| [`iLoaderX.ipa`](https://github.com/iamgasgass/iLoaderX/releases/download/v1.8.0/iLoaderX.ipa) | SideStore, AltStore, LiveContainer, Sideloadly · 25.0 MB · SHA-256 `0101bf935c2d10df3d52f6bc18e86fd1631593efa57a6ea7889f0809e50452bd` |
+| [`iLoaderX.tipa`](https://github.com/iamgasgass/iLoaderX/releases/download/v1.8.0/iLoaderX.tipa) | TrollStore |
 
-Release page: <https://github.com/iamgasgass/iLoaderX/releases/tag/v1.7.6>
+Release page: <https://github.com/iamgasgass/iLoaderX/releases/tag/v1.8.0>
 <!-- release:latest:end -->
 
 Each release has `iLoaderX.ipa` and `iLoaderX.tipa`:
