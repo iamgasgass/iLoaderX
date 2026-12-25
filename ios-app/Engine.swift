@@ -980,14 +980,15 @@ final class Engine {
                 return
             }
             setGuide(Guides.missing(for: reach))
-            log(switch reach {
+            let why = switch reach {
             case .needsNetwork:
                 "⛔️ Neither Wi-Fi nor Personal Hotspot is on, and Direct Connection needs one of them. Turn one on, then tap Install again."
             case .needsBackup:
                 "⛔️ Direct Connection didn't reach this iPhone here. Try the other network (Wi-Fi or Personal Hotspot), or turn on Loopback, then tap Install again."
             default:
                 "⛔️ No loopback VPN is connected. Turn one on, then tap Install again."
-            })
+            }
+            log(why)
             return
         }
         // A tunnel pointed at this iPhone's own address can never connect.
@@ -2634,6 +2635,13 @@ final class Engine {
             Task { await importCustomIPA(from: file) }
         }
         return true
+    }
+
+    /// Stops the download of a link import, which leaves the last import as it
+    /// was.
+    @MainActor
+    func cancelLinkImport() {
+        linkDownload?.cancel()
     }
 
     /// Downloads an IPA from a pasted link and stores it as the custom import.

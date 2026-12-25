@@ -179,9 +179,10 @@ final class DevicesManager: ObservableObject {
     /// pairs over a network, and keeps it in the list: its pairing file in its
     /// folder, the address it connected from, its name, model and identifier.
     /// `expecting` is the iPhone that has to pair (paired again by the Install
-    /// tab), nil for any. `onPIN` shows the code elsewhere too.
+    /// tab), nil for any. `onPIN` shows the code
+    /// elsewhere too, and gets nil once it was typed wrong.
     func pairPeer(expecting: OtherDevice?, at address: String? = nil,
-                  onPIN: @escaping @MainActor (String) -> Void) async throws -> OtherDevice {
+                  onPIN: @escaping @MainActor (String?) -> Void) async throws -> OtherDevice {
         // Where “Pair with iLoader X” is also announced straight: the address
         // typed, else the one the iPhone paired again was last at.
         let target = address ?? expecting.map(\.ip).flatMap { DeviceTargets.validIPv4($0) ? $0 : nil }
