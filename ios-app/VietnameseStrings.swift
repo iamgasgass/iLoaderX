@@ -2049,10 +2049,38 @@ let vietnameseStrings: [String: String] = [
         "Do nhóm khác ký nên sẽ được cài thành bản mới không có dữ liệu, bên cạnh bản cũ: %@.",
 
     // MARK: - Direct Connection
+    "Answers at %@":
+        "Trả lời tại %@",
+    "Didn't open; tried again in a few minutes":
+        "Không mở được; sẽ thử lại sau vài phút",
+    "Direct Connection won't use it until you import one again. The pairing iLoader X uses for the rest stays.":
+        "Kết nối trực tiếp sẽ không dùng tệp này cho đến khi bạn nhập lại. Ghép nối mà iLoader X dùng cho phần còn lại vẫn được giữ.",
+    "Import Lockdown pairing file":
+        "Nhập tệp ghép nối Lockdown",
+    "Imported":
+        "Đã nhập",
+    "Lockdown file":
+        "Tệp Lockdown",
+    "Needs a Lockdown file":
+        "Cần tệp Lockdown",
+    "Personal Hotspot":
+        "Điểm truy cập cá nhân",
+    "Remove Lockdown file":
+        "Xóa tệp Lockdown",
+    "Remove the Lockdown file?":
+        "Xóa tệp Lockdown?",
+    "Replace Lockdown pairing file":
+        "Thay tệp ghép nối Lockdown",
+    "The pairing iLoader X uses now stays.":
+        "Ghép nối mà iLoader X đang dùng vẫn được giữ.",
+    "This iPhone can't pair with itself: that takes iOS 27. Import a pairing file made on a computer instead.":
+        "iPhone này không thể tự ghép nối với chính nó: việc đó cần iOS 27. Thay vào đó, hãy nhập tệp ghép nối được tạo trên máy tính.",
+    "Tried first, before Loopback.":
+        "Được thử trước, trước Loopback.",
+    "Use Direct Connection":
+        "Dùng Kết nối trực tiếp",
     "Add these actions, in this order: Set Personal Hotspot to Off, Wait 1 second, Set Personal Hotspot to On.":
         "Thêm các tác vụ này theo đúng thứ tự: Đặt Điểm truy cập cá nhân thành Tắt, Đợi 1 giây, Đặt Điểm truy cập cá nhân thành Bật.",
-    "Check":
-        "Kiểm tra",
     "Check Direct Connection":
         "Kiểm tra Kết nối trực tiếp",
     "Come back here and turn on the switch below.":
@@ -2065,12 +2093,8 @@ let vietnameseStrings: [String: String] = [
         "Kết nối trực tiếp đã tới được iPhone này, nhưng liên kết không mở. Giữ iPhone mở khóa rồi thử lại. Nếu vẫn lỗi, hãy bật Loopback hoặc tạo tệp ghép nối lockdown mới trên máy tính.",
     "In Shortcuts, tap + and name the new shortcut exactly “%@”.":
         "Trong Phím tắt, chạm + và đặt tên phím tắt mới chính xác là “%@”.",
-    "Needs a pairing file":
-        "Cần tệp ghép nối",
     "No answer":
         "Không trả lời",
-    "Not for another iPhone":
-        "Không dùng cho iPhone khác",
     "On mobile data, without Wi-Fi":
         "Khi dùng dữ liệu di động, không có Wi-Fi",
     "Open Shortcuts":
@@ -2079,8 +2103,6 @@ let vietnameseStrings: [String: String] = [
         "Mở idevice_pair trên máy tính, chọn iPhone này, chọn “Lockdown” rồi lưu tệp. Tệp ghép nối xuất từ iLoader cũng dùng được.",
     "Or connect without a VPN, with a pairing file made once on a computer.":
         "Hoặc kết nối không cần VPN, với tệp ghép nối chỉ tạo một lần trên máy tính.",
-    "Ready":
-        "Sẵn sàng",
     "Ready, with Personal Hotspot":
         "Sẵn sàng, với Điểm truy cập cá nhân",
     "Send the file to this iPhone, then import it here.":
@@ -2091,8 +2113,8 @@ let vietnameseStrings: [String: String] = [
         "Trạng thái",
     "This iPhone doesn't answer on its own address. In Finder, iTunes or Apple Devices on your computer, turn on “Show this iPhone when on Wi-Fi”, then check again.":
         "iPhone này không trả lời ở địa chỉ của chính nó. Trong Finder, iTunes hoặc Thiết bị Apple trên máy tính, bật “Hiển thị iPhone này khi có Wi-Fi” rồi kiểm tra lại.",
-    "This iPhone doesn't know the lockdown pairing file Direct Connection uses: it's for another iPhone, or this one was erased or its computers' trust reset since. Make a new one on a computer and import it under Settings › Direct Connection.":
-        "iPhone này không nhận ra tệp ghép nối lockdown mà Kết nối trực tiếp dùng: tệp thuộc về iPhone khác, hoặc iPhone này đã bị xóa hay đặt lại độ tin cậy với máy tính kể từ đó. Hãy tạo tệp mới trên máy tính và nhập trong Cài đặt › Kết nối trực tiếp.",
+    "This iPhone doesn't know the lockdown pairing file Direct Connection uses: it's for another iPhone, or this one was erased or its computers' trust reset since. Make a new one on a computer and import it under Tools › Pairing.":
+        "iPhone này không nhận ra tệp ghép nối lockdown mà Kết nối trực tiếp dùng: tệp thuộc về iPhone khác, hoặc iPhone này đã bị xóa hay đặt lại độ tin cậy với máy tính kể từ đó. Hãy tạo tệp mới trên máy tính và nhập trong Công cụ › Ghép nối.",
     "This iPhone has no Wi-Fi or Personal Hotspot address now. Join any Wi-Fi, or turn on Personal Hotspot.":
         "iPhone này hiện không có địa chỉ Wi-Fi hoặc Điểm truy cập cá nhân. Hãy vào bất kỳ mạng Wi-Fi nào hoặc bật Điểm truy cập cá nhân.",
     "This iPhone is locked, so Direct Connection couldn't open. Unlock it, then try again.":
@@ -2121,8 +2143,6 @@ let vietnameseStrings: [String: String] = [
         "iPhone này trả lời mà không cần VPN, nhưng không mở Kết nối trực tiếp bằng tệp Remote pairing. Hãy tạo tệp Lockdown theo các bước ở trên rồi nhập vào.",
     "This iPhone answers without a VPN. Now it needs a Lockdown pairing file: make it with the steps above, then import it.":
         "iPhone này trả lời mà không cần VPN. Giờ cần một tệp ghép nối Lockdown: hãy tạo theo các bước ở trên rồi nhập vào.",
-    "Didn't open":
-        "Không mở được",
     "Until it opens, installing and refreshing work with Loopback on.":
         "Khi chưa mở được, việc cài đặt và làm mới vẫn hoạt động khi bật Loopback.",
     "its Lockdown record is incomplete. Save the file again with idevice_pair.":

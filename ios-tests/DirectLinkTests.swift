@@ -87,6 +87,16 @@ struct DirectLinkTests {
         #expect(!DirectLink.isUsable(try plist(remote), refused: nil))
     }
 
+    @Test("A removed record is left out wherever a copy of it is; another isn't")
+    func removed() throws {
+        let data = try plist(lockdown)
+        let merged = try plist(lockdown.merging(remote) { a, _ in a })
+        #expect(!DirectLink.isUsable(data, refused: nil, removed: ["HOST-1"]))
+        #expect(!DirectLink.isUsable(merged, refused: nil, removed: ["HOST-0", "HOST-1"]))
+        #expect(DirectLink.isUsable(data, refused: nil, removed: ["HOST-2"]))
+        #expect(DirectLink.isUsable(data, refused: nil, removed: []))
+    }
+
     @Test("A record idevice can't read isn't kept")
     func incomplete() throws {
         // No root certificate, among others.

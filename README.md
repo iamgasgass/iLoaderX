@@ -353,17 +353,20 @@ iOS connects one VPN at a time: Clash Mi, Clash Meta or WireGuard's Loopback, no
 
 iLoader X can also reach the iPhone at its own address, with no loopback VPN: on any Wi-Fi, or on mobile
 data with Personal Hotspot on. Installing this way is **confirmed on an iPhone** (iPhone 14 Pro, iOS 27.0.1),
-on Wi-Fi and with Personal Hotspot alone. Set it up in **Settings › Direct Connection**:
+on Wi-Fi and with Personal Hotspot alone. Set it up in **Tools › Pairing › Direct Connection**, where
+siboot X has it too (on every iOS iLoader X runs on):
 
 1. Once, on a computer: connect the iPhone with a cable, turn on **Show this iPhone when on Wi-Fi** in
    Finder, iTunes or Apple Devices, and save a **Lockdown** pairing file with
    [idevice_pair](https://github.com/jkcoxson/idevice_pair/releases/latest) (iLoader's exported file works
    too). iOS 27 doesn't let an app make this file by itself.
-2. Import the file there, then tap **Check Direct Connection**, which opens a real connection and closes it.
+2. Tap **Import Lockdown pairing file** there, then **Check Direct Connection**, which opens a real connection and
+   closes it. The card shows whether the iPhone answers and at which address, and the file it uses, which
+   **Replace Lockdown pairing file** and **Remove Lockdown file** change. The pairing iLoader X uses for the rest stays.
    The **Remote pairing** file iLoader X makes by itself can open it too, with no computer: it's used once the
    check has opened a connection with it on this iPhone. The check says which file opened the connection, and
    importing a Remote pairing file leaves the Lockdown one in use.
-3. For mobile data without Wi-Fi: in Shortcuts, make one named exactly **iLoader X Hotspot** with **Set
+3. For mobile data without Wi-Fi, open **On mobile data, without Wi-Fi** there: in Shortcuts, make one named exactly **iLoader X Hotspot** with **Set
    Personal Hotspot** Off, **Wait** 1 second, **Set Personal Hotspot** On, then turn on **Turn on Personal
    Hotspot when needed**. Your plan has to include Personal Hotspot.
 
@@ -711,6 +714,7 @@ Compared with SideInstaller 2.7.0 (`3b244a3`), as its licence asks:
 - **Direct Connection**: install, refresh and the Tools without a loopback VPN, on Wi-Fi or with
   Personal Hotspot on, with a lockdown pairing file made once on a computer or, once the check has opened it,
   the Remote pairing file the iPhone makes by itself
+  It's set up in Tools › Pairing
   ([Direct Connection](#direct-connection-no-vpn); `rust-core/src/direct.rs`, `ios-app/DirectLink.swift`).
 - **How to use it**: siboot X in a-Shell or a-Shell mini first (recommended), then iSH and Node.js Lab; rootshell (WebAssembly is off
   in a current one) and Open Minis (gone from the App Store) for where they still run.

@@ -2000,7 +2000,7 @@ always did: `StartSession` → CoreDeviceProxy → RSD.
   (`si_direct_pairing_tunnel_new`). A plain socket to en0 got `close_notify`
   there ("The RPPairing `createListener` route cannot work on-device" above),
   and on iOS 27.0.1 the one bound to `lo0` does no better ("Tested" below). So
-  only the check in Settings tries it, and only once it opened
+  only the check in Tools › Pairing tries it, and only once it opened
   (`DirectLink.remotePairingWorks`) does `connect`.
 - An address of its own. Mobile data's `pdp_ip` isn't one lockdownd serves, so
   without Wi-Fi it takes Personal Hotspot, which the carrier's plan has to
@@ -2015,8 +2015,13 @@ always did: `StartSession` → CoreDeviceProxy → RSD.
   way, and the heartbeat and tunnel with time limits.
 - `ios-app/DirectLink.swift`: the setting, which record
   (`direct_pair_record.plist`, kept apart so pairing this iPhone with itself
-  doesn't replace it), which addresses, `HotspotWake`, and the setup page. A
+  doesn't replace it), which addresses, `HotspotWake`, and the card in Tools ›
+  Pairing (`DirectLinkSetup`; in Settings until 1.8.0's first builds). A
   record answered with `InvalidHostID` isn't used again.
+- **Remove Lockdown file** deletes `direct_pair_record.plist` and leaves out, by
+  HostID, the copies of a record elsewhere (the pairing file in use, one minted
+  over the loopback), which stay for the rest of the app. An import ends that.
+- Tools › Pairing shows on every iOS for it. Below 27 it has no Generate.
 - `DeviceConnection.connect` tries it first, for this iPhone only, and goes on
   to the loopback when one is up. After a loopback tunnel opens it sets
   `EnableWifiConnections` once a launch if lockdownd turned the direct one away.

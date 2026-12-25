@@ -66,7 +66,6 @@ struct SettingsView: View {
                 ColorSections()
                 soundsSection
                 refreshSection
-                directSection
                 tunnelSection
                 developerModeSection
                 downloadsSection
@@ -279,41 +278,6 @@ struct SettingsView: View {
         } footer: {
             Text(L("A refresh renews only the provisioning profiles of the apps it can, as AltStore, SideStore and BariStore do: in seconds, without signing and sending each app again. The others are signed again in full, and the refresh says why."))
         }
-    }
-
-    // MARK: Direct Connection
-
-    /// This iPhone reached without a VPN (`DirectLink`): whether it's used,
-    /// how it stands, and how to set it up.
-    private var directSection: some View {
-        Section {
-            Toggle(L("Direct Connection"), isOn: Bindable(engine).directConnection)
-            if engine.directConnection {
-                LabeledContent(L("Status"), value: directStatus)
-            }
-            NavigationLink {
-                ScrollView {
-                    DirectLinkSetup()
-                        .padding(20)
-                }
-                .navigationTitle(L("Direct Connection"))
-                .navigationBarTitleDisplayMode(.inline)
-            } label: {
-                Label(L("Set up Direct Connection"), systemImage: "iphone.radiowaves.left.and.right")
-            }
-        } header: {
-            Text(L("Direct Connection"))
-        } footer: {
-            Text(L("Reaches this iPhone without a VPN, on Wi-Fi or with Personal Hotspot on. The backup connection is used when it doesn't answer."))
-        }
-    }
-
-    private var directStatus: String {
-        guard engine.otherDevice == nil else { return L("Not for another iPhone") }
-        guard engine.directRecordExists else { return L("Needs a pairing file") }
-        if DirectLink.isHeldOff { return L("Didn't open") }
-        if engine.directHost != nil { return L("Ready") }
-        return engine.wakesHotspotWhenNeeded ? L("Ready, with Personal Hotspot") : L("No answer")
     }
 
     // MARK: Loopback

@@ -2059,10 +2059,38 @@ let frenchStrings: [String: String] = [
         "Signature d'une autre équipe, donc installation d'une nouvelle copie sans ses données, à côté de l'ancienne : %@.",
 
     // MARK: - Direct Connection
+    "Answers at %@":
+        "Répond à %@",
+    "Didn't open; tried again in a few minutes":
+        "Ne s’est pas ouverte ; nouvel essai dans quelques minutes",
+    "Direct Connection won't use it until you import one again. The pairing iLoader X uses for the rest stays.":
+        "La Connexion directe ne l'utilisera plus tant que vous n'en importez pas un autre. Le jumelage qu'iLoader X utilise pour le reste est conservé.",
+    "Import Lockdown pairing file":
+        "Importer le fichier de jumelage Lockdown",
+    "Imported":
+        "Importé",
+    "Lockdown file":
+        "Fichier Lockdown",
+    "Needs a Lockdown file":
+        "Fichier Lockdown requis",
+    "Personal Hotspot":
+        "Partage de connexion",
+    "Remove Lockdown file":
+        "Supprimer le fichier Lockdown",
+    "Remove the Lockdown file?":
+        "Supprimer le fichier Lockdown ?",
+    "Replace Lockdown pairing file":
+        "Remplacer le fichier de jumelage Lockdown",
+    "The pairing iLoader X uses now stays.":
+        "Le jumelage qu'iLoader X utilise actuellement est conservé.",
+    "This iPhone can't pair with itself: that takes iOS 27. Import a pairing file made on a computer instead.":
+        "Cet iPhone ne peut pas se jumeler avec lui-même : il faut iOS 27. Importez plutôt un fichier de jumelage créé sur un ordinateur.",
+    "Tried first, before Loopback.":
+        "Essayée en premier, avant Loopback.",
+    "Use Direct Connection":
+        "Utiliser la Connexion directe",
     "Add these actions, in this order: Set Personal Hotspot to Off, Wait 1 second, Set Personal Hotspot to On.":
         "Ajoutez ces actions, dans cet ordre : Définir le partage de connexion sur Non, Attendre 1 seconde, Définir le partage de connexion sur Oui.",
-    "Check":
-        "Vérification",
     "Check Direct Connection":
         "Vérifier la Connexion directe",
     "Come back here and turn on the switch below.":
@@ -2075,12 +2103,8 @@ let frenchStrings: [String: String] = [
         "La Connexion directe a atteint cet iPhone, mais la liaison ne s'est pas ouverte. Gardez l'iPhone déverrouillé et réessayez. Si cela échoue encore, activez Loopback ou créez un nouveau fichier de jumelage lockdown sur un ordinateur.",
     "In Shortcuts, tap + and name the new shortcut exactly “%@”.":
         "Dans Raccourcis, touchez + et nommez le nouveau raccourci exactement « %@ ».",
-    "Needs a pairing file":
-        "Fichier de jumelage requis",
     "No answer":
         "Pas de réponse",
-    "Not for another iPhone":
-        "Pas pour un autre iPhone",
     "On mobile data, without Wi-Fi":
         "En données cellulaires, sans Wi-Fi",
     "Open Shortcuts":
@@ -2089,8 +2113,6 @@ let frenchStrings: [String: String] = [
         "Ouvrez idevice_pair sur l'ordinateur, sélectionnez cet iPhone, choisissez « Lockdown » et enregistrez le fichier. Un fichier de jumelage exporté d'iLoader convient aussi.",
     "Or connect without a VPN, with a pairing file made once on a computer.":
         "Ou connectez-vous sans VPN, avec un fichier de jumelage créé une seule fois sur un ordinateur.",
-    "Ready":
-        "Prête",
     "Ready, with Personal Hotspot":
         "Prête, avec le partage de connexion",
     "Send the file to this iPhone, then import it here.":
@@ -2101,8 +2123,8 @@ let frenchStrings: [String: String] = [
         "État",
     "This iPhone doesn't answer on its own address. In Finder, iTunes or Apple Devices on your computer, turn on “Show this iPhone when on Wi-Fi”, then check again.":
         "Cet iPhone ne répond pas à sa propre adresse. Dans le Finder, iTunes ou Appareils Apple sur votre ordinateur, activez « Afficher cet iPhone en Wi-Fi », puis vérifiez à nouveau.",
-    "This iPhone doesn't know the lockdown pairing file Direct Connection uses: it's for another iPhone, or this one was erased or its computers' trust reset since. Make a new one on a computer and import it under Settings › Direct Connection.":
-        "Cet iPhone ne reconnaît pas le fichier de jumelage lockdown utilisé par la Connexion directe : il est destiné à un autre iPhone, ou celui-ci a été effacé ou la confiance envers ses ordinateurs réinitialisée depuis. Créez-en un nouveau sur un ordinateur et importez-le dans Réglages › Connexion directe.",
+    "This iPhone doesn't know the lockdown pairing file Direct Connection uses: it's for another iPhone, or this one was erased or its computers' trust reset since. Make a new one on a computer and import it under Tools › Pairing.":
+        "Cet iPhone ne reconnaît pas le fichier de jumelage lockdown utilisé par la Connexion directe : il est destiné à un autre iPhone, ou celui-ci a été effacé ou la confiance envers ses ordinateurs réinitialisée depuis. Créez-en un nouveau sur un ordinateur et importez-le dans Outils › Jumelage.",
     "This iPhone has no Wi-Fi or Personal Hotspot address now. Join any Wi-Fi, or turn on Personal Hotspot.":
         "Cet iPhone n'a pas d'adresse Wi-Fi ou de partage de connexion pour l'instant. Rejoignez n'importe quel Wi-Fi ou activez le partage de connexion.",
     "This iPhone is locked, so Direct Connection couldn't open. Unlock it, then try again.":
@@ -2131,8 +2153,6 @@ let frenchStrings: [String: String] = [
         "Cet iPhone répond sans VPN, mais n'ouvre pas la Connexion directe avec un fichier Remote pairing. Créez-en un Lockdown avec les étapes ci-dessus, puis importez-le.",
     "This iPhone answers without a VPN. Now it needs a Lockdown pairing file: make it with the steps above, then import it.":
         "Cet iPhone répond sans VPN. Il faut maintenant un fichier de jumelage Lockdown : créez-le avec les étapes ci-dessus, puis importez-le.",
-    "Didn't open":
-        "Ne s’est pas ouverte",
     "Until it opens, installing and refreshing work with Loopback on.":
         "Tant qu’elle ne s’ouvre pas, l’installation et l’actualisation fonctionnent avec Loopback activé.",
     "its Lockdown record is incomplete. Save the file again with idevice_pair.":

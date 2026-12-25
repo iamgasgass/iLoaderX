@@ -653,66 +653,64 @@ struct ToolsView: View {
                         }
                         .buttonStyle(.plain, sound: .tick)
                         .cascadeItem(1)
-                        // The Pairing page generates a pairing file on-device, which
-                        // needs iOS 27+. Older iOS imports it on the Install screen.
-                        if Engine.deviceCanSelfPair {
-                            NavigationLink {
-                                PairingView(manager: pairingManager)
-                            } label: {
-                                ToolTile(image: "PairingLogo", title: L("Pairing"))
-                            }
-                            .buttonStyle(.plain, sound: .tick)
-                            .cascadeItem(2)
+                        // Below iOS 27, which can't pair with itself, it imports
+                        // a pairing file and sets up Direct Connection.
+                        NavigationLink {
+                            PairingView(manager: pairingManager)
+                        } label: {
+                            ToolTile(image: "PairingLogo", title: L("Pairing"))
                         }
+                        .buttonStyle(.plain, sound: .tick)
+                        .cascadeItem(2)
                         NavigationLink {
                             JITView(manager: jitManager)
                         } label: {
                             ToolTile(image: "JITLogo", title: L("JIT"))
                         }
                         .buttonStyle(.plain, sound: .tick)
-                        .cascadeItem(rowIndex(2))
+                        .cascadeItem(3)
                         NavigationLink {
                             CertsView(manager: certManager)
                         } label: {
                             ToolTile(image: "CertsLogo", title: L("Certificates"))
                         }
                         .buttonStyle(.plain, sound: .tick)
-                        .cascadeItem(rowIndex(3))
+                        .cascadeItem(4)
                         NavigationLink {
                             EntitlementsView(manager: entitlementsManager)
                         } label: {
                             ToolTile(image: "EntitlementsLogo", title: L("Entitlements"))
                         }
                         .buttonStyle(.plain, sound: .tick)
-                        .cascadeItem(rowIndex(4))
+                        .cascadeItem(5)
                         NavigationLink {
                             LocationView(manager: locationManager)
                         } label: {
                             ToolTile(image: "LocationLogo", title: L("Location spoofing"))
                         }
                         .buttonStyle(.plain, sound: .tick)
-                        .cascadeItem(rowIndex(5))
+                        .cascadeItem(6)
                         NavigationLink {
                             AppsView(manager: appsManager)
                         } label: {
                             ToolTile(image: "AppsLogo", title: L("Sideloaded apps"))
                         }
                         .buttonStyle(.plain, sound: .tick)
-                        .cascadeItem(rowIndex(6))
+                        .cascadeItem(7)
                         NavigationLink {
                             ProfilesView(manager: profilesManager)
                         } label: {
                             ToolTile(image: "ProfilesLogo", title: L("Profiles"))
                         }
                         .buttonStyle(.plain, sound: .tick)
-                        .cascadeItem(rowIndex(7))
+                        .cascadeItem(8)
                         NavigationLink {
                             DevicesView(manager: devicesManager)
                         } label: {
                             ToolTile(image: "DevicesLogo", title: L("Devices"))
                         }
                         .buttonStyle(.plain, sound: .tick)
-                        .cascadeItem(rowIndex(8))
+                        .cascadeItem(9)
                         NavigationLink {
                             SourcesView(manager: sourcesManager, appsManager: appsManager)
                         } label: {
@@ -720,7 +718,7 @@ struct ToolsView: View {
                                      count: sourcesManager.updateCount(installed: appsManager.entries))
                         }
                         .buttonStyle(.plain, sound: .tick)
-                        .cascadeItem(rowIndex(9))
+                        .cascadeItem(10)
                     }
                 }
                 // No bottom padding: the tab bar's inset already clears the last
@@ -738,11 +736,6 @@ struct ToolsView: View {
 
     /// Two square tiles to a row.
     private static let columns = Array(repeating: GridItem(.flexible(), spacing: 12), count: 2)
-
-    /// Cascade index for rows below Pairing, shifted by one when that row is shown.
-    private func rowIndex(_ position: Int) -> Int {
-        Engine.deviceCanSelfPair ? position + 1 : position
-    }
 
     /// Just the title: the tiles below carry the iconography on this page.
     private var header: some View {

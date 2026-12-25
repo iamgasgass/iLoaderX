@@ -2,8 +2,9 @@ import SwiftUI
 import UIKit
 import UniformTypeIdentifiers
 
-/// The Pairing page: generate or import the pairing file, export it, and write
-/// it into a supported app installed on this iPhone over the loopback tunnel.
+/// The Pairing page: generate or import the pairing file, export it, set up
+/// Direct Connection, and write the file into a supported app installed on this
+/// iPhone.
 /// Pushed from Tools, whose `NavigationStack` this relies on.
 struct PairingView: View {
     @Environment(Engine.self) private var engine
@@ -19,7 +20,9 @@ struct PairingView: View {
             VStack(spacing: 16) {
                 header.cascadeItem(0)
                 pairingFileCard.cascadeItem(1)
-                installCard.cascadeItem(2)
+                // For this iPhone alone, as in siboot X.
+                if engine.otherDevice == nil { directCard.cascadeItem(2) }
+                installCard.cascadeItem(3)
                 // The pairing steps and code, errors and success show as
                 // `PairingPopup`, which `RootView` lays over the app.
                 targetList
@@ -31,6 +34,8 @@ struct PairingView: View {
             .animation(.smooth(duration: 0.3), value: engine.deviceSummary)
             .animation(.smooth(duration: 0.3), value: engine.deviceDetails)
             .animation(.smooth(duration: 0.3), value: engine.reach)
+            .animation(.smooth(duration: 0.3), value: engine.directRecordExists)
+            .animation(.smooth(duration: 0.3), value: engine.directLockdownFile)
             .animation(.smooth(duration: 0.3), value: engine.wifiConnected)
         }
         .scrollDismissesKeyboard(.interactively)
@@ -93,45 +98,16 @@ struct PairingView: View {
                 if manager.pairingFileExists {
                     DeviceDetailsRows(rows: deviceRows)
                 } else {
-                    Text(L("Not paired yet."))
+                    Text(engine.canSelfPair ? L("Not paired yet.")
+                         : L("This iPhone can't pair with itself: that takes iOS 27. Import a pairing file made on a computer instead."))
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
 
-                // This page is only reachable on iOS 27+; the Tools row is hidden
-                // on older iOS.
-                Button { manager.generate() } label: {
-                    HStack(spacing: 8) {
-                        if manager.isGenerating {
-                            ProgressView()
-                            Text(L("Pairing…"))
-                        } else {
-                            Image(systemName: manager.pairingFileExists ? "arrow.clockwise" : "lock.iphone")
-                                .contentTransition(.symbolEffect(.replace))
-                            Text(manager.pairingFileExists ? L("Regenerate") : L("Generate pairing file"))
-                        }
-                    }
-                }
-                .buttonStyle(PrimaryButtonStyle())
-                .disabled(manager.isBusy || engine.isRunning)
-
-                // A file made elsewhere, as under the Install tab's Advanced.
-                Button { showImporter = true } label: {
-                    HStack(spacing: 8) {
-                        if engine.isImportingPairing {
-                            ProgressView().controlSize(.small)
-                            Text(L("Importing…"))
-                        } else {
-                            Image(systemName: "square.and.arrow.down")
-                            Text(L("Import pairing file"))
-                        }
-                    }
-                    .font(.subheadline.weight(.medium))
-                    .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(SecondaryButtonStyle(), sound: .tap)
-                .controlSize(.regular)
-                .disabled(manager.isBusy || engine.isRunning)
+                // Below iOS 27 the import is the way to pair.
+                if engine.canSelfPair { generateButton }
+                importButton
 
                 if let url = manager.exportURL {
                     ShareLink(item: url) {
@@ -144,6 +120,45 @@ struct PairingView: View {
                     .disabled(manager.isBusy)
                 }
             }
+        }
+    }
+
+    private var generateButton: some View {
+        Button { manager.generate() } label: {
+            HStack(spacing: 8) {
+                if manager.isGenerating {
+                    ProgressView()
+                    Text(L("Pairing…"))
+                } else {
+                    Image(systemName: manager.pairingFileExists ? "arrow.clockwise" : "lock.iphone")
+                        .contentTransition(.symbolEffect(.replace))
+                    Text(manager.pairingFileExists ? L("Regenerate") : L("Generate pairing file"))
+                }
+            }
+        }
+        .buttonStyle(PrimaryButtonStyle())
+        .disabled(manager.isBusy || engine.isRunning)
+    }
+
+    @ViewBuilder private var importButton: some View {
+        // A file made elsewhere, as under the Install tab's Advanced.
+        let button = Button { showImporter = true } label: {
+            HStack(spacing: 8) {
+                if engine.isImportingPairing {
+                    ProgressView().controlSize(.small)
+                    Text(L("Importing…"))
+                } else {
+                    Image(systemName: "square.and.arrow.down")
+                    Text(L("Import pairing file"))
+                }
+            }
+            .frame(maxWidth: .infinity)
+        }
+        .disabled(manager.isBusy || engine.isRunning)
+        if engine.canSelfPair || manager.pairingFileExists {
+            button.buttonStyle(SecondaryButtonStyle(), sound: .tap)
+        } else {
+            button.buttonStyle(PrimaryButtonStyle())
         }
     }
 
@@ -163,6 +178,18 @@ struct PairingView: View {
             ("iOS", saved?.ios ?? UIDevice.current.systemVersion),
             ("UDID", udid ?? dash),
         ]
+    }
+
+    // MARK: Direct Connection
+
+    /// This iPhone reached without a VPN (`DirectLink`), where siboot X has it.
+    private var directCard: some View {
+        PanelCard {
+            VStack(alignment: .leading, spacing: 16) {
+                sectionTitle(L("Direct Connection"), systemImage: "iphone.radiowaves.left.and.right")
+                DirectLinkSetup()
+            }
+        }
     }
 
     // MARK: Install into an app
@@ -219,12 +246,12 @@ struct PairingView: View {
                         .foregroundStyle(.secondary)
                     Spacer()
                 }
-                .cascadeItem(3)
+                .cascadeItem(4)
                 if manager.targets.count > 1 {
-                    placeInAllButton.cascadeItem(4)
+                    placeInAllButton.cascadeItem(5)
                 }
                 ForEach(Array(manager.targets.enumerated()), id: \.element.id) { idx, target in
-                    targetRow(target).cascadeItem(5 + idx)
+                    targetRow(target).cascadeItem(6 + idx)
                 }
             }
         }

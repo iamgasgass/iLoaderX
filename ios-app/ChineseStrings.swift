@@ -1986,10 +1986,38 @@ let chineseStrings: [String: String] = [
         "由其他团队签名，因此会在旧副本旁安装为不含数据的新副本：%@。",
 
     // MARK: - Direct Connection
+    "Answers at %@":
+        "在 %@ 应答",
+    "Didn't open; tried again in a few minutes":
+        "未能打开；几分钟后会再次尝试",
+    "Direct Connection won't use it until you import one again. The pairing iLoader X uses for the rest stays.":
+        "在你重新导入之前，直接连接不会再使用它。iLoader X 用于其他功能的配对会保留。",
+    "Import Lockdown pairing file":
+        "导入 Lockdown 配对文件",
+    "Imported":
+        "已导入",
+    "Lockdown file":
+        "Lockdown 文件",
+    "Needs a Lockdown file":
+        "需要 Lockdown 文件",
+    "Personal Hotspot":
+        "个人热点",
+    "Remove Lockdown file":
+        "移除 Lockdown 文件",
+    "Remove the Lockdown file?":
+        "移除 Lockdown 文件？",
+    "Replace Lockdown pairing file":
+        "更换 Lockdown 配对文件",
+    "The pairing iLoader X uses now stays.":
+        "iLoader X 目前使用的配对会保留。",
+    "This iPhone can't pair with itself: that takes iOS 27. Import a pairing file made on a computer instead.":
+        "这部 iPhone 无法与自身配对：这需要 iOS 27。请改为导入在电脑上生成的配对文件。",
+    "Tried first, before Loopback.":
+        "在 Loopback 之前优先尝试。",
+    "Use Direct Connection":
+        "使用直接连接",
     "Add these actions, in this order: Set Personal Hotspot to Off, Wait 1 second, Set Personal Hotspot to On.":
         "按此顺序添加这些操作：将个人热点设为关闭、等待 1 秒、将个人热点设为打开。",
-    "Check":
-        "检查",
     "Check Direct Connection":
         "检查直接连接",
     "Come back here and turn on the switch below.":
@@ -2002,12 +2030,8 @@ let chineseStrings: [String: String] = [
         "直接连接已到达这部 iPhone，但链路没有打开。请保持 iPhone 解锁并重试。如果仍然失败，请打开 Loopback，或在电脑上重新生成 lockdown 配对文件。",
     "In Shortcuts, tap + and name the new shortcut exactly “%@”.":
         "在“快捷指令”中轻点 +，并将新快捷指令准确命名为“%@”。",
-    "Needs a pairing file":
-        "需要配对文件",
     "No answer":
         "没有应答",
-    "Not for another iPhone":
-        "不适用于其他 iPhone",
     "On mobile data, without Wi-Fi":
         "使用蜂窝数据且没有 Wi-Fi 时",
     "Open Shortcuts":
@@ -2016,8 +2040,6 @@ let chineseStrings: [String: String] = [
         "在电脑上打开 idevice_pair，选择这部 iPhone，选择“Lockdown”并存储文件。从 iLoader 导出的配对文件也可以。",
     "Or connect without a VPN, with a pairing file made once on a computer.":
         "或者使用在电脑上只需生成一次的配对文件，无需 VPN 即可连接。",
-    "Ready":
-        "就绪",
     "Ready, with Personal Hotspot":
         "就绪（使用个人热点）",
     "Send the file to this iPhone, then import it here.":
@@ -2028,8 +2050,8 @@ let chineseStrings: [String: String] = [
         "状态",
     "This iPhone doesn't answer on its own address. In Finder, iTunes or Apple Devices on your computer, turn on “Show this iPhone when on Wi-Fi”, then check again.":
         "这部 iPhone 在自己的地址上没有应答。请在电脑的“访达”、iTunes 或“Apple 设备”中打开“接入 Wi-Fi 时显示此 iPhone”，然后再次检查。",
-    "This iPhone doesn't know the lockdown pairing file Direct Connection uses: it's for another iPhone, or this one was erased or its computers' trust reset since. Make a new one on a computer and import it under Settings › Direct Connection.":
-        "这部 iPhone 不认识直接连接使用的 lockdown 配对文件：它属于另一部 iPhone，或者这部 iPhone 之后被抹掉或重置了对电脑的信任。请在电脑上重新生成，并在“设置 › 直接连接”中导入。",
+    "This iPhone doesn't know the lockdown pairing file Direct Connection uses: it's for another iPhone, or this one was erased or its computers' trust reset since. Make a new one on a computer and import it under Tools › Pairing.":
+        "这部 iPhone 不认识直接连接使用的 lockdown 配对文件：它属于另一部 iPhone，或者这部 iPhone 之后被抹掉或重置了对电脑的信任。请在电脑上重新生成，并在“工具 › 配对”中导入。",
     "This iPhone has no Wi-Fi or Personal Hotspot address now. Join any Wi-Fi, or turn on Personal Hotspot.":
         "这部 iPhone 现在没有 Wi-Fi 或个人热点地址。请加入任意 Wi-Fi，或打开个人热点。",
     "This iPhone is locked, so Direct Connection couldn't open. Unlock it, then try again.":
@@ -2058,8 +2080,6 @@ let chineseStrings: [String: String] = [
         "这部 iPhone 无需 VPN 即可应答，但无法用 Remote pairing 文件打开直接连接。请按上述步骤生成 Lockdown 文件，然后导入。",
     "This iPhone answers without a VPN. Now it needs a Lockdown pairing file: make it with the steps above, then import it.":
         "这部 iPhone 无需 VPN 即可应答。现在需要 Lockdown 配对文件：请按上述步骤生成，然后导入。",
-    "Didn't open":
-        "未能打开",
     "Until it opens, installing and refreshing work with Loopback on.":
         "在它能打开之前，打开 Loopback 即可安装和刷新。",
     "its Lockdown record is incomplete. Save the file again with idevice_pair.":

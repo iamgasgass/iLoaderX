@@ -2056,10 +2056,38 @@ let spanishStrings: [String: String] = [
         "Firma de otro equipo, así que se instalará una copia nueva sin sus datos, junto a la antigua: %@.",
 
     // MARK: - Direct Connection
+    "Answers at %@":
+        "Responde en %@",
+    "Didn't open; tried again in a few minutes":
+        "No se abrió; se volverá a probar en unos minutos",
+    "Direct Connection won't use it until you import one again. The pairing iLoader X uses for the rest stays.":
+        "La Conexión directa no lo usará hasta que vuelvas a importar uno. El emparejamiento que iLoader X usa para lo demás se mantiene.",
+    "Import Lockdown pairing file":
+        "Importar archivo de emparejamiento Lockdown",
+    "Imported":
+        "Importado",
+    "Lockdown file":
+        "Archivo Lockdown",
+    "Needs a Lockdown file":
+        "Falta un archivo Lockdown",
+    "Personal Hotspot":
+        "Compartir Internet",
+    "Remove Lockdown file":
+        "Eliminar archivo Lockdown",
+    "Remove the Lockdown file?":
+        "¿Eliminar el archivo Lockdown?",
+    "Replace Lockdown pairing file":
+        "Sustituir archivo de emparejamiento Lockdown",
+    "The pairing iLoader X uses now stays.":
+        "El emparejamiento que iLoader X usa ahora se mantiene.",
+    "This iPhone can't pair with itself: that takes iOS 27. Import a pairing file made on a computer instead.":
+        "Este iPhone no puede emparejarse consigo mismo: hace falta iOS 27. Importa en su lugar un archivo de emparejamiento creado en un ordenador.",
+    "Tried first, before Loopback.":
+        "Se prueba primero, antes que Loopback.",
+    "Use Direct Connection":
+        "Usar la Conexión directa",
     "Add these actions, in this order: Set Personal Hotspot to Off, Wait 1 second, Set Personal Hotspot to On.":
         "Añade estas acciones, en este orden: Definir Compartir Internet como No, Esperar 1 segundo, Definir Compartir Internet como Sí.",
-    "Check":
-        "Comprobación",
     "Check Direct Connection":
         "Comprobar la Conexión directa",
     "Come back here and turn on the switch below.":
@@ -2072,12 +2100,8 @@ let spanishStrings: [String: String] = [
         "La Conexión directa llegó a este iPhone, pero el enlace no se abrió. Mantén el iPhone desbloqueado e inténtalo de nuevo. Si sigue fallando, activa Loopback o crea un nuevo archivo de emparejamiento lockdown en un ordenador.",
     "In Shortcuts, tap + and name the new shortcut exactly “%@”.":
         "En Atajos, toca + y llama al nuevo atajo exactamente “%@”.",
-    "Needs a pairing file":
-        "Falta un archivo de emparejamiento",
     "No answer":
         "Sin respuesta",
-    "Not for another iPhone":
-        "No para otro iPhone",
     "On mobile data, without Wi-Fi":
         "Con datos móviles, sin Wi-Fi",
     "Open Shortcuts":
@@ -2086,8 +2110,6 @@ let spanishStrings: [String: String] = [
         "Abre idevice_pair en el ordenador, selecciona este iPhone, elige “Lockdown” y guarda el archivo. También sirve un archivo de emparejamiento exportado de iLoader.",
     "Or connect without a VPN, with a pairing file made once on a computer.":
         "O conéctate sin VPN, con un archivo de emparejamiento creado una sola vez en un ordenador.",
-    "Ready":
-        "Lista",
     "Ready, with Personal Hotspot":
         "Lista, con Compartir Internet",
     "Send the file to this iPhone, then import it here.":
@@ -2098,8 +2120,8 @@ let spanishStrings: [String: String] = [
         "Estado",
     "This iPhone doesn't answer on its own address. In Finder, iTunes or Apple Devices on your computer, turn on “Show this iPhone when on Wi-Fi”, then check again.":
         "Este iPhone no responde en su propia dirección. En el Finder, iTunes o Dispositivos Apple del ordenador, activa “Mostrar este iPhone cuando esté conectado a una red Wi-Fi” y vuelve a comprobarlo.",
-    "This iPhone doesn't know the lockdown pairing file Direct Connection uses: it's for another iPhone, or this one was erased or its computers' trust reset since. Make a new one on a computer and import it under Settings › Direct Connection.":
-        "Este iPhone no reconoce el archivo de emparejamiento lockdown que usa la Conexión directa: es de otro iPhone, o desde entonces se borró este o se restableció la confianza en sus ordenadores. Crea uno nuevo en un ordenador e impórtalo en Ajustes › Conexión directa.",
+    "This iPhone doesn't know the lockdown pairing file Direct Connection uses: it's for another iPhone, or this one was erased or its computers' trust reset since. Make a new one on a computer and import it under Tools › Pairing.":
+        "Este iPhone no reconoce el archivo de emparejamiento lockdown que usa la Conexión directa: es de otro iPhone, o desde entonces se borró este o se restableció la confianza en sus ordenadores. Crea uno nuevo en un ordenador e impórtalo en Herramientas › Emparejamiento.",
     "This iPhone has no Wi-Fi or Personal Hotspot address now. Join any Wi-Fi, or turn on Personal Hotspot.":
         "Este iPhone no tiene ahora una dirección de Wi-Fi ni de Compartir Internet. Conéctate a cualquier Wi-Fi o activa Compartir Internet.",
     "This iPhone is locked, so Direct Connection couldn't open. Unlock it, then try again.":
@@ -2128,8 +2150,6 @@ let spanishStrings: [String: String] = [
         "Este iPhone responde sin VPN, pero no abre la Conexión directa con un archivo Remote pairing. Crea uno Lockdown con los pasos de arriba y luego impórtalo.",
     "This iPhone answers without a VPN. Now it needs a Lockdown pairing file: make it with the steps above, then import it.":
         "Este iPhone responde sin VPN. Ahora hace falta un archivo de emparejamiento Lockdown: créalo con los pasos de arriba y luego impórtalo.",
-    "Didn't open":
-        "No se abrió",
     "Until it opens, installing and refreshing work with Loopback on.":
         "Mientras no se abra, instalar y actualizar funcionan con Loopback activado.",
     "its Lockdown record is incomplete. Save the file again with idevice_pair.":

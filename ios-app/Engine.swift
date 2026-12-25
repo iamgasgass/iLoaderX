@@ -192,7 +192,7 @@ final class Engine {
     /// carries over.
     static let autoStartVPNKey = "autoStartLocalDevVPN"
 
-    /// Settings › Direct Connection: this iPhone is reached on its own address
+    /// Tools › Pairing › Direct Connection: this iPhone is reached on its own address
     /// first, without a loopback VPN (`DirectLink`).
     var directConnection: Bool = DirectLink.isEnabled {
         didSet {
@@ -204,7 +204,7 @@ final class Engine {
         }
     }
 
-    /// Settings › Direct Connection: on mobile data alone, a shortcut turns
+    /// Tools › Pairing › Direct Connection: on mobile data alone, a shortcut turns
     /// Personal Hotspot on for it (`HotspotWake`). Off until the user has made
     /// the shortcut.
     var wakesHotspot: Bool = UserDefaults.standard.bool(forKey: HotspotWake.enabledKey) {
@@ -216,6 +216,12 @@ final class Engine {
 
     /// True when there's a pairing file Direct Connection opens with.
     private(set) var directRecordExists: Bool = !DirectLink.routes().isEmpty
+    /// The name of its Lockdown file: empty when it isn't known, nil without
+    /// one (Direct Connection may still open with the Remote pairing file).
+    private(set) var directLockdownFile: String? = DirectLink.recordName()
+    /// What the last look found where this iPhone didn't answer; nil when it
+    /// did, before the first look, or when Direct Connection isn't used.
+    private(set) var directSilence: DirectLink.Finding?
     /// This iPhone's own address it answers at, by the last look; nil
     /// when it doesn't, or Direct Connection isn't used.
     private(set) var directHost: String?
@@ -784,6 +790,7 @@ final class Engine {
     private init() {
         installLogging()
         if let name = importedPairingName { LogRedactor.hidePairingName(name) }
+        if let name = directLockdownFile { LogRedactor.hidePairingName(name) }
         // Which build and iOS a log someone sends came from.
         log("iLoader X \(ProblemReport.appVersion) ready, on \(ProblemReport.deviceModel) with iOS \(ProblemReport.osVersion).")
         // Self-test of the Rust tracing -> FFI callback -> console path.
@@ -3957,6 +3964,8 @@ final class Engine {
         if reach != new { reach = new }
         let blocked = opensDirectly && lastDirectLook?.finding.answer == .blocked
         if directIsBlocked != blocked { directIsBlocked = blocked }
+        let silence = usesDirect && directHost == nil ? lastDirectLook?.finding : nil
+        if directSilence != silence { directSilence = silence }
     }
 
     /// True when a page says what to join or turn on (`ConnectionNote`): not
@@ -4061,7 +4070,7 @@ final class Engine {
         return false
     }
 
-    /// The check under Settings › Direct Connection: whether a tunnel opens.
+    /// The check under Tools › Pairing › Direct Connection: whether a tunnel opens.
     @MainActor
     func checkDirectConnection() async -> DirectLink.Check {
         await askLocalNetwork()
@@ -4078,8 +4087,20 @@ final class Engine {
     func reloadDirectRecord() {
         let exists = !DirectLink.routes().isEmpty
         if directRecordExists != exists { directRecordExists = exists }
+        let file = DirectLink.recordName()
+        if directLockdownFile != file { directLockdownFile = file }
         lastDirectLook = nil
         refreshNetworkStatus()
+    }
+
+    /// Tools › Pairing › Remove Lockdown file: Direct Connection goes without
+    /// it. The pairing file in use stays.
+    @MainActor
+    func removeDirectRecord() {
+        DirectLink.removeRecord()
+        log("Direct Connection: removed its Lockdown file.")
+        closeDeviceLink()
+        reloadDirectRecord()
     }
 
     /// What importing a pairing file for Direct Connection came to.
@@ -4117,7 +4138,7 @@ final class Engine {
                 log("⛔️ Direct Connection: the file picked isn't a pairing file.")
                 return .failed(L("%@ isn't a pairing file. Pick the file your computer made — a .mobiledevicepairing or .plist holding this iPhone's pair record.", name))
             }
-            let kept = try DirectLink.keepRecord(from: data)
+            let kept = try DirectLink.keepRecord(from: data, name: name)
             // Another iPhone selected in Tools › Devices would take it as its own.
             if otherDevice == nil, !fileExistsNonEmpty(PrivateStore.pairingFile.path) {
                 try adoptPairingFile(data, kind: kind, name: name)
@@ -4422,7 +4443,7 @@ final class Engine {
         importedPairingName = name
         UserDefaults.standard.set(name, forKey: Engine.importedPairingNameKey)
         if kind.hasLockdown {
-            do { try DirectLink.keepRecord(from: data) } catch {
+            do { try DirectLink.keepRecord(from: data, name: name) } catch {
                 log("⚠️ Couldn't keep the lockdown record for Direct Connection (\(error)).")
             }
         }

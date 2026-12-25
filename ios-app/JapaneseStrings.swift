@@ -2006,10 +2006,38 @@ let japaneseStrings: [String: String] = [
         "別のチームの署名のため、古いコピーとは別に、データのない新しいコピーとしてインストールされます: %@。",
 
     // MARK: - Direct Connection
+    "Answers at %@":
+        "%@ で応答",
+    "Didn't open; tried again in a few minutes":
+        "開きませんでした。数分後にもう一度試します",
+    "Direct Connection won't use it until you import one again. The pairing iLoader X uses for the rest stays.":
+        "もう一度読み込むまで、直接接続では使われません。iLoader X がほかで使うペアリングはそのまま残ります。",
+    "Import Lockdown pairing file":
+        "Lockdown ペアリングファイルをインポート",
+    "Imported":
+        "インポート済み",
+    "Lockdown file":
+        "Lockdown ファイル",
+    "Needs a Lockdown file":
+        "Lockdown ファイルが必要",
+    "Personal Hotspot":
+        "インターネット共有",
+    "Remove Lockdown file":
+        "Lockdown ファイルを削除",
+    "Remove the Lockdown file?":
+        "Lockdown ファイルを削除しますか？",
+    "Replace Lockdown pairing file":
+        "Lockdown ペアリングファイルを置き換え",
+    "The pairing iLoader X uses now stays.":
+        "iLoader X が現在使っているペアリングはそのまま残ります。",
+    "This iPhone can't pair with itself: that takes iOS 27. Import a pairing file made on a computer instead.":
+        "この iPhone は自分自身とペアリングできません。それには iOS 27 が必要です。代わりに、コンピュータで作成したペアリングファイルを読み込んでください。",
+    "Tried first, before Loopback.":
+        "Loopback より先に試します。",
+    "Use Direct Connection":
+        "直接接続を使う",
     "Add these actions, in this order: Set Personal Hotspot to Off, Wait 1 second, Set Personal Hotspot to On.":
         "次のアクションをこの順に追加します: インターネット共有をオフに設定、1 秒待機、インターネット共有をオンに設定。",
-    "Check":
-        "確認",
     "Check Direct Connection":
         "直接接続を確認",
     "Come back here and turn on the switch below.":
@@ -2022,12 +2050,8 @@ let japaneseStrings: [String: String] = [
         "直接接続はこの iPhone に届きましたが、リンクを開けませんでした。iPhone のロックを解除したまま、もう一度試してください。それでも失敗する場合は、Loopback をオンにするか、コンピュータで新しい lockdown ペアリングファイルを作成してください。",
     "In Shortcuts, tap + and name the new shortcut exactly “%@”.":
         "ショートカットで + をタップし、新しいショートカットの名前を正確に「%@」にします。",
-    "Needs a pairing file":
-        "ペアリングファイルが必要",
     "No answer":
         "応答なし",
-    "Not for another iPhone":
-        "別の iPhone には使えません",
     "On mobile data, without Wi-Fi":
         "Wi-Fi なしのモバイルデータ通信時",
     "Open Shortcuts":
@@ -2036,8 +2060,6 @@ let japaneseStrings: [String: String] = [
         "コンピュータで idevice_pair を開き、この iPhone を選択し、「Lockdown」を選んでファイルを保存します。iLoader から書き出したペアリングファイルも使えます。",
     "Or connect without a VPN, with a pairing file made once on a computer.":
         "または、コンピュータで一度だけ作成したペアリングファイルで、VPN なしで接続できます。",
-    "Ready":
-        "準備完了",
     "Ready, with Personal Hotspot":
         "準備完了（インターネット共有を使用）",
     "Send the file to this iPhone, then import it here.":
@@ -2048,8 +2070,8 @@ let japaneseStrings: [String: String] = [
         "状態",
     "This iPhone doesn't answer on its own address. In Finder, iTunes or Apple Devices on your computer, turn on “Show this iPhone when on Wi-Fi”, then check again.":
         "この iPhone は自身のアドレスで応答しません。コンピュータの Finder、iTunes、または Apple デバイスで「Wi-Fi がオンになっているときにこの iPhone を表示」をオンにしてから、もう一度確認してください。",
-    "This iPhone doesn't know the lockdown pairing file Direct Connection uses: it's for another iPhone, or this one was erased or its computers' trust reset since. Make a new one on a computer and import it under Settings › Direct Connection.":
-        "この iPhone は、直接接続が使う lockdown ペアリングファイルを認識しません。別の iPhone 用のファイルか、その後この iPhone が消去されたか、コンピュータへの信頼がリセットされています。コンピュータで新しく作成し、「設定 › 直接接続」で読み込んでください。",
+    "This iPhone doesn't know the lockdown pairing file Direct Connection uses: it's for another iPhone, or this one was erased or its computers' trust reset since. Make a new one on a computer and import it under Tools › Pairing.":
+        "この iPhone は、直接接続が使う lockdown ペアリングファイルを認識しません。別の iPhone 用のファイルか、その後この iPhone が消去されたか、コンピュータへの信頼がリセットされています。コンピュータで新しく作成し、「ツール › ペアリング」で読み込んでください。",
     "This iPhone has no Wi-Fi or Personal Hotspot address now. Join any Wi-Fi, or turn on Personal Hotspot.":
         "この iPhone には今、Wi-Fi またはインターネット共有のアドレスがありません。いずれかの Wi-Fi に接続するか、インターネット共有をオンにしてください。",
     "This iPhone is locked, so Direct Connection couldn't open. Unlock it, then try again.":
@@ -2078,8 +2100,6 @@ let japaneseStrings: [String: String] = [
         "この iPhone は VPN なしで応答しますが、Remote pairing ファイルでは直接接続を開きません。上の手順で Lockdown ファイルを作成してから読み込んでください。",
     "This iPhone answers without a VPN. Now it needs a Lockdown pairing file: make it with the steps above, then import it.":
         "この iPhone は VPN なしで応答しています。次に Lockdown ペアリングファイルが必要です。上の手順で作成してから読み込んでください。",
-    "Didn't open":
-        "開きませんでした",
     "Until it opens, installing and refreshing work with Loopback on.":
         "開くまでは、Loopbackをオンにすればインストールと更新ができます。",
     "its Lockdown record is incomplete. Save the file again with idevice_pair.":

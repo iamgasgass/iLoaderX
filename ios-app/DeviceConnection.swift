@@ -509,7 +509,7 @@ final class DeviceConnection {
         }
         if let failure, !DirectLink.isLocked(failure.message) {
             DirectLink.holdOff(at: hosts)
-            Engine.shared.log("Direct Connection didn't open, so it's left out for now: Loopback is used until a check under Settings › Direct Connection opens it.")
+            Engine.shared.log("Direct Connection didn't open, so it's left out for now: Loopback is used until a check under Tools › Pairing › Direct Connection opens it.")
         }
         // A full-tunnel VPN may loop back too, which only dialling tells.
         if Self.loopbackMayBeUp(at: loopbackIP) {

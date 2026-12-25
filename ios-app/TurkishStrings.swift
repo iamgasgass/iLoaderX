@@ -1985,10 +1985,38 @@ let turkishStrings: [String: String] = [
         "Başka bir ekip imzaladığı için eskisinin yanına, verileri olmadan yeni bir kopya olarak yüklenecek: %@.",
 
     // MARK: - Direct Connection
+    "Answers at %@":
+        "%@ adresinde yanıt veriyor",
+    "Didn't open; tried again in a few minutes":
+        "Açılmadı; birkaç dakika sonra yeniden denenecek",
+    "Direct Connection won't use it until you import one again. The pairing iLoader X uses for the rest stays.":
+        "Yeniden bir tane içe aktarana kadar Doğrudan Bağlantı bunu kullanmaz. iLoader X'in geri kalanı için kullandığı eşleme kalır.",
+    "Import Lockdown pairing file":
+        "Lockdown eşleme dosyasını içe aktar",
+    "Imported":
+        "İçe aktarıldı",
+    "Lockdown file":
+        "Lockdown dosyası",
+    "Needs a Lockdown file":
+        "Lockdown dosyası gerekli",
+    "Personal Hotspot":
+        "Kişisel Erişim Noktası",
+    "Remove Lockdown file":
+        "Lockdown dosyasını kaldır",
+    "Remove the Lockdown file?":
+        "Lockdown dosyası kaldırılsın mı?",
+    "Replace Lockdown pairing file":
+        "Lockdown eşleme dosyasını değiştir",
+    "The pairing iLoader X uses now stays.":
+        "iLoader X'in şu anda kullandığı eşleme kalır.",
+    "This iPhone can't pair with itself: that takes iOS 27. Import a pairing file made on a computer instead.":
+        "Bu iPhone kendisiyle eşlenemez: bunun için iOS 27 gerekir. Bunun yerine bilgisayarda oluşturulmuş bir eşleme dosyasını içe aktar.",
+    "Tried first, before Loopback.":
+        "Loopback'ten önce, ilk olarak denenir.",
+    "Use Direct Connection":
+        "Doğrudan Bağlantı'yı kullan",
     "Add these actions, in this order: Set Personal Hotspot to Off, Wait 1 second, Set Personal Hotspot to On.":
         "Şu eylemleri bu sırayla ekle: Kişisel Erişim Noktası'nı Kapalı yap, 1 saniye bekle, Kişisel Erişim Noktası'nı Açık yap.",
-    "Check":
-        "Denetim",
     "Check Direct Connection":
         "Doğrudan Bağlantı'yı denetle",
     "Come back here and turn on the switch below.":
@@ -2001,12 +2029,8 @@ let turkishStrings: [String: String] = [
         "Doğrudan Bağlantı bu iPhone'a ulaştı, ama bağlantı açılmadı. iPhone'un kilidini açık tut ve yeniden dene. Yine olmazsa Loopback'i aç veya bilgisayarda yeni bir lockdown eşleme dosyası oluştur.",
     "In Shortcuts, tap + and name the new shortcut exactly “%@”.":
         "Kestirmeler'de + simgesine dokun ve yeni kestirmenin adını tam olarak “%@” yap.",
-    "Needs a pairing file":
-        "Eşleme dosyası gerekli",
     "No answer":
         "Yanıt yok",
-    "Not for another iPhone":
-        "Başka bir iPhone için değil",
     "On mobile data, without Wi-Fi":
         "Mobil veride, Wi-Fi olmadan",
     "Open Shortcuts":
@@ -2015,8 +2039,6 @@ let turkishStrings: [String: String] = [
         "Bilgisayarda idevice_pair'i aç, bu iPhone'u seç, “Lockdown” seçeneğini belirle ve dosyayı kaydet. iLoader'dan dışa aktarılan bir eşleme dosyası da olur.",
     "Or connect without a VPN, with a pairing file made once on a computer.":
         "Veya bilgisayarda bir kez oluşturulan eşleme dosyasıyla VPN olmadan bağlan.",
-    "Ready":
-        "Hazır",
     "Ready, with Personal Hotspot":
         "Kişisel Erişim Noktası ile hazır",
     "Send the file to this iPhone, then import it here.":
@@ -2027,8 +2049,8 @@ let turkishStrings: [String: String] = [
         "Durum",
     "This iPhone doesn't answer on its own address. In Finder, iTunes or Apple Devices on your computer, turn on “Show this iPhone when on Wi-Fi”, then check again.":
         "Bu iPhone kendi adresinde yanıt vermiyor. Bilgisayarındaki Finder, iTunes veya Apple Aygıtları'nda “Wi-Fi üzerindeyken bu iPhone'u göster” seçeneğini aç, sonra yeniden denetle.",
-    "This iPhone doesn't know the lockdown pairing file Direct Connection uses: it's for another iPhone, or this one was erased or its computers' trust reset since. Make a new one on a computer and import it under Settings › Direct Connection.":
-        "Bu iPhone, Doğrudan Bağlantı'nın kullandığı lockdown eşleme dosyasını tanımıyor: dosya başka bir iPhone'a ait ya da bu iPhone o zamandan beri silindi veya bilgisayar güvenleri sıfırlandı. Bilgisayarda yeni bir tane oluştur ve Ayarlar › Doğrudan Bağlantı'dan içe aktar.",
+    "This iPhone doesn't know the lockdown pairing file Direct Connection uses: it's for another iPhone, or this one was erased or its computers' trust reset since. Make a new one on a computer and import it under Tools › Pairing.":
+        "Bu iPhone, Doğrudan Bağlantı'nın kullandığı lockdown eşleme dosyasını tanımıyor: dosya başka bir iPhone'a ait ya da bu iPhone o zamandan beri silindi veya bilgisayar güvenleri sıfırlandı. Bilgisayarda yeni bir tane oluştur ve Araçlar › Eşleme'den içe aktar.",
     "This iPhone has no Wi-Fi or Personal Hotspot address now. Join any Wi-Fi, or turn on Personal Hotspot.":
         "Bu iPhone'un şu anda Wi-Fi veya Kişisel Erişim Noktası adresi yok. Herhangi bir Wi-Fi'a katıl veya Kişisel Erişim Noktası'nı aç.",
     "This iPhone is locked, so Direct Connection couldn't open. Unlock it, then try again.":
@@ -2057,8 +2079,6 @@ let turkishStrings: [String: String] = [
         "Bu iPhone VPN olmadan yanıt veriyor, ama Remote pairing dosyasıyla Doğrudan Bağlantı'yı açmıyor. Yukarıdaki adımlarla bir Lockdown dosyası oluştur, sonra içe aktar.",
     "This iPhone answers without a VPN. Now it needs a Lockdown pairing file: make it with the steps above, then import it.":
         "Bu iPhone VPN olmadan yanıt veriyor. Şimdi bir Lockdown eşleme dosyası gerekiyor: yukarıdaki adımlarla oluştur, sonra içe aktar.",
-    "Didn't open":
-        "Açılmadı",
     "Until it opens, installing and refreshing work with Loopback on.":
         "Açılana kadar yükleme ve yenileme, Loopback açıkken çalışır.",
     "its Lockdown record is incomplete. Save the file again with idevice_pair.":

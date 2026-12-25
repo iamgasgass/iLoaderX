@@ -61,7 +61,7 @@ enum DirectLink {
 
     static let enabledKey = "directConnection"
 
-    /// Settings › Direct Connection. On by default: without a lockdown record
+    /// Tools › Pairing › Direct Connection. On by default: without a lockdown record
     /// it changes nothing.
     static var isEnabled: Bool {
         (UserDefaults.standard.object(forKey: enabledKey) as? Bool) ?? true
@@ -75,19 +75,50 @@ enum DirectLink {
     /// doesn't know (`refuse`). Reads the files, a few KB each.
     static func recordPath() -> String? {
         let refused = UserDefaults.standard.string(forKey: refusedHostKey)
+        let removed = UserDefaults.standard.stringArray(forKey: removedHostsKey) ?? []
         return [PrivateStore.directPairRecord, PrivateStore.pairingFile, PrivateStore.lockdownPairRecord]
             .first { url in
                 guard let data = try? Data(contentsOf: url) else { return false }
-                return isUsable(data, refused: refused)
+                return isUsable(data, refused: refused, removed: removed)
             }?.path
     }
 
     /// Whether `data` holds a lockdown record other than the one of the
-    /// `refused` HostID.
-    static func isUsable(_ data: Data, refused: String?) -> Bool {
+    /// `refused` HostID, or of one the user `removed`.
+    static func isUsable(_ data: Data, refused: String?, removed: [String] = []) -> Bool {
         guard PairingFileKind.of(data: data).hasLockdown else { return false }
-        guard let refused else { return true }
-        return hostID(of: data) != refused
+        guard let host = hostID(of: data) else { return true }
+        return host != refused && !removed.contains(host)
+    }
+
+    /// The HostIDs of the records removed in Tools › Pairing: the pairing file
+    /// in use may hold the same one, and stays.
+    private static let removedHostsKey = "directRemovedHostIDs"
+
+    private static let recordNameKey = "directRecordName"
+
+    /// The name of the file `recordPath` came from, for the user: empty when
+    /// it isn't known, nil without a record.
+    static func recordName() -> String? {
+        guard let path = recordPath() else { return nil }
+        let key = switch path {
+        case PrivateStore.directPairRecord.path: recordNameKey
+        case PrivateStore.pairingFile.path: Engine.importedPairingNameKey
+        default: ""
+        }
+        return (key.isEmpty ? nil : UserDefaults.standard.string(forKey: key)) ?? ""
+    }
+
+    /// Removes the Lockdown file. Another copy of a record, in the pairing file
+    /// in use or made over the loopback, stays there for the rest of the app
+    /// and is left out here, until a file is imported again (`keepRecord`).
+    static func removeRecord() {
+        let copies = [PrivateStore.directPairRecord, PrivateStore.pairingFile, PrivateStore.lockdownPairRecord]
+        let hosts = copies.compactMap { (try? Data(contentsOf: $0)).flatMap(hostID(of:)) }
+        try? FileManager.default.removeItem(at: PrivateStore.directPairRecord)
+        UserDefaults.standard.set(Array(Set(hosts)).sorted(), forKey: removedHostsKey)
+        UserDefaults.standard.removeObject(forKey: recordNameKey)
+        goAhead()
     }
 
     /// The HostID of the record this iPhone said it doesn't know. lockdownd
@@ -116,13 +147,15 @@ enum DirectLink {
     /// when the file has none. Throws for one idevice can't read, which would
     /// never open anything.
     @discardableResult
-    static func keepRecord(from data: Data) throws -> Bool {
+    static func keepRecord(from data: Data, name: String? = nil) throws -> Bool {
         guard let record = lockdownHalf(of: data) else { return false }
         guard isReadable(record) else { throw UnreadableRecord() }
         try record.write(to: PrivateStore.directPairRecord,
                          options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
         // The user picked it: it's tried again whatever was said before.
         UserDefaults.standard.removeObject(forKey: refusedHostKey)
+        UserDefaults.standard.removeObject(forKey: removedHostsKey)
+        UserDefaults.standard.set(name, forKey: recordNameKey)
         goAhead()
         return true
     }
@@ -429,7 +462,7 @@ enum DirectLink {
 
     // MARK: The check
 
-    /// What the check under Settings › Direct Connection came to.
+    /// What the check under Tools › Pairing › Direct Connection came to.
     struct Check: Equatable {
         /// The way a tunnel opened, nil when none did.
         let opened: Route?
@@ -518,7 +551,7 @@ enum DirectLink {
     /// user: from the raw idevice error.
     static func advice(for message: String) -> String {
         if isInvalidHost(message) {
-            return L("This iPhone doesn't know the lockdown pairing file Direct Connection uses: it's for another iPhone, or this one was erased or its computers' trust reset since. Make a new one on a computer and import it under Settings › Direct Connection.")
+            return L("This iPhone doesn't know the lockdown pairing file Direct Connection uses: it's for another iPhone, or this one was erased or its computers' trust reset since. Make a new one on a computer and import it under Tools › Pairing.")
         }
         if isLocked(message) {
             return L("This iPhone is locked, so Direct Connection couldn't open. Unlock it, then try again.")
@@ -628,148 +661,276 @@ final class HotspotWake {
 
 // MARK: - Setting it up
 
-/// Settings › Direct Connection › Set up: the pairing file, the check, and
-/// the shortcut for mobile data.
+/// Direct Connection as siboot X has it in Tools › Pairing: how it stands, the
+/// Lockdown pairing file (import, replace, remove), the check, and the shortcut
+/// for mobile data. For this iPhone only: another one is reached over Wi-Fi.
 struct DirectLinkSetup: View {
     @Environment(Engine.self) private var engine
     @Environment(\.openURL) private var openURL
+    /// Observed so labels redraw when the language changes.
+    @EnvironmentObject private var loc: Localizer
+    @ObservedObject private var pairing = PairingManager.shared
     @State private var showImporter = false
+    @State private var confirmingRemoval = false
     @State private var checking = false
     /// What the last check came to.
     @State private var result: DirectLink.Check?
     /// What the last import came to, when there's more to say or do.
     @State private var importNote: Engine.DirectImport?
 
+    private var busy: Bool { checking || engine.isRunning || pairing.isBusy }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 24) {
-            paragraph(L("iLoader X can reach this iPhone on its own Wi-Fi or Personal Hotspot address, with no VPN. It needs a lockdown pairing file, made once on a computer. After that, the computer isn't needed again."))
-            pairing
-            check
-            hotspot
+        VStack(alignment: .leading, spacing: 16) {
+            SetupText(engine.directRecordExists
+                ? L("Reaches this iPhone without a VPN, on Wi-Fi or with Personal Hotspot on. The backup connection is used when it doesn't answer.")
+                : L("iLoader X can reach this iPhone on its own Wi-Fi or Personal Hotspot address, with no VPN. It needs a lockdown pairing file, made once on a computer. After that, the computer isn't needed again."))
+            if !engine.directRecordExists { steps }
+            DeviceDetailsRows(rows: rows)
+            Toggle(isOn: Bindable(engine).directConnection) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(L("Use Direct Connection"))
+                        .font(.subheadline)
+                    Text(L("Tried first, before Loopback."))
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            if let why = engine.directSilence, !checking, result == nil {
+                SetupNote(text: DirectLink.explanation(of: why), systemImage: "info.circle")
+            }
+            fileButtons
+            checkButton
+            if engine.directLockdownFile != nil { removeButton }
+            hotspotLink
         }
         .sheet(isPresented: $showImporter) {
             FileImporterRepresentableView(allowedContentTypes: UTType.pairingFileTypes) { urls in
                 guard let url = urls.first else { return }
                 importNote = engine.importDirectRecord(from: url)
                 result = nil
+                // Without a pairing yet, the file is this iPhone's pairing too.
+                pairing.refresh()
             }
             .ignoresSafeArea()
         }
+        .alert(L("Remove the Lockdown file?"), isPresented: $confirmingRemoval) {
+            Button(L("Remove"), role: .destructive) {
+                engine.removeDirectRecord()
+                importNote = nil
+                result = nil
+            }
+            Button(L("Cancel"), role: .cancel) {}
+        } message: {
+            Text(L("Direct Connection won't use it until you import one again. The pairing iLoader X uses for the rest stays."))
+        }
+        // Off, or on again: what the last check said is of before.
+        .onChange(of: engine.directConnection) { result = nil }
     }
 
-    private var pairing: some View {
+    // MARK: How it stands
+
+    private var rows: [(String, String)] {
+        var rows = [(L("Status"), status)]
+        if let file = engine.directLockdownFile {
+            rows.append((L("Lockdown file"), file.isEmpty ? L("Imported") : file))
+        }
+        return rows
+    }
+
+    private var status: String {
+        guard engine.directRecordExists else { return L("Needs a Lockdown file") }
+        guard engine.directConnection else { return L("Off") }
+        if DirectLink.isHeldOff { return L("Didn't open; tried again in a few minutes") }
+        if let host = engine.directHost { return L("Answers at %@", host) }
+        if engine.wakesHotspotWhenNeeded { return L("Ready, with Personal Hotspot") }
+        return engine.directSilence == nil ? L("Checking") : L("No answer")
+    }
+
+    // MARK: The Lockdown pairing file
+
+    private var steps: some View {
         VStack(alignment: .leading, spacing: 12) {
-            heading(L("Pairing file"), done: engine.directRecordExists)
             NumberedSteps(steps: [
                 L("Connect this iPhone to a computer with a cable and tap Trust. In Finder, iTunes or Apple Devices, turn on “Show this iPhone when on Wi-Fi” and click Apply."),
                 L("Open idevice_pair on the computer, pick this iPhone, choose “Lockdown”, and save the file. A pairing file exported from iLoader works too."),
                 L("Send the file to this iPhone, then import it here."),
             ])
-            // Side by side where both fit on one line each, as in English.
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 8) { pairingButtons }
-                VStack(alignment: .leading, spacing: 8) { pairingButtons }
-            }
-            .controlSize(.small)
-            switch importNote {
-            case .failed(let text)?:
-                note(text, systemImage: "exclamationmark.triangle", color: Theme.negative)
-            case .needsCheck(let text)?, .notNeeded(let text)?:
-                note(text, systemImage: "info.circle", color: .secondary)
-            case .kept?, nil:
-                EmptyView()
+            if pairing.pairingFileExists {
+                SetupNote(text: L("The pairing iLoader X uses now stays."), systemImage: "info.circle")
             }
         }
     }
 
-    @ViewBuilder private var pairingButtons: some View {
-        Button { showImporter = true } label: {
-            Label(engine.directRecordExists ? L("Replace") : L("Import pairing file"),
-                  systemImage: "square.and.arrow.down")
-                .lineLimit(1)
-        }
-        .buttonStyle(SecondaryButtonStyle(), sound: .tap)
-        .disabled(engine.isRunning || checking)
-        Button { openURL(Self.idevicePair) } label: {
-            Label(L("Get idevice_pair"), systemImage: "arrow.up.right")
-                .lineLimit(1)
-        }
-        .buttonStyle(SecondaryButtonStyle(), sound: .tap)
-    }
-
-    private var check: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            heading(L("Check"), done: result?.works == true)
-            Button {
-                checking = true
-                Task {
-                    result = await engine.checkDirectConnection()
-                    checking = false
-                }
-            } label: {
-                HStack(spacing: 8) {
-                    if checking { ProgressView().controlSize(.small) }
-                    Text(L("Check Direct Connection"))
-                }
+    @ViewBuilder private var fileButtons: some View {
+        if engine.directLockdownFile != nil {
+            Button { showImporter = true } label: {
+                wide(L("Replace Lockdown pairing file"), systemImage: "square.and.arrow.down")
             }
             .buttonStyle(SecondaryButtonStyle(), sound: .tap)
-            .controlSize(.small)
-            // It opens a tunnel of its own, which a run's needn't share.
-            .disabled(checking || engine.isRunning)
-            if !checking, let result {
-                note(result.message,
-                     systemImage: result.works ? "checkmark.circle" : "exclamationmark.triangle",
-                     color: result.works ? Theme.positive : Theme.warning)
-                if !result.works {
-                    note(L("Until it opens, installing and refreshing work with Loopback on."),
-                         systemImage: "info.circle", color: .secondary)
+            .disabled(busy)
+        } else if engine.directRecordExists {
+            // It opens with the Remote pairing file: a Lockdown one is optional.
+            Button { showImporter = true } label: {
+                wide(L("Import Lockdown pairing file"), systemImage: "square.and.arrow.down")
+            }
+            .buttonStyle(SecondaryButtonStyle(), sound: .tap)
+            .disabled(busy)
+        } else {
+            Button { showImporter = true } label: {
+                Label(L("Import Lockdown pairing file"), systemImage: "square.and.arrow.down")
+            }
+            .buttonStyle(PrimaryButtonStyle())
+            .disabled(busy)
+        }
+        switch importNote {
+        case .failed(let text)?:
+            SetupNote(text: text, systemImage: "exclamationmark.triangle", color: Theme.negative)
+        case .needsCheck(let text)?, .notNeeded(let text)?:
+            SetupNote(text: text, systemImage: "info.circle")
+        case .kept?, nil:
+            EmptyView()
+        }
+        if engine.directLockdownFile == nil {
+            Button { openURL(Self.idevicePair) } label: {
+                wide(L("Get idevice_pair"), systemImage: "arrow.up.right")
+            }
+            .buttonStyle(SecondaryButtonStyle(), sound: .tap)
+        }
+    }
+
+    private var removeButton: some View {
+        Button(role: .destructive) { confirmingRemoval = true } label: {
+            wide(L("Remove Lockdown file"), systemImage: "trash")
+        }
+        .buttonStyle(SecondaryButtonStyle(), sound: .tap)
+        .disabled(busy)
+    }
+
+    // MARK: The check
+
+    @ViewBuilder private var checkButton: some View {
+        Button {
+            checking = true
+            importNote = nil
+            Task {
+                result = await engine.checkDirectConnection()
+                checking = false
+            }
+        } label: {
+            HStack(spacing: 8) {
+                if checking {
+                    ProgressView().controlSize(.small)
+                } else {
+                    Image(systemName: "iphone.radiowaves.left.and.right")
                 }
+                Text(L("Check Direct Connection"))
+            }
+            .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(SecondaryButtonStyle(), sound: .tap)
+        // It opens a tunnel of its own, which a run's needn't share.
+        .disabled(busy)
+        if !checking, let result {
+            SetupNote(text: result.message,
+                      systemImage: result.works ? "checkmark.circle" : "exclamationmark.triangle",
+                      color: result.works ? Theme.positive : Theme.warning)
+            if !result.works {
+                SetupNote(text: L("Until it opens, installing and refreshing work with Loopback on."),
+                          systemImage: "info.circle")
             }
         }
     }
 
-    private var hotspot: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            heading(L("On mobile data, without Wi-Fi"), done: engine.wakesHotspot)
-            paragraph(L("Without Wi-Fi, this iPhone needs Personal Hotspot on for an address of its own. A shortcut turns it on when iLoader X needs it. Your plan has to include Personal Hotspot."))
-            NumberedSteps(steps: [
-                L("In Shortcuts, tap + and name the new shortcut exactly “%@”.", HotspotWake.shortcutName),
-                L("Add these actions, in this order: Set Personal Hotspot to Off, Wait 1 second, Set Personal Hotspot to On."),
-                L("Come back here and turn on the switch below."),
-            ])
-            Button {
-                if let url = URL(string: "shortcuts://create-shortcut") { openURL(url) }
-            } label: {
-                Label(L("Open Shortcuts"), systemImage: "arrow.up.right")
+    // MARK: Mobile data
+
+    private var hotspotLink: some View {
+        NavigationLink {
+            HotspotSetup()
+        } label: {
+            HStack(spacing: 8) {
+                Image(systemName: "personalhotspot")
+                Text(L("On mobile data, without Wi-Fi"))
+                Spacer(minLength: 8)
+                if engine.wakesHotspot {
+                    Image(systemName: "checkmark.circle.fill")
+                        .foregroundStyle(Theme.positive)
+                }
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.secondary)
             }
-            .buttonStyle(SecondaryButtonStyle(), sound: .tap)
-            .controlSize(.small)
-            Toggle(L("Turn on Personal Hotspot when needed"), isOn: Bindable(engine).wakesHotspot)
-            note(L("iLoader X leaves Personal Hotspot on. Turn it off in Control Center when you're done."),
-                 systemImage: "info.circle", color: .secondary)
         }
+        .buttonStyle(SecondaryButtonStyle(), sound: .tap)
+    }
+
+    private func wide(_ title: String, systemImage: String) -> some View {
+        Label(title, systemImage: systemImage)
+            .frame(maxWidth: .infinity)
     }
 
     private static let idevicePair = URL(string: "https://github.com/jkcoxson/idevice_pair/releases/latest")!
+}
 
-    private func heading(_ text: String, done: Bool) -> some View {
-        HStack(spacing: 8) {
-            Text(text).font(.headline)
-            if done {
-                Image(systemName: "checkmark.circle.fill")
-                    .foregroundStyle(Theme.positive)
+/// Direct Connection › On mobile data, without Wi-Fi: the shortcut that turns
+/// on Personal Hotspot (`HotspotWake`).
+private struct HotspotSetup: View {
+    @Environment(Engine.self) private var engine
+    @Environment(\.openURL) private var openURL
+    /// Observed so labels redraw when the language changes.
+    @EnvironmentObject private var loc: Localizer
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                SetupText(L("Without Wi-Fi, this iPhone needs Personal Hotspot on for an address of its own. A shortcut turns it on when iLoader X needs it. Your plan has to include Personal Hotspot."))
+                NumberedSteps(steps: [
+                    L("In Shortcuts, tap + and name the new shortcut exactly “%@”.", HotspotWake.shortcutName),
+                    L("Add these actions, in this order: Set Personal Hotspot to Off, Wait 1 second, Set Personal Hotspot to On."),
+                    L("Come back here and turn on the switch below."),
+                ])
+                Button {
+                    if let url = URL(string: "shortcuts://create-shortcut") { openURL(url) }
+                } label: {
+                    Label(L("Open Shortcuts"), systemImage: "arrow.up.right")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(SecondaryButtonStyle(), sound: .tap)
+                Toggle(L("Turn on Personal Hotspot when needed"), isOn: Bindable(engine).wakesHotspot)
+                    .font(.subheadline)
+                SetupNote(text: L("iLoader X leaves Personal Hotspot on. Turn it off in Control Center when you're done."),
+                          systemImage: "info.circle")
             }
+            .padding(20)
+            .pageColumn()
         }
+        .background(AppBackground())
+        .navigationTitle(L("Personal Hotspot"))
+        .navigationBarTitleDisplayMode(.inline)
     }
+}
 
-    private func paragraph(_ text: String) -> some View {
+/// What a part of the setup is for.
+private struct SetupText: View {
+    let text: String
+
+    init(_ text: String) { self.text = text }
+
+    var body: some View {
         Text(text)
             .font(.subheadline)
             .foregroundStyle(.secondary)
             .fixedSize(horizontal: false, vertical: true)
     }
+}
 
-    private func note(_ text: String, systemImage: String, color: Color) -> some View {
+/// How something came out, or what to know about it, after a small icon.
+private struct SetupNote: View {
+    let text: String
+    let systemImage: String
+    var color: Color = .secondary
+
+    var body: some View {
         Label {
             Text(text).fixedSize(horizontal: false, vertical: true)
         } icon: {
