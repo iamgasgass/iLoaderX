@@ -139,7 +139,7 @@ struct AppearanceSection: View {
                         .foregroundStyle(.secondary)
                 }
             }
-            .tint(Theme.blue)
+            .tint(Theme.fill)
         } header: {
             Label(L("Appearance"), systemImage: "sun.max")
         }

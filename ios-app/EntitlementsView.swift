@@ -296,6 +296,8 @@ final class EntitlementsManager: ObservableObject {
         let ticket = try await engine.appleSignIns.waitForTurn(.entitlements, appleID: id)
         defer { engine.appleSignIns.finished(ticket) }
         try checkNotSignedOut(since: began)
+        // Two loads can both have been waiting; the first signed in.
+        if isSignedIn { return }
         // The team picked for this Apple ID, so the page shows the App IDs of
         // the team that signs.
         let team = AccountStore.shared.team(for: id)?.teamId
@@ -342,6 +344,9 @@ final class EntitlementsManager: ObservableObject {
                 if Engine.isAccountLocked(failure) {
                     throw EngineError.accountLocked
                 }
+                if Engine.isUnderageError(failure) {
+                    throw EngineError.underage
+                }
                 if Engine.isEmailUnverifiedError(failure) {
                     throw EngineError.emailUnverified
                 }
@@ -369,6 +374,10 @@ final class EntitlementsManager: ObservableObject {
                 // see `AnisetteServer.AppleRefusals`.
                 if Engine.isAppleOutdatedMacRefusal(failure) {
                     appleRefusals.recordOutdated(ani)
+                }
+                // Every anisette identity offered through this server was refused.
+                if Engine.isAppleEnvironmentMismatch(failure) {
+                    appleRefusals.recordMismatch(ani)
                 }
                 if Engine.isAppleTokenRefusal(failure) {
                     appleRefusals.recordTokenRefusal(ani)

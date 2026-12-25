@@ -13,7 +13,7 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "1.7.6"
+    MARKETING_VERSION: "1.8.0"
     CURRENT_PROJECT_VERSION: "1"
     TARGETED_DEVICE_FAMILY: "1,2"
     # aws-lc-rs / idevice are arm64-only here; drop x86_64 sim slice.
@@ -83,6 +83,8 @@ targets:
       # What the activities show, shared with the app.
       - path: ios-app/PairingActivityAttributes.swift
       - path: ios-app/InstallActivityAttributes.swift
+      # The shades of the colour picked in the app, which come with them.
+      - path: ios-app/AccentPalette.swift
     settings:
       base:
         # Has to stay the app's identifier plus a suffix, or iOS refuses to

@@ -54,6 +54,8 @@ let vietnameseStrings: [String: String] = [
     "Enter the password again to save this Apple ID.": "Nhập lại mật khẩu để lưu Apple ID này.",
     "Account": "Tài khoản",
     "In use": "Đang dùng",
+    "The Apple ID can't be changed while an app is being installed or refreshed.":
+        "Không thể đổi Apple ID khi đang cài đặt hoặc gia hạn ứng dụng.",
     "Edit": "Sửa",
     "Remove": "Xóa",
     "No Apple ID saved yet. Add one and iLoader X will use it for every sign-in.":
@@ -129,7 +131,6 @@ let vietnameseStrings: [String: String] = [
     // MARK: - Install tab
 
     "Tunnel connected": "Đã kết nối đường hầm",
-    "Tunnel off": "Đường hầm đã tắt",
     "Update available": "Đã có bản cập nhật",
     "iLoader X %@ is available — you're on %@.":
         "Đã có iLoader X %@ — bạn đang dùng bản %@.",
@@ -164,6 +165,7 @@ let vietnameseStrings: [String: String] = [
     "iLoader X recognizes this as %@ and sets it up just like its own download.":
         "iLoader X nhận ra đây là %@ và thiết lập nó y như bản tự tải về.",
     "Downloading… %d%%": "Đang tải… %d%%",
+    "Downloading… %@": "Đang tải… %@",
     "iOS %@ required": "Yêu cầu iOS %@",
     "This iPhone runs iOS %@, which iLoader X can't install on. Update to iOS %@ or later in Settings › General › Software Update.":
         "iPhone này đang chạy iOS %@, iLoader X không thể cài đặt trên phiên bản đó. Cập nhật lên iOS %@ trở lên trong Cài đặt › Cài đặt chung › Cập nhật phần mềm.",
@@ -177,10 +179,6 @@ let vietnameseStrings: [String: String] = [
     "Closing this popup will end the process. Are you sure?":
         "Đóng cửa sổ này sẽ dừng quá trình. Bạn có chắc không?",
     "Cancel the install?": "Hủy cài đặt?",
-    "%@ is installed. Finish the trust step above to open it.":
-        "%@ đã được cài đặt. Hoàn tất bước tin cậy ở trên để mở ứng dụng.",
-    "%@ is installed. Finish the trust step below to open it.":
-        "%@ đã được cài đặt. Hoàn tất bước tin cậy ở dưới để mở ứng dụng.",
     "Success: last steps": "Thành công: các bước cuối",
     "Action needed": "Cần thao tác",
     "Step %@ of %@": "Bước %@ trên %@",
@@ -235,6 +233,8 @@ let vietnameseStrings: [String: String] = [
     "Installing into all apps": "Đang cài vào tất cả ứng dụng",
     "Pairing file installed into all %d apps.": "Đã cài tệp ghép nối vào cả %d ứng dụng.",
     "Couldn't write into %@.": "Không thể ghi vào %@.",
+    "Couldn't write into %@. The pairing file went into %@.":
+        "Không thể ghi vào %@. Đã cài tệp ghép nối vào %@.",
     "The %@ record isn't a plist dictionary.": "Bản ghi %@ không phải là từ điển plist.",
 
     // Importing a pairing file (required below iOS 27, under Advanced from 27)
@@ -351,6 +351,7 @@ let vietnameseStrings: [String: String] = [
     "Search for a place": "Tìm một địa điểm",
     "Nothing found for “%@”.": "Không tìm thấy kết quả cho “%@”.",
     "Set location": "Đặt vị trí",
+    "Downloading the developer disk image… %d%%": "Đang tải ảnh đĩa nhà phát triển… %d%%",
     "Setting": "Đang đặt",
     "Reset to real location": "Trở lại vị trí thật",
     "Location set to %@.": "Đã đặt vị trí thành %@.",
@@ -364,6 +365,8 @@ let vietnameseStrings: [String: String] = [
     // Location › saved places and GPX routes.
     "Saved places": "Địa điểm đã lưu",
     "Save this place": "Lưu địa điểm này",
+    "Rename this place": "Đổi tên địa điểm này",
+    "Rename": "Đổi tên",
     "Name": "Tên",
     "Show on map": "Xem trên bản đồ",
     "Tap Save under the map to keep the spot under the pin. Tapping a saved place sets it straight away.":
@@ -383,6 +386,13 @@ let vietnameseStrings: [String: String] = [
     "Speed": "Tốc độ",
     "Play route": "Phát lộ trình",
     "Playing route · %d%%": "Đang phát lộ trình · %d%%",
+    "Route paused · %d%%": "Đã tạm dừng lộ trình · %d%%",
+    "Pause": "Tạm dừng",
+    "Resume": "Tiếp tục",
+    "At the end": "Khi đến cuối",
+    "Stay there": "Ở lại đó",
+    "Start again": "Bắt đầu lại",
+    "Go back to the real location": "Trở lại vị trí thật",
     "Stop here": "Dừng tại đây",
     "%@ of %@": "%@ / %@",
     "Route finished. The device stays at its last point.":
@@ -485,6 +495,10 @@ let vietnameseStrings: [String: String] = [
         "%@ sẽ được ký lại bằng Apple ID của bạn và cài đè lên bản đang có trên thiết bị này. Ứng dụng giữ nguyên dữ liệu, và bảy ngày bắt đầu lại.",
     "%d apps will be signed again with your Apple ID and installed over the copies on this device. They keep their data, and their seven days start over.":
         "%d ứng dụng sẽ được ký lại bằng Apple ID của bạn và cài đè lên các bản đang có trên thiết bị này. Chúng giữ nguyên dữ liệu, và bảy ngày bắt đầu lại.",
+    "%@ will be signed again with your certificate and installed over the copy on this device. It keeps its data.":
+        "%@ sẽ được ký lại bằng chứng chỉ của bạn và cài đè lên bản đang có trên thiết bị này. Ứng dụng giữ nguyên dữ liệu.",
+    "%d apps will be signed again with your certificate and installed over the copies on this device. They keep their data.":
+        "%d ứng dụng sẽ được ký lại bằng chứng chỉ của bạn và cài đè lên các bản đang có trên thiết bị này. Chúng giữ nguyên dữ liệu.",
     "%d app can be signed again from an IPA already on this iPhone.":
         "%d ứng dụng có thể được ký lại từ một tệp IPA đã có trên iPhone này.",
     "%d apps can be signed again from IPAs already on this iPhone.":
@@ -646,6 +660,18 @@ let vietnameseStrings: [String: String] = [
     "Done": "Xong",
     "Language": "Ngôn ngữ",
     "App language": "Ngôn ngữ ứng dụng",
+    "Main color": "Màu chính",
+    "Secondary color": "Màu phụ",
+    "Custom": "Tùy chỉnh",
+    "Hex code": "Mã hex",
+    "Blue": "Xanh dương",
+    "Purple": "Tím",
+    "Pink": "Hồng",
+    "Red": "Đỏ",
+    "Orange": "Cam",
+    "Yellow": "Vàng",
+    "Green": "Xanh lá",
+    "Teal": "Xanh mòng két",
     "Sounds": "Âm thanh",
     "Sound effects": "Hiệu ứng âm thanh",
     "Auto": "Tự động",
@@ -850,6 +876,13 @@ let vietnameseStrings: [String: String] = [
     "Back in iLoader X, pick Custom .ipa under Install, tap “Import .ipa” and choose the file. iLoader X recognizes %@ and sets it up just like its own download.":
         "Quay lại iLoader X, chọn IPA tùy chọn trong mục Cài ứng dụng, chạm vào “Nhập .ipa” rồi chọn tệp. iLoader X nhận ra %@ và thiết lập nó y như bản tự tải về.",
     "Get the .ipa": "Lấy tệp .ipa",
+    "That code didn't match": "Mã không khớp",
+    "Tap “Pair with iLoader X” again for a new code.":
+        "Chạm lại vào “Ghép nối với iLoader X” để nhận mã mới.",
+    "In Settings, tap “Pair with iLoader X” again.":
+        "Trong Cài đặt, chạm lại vào “Ghép nối với iLoader X”.",
+    "Type the new 6-digit code iLoader X shows you. It isn’t your iPhone’s passcode, and the old code no longer works.":
+        "Nhập mã mới gồm 6 chữ số mà iLoader X hiển thị. Đó không phải mật mã iPhone của bạn, và mã cũ không còn dùng được.",
     "Pair this iPhone in Settings": "Ghép nối iPhone này trong Cài đặt",
     "Open the Settings app, then go to Privacy & Security › Developer Mode.":
         "Mở ứng dụng Cài đặt, rồi vào Quyền riêng tư & Bảo mật › Chế độ nhà phát triển.",
@@ -1004,8 +1037,6 @@ let vietnameseStrings: [String: String] = [
     "Tap “Import Certificate From SideStore”.":
         "Chạm vào “Import Certificate From SideStore”.",
     "Wrong device IP": "Sai IP thiết bị",
-    "The address in Settings › Advanced › Device IP is one this iPhone already holds, so there's nothing at the other end to connect to.":
-        "Địa chỉ trong Cài đặt › Nâng cao › IP thiết bị là địa chỉ mà iPhone này đã có, nên không có gì ở đầu bên kia để kết nối.",
     "If you changed LocalDevVPN's addresses, copy its Device IP here — including the /32, if it shows one.":
         "Nếu bạn đã đổi địa chỉ của LocalDevVPN, hãy sao chép Device IP của nó vào đây — kể cả phần /32, nếu có hiển thị.",
 
@@ -1310,6 +1341,8 @@ let vietnameseStrings: [String: String] = [
         "Không có lộ trình nào đang phát.",
     "Open iLoader X and accept its terms first.":
         "Hãy mở iLoader X và chấp nhận điều khoản của ứng dụng trước.",
+    "Hand over iLoader X's pairing file? Whoever holds it can install apps on this iPhone, read their data and debug them. Only continue if you trust where it's going.":
+        "Giao tệp ghép nối của iLoader X? Ai giữ tệp này có thể cài ứng dụng lên iPhone này, đọc dữ liệu của chúng và gỡ lỗi chúng. Chỉ tiếp tục nếu bạn tin nơi nhận tệp.",
     "Pick where the route starts, or set a location first.":
         "Hãy chọn nơi lộ trình bắt đầu, hoặc đặt một vị trí trước.",
     "Route started: %@, about %@.":
@@ -1397,6 +1430,7 @@ let vietnameseStrings: [String: String] = [
     "%@ of JIT memory prepared": "Đã chuẩn bị %@ bộ nhớ JIT",
     "%d app can use JIT": "%d ứng dụng có thể dùng JIT",
     "%d apps can use JIT": "%d ứng dụng có thể dùng JIT",
+    "Search by name or bundle ID": "Tìm theo tên hoặc bundle id",
     "Attach and detach": "Gắn rồi tách",
     "Attaching the debugger": "Đang gắn trình gỡ lỗi",
     "Auto: %@": "Tự động: %@",
@@ -1528,8 +1562,6 @@ let vietnameseStrings: [String: String] = [
     // Settings › Icons
     "Icons":
         "Biểu tượng",
-    "The look of the tool tiles and app tiles inside iLoader X: iLoader X's garnet glass, or siboot X's white glyphs on a garnet pattern. The apps' own icons stay the same.":
-        "Giao diện các ô công cụ và ô ứng dụng trong iLoader X: kính màu đỏ lựu của iLoader X, hoặc ký hiệu trắng trên họa tiết đỏ lựu của siboot X. Biểu tượng riêng của các ứng dụng giữ nguyên.",
     // Settings › Appearance
     "Appearance":
         "Giao diện",
@@ -1574,14 +1606,15 @@ let vietnameseStrings: [String: String] = [
         "Đang đọc App ID",
     "Load App IDs":
         "Tải App ID",
+    "Turn on Loopback": "Bật Loopback",
+    "Set up Loopback": "Thiết lập Loopback",
+    "Loopback is off": "Loopback đang tắt",
+    "Loopback isn't on. Turn it on in WireGuard, then try again. If you haven't set it up yet, iLoader X's Settings show how, under Backup connection.":
+        "Loopback chưa bật. Hãy bật nó trong WireGuard rồi thử lại. Nếu bạn chưa thiết lập, phần Cài đặt của iLoader X có hướng dẫn, trong mục Kết nối dự phòng.",
+    "Loopback is a VPN you turn on in the free WireGuard app. It stays on this iPhone and carries only iLoader X's connection, not your internet traffic.":
+        "Loopback là một VPN bạn bật trong ứng dụng WireGuard miễn phí. Nó chỉ nằm trên iPhone này và chỉ truyền kết nối của iLoader X, không truyền lưu lượng internet của bạn.",
 
     // MARK: - Loopback: WireGuard, in place of LocalDevVPN
-    "Turn on Loopback": "Bật Loopback",
-    "The install runs over Loopback: a VPN in WireGuard that hands this iPhone's connections back to it.":
-        "Quá trình cài đặt chạy qua Loopback: một VPN trong WireGuard, trả các kết nối của iPhone này về lại chính nó.",
-    "Set up Loopback": "Thiết lập Loopback",
-    "iOS refused the connection to %@ on this iPhone, before anything was sent. It does that for this iPhone's own addresses, like the tunnel's own end. Device IP, in Settings › Advanced, has to be the tunnel's other end: 10.7.0.1, the default. If it already is, turn Loopback off and on again, then try again.":
-        "iOS đã từ chối kết nối tới %@ ngay trên iPhone này, trước khi bất cứ thứ gì được gửi đi. iOS làm vậy với các địa chỉ của chính iPhone này, như đầu đường hầm phía iPhone. IP thiết bị, trong Cài đặt › Nâng cao, phải là đầu bên kia của đường hầm: 10.7.0.1, giá trị mặc định. Nếu đã đúng như vậy, hãy tắt rồi bật lại Loopback, sau đó thử lại.",
     "This iPhone hung up on the connection as soon as it opened. From iOS 26.4 on it does that to lockdown pairing files, like this one, when they come through Loopback. Pair this iPhone with itself instead: tap “Regenerate” under Tools › Pairing, or tap Install, which pairs it first.":
         "iPhone này đã ngắt kết nối ngay khi nó vừa mở. Từ iOS 26.4, nó làm vậy với các tệp ghép nối lockdown, như tệp này, khi chúng đi qua Loopback. Thay vào đó, hãy ghép nối iPhone này với chính nó: chạm “Tạo lại” trong Công cụ › Ghép nối, hoặc chạm Cài ứng dụng, thao tác này sẽ ghép nối trước.",
     "This iPhone hung up on the connection as soon as it opened. Since iOS 26.4 it does that to lockdown pairing files, like this one, when they come through Loopback, so a new one of the same kind won't help. A remote pairing file still works: on a computer, open idevice_pair, choose “Remote pairing”, click “Create”, then “Save to file…”, and import the file under “Pairing file”.":
@@ -1592,15 +1625,9 @@ let vietnameseStrings: [String: String] = [
         "iPhone này đang dùng dữ liệu di động, và khi đó iOS đóng cổng ghép nối của nó, nên %@:%d đã từ chối kết nối. Hãy bật Chế độ máy bay, giữ Loopback kết nối rồi thử lại.",
     "Something at %@:%d took the connection but didn't answer as this iPhone's pairing port, and no other port answered as one either. Check that Loopback is the VPN that's on and that Developer Mode is on (Settings › Privacy & Security › Developer Mode), then try again. If it still fails, restart the iPhone.":
         "Có thứ gì đó ở %@:%d đã nhận kết nối nhưng không trả lời như cổng ghép nối của iPhone này, và cũng không có cổng nào khác trả lời như vậy. Hãy kiểm tra rằng VPN đang bật là Loopback và Chế độ nhà phát triển đang bật (Cài đặt › Quyền riêng tư & Bảo mật › Chế độ nhà phát triển) rồi thử lại. Nếu vẫn lỗi, hãy khởi động lại iPhone.",
-    "LocalDevVPN isn't installed, and it's gone from the App Store. Turn on Loopback in WireGuard instead: iLoader X's Settings › Loopback shows how.":
-        "Chưa cài LocalDevVPN, và nó đã bị gỡ khỏi App Store. Thay vào đó, hãy bật Loopback trong WireGuard: Cài đặt › Loopback trong iLoader X hướng dẫn cách làm.",
     "This iPhone hung up on the connection: from iOS 26.4 on, it does that to lockdown pairing files like this one when they come through Loopback. See the steps above.":
         "iPhone này đã ngắt kết nối: từ iOS 26.4, nó làm vậy với các tệp ghép nối lockdown như tệp này khi chúng đi qua Loopback. Xem các bước ở trên.",
-    "Device IP is %@, one of this iPhone's own addresses, and iOS won't let an app connect to those. In Settings › Advanced, set Device IP back to 10.7.0.1, the default: the tunnel's other end, not its own.":
-        "IP thiết bị đang là %@, một trong các địa chỉ của chính iPhone này, và iOS không cho ứng dụng kết nối tới các địa chỉ đó. Trong Cài đặt › Nâng cao, hãy đặt lại IP thiết bị thành 10.7.0.1, giá trị mặc định: đầu bên kia của đường hầm, không phải đầu của chính iPhone này.",
     "Get WireGuard from the App Store.": "Tải WireGuard từ App Store.",
-    "Add Loopback to it from iLoader X: Settings › Loopback.":
-        "Thêm Loopback vào đó từ iLoader X: Cài đặt › Loopback.",
     "Turn on Loopback in it. Then come back here — this continues automatically.":
         "Bật Loopback trong ứng dụng đó. Sau đó quay lại đây: quá trình sẽ tự tiếp tục.",
     "Close the other app": "Đóng ứng dụng kia",
@@ -1619,14 +1646,8 @@ let vietnameseStrings: [String: String] = [
         "Tệp ghép nối bạn đã nhập là loại lockdown. Từ iOS 26.4, iPhone này ngắt kết nối với các tệp đó khi chúng đi qua Loopback, nên tệp này không kết nối được, và một tệp mới cùng loại cũng vậy.",
     "Madeira renews its own signing from now on, when it's open and Loopback is connected. iLoader X gave it a sign-in for that: a token for Apple's developer service, not your password. Madeira can forget it under Settings › Signing.":
         "Từ giờ Madeira tự gia hạn chữ ký của mình, khi nó đang mở và Loopback đang kết nối. iLoader X đã cấp cho nó một phiên đăng nhập để làm việc đó: một token cho dịch vụ nhà phát triển của Apple, không phải mật khẩu của bạn. Madeira có thể xoá nó trong Settings › Signing.",
-    "Turn on Loopback. Spoofing runs over it, like everything else here.":
-        "Bật Loopback. Việc giả lập chạy qua nó, như mọi thứ khác ở đây.",
-    "Loopback isn't on. Turn it on in WireGuard, then try again.":
-        "Loopback chưa bật. Hãy bật nó trong WireGuard rồi thử lại.",
     "WireGuard is on, but another app answers it (SideStore or siboot X), so iLoader X can't. Close that app: swipe it away in the App Switcher. Then try again.":
         "WireGuard đang bật, nhưng một ứng dụng khác (SideStore hoặc siboot X) đang trả lời nó, nên iLoader X không thể. Hãy đóng ứng dụng đó: vuốt nó lên trong Bộ chuyển đổi ứng dụng. Rồi thử lại.",
-    "iLoader X reaches this iPhone through a VPN that hands its connections back to it. LocalDevVPN did that, and it's gone from the App Store: use WireGuard.":
-        "iLoader X kết nối tới iPhone này qua một VPN trả các kết nối của iPhone về lại chính nó. Trước đây LocalDevVPN làm việc đó, nhưng nó đã bị gỡ khỏi App Store: hãy dùng WireGuard.",
     "Tap Share Loopback.conf, pick WireGuard, and allow the VPN configuration.":
         "Chạm Chia sẻ Loopback.conf, chọn WireGuard, rồi cho phép cấu hình VPN.",
     "Turn on Loopback in WireGuard, then come back here.":
@@ -1644,11 +1665,7 @@ let vietnameseStrings: [String: String] = [
         "Chạm vào Chế độ máy bay để bật. Để Wi-Fi tắt và Loopback vẫn kết nối.",
     "Airplane Mode is on, but Loopback isn't connected. Turn it on again.":
         "Chế độ máy bay đã bật, nhưng Loopback chưa kết nối. Hãy bật lại.",
-    "Turn on Loopback to scan and install. The write runs over it.":
-        "Bật Loopback để quét và cài đặt. Việc ghi tệp chạy qua nó.",
     "Loopback app": "Ứng dụng Loopback",
-    "iOS hands iLoader X its own crashes the next time it opens. Crash logs from SideStore, LiveContainer and Madeira are read from this iPhone through Loopback.":
-        "iOS chuyển các sự cố của chính iLoader X cho ứng dụng vào lần mở tiếp theo. Nhật ký sự cố của SideStore, LiveContainer và Madeira được đọc từ iPhone này qua Loopback.",
     "LocalDevVPN didn't open, so it isn't installed. It's gone from the App Store: use Loopback in WireGuard instead.":
         "LocalDevVPN không mở được, nên nó chưa được cài. Nó đã bị gỡ khỏi App Store: hãy dùng Loopback trong WireGuard thay thế.",
     "Off": "Tắt",
@@ -1948,10 +1965,6 @@ let vietnameseStrings: [String: String] = [
     "%@ were signed again: %@.":
         "%@ đã được ký lại: %@.",
     // Corrections taken from SideInstaller and BariStore
-    "The Apple ID can't be changed while an app is being installed or refreshed.":
-        "Không thể đổi Apple ID khi đang cài đặt hoặc gia hạn ứng dụng.",
-    "Couldn't write into %@. The pairing file went into %@.":
-        "Không thể ghi vào %@. Đã cài tệp ghép nối vào %@.",
     "Apple refused the sign-in before checking your password (error -29004, “possible environment mismatch”). It isn't about your Apple ID or your password: Apple didn't accept the device details the anisette server sent. Try again later, pick another server in Settings › Anisette Server, or check for an iLoader X update.":
         "Apple đã từ chối đăng nhập trước khi kiểm tra mật khẩu của bạn (lỗi -29004, “possible environment mismatch”). Vấn đề không nằm ở Apple ID hay mật khẩu của bạn: Apple không chấp nhận thông tin thiết bị mà máy chủ Anisette gửi. Hãy thử lại sau, chọn máy chủ khác trong Cài đặt › Máy chủ Anisette, hoặc kiểm tra bản cập nhật iLoader X.",
     "iLoader X lost the connection to Apple while signing the app. Nothing is wrong with the app or your Apple ID: check the internet connection, then try again. On mobile data, Wi-Fi is more reliable.":
@@ -1968,10 +1981,6 @@ let vietnameseStrings: [String: String] = [
     "%@ can't have JIT: it isn't on this iPhone, or it wasn't signed for development.":
         "%@ không thể dùng JIT: ứng dụng không có trên iPhone này, hoặc không được ký để phát triển.",
     "%@ quit before JIT was on.": "%@ đã thoát trước khi JIT được bật.",
-    "%@ will be signed again with your certificate and installed over the copy on this device. It keeps its data.":
-        "%@ sẽ được ký lại bằng chứng chỉ của bạn và cài đè lên bản đang có trên thiết bị này. Ứng dụng giữ nguyên dữ liệu.",
-    "%d apps will be signed again with your certificate and installed over the copies on this device. They keep their data.":
-        "%d ứng dụng sẽ được ký lại bằng chứng chỉ của bạn và cài đè lên các bản đang có trên thiết bị này. Chúng giữ nguyên dữ liệu.",
     "A new identifier installs a separate copy of the app, with its own data.":
         "Mã định danh mới sẽ cài một bản sao riêng của ứng dụng, với dữ liệu riêng.",
     "Ad Hoc": "Ad Hoc",
@@ -2070,8 +2079,6 @@ let vietnameseStrings: [String: String] = [
         "Mở idevice_pair trên máy tính, chọn iPhone này, chọn “Lockdown” rồi lưu tệp. Tệp ghép nối xuất từ iLoader cũng dùng được.",
     "Or connect without a VPN, with a pairing file made once on a computer.":
         "Hoặc kết nối không cần VPN, với tệp ghép nối chỉ tạo một lần trên máy tính.",
-    "Reaches this iPhone without a VPN, on Wi-Fi or with Personal Hotspot on. Loopback is used when it doesn't answer.":
-        "Tới iPhone này không cần VPN, qua Wi-Fi hoặc khi bật Điểm truy cập cá nhân. Loopback được dùng khi không có trả lời.",
     "Ready":
         "Sẵn sàng",
     "Ready, with Personal Hotspot":
@@ -2120,4 +2127,74 @@ let vietnameseStrings: [String: String] = [
         "Khi chưa mở được, việc cài đặt và làm mới vẫn hoạt động khi bật Loopback.",
     "its Lockdown record is incomplete. Save the file again with idevice_pair.":
         "bản ghi Lockdown của tệp không đầy đủ. Hãy lưu lại tệp bằng idevice_pair.",
+    "The look of the tool tiles and app tiles inside iLoader X: iLoader X's glass, or siboot X's white glyphs on a pattern, both in the main color. The apps' own icons stay the same.":
+        "Giao diện các ô công cụ và ô ứng dụng trong iLoader X: kính của iLoader X, hoặc ký hiệu trắng trên họa tiết của siboot X, cả hai theo màu chính. Biểu tượng riêng của các ứng dụng giữ nguyên.",
+    "The page, cards, popups and quiet buttons use a faint shade of it.":
+        "Nền, thẻ, cửa sổ bật lên và các nút phụ dùng sắc thái nhẹ của màu này.",
+    "Garnet": "Đỏ lựu",
+    "Pause to switch VPNs":
+        "Tạm dừng để đổi VPN",
+    "For where Apple is only reached through another VPN: iOS runs one VPN at a time. Install then waits while you switch to your VPN for the Apple sign-in, the download and the signing, and again while you switch back to Loopback to install.":
+        "Dành cho nơi chỉ truy cập được Apple qua một VPN khác: iOS chỉ chạy một VPN tại một thời điểm. Khi bật, quá trình cài đặt sẽ chờ bạn chuyển sang VPN của mình để đăng nhập Apple, tải về và ký, rồi chờ lần nữa để bạn chuyển lại Loopback và cài đặt.",
+    "Switch to your VPN":
+        "Chuyển sang VPN của bạn",
+    "iLoader X has what it needs from this iPhone for now. Next it signs in to Apple, downloads the app and has Apple sign it.":
+        "iLoader X tạm thời đã có những gì cần từ iPhone này. Tiếp theo, nó đăng nhập Apple, tải ứng dụng về và nhờ Apple ký.",
+    "Turn on the VPN you reach Apple with. iOS turns Loopback off by itself.":
+        "Bật VPN bạn dùng để truy cập Apple. iOS sẽ tự tắt Loopback.",
+    "Come back here and tap Continue. iLoader X asks for Loopback again when it's time to install.":
+        "Quay lại đây và chạm vào Tiếp tục. iLoader X sẽ yêu cầu Loopback lần nữa khi đến lúc cài đặt.",
+    "Turn on your own VPN, then open iLoader X and tap Continue.":
+        "Bật VPN của bạn, rồi mở iLoader X và chạm vào Tiếp tục.",
+    "Add Loopback to it from iLoader X: Settings › Backup connection.":
+        "Thêm Loopback vào đó từ iLoader X: Cài đặt › Kết nối dự phòng.",
+    "Backup connection on": "Kết nối dự phòng đang bật",
+    "Backup connection": "Kết nối dự phòng",
+    "Check the connection": "Kiểm tra kết nối",
+    "Couldn't connect to this iPhone": "Không thể kết nối với iPhone này",
+    "Couldn't connect": "Không thể kết nối",
+    "Device IP is %@, one of this iPhone's own addresses, and iOS won't let an app connect to those. In Settings › Backup connection, set Device IP back to 10.7.0.1, the default: the tunnel's other end, not its own.":
+        "IP thiết bị đang là %@, một trong các địa chỉ của chính iPhone này, và iOS không cho ứng dụng kết nối tới các địa chỉ đó. Trong Cài đặt › Kết nối dự phòng, hãy đặt lại IP thiết bị thành 10.7.0.1, giá trị mặc định: đầu bên kia của đường hầm, không phải đầu của chính iPhone này.",
+    "It goes through Loopback, a VPN you turn on in the free WireGuard app. It stays on this iPhone and carries only iLoader X's connection, not your internet traffic.":
+        "Kết nối này đi qua Loopback, một VPN bạn bật trong ứng dụng WireGuard miễn phí. Nó chỉ nằm trên iPhone này và chỉ truyền kết nối của iLoader X, không truyền lưu lượng internet của bạn.",
+    "LocalDevVPN isn't installed, and it's gone from the App Store. Use Loopback in WireGuard instead: iLoader X's Settings show how, under Backup connection.":
+        "Chưa cài LocalDevVPN, và nó đã bị gỡ khỏi App Store. Thay vào đó, hãy dùng Loopback trong WireGuard: phần Cài đặt của iLoader X hướng dẫn cách làm, trong Kết nối dự phòng.",
+    "No Wi-Fi around? In the Settings app, open Personal Hotspot and turn on “Allow Others to Join”. Nobody has to join it.":
+        "Không có Wi-Fi? Trong ứng dụng Cài đặt, mở Điểm truy cập cá nhân và bật “Cho phép người khác kết nối”. Không cần ai kết nối vào cả.",
+    "No Wi-Fi or hotspot": "Không có Wi-Fi hay điểm truy cập",
+    "Still not connecting? Use the backup connection:":
+        "Vẫn chưa kết nối được? Hãy dùng kết nối dự phòng:",
+    "The address in Settings › Backup connection › Device IP is one this iPhone already holds, so there's nothing at the other end to connect to.":
+        "Địa chỉ trong Cài đặt › Kết nối dự phòng › IP thiết bị là địa chỉ mà iPhone này đã có, nên không có gì ở đầu bên kia để kết nối.",
+    "Try the other network first: Personal Hotspot if you're on Wi-Fi, or Wi-Fi if you're on Personal Hotspot.":
+        "Hãy thử mạng còn lại trước: Điểm truy cập cá nhân nếu bạn đang dùng Wi-Fi, hoặc Wi-Fi nếu bạn đang dùng Điểm truy cập cá nhân.",
+    "Use the backup connection": "Dùng kết nối dự phòng",
+    "WireGuard is on, but nothing comes back through it. Turn on the tunnel named Loopback in it, then try again.":
+        "WireGuard đang bật, nhưng không có gì quay lại qua nó. Hãy bật đường hầm tên Loopback trong đó, rồi thử lại.",
+    "You only need this when iLoader X can't connect to this iPhone by itself.":
+        "Bạn chỉ cần đến nó khi iLoader X không thể tự kết nối với iPhone này.",
+    "iLoader X connects to this iPhone over Wi-Fi. In the Settings app, open Wi-Fi and join a network.":
+        "iLoader X kết nối với iPhone này qua Wi-Fi. Trong ứng dụng Cài đặt, mở Wi-Fi và kết nối vào một mạng.",
+    "iLoader X connects to this iPhone over Wi-Fi. Join a network, or turn on Personal Hotspot, then try again.":
+        "iLoader X kết nối với iPhone này qua Wi-Fi. Hãy kết nối vào một mạng, hoặc bật Điểm truy cập cá nhân, rồi thử lại.",
+    "iLoader X connects to this iPhone over Wi-Fi. No Wi-Fi around? Turn on Personal Hotspot instead: nobody has to join it.":
+        "iLoader X kết nối với iPhone này qua Wi-Fi. Không có Wi-Fi? Hãy bật Điểm truy cập cá nhân: không cần ai kết nối vào cả.",
+    "iLoader X couldn't connect to this iPhone. Try the other network: Personal Hotspot if you're on Wi-Fi, or Wi-Fi if you're on Personal Hotspot. If that doesn't work either, set up the backup connection: it's in iLoader X's Settings, under Backup connection.":
+        "iLoader X không thể kết nối với iPhone này. Hãy thử mạng còn lại: Điểm truy cập cá nhân nếu bạn đang dùng Wi-Fi, hoặc Wi-Fi nếu bạn đang dùng Điểm truy cập cá nhân. Nếu vẫn không được, hãy thiết lập kết nối dự phòng: trong Cài đặt của iLoader X, mục Kết nối dự phòng.",
+    "iOS refused the connection to %@ on this iPhone, before anything was sent. It does that for this iPhone's own addresses, like the tunnel's own end. Device IP, in Settings › Backup connection, has to be the tunnel's other end: 10.7.0.1, the default. If it already is, turn Loopback off and on again, then try again.":
+        "iOS đã từ chối kết nối tới %@ ngay trên iPhone này, trước khi bất cứ thứ gì được gửi đi. iOS làm vậy với các địa chỉ của chính iPhone này, như đầu đường hầm phía iPhone. IP thiết bị, trong Cài đặt › Kết nối dự phòng, phải là đầu bên kia của đường hầm: 10.7.0.1, giá trị mặc định. Nếu đã đúng như vậy, hãy tắt rồi bật lại Loopback, sau đó thử lại.",
+    "iOS runs one VPN at a time, so turning on Loopback turns off any other.":
+        "iOS chỉ chạy một VPN tại một thời điểm, nên bật Loopback sẽ tắt mọi VPN khác.",
+    "Checking": "Đang kiểm tra",
+    "Loopback, for when Direct Connection doesn't open. Leave it off otherwise.":
+        "Loopback, dùng khi Direct Connection không mở được. Nếu không, hãy để tắt.",
+    "Loopback, which iLoader X connects through until Direct Connection is set up.":
+        "Loopback, iLoader X kết nối qua đây cho đến khi Direct Connection được thiết lập.",
+    "Reaches this iPhone without a VPN, on Wi-Fi or with Personal Hotspot on. The backup connection is used when it doesn't answer.":
+        "Kết nối iPhone này không cần VPN, qua Wi-Fi hoặc khi bật Điểm truy cập cá nhân. Kết nối dự phòng được dùng khi nó không trả lời.",
+    "iLoader X connects to this iPhone through Loopback: a VPN in WireGuard that hands this iPhone's connections back to it.":
+        "iLoader X kết nối với iPhone này qua Loopback: một VPN trong WireGuard trả các kết nối của iPhone này về chính nó.",
+    "Connection": "Kết nối",
+    "iOS hands iLoader X its own crashes the next time it opens. Crash logs from SideStore, LiveContainer and Madeira are read from this iPhone.":
+        "iOS chuyển các sự cố của chính iLoader X cho ứng dụng vào lần mở tiếp theo. Nhật ký sự cố của SideStore, LiveContainer và Madeira được đọc từ iPhone này.",
 ]

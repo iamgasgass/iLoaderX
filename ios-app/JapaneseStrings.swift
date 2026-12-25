@@ -54,6 +54,8 @@ let japaneseStrings: [String: String] = [
     "Enter the password again to save this Apple ID.": "この Apple ID を保存するには、パスワードをもう一度入力してください。",
     "Account": "アカウント",
     "In use": "使用中",
+    "The Apple ID can't be changed while an app is being installed or refreshed.":
+        "アプリのインストール中や更新中は、Apple ID を変更できません。",
     "Edit": "編集",
     "Remove": "削除",
     "No Apple ID saved yet. Add one and iLoader X will use it for every sign-in.":
@@ -127,7 +129,6 @@ let japaneseStrings: [String: String] = [
     // MARK: - Install tab
 
     "Tunnel connected": "トンネル接続済み",
-    "Tunnel off": "トンネル未接続",
     "Update available": "アップデートがあります",
     "iLoader X %@ is available — you're on %@.":
         "iLoader X %@ が公開されています（現在お使いのバージョン：%@）。",
@@ -162,6 +163,7 @@ let japaneseStrings: [String: String] = [
     "iLoader X recognizes this as %@ and sets it up just like its own download.":
         "iLoader X はこれを %@ と認識し、自分でダウンロードした場合と同じように設定します。",
     "Downloading… %d%%": "ダウンロード中… %d%%",
+    "Downloading… %@": "ダウンロード中… %@",
     "iOS %@ required": "iOS %@ が必要です",
     "This iPhone runs iOS %@, which iLoader X can't install on. Update to iOS %@ or later in Settings › General › Software Update.":
         "この iPhone は iOS %@ で動作しており、iLoader X ではインストールできません。「設定 › 一般 › ソフトウェア・アップデート」から iOS %@ 以降に更新してください。",
@@ -175,10 +177,6 @@ let japaneseStrings: [String: String] = [
     "Closing this popup will end the process. Are you sure?":
         "このポップアップを閉じると処理が終了します。よろしいですか？",
     "Cancel the install?": "インストールをキャンセルしますか？",
-    "%@ is installed. Finish the trust step above to open it.":
-        "%@ はインストールされています。上記の信頼手順を完了すると開けます。",
-    "%@ is installed. Finish the trust step below to open it.":
-        "%@ はインストールされています。下記の信頼手順を完了すると開けます。",
     "Success: last steps": "完了：最後の手順",
     "Action needed": "対応が必要です",
     "Step %@ of %@": "手順 %@／%@",
@@ -232,6 +230,8 @@ let japaneseStrings: [String: String] = [
     "Installing into all apps": "すべてのアプリにインストール中",
     "Pairing file installed into all %d apps.": "ペアリングファイルを %d 個のアプリすべてにインストールしました。",
     "Couldn't write into %@.": "%@ に書き込めませんでした。",
+    "Couldn't write into %@. The pairing file went into %@.":
+        "%@ に書き込めませんでした。ペアリングファイルは %@ にインストールしました。",
     "The %@ record isn't a plist dictionary.": "%@ レコードは plist 辞書ではありません。",
 
     // Importing a pairing file (required below iOS 27, under Advanced from 27)
@@ -347,6 +347,7 @@ let japaneseStrings: [String: String] = [
     "Search for a place": "場所を検索",
     "Nothing found for “%@”.": "「%@」の検索結果はありませんでした。",
     "Set location": "位置情報を設定",
+    "Downloading the developer disk image… %d%%": "Developer Disk Image をダウンロード中… %d%%",
     "Setting": "設定中",
     "Reset to real location": "実際の位置情報に戻す",
     "Location set to %@.": "位置情報を %@ に設定しました。",
@@ -359,6 +360,8 @@ let japaneseStrings: [String: String] = [
     // Location › saved places and GPX routes.
     "Saved places": "保存した場所",
     "Save this place": "この場所を保存",
+    "Rename this place": "この場所の名前を変更",
+    "Rename": "名前を変更",
     "Name": "名前",
     "Show on map": "地図で表示",
     "Tap Save under the map to keep the spot under the pin. Tapping a saved place sets it straight away.":
@@ -378,6 +381,13 @@ let japaneseStrings: [String: String] = [
     "Speed": "速度",
     "Play route": "ルートを再生",
     "Playing route · %d%%": "ルートを再生中 · %d%%",
+    "Route paused · %d%%": "ルートを一時停止中 · %d%%",
+    "Pause": "一時停止",
+    "Resume": "再開",
+    "At the end": "終点に着いたら",
+    "Stay there": "その場にとどまる",
+    "Start again": "最初から繰り返す",
+    "Go back to the real location": "実際の位置情報に戻す",
     "Stop here": "ここで停止",
     "%@ of %@": "%@ / %@",
     "Route finished. The device stays at its last point.": "ルートが終了しました。デバイスは最後の地点にとどまります。",
@@ -471,6 +481,10 @@ let japaneseStrings: [String: String] = [
         "%@ をあなたの Apple ID で署名し直し、この端末にあるコピーに上書きインストールします。データはそのまま残り、7日間が数え直されます。",
     "%d apps will be signed again with your Apple ID and installed over the copies on this device. They keep their data, and their seven days start over.":
         "%d 個のアプリをあなたの Apple ID で署名し直し、この端末にあるコピーに上書きインストールします。データはそのまま残り、7日間が数え直されます。",
+    "%@ will be signed again with your certificate and installed over the copy on this device. It keeps its data.":
+        "%@ をあなたの証明書で署名し直し、この端末にあるコピーに上書きインストールします。データはそのまま残ります。",
+    "%d apps will be signed again with your certificate and installed over the copies on this device. They keep their data.":
+        "%d 個のアプリをあなたの証明書で署名し直し、この端末にあるコピーに上書きインストールします。データはそのまま残ります。",
     "%d app can be signed again from an IPA already on this iPhone.":
         "この iPhone にある IPA から %d 個のアプリを署名し直せます。",
     "%d apps can be signed again from IPAs already on this iPhone.":
@@ -562,6 +576,18 @@ let japaneseStrings: [String: String] = [
     "Done": "完了",
     "Language": "言語",
     "App language": "アプリの言語",
+    "Main color": "メインカラー",
+    "Secondary color": "サブカラー",
+    "Custom": "カスタム",
+    "Hex code": "16進コード",
+    "Blue": "ブルー",
+    "Purple": "パープル",
+    "Pink": "ピンク",
+    "Red": "レッド",
+    "Orange": "オレンジ",
+    "Yellow": "イエロー",
+    "Green": "グリーン",
+    "Teal": "ティール",
     "Sounds": "サウンド",
     "Sound effects": "効果音",
     "Auto": "自動",
@@ -765,6 +791,13 @@ let japaneseStrings: [String: String] = [
     "Back in iLoader X, pick Custom .ipa under Install, tap “Import .ipa” and choose the file. iLoader X recognizes %@ and sets it up just like its own download.":
         "iLoader X に戻り、「インストール」で「カスタム .ipa」を選んでから「.ipa をインポート」をタップし、ファイルを選択してください。iLoader X は %@ を認識し、自分でダウンロードした場合と同じように設定します。",
     "Get the .ipa": ".ipa を入手",
+    "That code didn't match": "コードが一致しません",
+    "Tap “Pair with iLoader X” again for a new code.":
+        "もう一度「iLoader X とペアリング」をタップすると、新しいコードが表示されます。",
+    "In Settings, tap “Pair with iLoader X” again.":
+        "「設定」で、もう一度「iLoader X とペアリング」をタップしてください。",
+    "Type the new 6-digit code iLoader X shows you. It isn’t your iPhone’s passcode, and the old code no longer works.":
+        "iLoader X に表示される新しい 6 桁のコードを入力してください。iPhone のパスコードではありません。前のコードは使えなくなっています。",
     "Pair this iPhone in Settings": "「設定」でこの iPhone をペアリング",
     "Open the Settings app, then go to Privacy & Security › Developer Mode.":
         "「設定」アプリを開き、「プライバシーとセキュリティ › デベロッパモード」に進んでください。",
@@ -918,8 +951,6 @@ let japaneseStrings: [String: String] = [
     "Tap “Import Certificate From SideStore”.":
         "「Import Certificate From SideStore」をタップしてください。",
     "Wrong device IP": "デバイス IP が正しくありません",
-    "The address in Settings › Advanced › Device IP is one this iPhone already holds, so there's nothing at the other end to connect to.":
-        "「設定 › 詳細設定 › デバイス IP」に入力されているアドレスは、この iPhone が既に持っているものです。そのため、接続先が存在しません。",
     "If you changed LocalDevVPN's addresses, copy its Device IP here — including the /32, if it shows one.":
         "LocalDevVPN のアドレスを変更している場合は、その Device IP をここにコピーしてください。末尾に /32 が付いていれば、そのまま含めて構いません。",
 
@@ -1279,6 +1310,8 @@ let japaneseStrings: [String: String] = [
         "再生中のルートはありません。",
     "Open iLoader X and accept its terms first.":
         "先に iLoader X を開いて、利用規約に同意してください。",
+    "Hand over iLoader X's pairing file? Whoever holds it can install apps on this iPhone, read their data and debug them. Only continue if you trust where it's going.":
+        "iLoader X のペアリングファイルを渡しますか？これを持つ人は、この iPhone に App をインストールし、そのデータを読み取り、デバッグできます。渡す先を信頼できる場合のみ続けてください。",
     "Pick where the route starts, or set a location first.":
         "ルートの出発地点を選ぶか、先に位置情報を設定してください。",
     "Route started: %@, about %@.":
@@ -1366,6 +1399,7 @@ let japaneseStrings: [String: String] = [
     "%@ of JIT memory prepared": "JIT メモリ %@ を準備済み",
     "%d app can use JIT": "JIT を使えるアプリ %d 個",
     "%d apps can use JIT": "JIT を使えるアプリ %d 個",
+    "Search by name or bundle ID": "名前またはバンドル ID で検索",
     "Attach and detach": "アタッチしてデタッチ",
     "Attaching the debugger": "デバッガをアタッチ中",
     "Auto: %@": "自動: %@",
@@ -1493,8 +1527,6 @@ let japaneseStrings: [String: String] = [
     // Settings › Icons
     "Icons":
         "アイコン",
-    "The look of the tool tiles and app tiles inside iLoader X: iLoader X's garnet glass, or siboot X's white glyphs on a garnet pattern. The apps' own icons stay the same.":
-        "iLoader X 内のツールとアプリのタイルの見た目：iLoader X のガーネットのガラス、または siboot X のガーネット柄に白いグリフ。各アプリ自身のアイコンは変わりません。",
     // Settings › Appearance
     "Appearance":
         "外観",
@@ -1539,14 +1571,15 @@ let japaneseStrings: [String: String] = [
         "App IDを読み込み中",
     "Load App IDs":
         "App IDを読み込む",
+    "Turn on Loopback": "Loopback をオンにする",
+    "Set up Loopback": "Loopback を設定",
+    "Loopback is off": "Loopback はオフ",
+    "Loopback isn't on. Turn it on in WireGuard, then try again. If you haven't set it up yet, iLoader X's Settings show how, under Backup connection.":
+        "Loopback がオンになっていません。WireGuard でオンにしてから、もう一度お試しください。まだ設定していない場合は、iLoader X の設定の「予備の接続」に手順があります。",
+    "Loopback is a VPN you turn on in the free WireGuard app. It stays on this iPhone and carries only iLoader X's connection, not your internet traffic.":
+        "Loopback は、無料の WireGuard アプリでオンにする VPN です。この iPhone の中だけで動作し、運ぶのは iLoader X の接続だけで、インターネットの通信は通りません。",
 
     // MARK: - Loopback: WireGuard, in place of LocalDevVPN
-    "Turn on Loopback": "Loopback をオンにする",
-    "The install runs over Loopback: a VPN in WireGuard that hands this iPhone's connections back to it.":
-        "インストールは Loopback 経由で行われます。Loopback は WireGuard の VPN で、この iPhone の接続をこの iPhone 自身に折り返します。",
-    "Set up Loopback": "Loopback を設定",
-    "iOS refused the connection to %@ on this iPhone, before anything was sent. It does that for this iPhone's own addresses, like the tunnel's own end. Device IP, in Settings › Advanced, has to be the tunnel's other end: 10.7.0.1, the default. If it already is, turn Loopback off and on again, then try again.":
-        "iOS がこの iPhone 上で %@ への接続を拒否しました（何も送信されていません）。iOS は、トンネルのこの iPhone 側の端点のような、この iPhone 自身のアドレスへの接続を拒否します。「設定 › 詳細設定 › デバイス IP」は、トンネルの向こう側の端点である初期値の 10.7.0.1 でなければなりません。既にそうなっている場合は、Loopback をオフにしてからオンに戻し、もう一度お試しください。",
     "This iPhone hung up on the connection as soon as it opened. From iOS 26.4 on it does that to lockdown pairing files, like this one, when they come through Loopback. Pair this iPhone with itself instead: tap “Regenerate” under Tools › Pairing, or tap Install, which pairs it first.":
         "この iPhone は、接続が開いた直後に切断しました。iOS 26.4 以降、Loopback を経由する lockdown 形式のペアリングファイル（このファイルなど）はこのように切断されます。代わりにこの iPhone を自分自身とペアリングしてください。「ツール › ペアリング」で「再生成」をタップするか、「インストール」をタップすると最初にペアリングが行われます。",
     "This iPhone hung up on the connection as soon as it opened. Since iOS 26.4 it does that to lockdown pairing files, like this one, when they come through Loopback, so a new one of the same kind won't help. A remote pairing file still works: on a computer, open idevice_pair, choose “Remote pairing”, click “Create”, then “Save to file…”, and import the file under “Pairing file”.":
@@ -1557,15 +1590,9 @@ let japaneseStrings: [String: String] = [
         "この iPhone はモバイルデータ通信を使っています。その間 iOS はペアリング用のポートを閉じているため、%@:%d が接続を拒否しました。機内モードをオンにし、Loopback は接続したままで、もう一度お試しください。",
     "Something at %@:%d took the connection but didn't answer as this iPhone's pairing port, and no other port answered as one either. Check that Loopback is the VPN that's on and that Developer Mode is on (Settings › Privacy & Security › Developer Mode), then try again. If it still fails, restart the iPhone.":
         "%@:%d で接続は受け付けられましたが、この iPhone のペアリング用のポートとして応答せず、ほかのポートにも応答するものはありませんでした。オンになっている VPN が Loopback であることと、デベロッパモードがオンであること（設定 › プライバシーとセキュリティ › デベロッパモード）を確認してから、もう一度お試しください。それでも失敗する場合は、iPhone を再起動してください。",
-    "LocalDevVPN isn't installed, and it's gone from the App Store. Turn on Loopback in WireGuard instead: iLoader X's Settings › Loopback shows how.":
-        "LocalDevVPN がインストールされておらず、App Store からも削除されています。代わりに WireGuard で Loopback をオンにしてください。方法は iLoader X の「設定 › Loopback」で確認できます。",
     "This iPhone hung up on the connection: from iOS 26.4 on, it does that to lockdown pairing files like this one when they come through Loopback. See the steps above.":
         "この iPhone が接続を切断しました。iOS 26.4 以降、Loopback を経由する lockdown 形式のペアリングファイル（このファイルなど）はこのように切断されます。上記の手順をご覧ください。",
-    "Device IP is %@, one of this iPhone's own addresses, and iOS won't let an app connect to those. In Settings › Advanced, set Device IP back to 10.7.0.1, the default: the tunnel's other end, not its own.":
-        "デバイス IP が %@ になっています。これはこの iPhone 自身のアドレスの一つで、iOS はアプリがそこへ接続することを許可しません。「設定 › 詳細設定 › デバイス IP」を初期値の 10.7.0.1 に戻してください。これはトンネルの向こう側の端点で、この iPhone 側の端点ではありません。",
     "Get WireGuard from the App Store.": "App Store から WireGuard を入手します。",
-    "Add Loopback to it from iLoader X: Settings › Loopback.":
-        "iLoader X から Loopback を追加します：設定 › Loopback。",
     "Turn on Loopback in it. Then come back here — this continues automatically.":
         "そのアプリで Loopback をオンにします。その後こちらに戻ってください。続きは自動的に進みます。",
     "Close the other app": "もう一方のアプリを閉じる",
@@ -1583,14 +1610,8 @@ let japaneseStrings: [String: String] = [
         "インポートしたペアリングファイルは lockdown 形式です。iOS 26.4 以降、この iPhone は Loopback を経由する lockdown 形式のファイルを切断するため、このファイルでは接続できず、同じ形式で作り直しても同じです。",
     "Madeira renews its own signing from now on, when it's open and Loopback is connected. iLoader X gave it a sign-in for that: a token for Apple's developer service, not your password. Madeira can forget it under Settings › Signing.":
         "今後は、Madeira を開いていて Loopback が接続されているときに、Madeira が自分で署名を更新します。そのために iLoader X がサインイン情報を渡しました。Apple の開発者サービス用のトークンで、パスワードではありません。Madeira の Settings › Signing で削除できます。",
-    "Turn on Loopback. Spoofing runs over it, like everything else here.":
-        "Loopback をオンにしてください。位置情報の偽装も、ここでの他の処理と同様に Loopback 経由で行われます。",
-    "Loopback isn't on. Turn it on in WireGuard, then try again.":
-        "Loopback がオンになっていません。WireGuard でオンにしてから、もう一度お試しください。",
     "WireGuard is on, but another app answers it (SideStore or siboot X), so iLoader X can't. Close that app: swipe it away in the App Switcher. Then try again.":
         "WireGuard はオンですが、別のアプリ（SideStore か siboot X）が応答しているため、iLoader X は応答できません。そのアプリを閉じてください。Appスイッチャーで上にスワイプします。その後、もう一度お試しください。",
-    "iLoader X reaches this iPhone through a VPN that hands its connections back to it. LocalDevVPN did that, and it's gone from the App Store: use WireGuard.":
-        "iLoader X は、この iPhone の接続をこの iPhone 自身に折り返す VPN を通じて、この iPhone に接続します。これまでは LocalDevVPN がその役割でしたが、App Store から削除されました。WireGuard を使ってください。",
     "Tap Share Loopback.conf, pick WireGuard, and allow the VPN configuration.":
         "「Loopback.conf を共有」をタップして WireGuard を選び、VPN 構成の追加を許可します。",
     "Turn on Loopback in WireGuard, then come back here.":
@@ -1607,11 +1628,7 @@ let japaneseStrings: [String: String] = [
         "機内モードをタップしてオンにします。Wi-Fi はオフのまま、Loopback は接続したままにしてください。",
     "Airplane Mode is on, but Loopback isn't connected. Turn it on again.":
         "機内モードはオンですが、Loopback が接続されていません。もう一度オンにしてください。",
-    "Turn on Loopback to scan and install. The write runs over it.":
-        "スキャンとインストールを行うには Loopback をオンにしてください。書き込みは Loopback 経由で行われます。",
     "Loopback app": "Loopback のアプリ",
-    "iOS hands iLoader X its own crashes the next time it opens. Crash logs from SideStore, LiveContainer and Madeira are read from this iPhone through Loopback.":
-        "iLoader X 自身のクラッシュは、次に開いたときに iOS から渡されます。SideStore、LiveContainer、Madeira のクラッシュログは Loopback 経由でこの iPhone から読み取ります。",
     "LocalDevVPN didn't open, so it isn't installed. It's gone from the App Store: use Loopback in WireGuard instead.":
         "LocalDevVPN が開かなかったので、インストールされていません。LocalDevVPN は App Store から削除されました。代わりに WireGuard で Loopback を使ってください。",
     "Off": "オフ",
@@ -1906,10 +1923,6 @@ let japaneseStrings: [String: String] = [
     "%@ were signed again: %@.":
         "%@ を再署名しました：%@。",
     // Corrections taken from SideInstaller and BariStore
-    "The Apple ID can't be changed while an app is being installed or refreshed.":
-        "アプリのインストール中や更新中は、Apple ID を変更できません。",
-    "Couldn't write into %@. The pairing file went into %@.":
-        "%@ に書き込めませんでした。ペアリングファイルは %@ にインストールしました。",
     "Apple refused the sign-in before checking your password (error -29004, “possible environment mismatch”). It isn't about your Apple ID or your password: Apple didn't accept the device details the anisette server sent. Try again later, pick another server in Settings › Anisette Server, or check for an iLoader X update.":
         "Apple はパスワードを確認する前にサインインを拒否しました（エラー -29004、「possible environment mismatch」）。Apple ID やパスワードの問題ではありません。Anisette サーバーが送ったデバイス情報を Apple が受け付けませんでした。しばらくしてからもう一度試すか、「設定 › Anisette サーバー」で別のサーバーを選ぶか、iLoader X のアップデートを確認してください。",
     "iLoader X lost the connection to Apple while signing the app. Nothing is wrong with the app or your Apple ID: check the internet connection, then try again. On mobile data, Wi-Fi is more reliable.":
@@ -1926,10 +1939,6 @@ let japaneseStrings: [String: String] = [
     "%@ can't have JIT: it isn't on this iPhone, or it wasn't signed for development.":
         "%@ は JIT を使えません。この iPhone にないか、開発用に署名されていません。",
     "%@ quit before JIT was on.": "%@ は JIT が有効になる前に終了しました。",
-    "%@ will be signed again with your certificate and installed over the copy on this device. It keeps its data.":
-        "%@ をあなたの証明書で署名し直し、この端末にあるコピーに上書きインストールします。データはそのまま残ります。",
-    "%d apps will be signed again with your certificate and installed over the copies on this device. They keep their data.":
-        "%d 個のアプリをあなたの証明書で署名し直し、この端末にあるコピーに上書きインストールします。データはそのまま残ります。",
     "A new identifier installs a separate copy of the app, with its own data.":
         "新しい識別子にすると、独自のデータを持つ別のアプリとしてインストールされます。",
     "Ad Hoc": "Ad Hoc",
@@ -2027,8 +2036,6 @@ let japaneseStrings: [String: String] = [
         "コンピュータで idevice_pair を開き、この iPhone を選択し、「Lockdown」を選んでファイルを保存します。iLoader から書き出したペアリングファイルも使えます。",
     "Or connect without a VPN, with a pairing file made once on a computer.":
         "または、コンピュータで一度だけ作成したペアリングファイルで、VPN なしで接続できます。",
-    "Reaches this iPhone without a VPN, on Wi-Fi or with Personal Hotspot on. Loopback is used when it doesn't answer.":
-        "Wi-Fi 接続時、またはインターネット共有がオンのとき、VPN なしでこの iPhone に接続します。応答がない場合は Loopback を使います。",
     "Ready":
         "準備完了",
     "Ready, with Personal Hotspot":
@@ -2077,4 +2084,73 @@ let japaneseStrings: [String: String] = [
         "開くまでは、Loopbackをオンにすればインストールと更新ができます。",
     "its Lockdown record is incomplete. Save the file again with idevice_pair.":
         "Lockdownレコードが不完全です。idevice_pairでファイルを保存し直してください。",
+    "The look of the tool tiles and app tiles inside iLoader X: iLoader X's glass, or siboot X's white glyphs on a pattern, both in the main color. The apps' own icons stay the same.":
+        "iLoader X 内のツールとアプリのタイルの見た目：iLoader X のガラス、または siboot X の柄に白いグリフ。どちらもメインカラーで描かれます。各アプリ自身のアイコンは変わりません。",
+    "The page, cards, popups and quiet buttons use a faint shade of it.":
+        "背景、カード、ポップアップ、控えめなボタンに、この色の淡い色調が使われます。",
+    "Garnet": "ガーネット",
+    "Pause to switch VPNs":
+        "VPN を切り替えるために一時停止",
+    "For where Apple is only reached through another VPN: iOS runs one VPN at a time. Install then waits while you switch to your VPN for the Apple sign-in, the download and the signing, and again while you switch back to Loopback to install.":
+        "別の VPN を通さないと Apple に接続できない地域向けです。iOS では一度に 1 つの VPN しか動作しません。オンにすると、インストールは Apple へのサインイン、ダウンロード、署名のためにご自身の VPN に切り替えるまで待機し、その後インストールのために Loopback に戻すまでもう一度待機します。",
+    "Switch to your VPN":
+        "ご自身の VPN に切り替える",
+    "iLoader X has what it needs from this iPhone for now. Next it signs in to Apple, downloads the app and has Apple sign it.":
+        "この iPhone から必要なものは、ひとまず取得できました。次に Apple にサインインし、アプリをダウンロードして、Apple に署名してもらいます。",
+    "Turn on the VPN you reach Apple with. iOS turns Loopback off by itself.":
+        "Apple への接続に使っている VPN をオンにしてください。Loopback は iOS が自動的にオフにします。",
+    "Come back here and tap Continue. iLoader X asks for Loopback again when it's time to install.":
+        "ここに戻って「続ける」をタップしてください。インストールの段階になると、iLoader X がもう一度 Loopback を求めます。",
+    "Turn on your own VPN, then open iLoader X and tap Continue.":
+        "ご自身の VPN をオンにしてから、iLoader X を開いて「続ける」をタップしてください。",
+    "Add Loopback to it from iLoader X: Settings › Backup connection.":
+        "iLoader X から Loopback を追加します：設定 › 予備の接続。",
+    "Backup connection on": "予備の接続がオン",
+    "Backup connection": "予備の接続",
+    "Check the connection": "接続を確認",
+    "Couldn't connect to this iPhone": "この iPhone に接続できませんでした",
+    "Couldn't connect": "接続できませんでした",
+    "Device IP is %@, one of this iPhone's own addresses, and iOS won't let an app connect to those. In Settings › Backup connection, set Device IP back to 10.7.0.1, the default: the tunnel's other end, not its own.":
+        "デバイス IP が %@ になっています。これはこの iPhone 自身のアドレスの一つで、iOS はアプリがそこへ接続することを許可しません。「設定 › 予備の接続 › デバイス IP」を初期値の 10.7.0.1 に戻してください。これはトンネルの向こう側の端点で、この iPhone 側の端点ではありません。",
+    "It goes through Loopback, a VPN you turn on in the free WireGuard app. It stays on this iPhone and carries only iLoader X's connection, not your internet traffic.":
+        "無料の WireGuard アプリでオンにする VPN「Loopback」を通ります。この iPhone の中だけで動作し、運ぶのは iLoader X の接続だけで、インターネットの通信は通りません。",
+    "LocalDevVPN isn't installed, and it's gone from the App Store. Use Loopback in WireGuard instead: iLoader X's Settings show how, under Backup connection.":
+        "LocalDevVPN がインストールされておらず、App Store からも削除されています。代わりに WireGuard の Loopback を使ってください。方法は iLoader X の設定の「予備の接続」で確認できます。",
+    "No Wi-Fi around? In the Settings app, open Personal Hotspot and turn on “Allow Others to Join”. Nobody has to join it.":
+        "Wi-Fi がない場合は、「設定」アプリで「インターネット共有」を開き、「ほかの人の接続を許可」をオンにします。実際に誰かが接続する必要はありません。",
+    "No Wi-Fi or hotspot": "Wi-Fi もインターネット共有もオフ",
+    "Still not connecting? Use the backup connection:": "まだ接続できない場合は、予備の接続を使います：",
+    "The address in Settings › Backup connection › Device IP is one this iPhone already holds, so there's nothing at the other end to connect to.":
+        "「設定 › 予備の接続 › デバイス IP」に入力されているアドレスは、この iPhone が既に持っているものです。そのため、接続先が存在しません。",
+    "Try the other network first: Personal Hotspot if you're on Wi-Fi, or Wi-Fi if you're on Personal Hotspot.":
+        "まず、もう一方のネットワークをお試しください。Wi-Fi をお使いならインターネット共有、インターネット共有をお使いなら Wi-Fi です。",
+    "Use the backup connection": "予備の接続を使う",
+    "WireGuard is on, but nothing comes back through it. Turn on the tunnel named Loopback in it, then try again.":
+        "WireGuard はオンですが、何も返ってきません。WireGuard で「Loopback」という名前のトンネルをオンにして、もう一度お試しください。",
+    "You only need this when iLoader X can't connect to this iPhone by itself.":
+        "必要になるのは、iLoader X が自力でこの iPhone に接続できないときだけです。",
+    "iLoader X connects to this iPhone over Wi-Fi. In the Settings app, open Wi-Fi and join a network.":
+        "iLoader X は Wi-Fi を通じてこの iPhone に接続します。「設定」アプリで「Wi-Fi」を開き、ネットワークに接続してください。",
+    "iLoader X connects to this iPhone over Wi-Fi. Join a network, or turn on Personal Hotspot, then try again.":
+        "iLoader X は Wi-Fi を通じてこの iPhone に接続します。ネットワークに接続するか、インターネット共有をオンにして、もう一度お試しください。",
+    "iLoader X connects to this iPhone over Wi-Fi. No Wi-Fi around? Turn on Personal Hotspot instead: nobody has to join it.":
+        "iLoader X は Wi-Fi を通じてこの iPhone に接続します。Wi-Fi がない場合は、代わりにインターネット共有をオンにしてください。実際に誰かが接続する必要はありません。",
+    "iLoader X couldn't connect to this iPhone. Try the other network: Personal Hotspot if you're on Wi-Fi, or Wi-Fi if you're on Personal Hotspot. If that doesn't work either, set up the backup connection: it's in iLoader X's Settings, under Backup connection.":
+        "iLoader X はこの iPhone に接続できませんでした。もう一方のネットワークをお試しください。Wi-Fi をお使いならインターネット共有、インターネット共有をお使いなら Wi-Fi です。それでもうまくいかない場合は、iLoader X の設定にある「予備の接続」を設定してください。",
+    "iOS refused the connection to %@ on this iPhone, before anything was sent. It does that for this iPhone's own addresses, like the tunnel's own end. Device IP, in Settings › Backup connection, has to be the tunnel's other end: 10.7.0.1, the default. If it already is, turn Loopback off and on again, then try again.":
+        "iOS がこの iPhone 上で %@ への接続を拒否しました（何も送信されていません）。iOS は、トンネルのこの iPhone 側の端点のような、この iPhone 自身のアドレスへの接続を拒否します。「設定 › 予備の接続 › デバイス IP」は、トンネルの向こう側の端点である初期値の 10.7.0.1 でなければなりません。既にそうなっている場合は、Loopback をオフにしてからオンに戻し、もう一度お試しください。",
+    "iOS runs one VPN at a time, so turning on Loopback turns off any other.":
+        "iOS では一度に 1 つの VPN しか動作しないため、Loopback をオンにすると他の VPN はオフになります。",
+    "Checking": "確認中",
+    "Loopback, for when Direct Connection doesn't open. Leave it off otherwise.":
+        "Direct Connectionが開かないときのためのLoopbackです。それ以外はオフのままにしてください。",
+    "Loopback, which iLoader X connects through until Direct Connection is set up.":
+        "Loopbackです。Direct Connectionを設定するまで、iLoader Xはこれを通して接続します。",
+    "Reaches this iPhone without a VPN, on Wi-Fi or with Personal Hotspot on. The backup connection is used when it doesn't answer.":
+        "VPNなしで、Wi-Fiまたはインターネット共有がオンのときにこのiPhoneに接続します。応答がないときは予備の接続を使います。",
+    "iLoader X connects to this iPhone through Loopback: a VPN in WireGuard that hands this iPhone's connections back to it.":
+        "iLoader XはLoopbackを通してこのiPhoneに接続します。LoopbackはこのiPhoneの接続を自分自身に戻すWireGuardのVPNです。",
+    "Connection": "接続",
+    "iOS hands iLoader X its own crashes the next time it opens. Crash logs from SideStore, LiveContainer and Madeira are read from this iPhone.":
+        "iLoader X 自身のクラッシュは、次に開いたときに iOS から渡されます。SideStore、LiveContainer、Madeira のクラッシュログはこの iPhone から読み取ります。",
 ]

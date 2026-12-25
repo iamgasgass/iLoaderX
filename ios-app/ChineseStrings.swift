@@ -54,6 +54,8 @@ let chineseStrings: [String: String] = [
     "Enter the password again to save this Apple ID.": "请再次输入密码以保存此 Apple ID。",
     "Account": "账户",
     "In use": "使用中",
+    "The Apple ID can't be changed while an app is being installed or refreshed.":
+        "正在安装或续签应用时，无法更改 Apple ID。",
     "Edit": "编辑",
     "Remove": "移除",
     "No Apple ID saved yet. Add one and iLoader X will use it for every sign-in.":
@@ -127,7 +129,6 @@ let chineseStrings: [String: String] = [
     // MARK: - Install tab
 
     "Tunnel connected": "隧道已连接",
-    "Tunnel off": "隧道已关闭",
     "Update available": "有可用更新",
     "iLoader X %@ is available — you're on %@.":
         "iLoader X %@ 已发布 —— 你当前使用的是 %@。",
@@ -161,6 +162,7 @@ let chineseStrings: [String: String] = [
     "iLoader X recognizes this as %@ and sets it up just like its own download.":
         "iLoader X 识别出这是 %@，会像它自己下载的版本一样完成设置。",
     "Downloading… %d%%": "正在下载… %d%%",
+    "Downloading… %@": "正在下载… %@",
     "iOS %@ required": "需要 iOS %@",
     "This iPhone runs iOS %@, which iLoader X can't install on. Update to iOS %@ or later in Settings › General › Software Update.":
         "此 iPhone 运行的是 iOS %@，iLoader X 无法在该版本上安装。请在 设置 › 通用 › 软件更新 中更新到 iOS %@ 或更高版本。",
@@ -174,10 +176,6 @@ let chineseStrings: [String: String] = [
     "Closing this popup will end the process. Are you sure?":
         "关闭此弹窗将终止当前流程。确定要关闭吗？",
     "Cancel the install?": "要取消安装吗？",
-    "%@ is installed. Finish the trust step above to open it.":
-        "%@ 已安装。完成上面的信任步骤即可打开。",
-    "%@ is installed. Finish the trust step below to open it.":
-        "%@ 已安装。完成下面的信任步骤即可打开。",
     "Success: last steps": "成功：最后几步",
     "Action needed": "需要操作",
     "Step %@ of %@": "第 %@ 步，共 %@ 步",
@@ -231,6 +229,8 @@ let chineseStrings: [String: String] = [
     "Installing into all apps": "正在安装到所有应用",
     "Pairing file installed into all %d apps.": "配对文件已安装到全部 %d 个应用。",
     "Couldn't write into %@.": "无法写入 %@。",
+    "Couldn't write into %@. The pairing file went into %@.":
+        "无法写入 %@。配对文件已安装到 %@。",
     "The %@ record isn't a plist dictionary.": "%@ 记录不是 plist 字典。",
 
     // Importing a pairing file (required below iOS 27, under Advanced from 27)
@@ -345,6 +345,7 @@ let chineseStrings: [String: String] = [
     "Search for a place": "搜索地点",
     "Nothing found for “%@”.": "找不到“%@”的结果。",
     "Set location": "设置位置",
+    "Downloading the developer disk image… %d%%": "正在下载开发者磁盘映像… %d%%",
     "Setting": "正在设置",
     "Reset to real location": "恢复真实位置",
     "Location set to %@.": "位置已设为 %@。",
@@ -357,6 +358,8 @@ let chineseStrings: [String: String] = [
     // Location › saved places and GPX routes.
     "Saved places": "已存储的地点",
     "Save this place": "存储此地点",
+    "Rename this place": "重命名此地点",
+    "Rename": "重命名",
     "Name": "名称",
     "Show on map": "在地图上显示",
     "Tap Save under the map to keep the spot under the pin. Tapping a saved place sets it straight away.":
@@ -376,6 +379,13 @@ let chineseStrings: [String: String] = [
     "Speed": "速度",
     "Play route": "播放路线",
     "Playing route · %d%%": "正在播放路线 · %d%%",
+    "Route paused · %d%%": "路线已暂停 · %d%%",
+    "Pause": "暂停",
+    "Resume": "继续",
+    "At the end": "到达终点后",
+    "Stay there": "停留在终点",
+    "Start again": "从头再来",
+    "Go back to the real location": "恢复真实位置",
     "Stop here": "停在此处",
     "%@ of %@": "%@ / %@",
     "Route finished. The device stays at its last point.": "路线已结束。设备停留在最后一个点。",
@@ -468,6 +478,10 @@ let chineseStrings: [String: String] = [
         "%@ 将用你的 Apple ID 重新签名，并覆盖安装到本设备上的副本。数据会保留，七天重新开始计算。",
     "%d apps will be signed again with your Apple ID and installed over the copies on this device. They keep their data, and their seven days start over.":
         "%d 个应用将用你的 Apple ID 重新签名，并覆盖安装到本设备上的副本。数据会保留，七天重新开始计算。",
+    "%@ will be signed again with your certificate and installed over the copy on this device. It keeps its data.":
+        "%@ 将用你的证书重新签名，并覆盖安装到本设备上的副本。数据会保留。",
+    "%d apps will be signed again with your certificate and installed over the copies on this device. They keep their data.":
+        "%d 个应用将用你的证书重新签名，并覆盖安装到本设备上的副本。数据会保留。",
     "%d app can be signed again from an IPA already on this iPhone.":
         "有 %d 个应用可以用这台 iPhone 上已有的 IPA 重新签名。",
     "%d apps can be signed again from IPAs already on this iPhone.":
@@ -622,6 +636,18 @@ let chineseStrings: [String: String] = [
     "Done": "完成",
     "Language": "语言",
     "App language": "应用语言",
+    "Main color": "主色",
+    "Secondary color": "辅助色",
+    "Custom": "自定义",
+    "Hex code": "十六进制代码",
+    "Blue": "蓝色",
+    "Purple": "紫色",
+    "Pink": "粉色",
+    "Red": "红色",
+    "Orange": "橙色",
+    "Yellow": "黄色",
+    "Green": "绿色",
+    "Teal": "蓝绿色",
     "Sounds": "声音",
     "Sound effects": "音效",
     "Auto": "自动",
@@ -823,6 +849,11 @@ let chineseStrings: [String: String] = [
     "Back in iLoader X, pick Custom .ipa under Install, tap “Import .ipa” and choose the file. iLoader X recognizes %@ and sets it up just like its own download.":
         "回到 iLoader X，在“安装”下选择“自定义 .ipa”，轻点“导入 .ipa”并选取该文件。iLoader X 会识别出 %@，并像它自己下载的版本一样完成设置。",
     "Get the .ipa": "获取 .ipa",
+    "That code didn't match": "验证码不匹配",
+    "Tap “Pair with iLoader X” again for a new code.": "再次轻点“与 iLoader X 配对”以获取新的验证码。",
+    "In Settings, tap “Pair with iLoader X” again.": "在 设置 中，再次轻点“与 iLoader X 配对”。",
+    "Type the new 6-digit code iLoader X shows you. It isn’t your iPhone’s passcode, and the old code no longer works.":
+        "输入 iLoader X 显示的新 6 位验证码。它不是你的 iPhone 锁屏密码，旧的验证码已失效。",
     "Pair this iPhone in Settings": "在 设置 中配对此 iPhone",
     "Open the Settings app, then go to Privacy & Security › Developer Mode.":
         "打开 设置 应用，然后进入 隐私与安全性 › 开发者模式。",
@@ -976,8 +1007,6 @@ let chineseStrings: [String: String] = [
     "Tap “Import Certificate From SideStore”.":
         "轻点“Import Certificate From SideStore”。",
     "Wrong device IP": "设备 IP 有误",
-    "The address in Settings › Advanced › Device IP is one this iPhone already holds, so there's nothing at the other end to connect to.":
-        "“设置 › 高级 › 设备 IP”中填的地址是本机已有的地址，另一端没有可连接的对象。",
     "If you changed LocalDevVPN's addresses, copy its Device IP here — including the /32, if it shows one.":
         "若你改过 LocalDevVPN 的地址，请把它的 Device IP 复制到这里——如果末尾带 /32，一并保留即可。",
 
@@ -1268,6 +1297,8 @@ let chineseStrings: [String: String] = [
         "没有正在播放的路线。",
     "Open iLoader X and accept its terms first.":
         "请先打开 iLoader X 并接受其条款。",
+    "Hand over iLoader X's pairing file? Whoever holds it can install apps on this iPhone, read their data and debug them. Only continue if you trust where it's going.":
+        "要交出 iLoader X 的配对文件吗？持有它的人可以在这台 iPhone 上安装 App、读取 App 的数据并调试它们。只有在你信任它的去向时才继续。",
     "Pick where the route starts, or set a location first.":
         "请选择路线的起点，或先设置一个位置。",
     "Route started: %@, about %@.":
@@ -1355,6 +1386,7 @@ let chineseStrings: [String: String] = [
     "%@ of JIT memory prepared": "已准备 %@ JIT 内存",
     "%d app can use JIT": "%d 个应用可使用 JIT",
     "%d apps can use JIT": "%d 个应用可使用 JIT",
+    "Search by name or bundle ID": "按名称或 bundle id 搜索",
     "Attach and detach": "附加后分离",
     "Attaching the debugger": "正在附加调试器",
     "Auto: %@": "自动：%@",
@@ -1482,8 +1514,6 @@ let chineseStrings: [String: String] = [
     // Settings › Icons
     "Icons":
         "图标",
-    "The look of the tool tiles and app tiles inside iLoader X: iLoader X's garnet glass, or siboot X's white glyphs on a garnet pattern. The apps' own icons stay the same.":
-        "iLoader X 内工具和应用图块的外观：iLoader X 的石榴红玻璃风格，或 siboot X 的石榴红图案配白色图形。各应用自己的图标保持不变。",
     // Settings › Appearance
     "Appearance":
         "外观",
@@ -1528,14 +1558,15 @@ let chineseStrings: [String: String] = [
         "正在读取 App ID",
     "Load App IDs":
         "载入 App ID",
+    "Turn on Loopback": "打开 Loopback",
+    "Set up Loopback": "设置 Loopback",
+    "Loopback is off": "Loopback 已关闭",
+    "Loopback isn't on. Turn it on in WireGuard, then try again. If you haven't set it up yet, iLoader X's Settings show how, under Backup connection.":
+        "Loopback 没有打开。请在 WireGuard 中打开它，然后重试。如果还没有设置，iLoader X 设置中的“备用连接”会说明方法。",
+    "Loopback is a VPN you turn on in the free WireGuard app. It stays on this iPhone and carries only iLoader X's connection, not your internet traffic.":
+        "Loopback 是你在免费的 WireGuard App 中打开的一个 VPN。它只在这台 iPhone 上运行，只传输 iLoader X 的连接，不会经过你的上网流量。",
 
     // MARK: - Loopback: WireGuard, in place of LocalDevVPN
-    "Turn on Loopback": "打开 Loopback",
-    "The install runs over Loopback: a VPN in WireGuard that hands this iPhone's connections back to it.":
-        "安装过程走 Loopback：它是 WireGuard 里的一个 VPN，会把这台 iPhone 发出的连接交还给它自己。",
-    "Set up Loopback": "设置 Loopback",
-    "iOS refused the connection to %@ on this iPhone, before anything was sent. It does that for this iPhone's own addresses, like the tunnel's own end. Device IP, in Settings › Advanced, has to be the tunnel's other end: 10.7.0.1, the default. If it already is, turn Loopback off and on again, then try again.":
-        "iOS 在本机上拒绝了到 %@ 的连接，还没有发出任何数据。iOS 会拒绝连接本机自己的地址，比如隧道在本机这一端的地址。“设置 › 高级”中的设备 IP 必须是隧道的另一端：默认值 10.7.0.1。如果已经是了，请把 Loopback 关掉再打开，然后重试。",
     "This iPhone hung up on the connection as soon as it opened. From iOS 26.4 on it does that to lockdown pairing files, like this one, when they come through Loopback. Pair this iPhone with itself instead: tap “Regenerate” under Tools › Pairing, or tap Install, which pairs it first.":
         "这台 iPhone 在连接刚建立时就把它断开了。从 iOS 26.4 起，通过 Loopback 连接的 lockdown 配对文件（比如这个）都会被这样断开。请改为让这台 iPhone 与自身配对：在 工具 › 配对 中轻点“重新生成”，或者轻点“安装”，它会先完成配对。",
     "This iPhone hung up on the connection as soon as it opened. Since iOS 26.4 it does that to lockdown pairing files, like this one, when they come through Loopback, so a new one of the same kind won't help. A remote pairing file still works: on a computer, open idevice_pair, choose “Remote pairing”, click “Create”, then “Save to file…”, and import the file under “Pairing file”.":
@@ -1546,15 +1577,9 @@ let chineseStrings: [String: String] = [
         "这台 iPhone 正在使用蜂窝数据，此时 iOS 会关闭它的配对端口，所以 %@:%d 拒绝了连接。请打开飞行模式，保持 Loopback 连接，然后重试。",
     "Something at %@:%d took the connection but didn't answer as this iPhone's pairing port, and no other port answered as one either. Check that Loopback is the VPN that's on and that Developer Mode is on (Settings › Privacy & Security › Developer Mode), then try again. If it still fails, restart the iPhone.":
         "%@:%d 上有东西接受了连接，但没有像这台 iPhone 的配对端口那样应答，其他端口也没有。请确认当前打开的 VPN 是 Loopback，并且开发者模式已打开（设置 › 隐私与安全性 › 开发者模式），然后重试。如果仍然失败，请重启 iPhone。",
-    "LocalDevVPN isn't installed, and it's gone from the App Store. Turn on Loopback in WireGuard instead: iLoader X's Settings › Loopback shows how.":
-        "未安装 LocalDevVPN，而且它已从 App Store 下架。请改为在 WireGuard 中打开 Loopback：iLoader X 的“设置 › Loopback”里有说明。",
     "This iPhone hung up on the connection: from iOS 26.4 on, it does that to lockdown pairing files like this one when they come through Loopback. See the steps above.":
         "这台 iPhone 断开了连接：从 iOS 26.4 起，通过 Loopback 连接的 lockdown 配对文件（比如这个）都会被这样断开。请参见上面的步骤。",
-    "Device IP is %@, one of this iPhone's own addresses, and iOS won't let an app connect to those. In Settings › Advanced, set Device IP back to 10.7.0.1, the default: the tunnel's other end, not its own.":
-        "设备 IP 填的是 %@，这是本机自己的地址之一，iOS 不允许 App 连接到这类地址。请在“设置 › 高级”中，把设备 IP 改回默认值 10.7.0.1：隧道的另一端，而不是本机这一端。",
     "Get WireGuard from the App Store.": "从 App Store 获取 WireGuard。",
-    "Add Loopback to it from iLoader X: Settings › Loopback.":
-        "从 iLoader X 把 Loopback 添加进去：设置 › Loopback。",
     "Turn on Loopback in it. Then come back here — this continues automatically.":
         "在该 App 中打开 Loopback。然后回到这里 —— 接下来会自动继续。",
     "Close the other app": "关闭另一个 App",
@@ -1572,14 +1597,8 @@ let chineseStrings: [String: String] = [
         "你导入的配对文件是 lockdown 类型。从 iOS 26.4 起，这类文件通过 Loopback 连接时，这台 iPhone 会断开连接，所以它无法连接，重新生成一个同类文件也一样。",
     "Madeira renews its own signing from now on, when it's open and Loopback is connected. iLoader X gave it a sign-in for that: a token for Apple's developer service, not your password. Madeira can forget it under Settings › Signing.":
         "从现在起，只要 Madeira 处于打开状态且 Loopback 已连接，它就会自行续签。为此 iLoader X 给了它一个登录凭据：用于 Apple 开发者服务的令牌，而不是你的密码。可以在 Madeira 的 Settings › Signing 中将其移除。",
-    "Turn on Loopback. Spoofing runs over it, like everything else here.":
-        "打开 Loopback。和这里的其他功能一样，模拟也走它。",
-    "Loopback isn't on. Turn it on in WireGuard, then try again.":
-        "Loopback 没有打开。请在 WireGuard 中打开它，然后重试。",
     "WireGuard is on, but another app answers it (SideStore or siboot X), so iLoader X can't. Close that app: swipe it away in the App Switcher. Then try again.":
         "WireGuard 已打开，但另一个 App（SideStore 或 siboot X）在应答它，所以 iLoader X 无法应答。请关闭那个 App：在 App 切换器中把它向上轻扫关闭。然后重试。",
-    "iLoader X reaches this iPhone through a VPN that hands its connections back to it. LocalDevVPN did that, and it's gone from the App Store: use WireGuard.":
-        "iLoader X 通过一个 VPN 连接到这台 iPhone，这个 VPN 会把 iPhone 发出的连接交还给它自己。以前由 LocalDevVPN 负责，但它已从 App Store 下架：请使用 WireGuard。",
     "Tap Share Loopback.conf, pick WireGuard, and allow the VPN configuration.":
         "轻点“分享 Loopback.conf”，选择 WireGuard，然后允许添加 VPN 配置。",
     "Turn on Loopback in WireGuard, then come back here.": "在 WireGuard 中打开 Loopback，然后回到这里。",
@@ -1595,10 +1614,7 @@ let chineseStrings: [String: String] = [
         "轻点飞行模式将它打开。保持 Wi-Fi 关闭，Loopback 保持连接。",
     "Airplane Mode is on, but Loopback isn't connected. Turn it on again.":
         "飞行模式已打开，但 Loopback 没有连接。请重新打开它。",
-    "Turn on Loopback to scan and install. The write runs over it.": "打开 Loopback 以扫描和安装。写入也走它。",
     "Loopback app": "Loopback 所用的 App",
-    "iOS hands iLoader X its own crashes the next time it opens. Crash logs from SideStore, LiveContainer and Madeira are read from this iPhone through Loopback.":
-        "iLoader X 自身的崩溃会在下次打开时由 iOS 交给它。SideStore、LiveContainer 和 Madeira 的崩溃日志通过 Loopback 从此 iPhone 读取。",
     "LocalDevVPN didn't open, so it isn't installed. It's gone from the App Store: use Loopback in WireGuard instead.":
         "LocalDevVPN 没有打开，说明它没有安装。它已从 App Store 下架：请改用 WireGuard 中的 Loopback。",
     "Off": "关闭",
@@ -1889,10 +1905,6 @@ let chineseStrings: [String: String] = [
     "%@ were signed again: %@.":
         "%@ 已重新签名：%@。",
     // Corrections taken from SideInstaller and BariStore
-    "The Apple ID can't be changed while an app is being installed or refreshed.":
-        "正在安装或续签应用时，无法更改 Apple ID。",
-    "Couldn't write into %@. The pairing file went into %@.":
-        "无法写入 %@。配对文件已安装到 %@。",
     "Apple refused the sign-in before checking your password (error -29004, “possible environment mismatch”). It isn't about your Apple ID or your password: Apple didn't accept the device details the anisette server sent. Try again later, pick another server in Settings › Anisette Server, or check for an iLoader X update.":
         "Apple 在检查密码之前就拒绝了登录（错误 -29004，“possible environment mismatch”）。这与你的 Apple ID 或密码无关：Apple 没有接受 anisette 服务器发送的设备信息。请稍后再试，在“设置 › Anisette 服务器”中换一个服务器，或检查 iLoader X 是否有更新。",
     "iLoader X lost the connection to Apple while signing the app. Nothing is wrong with the app or your Apple ID: check the internet connection, then try again. On mobile data, Wi-Fi is more reliable.":
@@ -1909,10 +1921,6 @@ let chineseStrings: [String: String] = [
     "%@ can't have JIT: it isn't on this iPhone, or it wasn't signed for development.":
         "%@ 无法使用 JIT：它不在这台 iPhone 上，或者不是以开发方式签名的。",
     "%@ quit before JIT was on.": "%@ 在 JIT 开启之前就退出了。",
-    "%@ will be signed again with your certificate and installed over the copy on this device. It keeps its data.":
-        "%@ 将用你的证书重新签名，并覆盖安装到本设备上的副本。数据会保留。",
-    "%d apps will be signed again with your certificate and installed over the copies on this device. They keep their data.":
-        "%d 个应用将用你的证书重新签名，并覆盖安装到本设备上的副本。数据会保留。",
     "A new identifier installs a separate copy of the app, with its own data.":
         "新的标识符会安装一份独立的应用副本，拥有自己的数据。",
     "Ad Hoc": "Ad Hoc",
@@ -2008,8 +2016,6 @@ let chineseStrings: [String: String] = [
         "在电脑上打开 idevice_pair，选择这部 iPhone，选择“Lockdown”并存储文件。从 iLoader 导出的配对文件也可以。",
     "Or connect without a VPN, with a pairing file made once on a computer.":
         "或者使用在电脑上只需生成一次的配对文件，无需 VPN 即可连接。",
-    "Reaches this iPhone without a VPN, on Wi-Fi or with Personal Hotspot on. Loopback is used when it doesn't answer.":
-        "在 Wi-Fi 下或个人热点打开时，无需 VPN 即可连接这部 iPhone。没有应答时使用 Loopback。",
     "Ready":
         "就绪",
     "Ready, with Personal Hotspot":
@@ -2058,4 +2064,72 @@ let chineseStrings: [String: String] = [
         "在它能打开之前，打开 Loopback 即可安装和刷新。",
     "its Lockdown record is incomplete. Save the file again with idevice_pair.":
         "其 Lockdown 记录不完整。请用 idevice_pair 重新保存文件。",
+    "The look of the tool tiles and app tiles inside iLoader X: iLoader X's glass, or siboot X's white glyphs on a pattern, both in the main color. The apps' own icons stay the same.":
+        "iLoader X 内工具和应用图块的外观：iLoader X 的玻璃风格，或 siboot X 的图案配白色图形，两者都使用主色。各应用自己的图标保持不变。",
+    "The page, cards, popups and quiet buttons use a faint shade of it.": "背景、卡片、弹窗和次要按钮会使用它的淡色调。",
+    "Garnet": "石榴红",
+    "Pause to switch VPNs":
+        "暂停以切换 VPN",
+    "For where Apple is only reached through another VPN: iOS runs one VPN at a time. Install then waits while you switch to your VPN for the Apple sign-in, the download and the signing, and again while you switch back to Loopback to install.":
+        "适用于只能通过其他 VPN 访问 Apple 的地区：iOS 一次只能运行一个 VPN。开启后，安装会先等你切换到自己的 VPN，以完成 Apple 登录、下载和签名，然后再等你切换回 Loopback 进行安装。",
+    "Switch to your VPN":
+        "切换到你的 VPN",
+    "iLoader X has what it needs from this iPhone for now. Next it signs in to Apple, downloads the app and has Apple sign it.":
+        "iLoader X 暂时已从此 iPhone 取得所需的信息。接下来它会登录 Apple、下载应用并让 Apple 为其签名。",
+    "Turn on the VPN you reach Apple with. iOS turns Loopback off by itself.":
+        "打开你用来访问 Apple 的 VPN。iOS 会自动关闭 Loopback。",
+    "Come back here and tap Continue. iLoader X asks for Loopback again when it's time to install.":
+        "回到这里并轻点“继续”。到安装时，iLoader X 会再次要求打开 Loopback。",
+    "Turn on your own VPN, then open iLoader X and tap Continue.":
+        "打开你自己的 VPN，然后打开 iLoader X 并轻点“继续”。",
+    "Add Loopback to it from iLoader X: Settings › Backup connection.":
+        "从 iLoader X 把 Loopback 添加进去：设置 › 备用连接。",
+    "Backup connection on": "备用连接已打开",
+    "Backup connection": "备用连接",
+    "Check the connection": "检查连接",
+    "Couldn't connect to this iPhone": "无法连接这台 iPhone",
+    "Couldn't connect": "无法连接",
+    "Device IP is %@, one of this iPhone's own addresses, and iOS won't let an app connect to those. In Settings › Backup connection, set Device IP back to 10.7.0.1, the default: the tunnel's other end, not its own.":
+        "设备 IP 填的是 %@，这是本机自己的地址之一，iOS 不允许 App 连接到这类地址。请在“设置 › 备用连接”中，把设备 IP 改回默认值 10.7.0.1：隧道的另一端，而不是本机这一端。",
+    "It goes through Loopback, a VPN you turn on in the free WireGuard app. It stays on this iPhone and carries only iLoader X's connection, not your internet traffic.":
+        "它通过 Loopback 连接，这是你在免费的 WireGuard App 中打开的一个 VPN。它只在这台 iPhone 上运行，只传输 iLoader X 的连接，不会经过你的上网流量。",
+    "LocalDevVPN isn't installed, and it's gone from the App Store. Use Loopback in WireGuard instead: iLoader X's Settings show how, under Backup connection.":
+        "未安装 LocalDevVPN，而且它已从 App Store 下架。请改用 WireGuard 中的 Loopback：iLoader X 设置的“备用连接”里有说明。",
+    "No Wi-Fi around? In the Settings app, open Personal Hotspot and turn on “Allow Others to Join”. Nobody has to join it.":
+        "附近没有 Wi-Fi？在“设置”App 中打开“个人热点”，再打开“允许其他人加入”。不需要有人真的加入。",
+    "No Wi-Fi or hotspot": "没有 Wi-Fi 或热点",
+    "Still not connecting? Use the backup connection:": "还是连接不上？请使用备用连接：",
+    "The address in Settings › Backup connection › Device IP is one this iPhone already holds, so there's nothing at the other end to connect to.":
+        "“设置 › 备用连接 › 设备 IP”中填的地址是本机已有的地址，另一端没有可连接的对象。",
+    "Try the other network first: Personal Hotspot if you're on Wi-Fi, or Wi-Fi if you're on Personal Hotspot.":
+        "请先试试另一种网络：如果正在使用 Wi-Fi，就改用个人热点；如果正在使用个人热点，就改用 Wi-Fi。",
+    "Use the backup connection": "使用备用连接",
+    "WireGuard is on, but nothing comes back through it. Turn on the tunnel named Loopback in it, then try again.":
+        "WireGuard 已打开，但没有任何数据从它返回。请在其中打开名为 Loopback 的隧道，然后重试。",
+    "You only need this when iLoader X can't connect to this iPhone by itself.":
+        "只有当 iLoader X 无法自行连接这台 iPhone 时，你才需要它。",
+    "iLoader X connects to this iPhone over Wi-Fi. In the Settings app, open Wi-Fi and join a network.":
+        "iLoader X 通过 Wi-Fi 连接这台 iPhone。请在“设置”App 中打开“无线局域网”，加入一个网络。",
+    "iLoader X connects to this iPhone over Wi-Fi. Join a network, or turn on Personal Hotspot, then try again.":
+        "iLoader X 通过 Wi-Fi 连接这台 iPhone。请加入一个网络，或打开个人热点，然后重试。",
+    "iLoader X connects to this iPhone over Wi-Fi. No Wi-Fi around? Turn on Personal Hotspot instead: nobody has to join it.":
+        "iLoader X 通过 Wi-Fi 连接这台 iPhone。附近没有 Wi-Fi？改为打开个人热点即可：不需要有人加入。",
+    "iLoader X couldn't connect to this iPhone. Try the other network: Personal Hotspot if you're on Wi-Fi, or Wi-Fi if you're on Personal Hotspot. If that doesn't work either, set up the backup connection: it's in iLoader X's Settings, under Backup connection.":
+        "iLoader X 无法连接这台 iPhone。请试试另一种网络：如果正在使用 Wi-Fi，就改用个人热点；如果正在使用个人热点，就改用 Wi-Fi。如果还是不行，请设置备用连接：在 iLoader X 设置的“备用连接”中。",
+    "iOS refused the connection to %@ on this iPhone, before anything was sent. It does that for this iPhone's own addresses, like the tunnel's own end. Device IP, in Settings › Backup connection, has to be the tunnel's other end: 10.7.0.1, the default. If it already is, turn Loopback off and on again, then try again.":
+        "iOS 在本机上拒绝了到 %@ 的连接，还没有发出任何数据。iOS 会拒绝连接本机自己的地址，比如隧道在本机这一端的地址。“设置 › 备用连接”中的设备 IP 必须是隧道的另一端：默认值 10.7.0.1。如果已经是了，请把 Loopback 关掉再打开，然后重试。",
+    "iOS runs one VPN at a time, so turning on Loopback turns off any other.":
+        "iOS 一次只能运行一个 VPN，所以打开 Loopback 会关闭其他 VPN。",
+    "Checking": "正在检查",
+    "Loopback, for when Direct Connection doesn't open. Leave it off otherwise.":
+        "Loopback，供 Direct Connection 无法打开时使用。其他时候请保持关闭。",
+    "Loopback, which iLoader X connects through until Direct Connection is set up.":
+        "Loopback：在设置好 Direct Connection 之前，iLoader X 通过它连接。",
+    "Reaches this iPhone without a VPN, on Wi-Fi or with Personal Hotspot on. The backup connection is used when it doesn't answer.":
+        "无需 VPN，在 Wi-Fi 下或打开个人热点时连接此 iPhone。无响应时使用备用连接。",
+    "iLoader X connects to this iPhone through Loopback: a VPN in WireGuard that hands this iPhone's connections back to it.":
+        "iLoader X 通过 Loopback 连接此 iPhone：它是 WireGuard 中的一个 VPN，会把此 iPhone 的连接送回给它自己。",
+    "Connection": "连接",
+    "iOS hands iLoader X its own crashes the next time it opens. Crash logs from SideStore, LiveContainer and Madeira are read from this iPhone.":
+        "iLoader X 自身的崩溃会在下次打开时由 iOS 交给它。SideStore、LiveContainer 和 Madeira 的崩溃日志从此 iPhone 读取。",
 ]

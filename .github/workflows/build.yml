@@ -230,6 +230,15 @@ jobs:
           gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --target "$GITHUB_SHA" --title "iLoader X $VERSION" \
             --notes-file "$RUNNER_TEMP/notes.md" --latest
           gh release upload "$TAG" "$RUNNER_TEMP/out/iLoaderX.ipa" "$RUNNER_TEMP/out/iLoaderX.tipa" --clobber
+          # What's on the release has to be what was built here.
+          for file in iLoaderX.ipa iLoaderX.tipa; do
+            built="sha256:$(shasum -a 256 "$RUNNER_TEMP/out/$file" | cut -d' ' -f1)"
+            echo "$file $built" >> "$GITHUB_STEP_SUMMARY"
+            published="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" --jq ".assets[] | select(.name == \"$file\") | .digest")"
+            if [ "$published" != "$built" ]; then
+              echo "::error::$file on release $TAG has ${published:-no digest}, and the one built here $built."; exit 1
+            fi
+          done
           echo "Published $(gh release view "$TAG" --json url -q .url)" >> "$GITHUB_STEP_SUMMARY"
 
           # The AltStore / SideStore source lists it; committed to main, then the page is redeployed below.

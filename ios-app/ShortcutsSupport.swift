@@ -37,9 +37,7 @@ enum Shortcuts {
     /// into the message the app would show for it. Nothing runs before the
     /// terms are accepted, as in the app.
     static func run<T>(_ action: String, _ work: () async throws -> T) async throws -> T {
-        guard UserDefaults.standard.bool(forKey: SetupView.acceptedTermsKey) else {
-            throw ShortcutError(L("Open iLoader X and accept its terms first."))
-        }
+        try requireAcceptedTerms()
         let engine = Engine.shared
         engine.log("Shortcuts: \(action)")
         do {
@@ -57,6 +55,15 @@ enum Shortcuts {
         }
     }
 
+    /// Stops an action while the terms aren't accepted. `run` checks it; an
+    /// action that asks something before `run` checks it first, so nobody is
+    /// asked to confirm what is then turned down.
+    static func requireAcceptedTerms() throws {
+        guard UserDefaults.standard.bool(forKey: SetupView.acceptedTermsKey) else {
+            throw ShortcutError(L("Open iLoader X and accept its terms first."))
+        }
+    }
+
     /// True while iLoader X is on screen.
     static var isInForeground: Bool {
         UIApplication.shared.applicationState == .active
@@ -70,7 +77,8 @@ enum Shortcuts {
 
     // MARK: Tunnel
 
-    /// Makes sure the loopback can be used. In the background nothing else
+    /// Makes sure this iPhone can be reached: by Direct Connection, else over
+    /// the loopback. In the background nothing else
     /// can be opened, so when the tunnel is down and “Start LocalDevVPN when
     /// needed” is on, it asks to bring iLoader X forward; what runs next
     /// opens LocalDevVPN and comes back. Otherwise the action stops and says
@@ -83,13 +91,15 @@ enum Shortcuts {
         await engine.settleNetworkStatus()
         guard !engine.vpnConnected else {
             if await engine.wireGuardProblem() != nil {
-                throw ShortcutError(Loopback.notOnMessage(deviceIP: engine.deviceHost))
+                throw ShortcutError(engine.connectionAdvice)
             }
             try await offerMobileDataMode(for: intent, opensNew: opensNew)
             return
         }
         guard engine.startsVPNWhenNeeded || engine.wakesHotspotWhenNeeded else {
-            throw ShortcutError(ErrorHelp.explained(L("Loopback isn't on. Turn it on before this action runs: in Shortcuts, Set VPN can turn on WireGuard's Loopback.")))
+            throw ShortcutError(engine.reach == .needsLoopback
+                ? ErrorHelp.explained(L("Loopback isn't on. Turn it on before this action runs: in Shortcuts, Set VPN can turn on WireGuard's Loopback."))
+                : engine.connectionAdvice)
         }
         guard !isInForeground else { return }
         if engine.wakesHotspotWhenNeeded {

@@ -28,7 +28,8 @@ struct ProblemReport {
     let details: [Detail]
     /// The English name of the step the last run stopped at, if it failed.
     let failedStepName: String?
-    /// The error the Install tab shows, redacted like the log.
+    /// The error the Install tab shows, or Side by Side for a report opened
+    /// there, redacted like the log.
     let error: String?
     /// The activity log, already redacted line by line (`Engine.appendLine`).
     let logLines: [String]
@@ -36,22 +37,53 @@ struct ProblemReport {
 
     static let repository = "iamgasgass/iLoaderX"
 
-    /// Where iLoader X stands now.
+    /// A Side by Side run, for a report opened from its page: the Install
+    /// tab's app, failed step and error belong to another run, on this iPhone.
+    struct SideBySideRun {
+        /// What it installs, in English.
+        let app: String
+        /// The same as the page shows it.
+        let appShown: String
+        /// The step it stopped at, in English, if it failed.
+        let failedStep: String?
+        /// That step as the page shows it.
+        let failedStepShown: String?
+        /// The error its page shows.
+        let error: String?
+    }
+
+    /// Where iLoader X stands now. With `sideBySide`, the app, the failed
+    /// step and the error are that run's instead of the Install tab's.
     @MainActor
-    static func current(_ engine: Engine) -> ProblemReport {
-        let source = engine.installSource
-        let failed = Step.allCases.first { engine.stepStates[$0] == .failed }
+    static func current(_ engine: Engine, sideBySide: SideBySideRun? = nil) -> ProblemReport {
+        let app: Detail
+        let failedStepName: String?, failedStepShown: String?, error: String?
+        if let sideBySide {
+            app = Detail(label: "App", value: "Side by Side: \(sideBySide.app)",
+                         shown: "\(L("Side by Side")): \(sideBySide.appShown)")
+            failedStepName = sideBySide.failedStep
+            failedStepShown = sideBySide.failedStepShown
+            error = sideBySide.error
+        } else {
+            let source = engine.installSource
+            let failed = Step.allCases.first { engine.stepStates[$0] == .failed }
+            app = installing(engine)
+            failedStepName = failed.map { englishTitle($0, source) }
+            failedStepShown = failed.map { $0.title(for: source) }
+            error = engine.lastError
+        }
         var details = [
             Detail(label: "iLoader X", value: appVersion),
             Detail(label: "iOS", value: osVersion),
             Detail(label: "Device", value: deviceModel),
-            installing(engine),
+            app,
         ]
-        if let failed {
-            details.append(Detail(label: "Stopped at", value: englishTitle(failed, source),
-                                  shown: failed.title(for: source)))
+        if let failedStepName {
+            details.append(Detail(label: "Stopped at", value: failedStepName, shown: failedStepShown))
         }
         details += [
+            Detail(label: "Connection", value: englishStatus(engine.reach),
+                   shown: ConnectionHelp.status(engine.reach, opensDirectly: engine.opensDirectly)),
             connection("Loopback", engine.loopbackUp),
             Detail(label: "Direct Connection",
                    value: !engine.directConnection ? "off"
@@ -76,8 +108,8 @@ struct ProblemReport {
                    shown: Localizer.shared.language.resolved.displayName),
         ]
         return ProblemReport(details: details,
-                             failedStepName: failed.map { englishTitle($0, source) },
-                             error: engine.lastError.map(LogRedactor.redact),
+                             failedStepName: failedStepName,
+                             error: error.map(LogRedactor.redact),
                              logLines: LogStore.shared.lines.map { "\($0.stamp)  \($0.text)" })
     }
 
@@ -171,10 +203,22 @@ struct ProblemReport {
                       shown: engine.anisetteAuto ? L("Auto, starts with %@", shownName) : shownName)
     }
 
+    /// `ConnectionHelp.status` in English, for the GitHub form.
+    static func englishStatus(_ reach: Reach) -> String {
+        switch reach {
+        case .checking:      "checking"
+        case .direct:        "by itself"
+        case .loopback:      "over Loopback"
+        case .needsNetwork:  "needs Wi-Fi or Personal Hotspot"
+        case .needsLoopback: "needs Loopback"
+        case .needsBackup:   "didn't open directly, Loopback off"
+        }
+    }
+
     /// `Step.title(for:)` in English, whatever language the app shows.
     private static func englishTitle(_ step: Step, _ source: InstallSource) -> String {
         switch step {
-        case .network:      return "Connect the VPN"
+        case .network:      return "Check the connection"
         case .pair:         return "Get pairing file"
         case .connect:      return "Open the device link"
         case .signIn:       return "Sign in to Apple ID"
@@ -195,7 +239,9 @@ struct ProblemReport {
         return "iLoaderX-report-\(formatter.string(from: created)).txt"
     }
 
-    /// Everything, as the attached file has it.
+    /// Everything, as the attached file has it. What the user wrote and
+    /// iLoader X's own crashes are redacted like the log: a description
+    /// often has the Apple ID or a pasted link in it.
     func fileText(description: String, deviceCrashes: [DeviceCrashLog],
                   ownCrashes: [CrashDiagnostics.Crash]) -> String {
         var text = """
@@ -204,7 +250,7 @@ struct ProblemReport {
 
         ## What happened
 
-        \(description.trimmingCharacters(in: .whitespacesAndNewlines))
+        \(Self.redacted(description))
 
         ## Details
 
@@ -215,7 +261,7 @@ struct ProblemReport {
         text += logLines.joined(separator: "\n") + "\n"
         for crash in ownCrashes {
             text += "\n## iLoader X crash, reported by iOS \(crash.date.formatted(.iso8601)) (MetricKit)\n\n"
-            text += "Version: \(crash.appVersion)\nWhat ended it: \(crash.summary)\n\n\(crash.json)\n"
+            text += "Version: \(crash.appVersion)\nWhat ended it: \(crash.summary)\n\n\(LogRedactor.redact(crash.json))\n"
         }
         for crash in deviceCrashes {
             text += "\n## \(crash.app) crash log from this iPhone: \(crash.name)\n\n\(crash.text)\n"
@@ -305,7 +351,7 @@ struct ProblemReport {
     /// error and the log's last lines).
     func issueDraft(description: String, deviceCrashes: [DeviceCrashLog],
                     ownCrashes: [CrashDiagnostics.Crash]) -> IssueDraft {
-        let written = description.trimmingCharacters(in: .whitespacesAndNewlines)
+        let written = Self.redacted(description)
         let crashes = ownCrashes.map(Self.ownCrashSection) + deviceCrashes.map(Self.deviceCrashSection)
         if crashes.isEmpty {
             let url = issueLink(title: issueTitle(written),
@@ -344,6 +390,11 @@ struct ProblemReport {
                 titleKept = 30
             }
         }
+    }
+
+    /// What the user wrote, trimmed and redacted like the log.
+    private static func redacted(_ description: String) -> String {
+        LogRedactor.redact(description.trimmingCharacters(in: .whitespacesAndNewlines))
     }
 
     private func issueLink(title: String, body: String) -> URL {
@@ -465,7 +516,7 @@ struct ProblemReport {
     private static func ownCrashSection(_ crash: CrashDiagnostics.Crash) -> (title: String, text: String) {
         let title = "iLoader X crash (\(shortDate(crash.date)))"
         let text = "### \(title)\n\nVersion: \(crash.appVersion) · What ended it: \(crash.summary)\n\n"
-            + collapsed("MetricKit diagnostic", fenced(crash.json, language: "json"))
+            + collapsed("MetricKit diagnostic", fenced(LogRedactor.redact(crash.json), language: "json"))
         return (title, text)
     }
 

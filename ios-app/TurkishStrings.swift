@@ -52,6 +52,8 @@ let turkishStrings: [String: String] = [
     "Enter the password again to save this Apple ID.": "Bu Apple kimliğini kaydetmek için parolayı yeniden gir.",
     "Account": "Hesap",
     "In use": "Kullanımda",
+    "The Apple ID can't be changed while an app is being installed or refreshed.":
+        "Bir uygulama yüklenirken veya yenilenirken Apple kimliği değiştirilemez.",
     "Edit": "Düzenle",
     "Remove": "Kaldır",
     "No Apple ID saved yet. Add one and iLoader X will use it for every sign-in.":
@@ -105,7 +107,6 @@ let turkishStrings: [String: String] = [
     // MARK: - Install tab
 
     "Tunnel connected": "Tünel bağlı",
-    "Tunnel off": "Tünel kapalı",
     "Update available": "Güncelleme mevcut",
     "iLoader X %@ is available — you're on %@.": "iLoader X %@ mevcut — sen %@ sürümündesin.",
     "Get the latest version": "En son sürümü al",
@@ -139,6 +140,7 @@ let turkishStrings: [String: String] = [
     "iLoader X recognizes this as %@ and sets it up just like its own download.":
         "iLoader X bunu %@ olarak tanır ve kendi indirmesi gibi kurar.",
     "Downloading… %d%%": "İndiriliyor… %%%d",
+    "Downloading… %@": "İndiriliyor… %@",
     "iOS %@ required": "iOS %@ gerekli",
     "This iPhone runs iOS %@, which iLoader X can't install on. Update to iOS %@ or later in Settings › General › Software Update.":
         "Bu iPhone iOS %@ çalıştırıyor; iLoader X buna yükleme yapamaz. Ayarlar › Genel › Yazılım Güncelleme'den iOS %@ veya sonrasına güncelle.",
@@ -150,8 +152,6 @@ let turkishStrings: [String: String] = [
     "No": "Hayır",
     "Closing this popup will end the process. Are you sure?": "Bu pencereyi kapatmak işlemi sonlandırır. Emin misin?",
     "Cancel the install?": "Yükleme iptal edilsin mi?",
-    "%@ is installed. Finish the trust step above to open it.": "%@ yüklendi. Açmak için yukarıdaki güven adımını tamamla.",
-    "%@ is installed. Finish the trust step below to open it.": "%@ yüklendi. Açmak için aşağıdaki güven adımını tamamla.",
     "Success: last steps": "Başarılı: son adımlar",
     "Action needed": "İşlem gerekli",
     "Step %@ of %@": "Adım %@ / %@",
@@ -205,6 +205,8 @@ let turkishStrings: [String: String] = [
     "Installing into all apps": "Tüm uygulamalara yükleniyor",
     "Pairing file installed into all %d apps.": "Eşleme dosyası tüm %d uygulamaya yüklendi.",
     "Couldn't write into %@.": "%@ içine yazılamadı.",
+    "Couldn't write into %@. The pairing file went into %@.":
+        "%@ içine yazılamadı. Eşleme dosyası %@ içine yüklendi.",
     "The %@ record isn't a plist dictionary.": "%@ kaydı bir plist sözlüğü değil.",
     // Importing a pairing file (required below iOS 27, under Advanced from 27)
 
@@ -320,6 +322,7 @@ let turkishStrings: [String: String] = [
     "Search for a place": "Yer ara",
     "Nothing found for “%@”.": "“%@” için bir şey bulunamadı.",
     "Set location": "Konumu ayarla",
+    "Downloading the developer disk image… %d%%": "Geliştirici disk görüntüsü indiriliyor… %%%d",
     "Setting": "Ayarlanıyor",
     "Reset to real location": "Gerçek konuma sıfırla",
     "Location set to %@.": "Konum %@ olarak ayarlandı.",
@@ -332,6 +335,8 @@ let turkishStrings: [String: String] = [
 
     "Saved places": "Kayıtlı yerler",
     "Save this place": "Bu yeri kaydet",
+    "Rename this place": "Bu yeri yeniden adlandır",
+    "Rename": "Yeniden adlandır",
     "Name": "Ad",
     "Show on map": "Haritada göster",
     "Tap Save under the map to keep the spot under the pin. Tapping a saved place sets it straight away.":
@@ -351,6 +356,13 @@ let turkishStrings: [String: String] = [
     "Speed": "Hız",
     "Play route": "Rotayı oynat",
     "Playing route · %d%%": "Rota oynatılıyor · %%%d",
+    "Route paused · %d%%": "Rota duraklatıldı · %%%d",
+    "Pause": "Duraklat",
+    "Resume": "Sürdür",
+    "At the end": "Sonunda",
+    "Stay there": "Orada kal",
+    "Start again": "Baştan başla",
+    "Go back to the real location": "Gerçek konuma dön",
     "Stop here": "Burada dur",
     "%@ of %@": "%@ / %@",
     "Route finished. The device stays at its last point.": "Rota bitti. Cihaz son noktada kalır.",
@@ -446,6 +458,10 @@ let turkishStrings: [String: String] = [
         "%@ Apple kimliğinle yeniden imzalanıp bu cihazdaki kopyanın üzerine yüklenecek. Verileri korunur ve yedi günü yeniden başlar.",
     "%d apps will be signed again with your Apple ID and installed over the copies on this device. They keep their data, and their seven days start over.":
         "%d uygulama Apple kimliğinle yeniden imzalanıp bu cihazdaki kopyaların üzerine yüklenecek. Verileri korunur ve yedi günleri yeniden başlar.",
+    "%@ will be signed again with your certificate and installed over the copy on this device. It keeps its data.":
+        "%@ sertifikanla yeniden imzalanıp bu cihazdaki kopyanın üzerine yüklenecek. Verileri korunur.",
+    "%d apps will be signed again with your certificate and installed over the copies on this device. They keep their data.":
+        "%d uygulama sertifikanla yeniden imzalanıp bu cihazdaki kopyaların üzerine yüklenecek. Verileri korunur.",
     "%d app can be signed again from an IPA already on this iPhone.":
         "%d uygulama, bu iPhone'da zaten bulunan bir IPA'dan yeniden imzalanabilir.",
     "%d apps can be signed again from IPAs already on this iPhone.":
@@ -621,6 +637,18 @@ let turkishStrings: [String: String] = [
     "Done": "Tamam",
     "Language": "Dil",
     "App language": "Uygulama dili",
+    "Main color": "Ana renk",
+    "Secondary color": "İkincil renk",
+    "Custom": "Özel",
+    "Hex code": "Onaltılık kod",
+    "Blue": "Mavi",
+    "Purple": "Mor",
+    "Pink": "Pembe",
+    "Red": "Kırmızı",
+    "Orange": "Turuncu",
+    "Yellow": "Sarı",
+    "Green": "Yeşil",
+    "Teal": "Turkuaz",
     "Sounds": "Sesler",
     "Sound effects": "Ses efektleri",
     "Auto": "Otomatik",
@@ -814,6 +842,13 @@ let turkishStrings: [String: String] = [
     "Back in iLoader X, pick Custom .ipa under Install, tap “Import .ipa” and choose the file. iLoader X recognizes %@ and sets it up just like its own download.":
         "iLoader X'a dön, Yükle altında Özel .ipa'yı seç, “.ipa içe aktar”a dokun ve dosyayı seç. iLoader X %@ olarak tanır ve kendi indirmesi gibi kurar.",
     "Get the .ipa": ".ipa'yı al",
+    "That code didn't match": "Kod eşleşmedi",
+    "Tap “Pair with iLoader X” again for a new code.":
+        "Yeni bir kod için “iLoader X ile eşle”ye yeniden dokun.",
+    "In Settings, tap “Pair with iLoader X” again.":
+        "Ayarlar'da “iLoader X ile eşle”ye yeniden dokun.",
+    "Type the new 6-digit code iLoader X shows you. It isn’t your iPhone’s passcode, and the old code no longer works.":
+        "iLoader X'ın gösterdiği 6 haneli yeni kodu yaz. Bu, iPhone'unun parolası değildir ve eski kod artık geçersizdir.",
     "Pair this iPhone in Settings": "Bu iPhone'u Ayarlar'da eşle",
     "Open the Settings app, then go to Privacy & Security › Developer Mode.":
         "Ayarlar uygulamasını aç, sonra Gizlilik ve Güvenlik › Geliştirici Modu'na git.",
@@ -953,8 +988,6 @@ let turkishStrings: [String: String] = [
     "Tap the Settings tab.": "Ayarlar sekmesine dokun.",
     "Tap “Import Certificate From SideStore”.": "“Sertifikayı SideStore'dan içe aktar”a dokun.",
     "Wrong device IP": "Yanlış cihaz IP'si",
-    "The address in Settings › Advanced › Device IP is one this iPhone already holds, so there's nothing at the other end to connect to.":
-        "Ayarlar › Gelişmiş › Cihaz IP'deki adres bu iPhone'un zaten sahip olduğu bir adres; diğer uçta bağlanacak bir şey yok.",
     "If you changed LocalDevVPN's addresses, copy its Device IP here — including the /32, if it shows one.":
         "LocalDevVPN adreslerini değiştirdiysen, Cihaz IP'sini buraya kopyala — /32 gösteriyorsa onu da ekle.",
 
@@ -1242,6 +1275,8 @@ let turkishStrings: [String: String] = [
         "Oynatılan bir rota yok.",
     "Open iLoader X and accept its terms first.":
         "Önce iLoader X'ı aç ve koşullarını kabul et.",
+    "Hand over iLoader X's pairing file? Whoever holds it can install apps on this iPhone, read their data and debug them. Only continue if you trust where it's going.":
+        "iLoader X'ın eşleme dosyası verilsin mi? Onu elinde tutan kişi bu iPhone'a uygulama yükleyebilir, verilerini okuyabilir ve hata ayıklayabilir. Yalnızca gideceği yere güveniyorsan devam et.",
     "Pick where the route starts, or set a location first.":
         "Rotanın nereden başlayacağını seç ya da önce bir konum ayarla.",
     "Route started: %@, about %@.":
@@ -1329,6 +1364,7 @@ let turkishStrings: [String: String] = [
     "%@ of JIT memory prepared": "%@ JIT belleği hazırlandı",
     "%d app can use JIT": "%d uygulama JIT kullanabilir",
     "%d apps can use JIT": "%d uygulama JIT kullanabilir",
+    "Search by name or bundle ID": "Ada veya paket kimliğine göre ara",
     "Attach and detach": "Bağlan ve ayrıl",
     "Attaching the debugger": "Hata ayıklayıcı bağlanıyor",
     "Auto: %@": "Otomatik: %@",
@@ -1460,8 +1496,6 @@ let turkishStrings: [String: String] = [
     // Settings › Icons
     "Icons":
         "Simgeler",
-    "The look of the tool tiles and app tiles inside iLoader X: iLoader X's garnet glass, or siboot X's white glyphs on a garnet pattern. The apps' own icons stay the same.":
-        "iLoader X içindeki araç ve uygulama karolarının görünümü: iLoader X'in lal rengi camı ya da siboot X'in lal rengi desen üzerindeki beyaz simgeleri. Uygulamaların kendi simgeleri aynı kalır.",
     // Settings › Appearance
     "Appearance":
         "Görünüm",
@@ -1506,14 +1540,15 @@ let turkishStrings: [String: String] = [
         "App ID'ler okunuyor",
     "Load App IDs":
         "App ID'leri yükle",
+    "Turn on Loopback": "Loopback'i aç",
+    "Set up Loopback": "Loopback'i kur",
+    "Loopback is off": "Loopback kapalı",
+    "Loopback isn't on. Turn it on in WireGuard, then try again. If you haven't set it up yet, iLoader X's Settings show how, under Backup connection.":
+        "Loopback açık değil. WireGuard'da aç, sonra yeniden dene. Henüz kurmadıysan iLoader X'ın Ayarlar'ında, Yedek bağlantı altında nasıl yapılacağı gösterilir.",
+    "Loopback is a VPN you turn on in the free WireGuard app. It stays on this iPhone and carries only iLoader X's connection, not your internet traffic.":
+        "Loopback, ücretsiz WireGuard uygulamasında açtığın bir VPN'dir. Bu iPhone'da kalır ve internet trafiğini değil, yalnızca iLoader X'ın bağlantısını taşır.",
 
     // MARK: - Loopback: WireGuard, in place of LocalDevVPN
-    "Turn on Loopback": "Loopback'i aç",
-    "The install runs over Loopback: a VPN in WireGuard that hands this iPhone's connections back to it.":
-        "Yükleme Loopback üzerinden çalışır: WireGuard'da, bu iPhone'un bağlantılarını ona geri veren bir VPN.",
-    "Set up Loopback": "Loopback'i kur",
-    "iOS refused the connection to %@ on this iPhone, before anything was sent. It does that for this iPhone's own addresses, like the tunnel's own end. Device IP, in Settings › Advanced, has to be the tunnel's other end: 10.7.0.1, the default. If it already is, turn Loopback off and on again, then try again.":
-        "iOS, bu iPhone'da %@ adresine bağlantıyı bir şey gönderilmeden reddetti. Bunu bu iPhone'un kendi adresleri için yapar; örneğin tünelin kendi ucu. Ayarlar › Gelişmiş'teki Cihaz IP, tünelin öbür ucu olmalı: varsayılan 10.7.0.1. Zaten öyleyse Loopback'i kapatıp aç, sonra yeniden dene.",
     "This iPhone hung up on the connection as soon as it opened. From iOS 26.4 on it does that to lockdown pairing files, like this one, when they come through Loopback. Pair this iPhone with itself instead: tap “Regenerate” under Tools › Pairing, or tap Install, which pairs it first.":
         "Bu iPhone bağlantıyı açılır açılmaz kesti. iOS 26.4'ten itibaren, bunun gibi lockdown eşleme dosyaları Loopback üzerinden geldiğinde bunu yapar. Bunun yerine bu iPhone'u kendisiyle eşle: Araçlar › Eşleme altında “Yeniden oluştur”a dokun ya da önce eşlemeyi yapan Yükle'ye dokun.",
     "This iPhone hung up on the connection as soon as it opened. Since iOS 26.4 it does that to lockdown pairing files, like this one, when they come through Loopback, so a new one of the same kind won't help. A remote pairing file still works: on a computer, open idevice_pair, choose “Remote pairing”, click “Create”, then “Save to file…”, and import the file under “Pairing file”.":
@@ -1524,15 +1559,9 @@ let turkishStrings: [String: String] = [
         "Bu iPhone mobil veri kullanıyor ve iOS bu durumda eşleme bağlantı noktasını kapalı tutuyor, bu yüzden %@:%d bağlantıyı reddetti. Uçak Modu'nu aç, Loopback'i bağlı tut, sonra yeniden dene.",
     "Something at %@:%d took the connection but didn't answer as this iPhone's pairing port, and no other port answered as one either. Check that Loopback is the VPN that's on and that Developer Mode is on (Settings › Privacy & Security › Developer Mode), then try again. If it still fails, restart the iPhone.":
         "%@:%d adresindeki bir şey bağlantıyı kabul etti ama bu iPhone'un eşleme bağlantı noktası gibi yanıt vermedi, başka hiçbir bağlantı noktası da öyle yanıt vermedi. Açık olan VPN'in Loopback olduğunu ve Geliştirici Modu'nun açık olduğunu (Ayarlar › Gizlilik ve Güvenlik › Geliştirici Modu) denetle, sonra yeniden dene. Yine olmazsa iPhone'u yeniden başlat.",
-    "LocalDevVPN isn't installed, and it's gone from the App Store. Turn on Loopback in WireGuard instead: iLoader X's Settings › Loopback shows how.":
-        "LocalDevVPN yüklü değil ve App Store'dan kaldırıldı. Bunun yerine WireGuard'da Loopback'i aç: iLoader X'ın Ayarlar › Loopback bölümü nasıl yapılacağını gösterir.",
     "This iPhone hung up on the connection: from iOS 26.4 on, it does that to lockdown pairing files like this one when they come through Loopback. See the steps above.":
         "Bu iPhone bağlantıyı kesti: iOS 26.4'ten itibaren, bunun gibi lockdown eşleme dosyaları Loopback üzerinden geldiğinde bunu yapar. Yukarıdaki adımlara bak.",
-    "Device IP is %@, one of this iPhone's own addresses, and iOS won't let an app connect to those. In Settings › Advanced, set Device IP back to 10.7.0.1, the default: the tunnel's other end, not its own.":
-        "Cihaz IP %@ — bu iPhone'un kendi adreslerinden biri ve iOS bir uygulamanın bunlara bağlanmasına izin vermez. Ayarlar › Gelişmiş'te Cihaz IP'yi varsayılan 10.7.0.1 değerine geri al: tünelin kendi ucu değil, öbür ucu.",
     "Get WireGuard from the App Store.": "App Store'dan WireGuard'ı indir.",
-    "Add Loopback to it from iLoader X: Settings › Loopback.":
-        "iLoader X'dan ona Loopback'i ekle: Ayarlar › Loopback.",
     "Turn on Loopback in it. Then come back here — this continues automatically.":
         "Orada Loopback'i aç. Sonra buraya dön — bu otomatik devam eder.",
     "Close the other app": "Diğer uygulamayı kapat",
@@ -1551,14 +1580,8 @@ let turkishStrings: [String: String] = [
         "İçe aktardığın eşleme dosyası bir lockdown dosyası. iOS 26.4'ten beri bu iPhone, Loopback üzerinden gelen bu tür dosyalarda bağlantıyı keser; bağlanamaz ve aynı türden yenisi de işe yaramaz.",
     "Madeira renews its own signing from now on, when it's open and Loopback is connected. iLoader X gave it a sign-in for that: a token for Apple's developer service, not your password. Madeira can forget it under Settings › Signing.":
         "Madeira bundan sonra kendi imzasını yeniler; açıkken ve Loopback bağlıyken. iLoader X bunun için bir oturum verdi: Apple'ın geliştirici hizmeti için jeton, parolan değil. Madeira Ayarlar › İmzalama altında bunu unutabilir.",
-    "Turn on Loopback. Spoofing runs over it, like everything else here.":
-        "Loopback'i aç. Konum taklidi de buradaki her şey gibi onun üzerinden çalışır.",
-    "Loopback isn't on. Turn it on in WireGuard, then try again.":
-        "Loopback açık değil. WireGuard'da aç, sonra yeniden dene.",
     "WireGuard is on, but another app answers it (SideStore or siboot X), so iLoader X can't. Close that app: swipe it away in the App Switcher. Then try again.":
         "WireGuard açık ama ona başka bir uygulama (SideStore ya da siboot X) yanıt veriyor, bu yüzden iLoader X veremiyor. O uygulamayı kapat: uygulama değiştiricide yukarı kaydır. Sonra yeniden dene.",
-    "iLoader X reaches this iPhone through a VPN that hands its connections back to it. LocalDevVPN did that, and it's gone from the App Store: use WireGuard.":
-        "iLoader X bu iPhone'a, bağlantılarını ona geri veren bir VPN üzerinden ulaşır. Bunu LocalDevVPN yapıyordu ve App Store'dan kaldırıldı: WireGuard'ı kullan.",
     "Tap Share Loopback.conf, pick WireGuard, and allow the VPN configuration.":
         "Loopback.conf'u paylaş'a dokun, WireGuard'ı seç ve VPN yapılandırmasına izin ver.",
     "Turn on Loopback in WireGuard, then come back here.":
@@ -1576,11 +1599,7 @@ let turkishStrings: [String: String] = [
         "Açmak için Uçak Modu'na dokun. Wi-Fi'ı kapalı, Loopback'i bağlı bırak.",
     "Airplane Mode is on, but Loopback isn't connected. Turn it on again.":
         "Uçak Modu açık ama Loopback bağlı değil. Yeniden aç.",
-    "Turn on Loopback to scan and install. The write runs over it.":
-        "Taramak ve yüklemek için Loopback'i aç. Yazma işlemi onun üzerinden yapılır.",
     "Loopback app": "Loopback uygulaması",
-    "iOS hands iLoader X its own crashes the next time it opens. Crash logs from SideStore, LiveContainer and Madeira are read from this iPhone through Loopback.":
-        "iOS, iLoader X'ın kendi çökmelerini bir sonraki açılışta iletir. SideStore, LiveContainer ve Madeira çökme günlükleri Loopback üzerinden bu iPhone'dan okunur.",
     "LocalDevVPN didn't open, so it isn't installed. It's gone from the App Store: use Loopback in WireGuard instead.":
         "LocalDevVPN açılmadı, yani yüklü değil. App Store'dan kaldırıldı: bunun yerine WireGuard'da Loopback'i kullan.",
     "Off": "Kapalı",
@@ -1882,10 +1901,6 @@ let turkishStrings: [String: String] = [
     "%@ were signed again: %@.":
         "%@ yeniden imzalandı: %@.",
     // Corrections taken from SideInstaller and BariStore
-    "The Apple ID can't be changed while an app is being installed or refreshed.":
-        "Bir uygulama yüklenirken veya yenilenirken Apple kimliği değiştirilemez.",
-    "Couldn't write into %@. The pairing file went into %@.":
-        "%@ içine yazılamadı. Eşleme dosyası %@ içine yüklendi.",
     "Apple refused the sign-in before checking your password (error -29004, “possible environment mismatch”). It isn't about your Apple ID or your password: Apple didn't accept the device details the anisette server sent. Try again later, pick another server in Settings › Anisette Server, or check for an iLoader X update.":
         "Apple, parolanı denetlemeden önce girişi reddetti (hata -29004, “possible environment mismatch”). Sorun Apple ID'nde ya da parolanda değil: Apple, anisette sunucusunun gönderdiği cihaz bilgilerini kabul etmedi. Daha sonra yeniden dene, Ayarlar › Anisette sunucusu'nda başka bir sunucu seç ya da iLoader X güncellemesi olup olmadığına bak.",
     "iLoader X lost the connection to Apple while signing the app. Nothing is wrong with the app or your Apple ID: check the internet connection, then try again. On mobile data, Wi-Fi is more reliable.":
@@ -1902,10 +1917,6 @@ let turkishStrings: [String: String] = [
     "%@ can't have JIT: it isn't on this iPhone, or it wasn't signed for development.":
         "%@ JIT kullanamaz: bu iPhone'da değil ya da geliştirme için imzalanmamış.",
     "%@ quit before JIT was on.": "%@, JIT açılmadan kapandı.",
-    "%@ will be signed again with your certificate and installed over the copy on this device. It keeps its data.":
-        "%@ sertifikanla yeniden imzalanıp bu cihazdaki kopyanın üzerine yüklenecek. Verileri korunur.",
-    "%d apps will be signed again with your certificate and installed over the copies on this device. They keep their data.":
-        "%d uygulama sertifikanla yeniden imzalanıp bu cihazdaki kopyaların üzerine yüklenecek. Verileri korunur.",
     "A new identifier installs a separate copy of the app, with its own data.":
         "Yeni bir tanımlayıcı, uygulamanın kendi verileriyle ayrı bir kopyasını yükler.",
     "Ad Hoc": "Ad Hoc",
@@ -2004,8 +2015,6 @@ let turkishStrings: [String: String] = [
         "Bilgisayarda idevice_pair'i aç, bu iPhone'u seç, “Lockdown” seçeneğini belirle ve dosyayı kaydet. iLoader'dan dışa aktarılan bir eşleme dosyası da olur.",
     "Or connect without a VPN, with a pairing file made once on a computer.":
         "Veya bilgisayarda bir kez oluşturulan eşleme dosyasıyla VPN olmadan bağlan.",
-    "Reaches this iPhone without a VPN, on Wi-Fi or with Personal Hotspot on. Loopback is used when it doesn't answer.":
-        "Bu iPhone'a Wi-Fi'da veya Kişisel Erişim Noktası açıkken VPN olmadan ulaşır. Yanıt vermezse Loopback kullanılır.",
     "Ready":
         "Hazır",
     "Ready, with Personal Hotspot":
@@ -2054,4 +2063,74 @@ let turkishStrings: [String: String] = [
         "Açılana kadar yükleme ve yenileme, Loopback açıkken çalışır.",
     "its Lockdown record is incomplete. Save the file again with idevice_pair.":
         "Lockdown kaydı eksik. Dosyayı idevice_pair ile yeniden kaydedin.",
+    "The look of the tool tiles and app tiles inside iLoader X: iLoader X's glass, or siboot X's white glyphs on a pattern, both in the main color. The apps' own icons stay the same.":
+        "iLoader X içindeki araç ve uygulama karolarının görünümü: iLoader X'in camı ya da siboot X'in desen üzerindeki beyaz simgeleri; ikisi de ana renkte. Uygulamaların kendi simgeleri aynı kalır.",
+    "The page, cards, popups and quiet buttons use a faint shade of it.":
+        "Arka plan, kartlar, açılır pencereler ve ikincil düğmeler bu rengin hafif bir tonunu kullanır.",
+    "Garnet": "Lal",
+    "Pause to switch VPNs":
+        "VPN değiştirmek için duraklat",
+    "For where Apple is only reached through another VPN: iOS runs one VPN at a time. Install then waits while you switch to your VPN for the Apple sign-in, the download and the signing, and again while you switch back to Loopback to install.":
+        "Apple'a yalnızca başka bir VPN üzerinden ulaşılabilen yerler için: iOS aynı anda tek VPN çalıştırır. Yükleme; Apple oturumu, indirme ve imzalama için kendi VPN'ine geçmeni, ardından yüklemek için Loopback'e dönmeni bekler.",
+    "Switch to your VPN":
+        "Kendi VPN'ine geç",
+    "iLoader X has what it needs from this iPhone for now. Next it signs in to Apple, downloads the app and has Apple sign it.":
+        "iLoader X şimdilik bu iPhone'dan ihtiyacı olanı aldı. Şimdi Apple'da oturum açacak, uygulamayı indirecek ve Apple'a imzalatacak.",
+    "Turn on the VPN you reach Apple with. iOS turns Loopback off by itself.":
+        "Apple'a ulaşmak için kullandığın VPN'i aç. iOS, Loopback'i kendiliğinden kapatır.",
+    "Come back here and tap Continue. iLoader X asks for Loopback again when it's time to install.":
+        "Buraya dön ve Devam et'e dokun. Yükleme zamanı geldiğinde iLoader X yeniden Loopback'i ister.",
+    "Turn on your own VPN, then open iLoader X and tap Continue.":
+        "Kendi VPN'ini aç, sonra iLoader X'ı açıp Devam et'e dokun.",
+    "Add Loopback to it from iLoader X: Settings › Backup connection.":
+        "iLoader X'dan ona Loopback'i ekle: Ayarlar › Yedek bağlantı.",
+    "Backup connection on": "Yedek bağlantı açık",
+    "Backup connection": "Yedek bağlantı",
+    "Check the connection": "Bağlantıyı denetle",
+    "Couldn't connect to this iPhone": "Bu iPhone'a bağlanılamadı",
+    "Couldn't connect": "Bağlanılamadı",
+    "Device IP is %@, one of this iPhone's own addresses, and iOS won't let an app connect to those. In Settings › Backup connection, set Device IP back to 10.7.0.1, the default: the tunnel's other end, not its own.":
+        "Cihaz IP %@ — bu iPhone'un kendi adreslerinden biri ve iOS bir uygulamanın bunlara bağlanmasına izin vermez. Ayarlar › Yedek bağlantı'da Cihaz IP'yi varsayılan 10.7.0.1 değerine geri al: tünelin kendi ucu değil, öbür ucu.",
+    "It goes through Loopback, a VPN you turn on in the free WireGuard app. It stays on this iPhone and carries only iLoader X's connection, not your internet traffic.":
+        "Ücretsiz WireGuard uygulamasında açtığın bir VPN olan Loopback üzerinden geçer. Bu iPhone'da kalır ve internet trafiğini değil, yalnızca iLoader X'ın bağlantısını taşır.",
+    "LocalDevVPN isn't installed, and it's gone from the App Store. Use Loopback in WireGuard instead: iLoader X's Settings show how, under Backup connection.":
+        "LocalDevVPN yüklü değil ve App Store'dan kaldırıldı. Bunun yerine WireGuard'da Loopback'i kullan: iLoader X'ın Ayarlar'ı, Yedek bağlantı altında nasıl yapılacağını gösterir.",
+    "No Wi-Fi around? In the Settings app, open Personal Hotspot and turn on “Allow Others to Join”. Nobody has to join it.":
+        "Yakında Wi-Fi yok mu? Ayarlar uygulamasında Kişisel Erişim Noktası'nı aç ve “Diğerleri Katılabilsin”i etkinleştir. Kimsenin katılması gerekmez.",
+    "No Wi-Fi or hotspot": "Wi-Fi veya erişim noktası yok",
+    "Still not connecting? Use the backup connection:":
+        "Hâlâ bağlanmıyor mu? Yedek bağlantıyı kullan:",
+    "The address in Settings › Backup connection › Device IP is one this iPhone already holds, so there's nothing at the other end to connect to.":
+        "Ayarlar › Yedek bağlantı › Cihaz IP'deki adres bu iPhone'un zaten sahip olduğu bir adres; diğer uçta bağlanacak bir şey yok.",
+    "Try the other network first: Personal Hotspot if you're on Wi-Fi, or Wi-Fi if you're on Personal Hotspot.":
+        "Önce diğer ağı dene: Wi-Fi'daysan Kişisel Erişim Noktası'nı, Kişisel Erişim Noktası'ndaysan Wi-Fi'ı.",
+    "Use the backup connection": "Yedek bağlantıyı kullan",
+    "WireGuard is on, but nothing comes back through it. Turn on the tunnel named Loopback in it, then try again.":
+        "WireGuard açık ama oradan hiçbir şey geri gelmiyor. İçindeki Loopback adlı tüneli aç, sonra yeniden dene.",
+    "You only need this when iLoader X can't connect to this iPhone by itself.":
+        "Buna yalnızca iLoader X bu iPhone'a kendi başına bağlanamadığında ihtiyacın olur.",
+    "iLoader X connects to this iPhone over Wi-Fi. In the Settings app, open Wi-Fi and join a network.":
+        "iLoader X bu iPhone'a Wi-Fi üzerinden bağlanır. Ayarlar uygulamasında Wi-Fi'ı aç ve bir ağa katıl.",
+    "iLoader X connects to this iPhone over Wi-Fi. Join a network, or turn on Personal Hotspot, then try again.":
+        "iLoader X bu iPhone'a Wi-Fi üzerinden bağlanır. Bir ağa katıl ya da Kişisel Erişim Noktası'nı aç, sonra yeniden dene.",
+    "iLoader X connects to this iPhone over Wi-Fi. No Wi-Fi around? Turn on Personal Hotspot instead: nobody has to join it.":
+        "iLoader X bu iPhone'a Wi-Fi üzerinden bağlanır. Yakında Wi-Fi yok mu? Bunun yerine Kişisel Erişim Noktası'nı aç: kimsenin katılması gerekmez.",
+    "iLoader X couldn't connect to this iPhone. Try the other network: Personal Hotspot if you're on Wi-Fi, or Wi-Fi if you're on Personal Hotspot. If that doesn't work either, set up the backup connection: it's in iLoader X's Settings, under Backup connection.":
+        "iLoader X bu iPhone'a bağlanamadı. Diğer ağı dene: Wi-Fi'daysan Kişisel Erişim Noktası'nı, Kişisel Erişim Noktası'ndaysan Wi-Fi'ı. O da olmazsa yedek bağlantıyı kur: iLoader X'ın Ayarlar'ında, Yedek bağlantı altında.",
+    "iOS refused the connection to %@ on this iPhone, before anything was sent. It does that for this iPhone's own addresses, like the tunnel's own end. Device IP, in Settings › Backup connection, has to be the tunnel's other end: 10.7.0.1, the default. If it already is, turn Loopback off and on again, then try again.":
+        "iOS, bu iPhone'da %@ adresine bağlantıyı bir şey gönderilmeden reddetti. Bunu bu iPhone'un kendi adresleri için yapar; örneğin tünelin kendi ucu. Ayarlar › Yedek bağlantı'daki Cihaz IP, tünelin öbür ucu olmalı: varsayılan 10.7.0.1. Zaten öyleyse Loopback'i kapatıp aç, sonra yeniden dene.",
+    "iOS runs one VPN at a time, so turning on Loopback turns off any other.":
+        "iOS aynı anda tek VPN çalıştırır, bu yüzden Loopback'i açmak diğer VPN'leri kapatır.",
+    "Checking": "Denetleniyor",
+    "Loopback, for when Direct Connection doesn't open. Leave it off otherwise.":
+        "Direct Connection açılmadığında kullanılan Loopback. Diğer zamanlarda kapalı bırakın.",
+    "Loopback, which iLoader X connects through until Direct Connection is set up.":
+        "Loopback: Direct Connection kurulana kadar iLoader X bunun üzerinden bağlanır.",
+    "Reaches this iPhone without a VPN, on Wi-Fi or with Personal Hotspot on. The backup connection is used when it doesn't answer.":
+        "Bu iPhone'a VPN olmadan, Wi-Fi'da veya Kişisel Erişim Noktası açıkken ulaşır. Yanıt vermediğinde yedek bağlantı kullanılır.",
+    "iLoader X connects to this iPhone through Loopback: a VPN in WireGuard that hands this iPhone's connections back to it.":
+        "iLoader X bu iPhone'a Loopback üzerinden bağlanır: WireGuard'da, bu iPhone'un bağlantılarını kendisine geri veren bir VPN.",
+    "Connection": "Bağlantı",
+    "iOS hands iLoader X its own crashes the next time it opens. Crash logs from SideStore, LiveContainer and Madeira are read from this iPhone.":
+        "iOS, iLoader X'ın kendi çökmelerini bir sonraki açılışta iletir. SideStore, LiveContainer ve Madeira çökme günlükleri bu iPhone'dan okunur.",
 ]

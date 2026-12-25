@@ -13,7 +13,7 @@ enum Step: Int, CaseIterable, Identifiable {
     /// Checklist label for this step, naming the chosen build.
     func title(for source: InstallSource) -> String {
         switch self {
-        case .network:      return L("Turn on Loopback")
+        case .network:      return L("Check the connection")
         case .pair:         return L("Get pairing file")
         case .connect:      return L("Open the device link")
         case .signIn:       return L("Sign in to Apple ID")
@@ -45,6 +45,11 @@ struct Guide: Hashable {
     /// Draws `LoopbackSetup` in place of the steps and action: the guide is
     /// for turning on Loopback.
     var showsLoopbackSetup = false
+    /// With it: Direct Connection was tried and didn't do, so the other network
+    /// comes first and Loopback is the backup.
+    var afterDirectFailed = false
+    /// Offers LocalDevVPN under the steps, where it's installed.
+    var offersLocalDevVPN = false
 
     var actionURL: URL? { actionURLString.flatMap(URL.init(string:)) }
 }
@@ -214,11 +219,39 @@ final class Engine {
     /// This iPhone's own address it answers at, by the last look; nil
     /// when it doesn't, or Direct Connection isn't used.
     private(set) var directHost: String?
+    /// How this iPhone is reached now, or what's missing for it.
+    private(set) var reach: Reach = .checking
+    /// iOS didn't let Direct Connection's last look out (`DirectLink.Answer`).
+    private(set) var directIsBlocked = false
     /// The loopback itself is up, whatever `directHost` says.
     private(set) var loopbackUp = false
     /// On mobile data and not on Wi-Fi (`NetworkStatus.Links.mobileDataOnly`),
     /// polled alongside the tunnel.
     private(set) var mobileDataOnly = false
+    /// Settings › Backup connection › "Pause to switch VPNs": for where Apple is only
+    /// reached through another VPN, which can't run beside Loopback. An install
+    /// then waits while the user switches to that VPN, and again for Loopback.
+    /// Off by default.
+    var pausesForVPNSwitch: Bool = UserDefaults.standard.bool(forKey: Engine.pausesForVPNSwitchKey) {
+        didSet {
+            guard pausesForVPNSwitch != oldValue else { return }
+            UserDefaults.standard.set(pausesForVPNSwitch, forKey: Engine.pausesForVPNSwitchKey)
+            log(pausesForVPNSwitch
+                ? "Install will pause for you to switch VPNs."
+                : "Install no longer pauses to switch VPNs.")
+        }
+    }
+
+    static let pausesForVPNSwitchKey = "pausesForVPNSwitch"
+
+    /// Whether a run pauses for the switch: not with an imported certificate,
+    /// which asks Apple nothing, not on mobile data alone, where Mobile Data
+    /// Mode has its own Airplane Mode steps, and not unless it goes through
+    /// Loopback: Direct Connection and another iPhone need no VPN to switch.
+    static func runPausesForVPNSwitch(setting: Bool, importedCertificate: Bool, mobileDataOnly: Bool,
+                                      overLoopback: Bool) -> Bool {
+        setting && !importedCertificate && !mobileDataOnly && overLoopback
+    }
 
     /// Settings › Activity Log › Verbose logging: idevice's DEBUG lines, every
     /// plist, XPC message and pairing step exchanged with iOS, go into the log.
@@ -256,7 +289,15 @@ final class Engine {
     /// Where the iPhone worked on is reached: `deviceIP` normalized to a
     /// dialable host (`10.7.0.1/32` → `10.7.0.1`), or the address of the other
     /// iPhone selected in Tools › Devices ("" until one is known).
-    var deviceHost: String { otherDevice?.ip ?? NetworkStatus.host(deviceIP) }
+    var deviceHost: String { otherDevice?.ip ?? Self.dialHost(deviceIP) }
+
+    /// Device IP as typed, normalized to a dialable host. An empty field means
+    /// the default, as its placeholder shows and as the next launch reads it:
+    /// the field itself is left alone, since it's bound to every keystroke.
+    static func dialHost(_ deviceIP: String) -> String {
+        let host = NetworkStatus.host(deviceIP)
+        return host.isEmpty ? defaultDeviceIP : host
+    }
 
     // MARK: The iPhone worked on (Tools › Devices)
 
@@ -363,10 +404,20 @@ final class Engine {
     /// The same number as text, for UI copy.
     static var minimumOSText: String { "\(minimumOSMajorVersion)" }
 
-    /// Minimum iOS for everything after pairing. The RSD tunnel needs iOS 17+
-    /// (CoreDeviceProxy); the UI needs 18.
-    static let minimumTunnelOSMajorVersion = 18
-    static var minimumTunnelOSText: String { "\(minimumTunnelOSMajorVersion)" }
+    /// Minimum iOS for everything after pairing: 17.4, the app's deployment
+    /// target and what the tunnel to the device's services needs
+    /// (CoreDeviceProxy, with the pairing file a computer made).
+    static var minimumTunnelOS: OperatingSystemVersion {
+        OperatingSystemVersion(majorVersion: 17, minorVersion: 4, patchVersion: 0)
+    }
+    /// The same version as text, for UI copy.
+    static var minimumTunnelOSText: String { "\(minimumTunnelOS.majorVersion).\(minimumTunnelOS.minorVersion)" }
+    /// True when `version` is new enough for the install tunnel.
+    static func runsTunnel(on version: OperatingSystemVersion) -> Bool {
+        let floor = minimumTunnelOS
+        return (version.majorVersion, version.minorVersion, version.patchVersion)
+            >= (floor.majorVersion, floor.minorVersion, floor.patchVersion)
+    }
 
     /// True when this iPhone can pair with itself, so no computer-made pairing
     /// file is needed. Static so non-isolated code can read it.
@@ -442,9 +493,7 @@ final class Engine {
     /// False when iOS is too old for the install tunnel, even with an imported
     /// pairing file.
     var osSupported: Bool {
-        ProcessInfo.processInfo.isOperatingSystemAtLeast(
-            OperatingSystemVersion(majorVersion: Engine.minimumTunnelOSMajorVersion,
-                                   minorVersion: 0, patchVersion: 0))
+        Engine.runsTunnel(on: ProcessInfo.processInfo.operatingSystemVersion)
     }
 
     /// True when there's a pairing file on disk to connect with.
@@ -481,8 +530,17 @@ final class Engine {
     /// Install percentage (0…1) streamed from installation_proxy.
     var installProgress: Double = 0
 
+    /// How much of the build's download has arrived (0…1). It starts under the
+    /// steps before its own, which can so begin part-way.
+    private(set) var downloadProgress: Double = 0
+
     /// The pairing PIN to display prominently, when one has been issued.
     var pairingPIN: String?
+    /// True once the code typed into Settings wasn't the one shown, while this
+    /// iPhone's pairing goes on: the steps then say how to get a new one.
+    var pairingCodeRefused = false {
+        didSet { if pairingCodeRefused, guide != nil { setGuide(Guides.pairing(codeRefused: true)) } }
+    }
 
     /// Short human summary of the connected device, e.g. "iPhone · iOS 17.5".
     var deviceSummary: String?
@@ -519,12 +577,11 @@ final class Engine {
     /// AltServer setup then skips pairing.
     private var altStoreHoldsPairing = false
 
-    /// Set when the success popup, or the LiveContainer certificate popup, is
-    /// closed; a new run brings them back.
-    private var successClosed = false
     /// The guide a finished run ended on, if any: what `clearStartGuide`
     /// leaves up.
     @ObservationIgnored private var lastSteps: Guide?
+    /// Set when the LiveContainer certificate popup is closed; a new run brings
+    /// it back.
     private var liveContainerImportClosed = false
 
     /// True once the Local Network prompt has been raised this launch, so the
@@ -596,9 +653,19 @@ final class Engine {
     var overallProgress: Double {
         let total = Double(Step.allCases.count)
         let done = Double(Step.allCases.filter { stepStates[$0] == .done }.count)
-        let frac = (stepStates[.install] == .active || stepStates[.install] == .waiting)
-            ? installProgress : 0
-        return min(1, (done + frac) / total)
+        let partial = Step.allCases.compactMap(progress(of:)).reduce(0, +)
+        return min(1, (done + partial) / total)
+    }
+
+    /// How far a step in flight has got (0…1), for the two that can tell: the
+    /// download, once some of it has arrived, and the install.
+    func progress(of step: Step) -> Double? {
+        guard stepStates[step] == .active || stepStates[step] == .waiting else { return nil }
+        switch step {
+        case .download: return downloadProgress > 0 ? downloadProgress : nil
+        case .install:  return installProgress
+        default:        return nil
+        }
     }
 
     // Long-lived device link over the loopback tunnel, serialized on deviceQueue.
@@ -671,12 +738,19 @@ final class Engine {
     var customizeRequest: CustomizeRequest?
     /// True while a picked IPA is being copied in.
     private(set) var isImportingIPA = false
-    /// Download progress of a link import (0…1); nil for file imports.
-    private(set) var importProgress: Double?
+    /// Download progress of a link import; nil for file imports.
+    private(set) var importProgress: SideStoreDownloader.LinkProgress?
+    /// The link import's download, for `cancelLinkImport`.
+    @ObservationIgnored private var linkDownload: Task<URL, Error>?
     /// The App ID cost a custom IPA's run is waiting on the go-ahead for.
     private(set) var appIDCost: AppIDCost?
     /// Resumed with the answer to `appIDCost`: true to sign and install.
     @ObservationIgnored private var appIDCostReply: CheckedContinuation<Bool, Never>?
+    /// True while a run waits for the user to switch to their own VPN
+    /// (`pausesForVPNSwitch`).
+    private(set) var vpnSwitchPrompt = false
+    /// Resumed with the answer to `vpnSwitchPrompt`: true to go on.
+    @ObservationIgnored private var vpnSwitchReply: CheckedContinuation<Bool, Never>?
     /// The `iloaderx://` link waiting for the go-ahead.
     private(set) var pendingLink: DeepLink?
     /// When SideStore was last asked for its pairing file, so the file it sends
@@ -709,7 +783,9 @@ final class Engine {
 
     private init() {
         installLogging()
-        log("iLoader X ready.")
+        if let name = importedPairingName { LogRedactor.hidePairingName(name) }
+        // Which build and iOS a log someone sends came from.
+        log("iLoader X \(ProblemReport.appVersion) ready, on \(ProblemReport.deviceModel) with iOS \(ProblemReport.osVersion).")
         // Self-test of the Rust tracing -> FFI callback -> console path.
         ping()
         // Show the tunnel/Wi-Fi status on launch, then keep it live.
@@ -782,6 +858,7 @@ final class Engine {
         setMain {
             for s in Step.allCases { self.stepStates[s] = .pending }
             self.installProgress = 0
+            self.downloadProgress = 0
             self.pairingPIN = nil
             self.guide = nil
             self.deviceSummary = nil
@@ -789,11 +866,11 @@ final class Engine {
             self.deviceName = nil
             self.lastError = nil
             self.finished = false
-            self.successClosed = false
             self.lastSteps = nil
             self.liveContainerImportClosed = false
             self.certConflict = false
             self.appIDCost = nil
+            self.vpnSwitchPrompt = false
             self.madeiraHandoff = MadeiraHandoff()
             self.altStoreHoldsPairing = false
         }
@@ -902,8 +979,15 @@ final class Engine {
                 }
                 return
             }
-            setGuide(Guides.vpn)
-            log("⛔️ No loopback VPN is connected. Turn one on, then tap Install again.")
+            setGuide(Guides.missing(for: reach))
+            log(switch reach {
+            case .needsNetwork:
+                "⛔️ Neither Wi-Fi nor Personal Hotspot is on, and Direct Connection needs one of them. Turn one on, then tap Install again."
+            case .needsBackup:
+                "⛔️ Direct Connection didn't reach this iPhone here. Try the other network (Wi-Fi or Personal Hotspot), or turn on Loopback, then tap Install again."
+            default:
+                "⛔️ No loopback VPN is connected. Turn one on, then tap Install again."
+            })
             return
         }
         // A tunnel pointed at this iPhone's own address can never connect.
@@ -957,10 +1041,16 @@ final class Engine {
                 // (`MobileDataMode`), which takes the internet away, so the
                 // download and the sign-in wait until it's off again.
                 let mobileDataOnly = NetworkStatus.links().mobileDataOnly
+                // With "Pause to switch VPNs" on, nothing asks Apple or the
+                // internet until the user's own VPN is on (`waitForOwnVPN`).
+                let switchesVPN = Engine.runPausesForVPNSwitch(setting: pausesForVPNSwitch,
+                                                               importedCertificate: runIdentity != nil,
+                                                               mobileDataOnly: mobileDataOnly,
+                                                               overLoopback: otherDevice == nil && directHost == nil)
                 // The download needs neither the device nor the Apple ID, so it
                 // starts now and runs while those steps do.
-                if !mobileDataOnly { startPrefetch() }
-                try await pairAndConnect(signsInEarly: !mobileDataOnly)
+                if !mobileDataOnly, !switchesVPN { startPrefetch() }
+                try await pairAndConnect(signsInEarly: !mobileDataOnly && !switchesVPN)
                 if mobileDataOnly {
                     try await MobileDataMode.shared.requireInternet(.install)
                     startPrefetch()
@@ -969,6 +1059,10 @@ final class Engine {
                 // Device work that doesn't need the signed app starts on the fresh
                 // link and runs through sign-in, download and signing.
                 startDevicePreparation()
+                if switchesVPN {
+                    try await waitForOwnVPN()
+                    startPrefetch()
+                }
                 try await signInStep()
                 try await download()
                 // Signing registers App IDs, which a free Apple ID has few of,
@@ -981,12 +1075,22 @@ final class Engine {
                     try await confirmAppIDCost()
                 }
                 // Most of the app is the same signed or not, so that part goes
-                // to the device while signing runs.
-                startPrestage()
+                // to the device while signing runs. Not while the user's own
+                // VPN is on, which leaves no device link to send it over.
+                if !switchesVPN { startPrestage() }
                 try await signApp()
                 // The certificate hand-off is built on the sign queue, which the
                 // install doesn't use, so it's ready once the install is done.
                 let accountConfig = startAccountConfig()
+                if switchesVPN {
+                    // The hand-off is the last thing that asks Apple, so it
+                    // ends before Loopback takes the user's VPN's place.
+                    setStep(.install, .active)
+                    _ = await accountConfig.value
+                    try Task.checkCancellation()
+                    log("Pause to switch VPNs: Apple's part is done. Waiting for Loopback to install.")
+                    try await ensureNetwork(holding: .install)
+                }
                 // Both share the device queue with the install.
                 let prepared = await devicePreparation?.value
                 let staged = await prestage?.value
@@ -1114,8 +1218,8 @@ final class Engine {
 
     /// One of the Install tab's popups. Each was a card under the progress
     /// before; they stack in this order, which the copy relies on ("Revoke and
-    /// retry above", "see the steps above", "the trust step above"). Each
-    /// carries what it shows, so it keeps its content while it closes.
+    /// retry above", "see the steps above"). Each carries what it shows, so
+    /// it keeps its content while it closes.
     enum Popup: Hashable {
         /// The code Settings asks for while this iPhone pairs.
         case pairingCode(String)
@@ -1123,14 +1227,13 @@ final class Engine {
         case certConflict
         case guide(Guide)
         case error(String, stoppedRun: Bool)
-        /// The build is on the device, named; `leads` when the trust step
-        /// follows it instead of coming first.
-        case success(String, leads: Bool)
         /// LiveContainer still needs SideStore's certificate imported.
         case liveContainerImport
         /// What signing an imported IPA costs in App IDs, before it's signed.
         case appIDCost(AppIDCost)
         /// A `iloaderx://` link, asking before it's acted on.
+        /// The wait for the user's own VPN, with "Pause to switch VPNs" on.
+        case vpnSwitch
         case link(DeepLink)
     }
 
@@ -1146,7 +1249,8 @@ final class Engine {
         if isRunning {
             guard isWaitingOnUser else { return [] }
             return [pairingPIN.map(Popup.pairingCode), guide.map(Popup.guide),
-                    appIDCost.map(Popup.appIDCost)].compactMap { $0 }
+                    appIDCost.map(Popup.appIDCost),
+                    vpnSwitchPrompt ? Popup.vpnSwitch : nil].compactMap { $0 }
         }
         // A link that came in during a run asks once the run is over.
         let link = pendingLink.map(Popup.link)
@@ -1165,24 +1269,20 @@ final class Engine {
         return shown
     }
 
-    /// A finished run's popups: the trust step, the news, and LiveContainer's
-    /// certificate import. With all three up the news leads, so both steps
-    /// follow it; otherwise it comes after the trust step it points to.
+    /// A finished run's popups, the steps it leaves to the user: the trust
+    /// step, then LiveContainer's certificate import. That it's installed is
+    /// for the progress card to say, so with nothing left there are none.
     private var finishedPopups: [Popup] {
-        let trust = guide.map(Popup.guide)
         let certificate: Popup? = installedIsLiveContainer && !liveContainerImportClosed
             ? .liveContainerImport : nil
-        let leads = trust != nil && certificate != nil
-        let success: Popup? = successClosed ? nil : .success(installedSourceName, leads: leads)
-        return (leads ? [success, trust, certificate] : [trust, success, certificate])
-            .compactMap { $0 }
+        return [guide.map(Popup.guide), certificate].compactMap { $0 }
     }
 
     /// True for a popup the run is waiting on: closing it cancels the install.
     func blocks(_ popup: Popup) -> Bool {
         switch popup {
-        case .pairingCode, .guide, .appIDCost: return isWaitingOnUser
-        default:                               return false
+        case .pairingCode, .guide, .appIDCost, .vpnSwitch: return isWaitingOnUser
+        default:                                           return false
         }
     }
 
@@ -1203,9 +1303,9 @@ final class Engine {
         case .certConflict:        certConflict = false
         case .guide:               guide = nil
         case .error:               lastError = nil
-        case .success:             successClosed = true
         case .liveContainerImport: liveContainerImportClosed = true
         case .appIDCost:           appIDCost = nil
+        case .vpnSwitch:           answerVPNSwitch(false)
         case .link:                answerLink(false)
         }
     }
@@ -1241,9 +1341,13 @@ final class Engine {
         !fileExistsNonEmpty(activePairingPath)
     }
 
+    /// `step` is the checklist row that shows the wait: the first one, or
+    /// a later one when what the run connects over went away meanwhile
+    /// (`openDeviceLink`), or when it comes back to Loopback after the user's
+    /// own VPN (`pausesForVPNSwitch`). The run then goes on from that row.
     @MainActor
-    private func ensureNetwork() async throws {
-        setStep(.network, .active)
+    private func ensureNetwork(holding step: Step = .network) async throws {
+        setStep(step, .active)
         // With “Start LocalDevVPN when needed” on, a missing tunnel is started
         // now; if it still doesn't come up, the wait below asks for it.
         _ = await tunnelUp()
@@ -1268,7 +1372,7 @@ final class Engine {
                 // WireGuard is up by its route alone; only an answer at
                 // 127.0.0.1:51820 brings anything back.
                 if let problem = await wireGuardProblem() {
-                    setStep(.network, .waiting)
+                    setStep(step, .waiting)
                     if wireGuardSaid != problem {
                         log(problem.logText)
                         wireGuardSaid = problem
@@ -1278,11 +1382,11 @@ final class Engine {
                     continue
                 }
                 log("Network OK: \(detail)")
-                setStep(.network, .done)
+                setStep(step, step == .network ? .done : .active)
                 setGuide(nil)
                 return
             }
-            setStep(.network, .waiting)
+            setStep(step, .waiting)
             // Another iPhone is reached over Wi-Fi, which is all it waits for.
             if let other = otherDevice {
                 if announced != "wifi" {
@@ -1293,11 +1397,21 @@ final class Engine {
                 try await Task.sleep(nanoseconds: 1_500_000_000)
                 continue
             }
-            if announced != "vpn" {
-                log("Waiting for the loopback tunnel… turn on Loopback in WireGuard (or LocalDevVPN, whichever loopback VPN you use).")
-                announced = "vpn"
+            // Direct Connection needs a network; Loopback is asked for only
+            // where it didn't open, or where there's no pairing file for it.
+            let missing = reach
+            if announced != "\(missing)" {
+                switch missing {
+                case .needsNetwork:
+                    log("Waiting for Wi-Fi or Personal Hotspot, which Direct Connection reaches this iPhone over…")
+                case .needsBackup:
+                    log("Direct Connection didn't reach this iPhone here. Waiting for another network, or for the backup connection: Loopback in WireGuard (or LocalDevVPN)…")
+                default:
+                    log("Waiting for the loopback tunnel… turn on Loopback in WireGuard (or LocalDevVPN, whichever loopback VPN you use).")
+                }
+                announced = "\(missing)"
             }
-            setGuide(Guides.vpn)
+            setGuide(Guides.missing(for: missing))
             try await Task.sleep(nanoseconds: 1_500_000_000)
         }
     }
@@ -1317,7 +1431,7 @@ final class Engine {
         if reused {
             log(importedPairingName == nil
                 ? "Found an existing pairing file — trying it first."
-                : "Using the pairing file you imported (\(importedPairingName ?? "")).")
+                : "Using the pairing file you imported.")
             pairingFilePath = path
             setStep(.pair, .done)
         } else if directHost != nil, let record = DirectLink.recordPath(),
@@ -1347,7 +1461,7 @@ final class Engine {
             // trust reset): dropped, as siboot X drops it. Below iOS 27 a new
             // one is asked for; from 27 on, pairing with itself below replaces it.
             if reused, let name = importedPairingName, Self.pairingFileRefused(error) {
-                log("This iPhone doesn't take the pairing file you imported (\(name)): it's dropped.")
+                log("This iPhone doesn't take the pairing file you imported: it's dropped.")
                 dropImportedPairing()
                 if !canSelfPair {
                     setGuide(Guides.importPairing)
@@ -1442,7 +1556,7 @@ final class Engine {
             MobileDataMode.shared.dialEnded(opened: false)
         }
         setStep(.pair, .waiting)
-        setGuide(Guides.pairing)
+        setGuide(Guides.pairing())
         log("Pairing: starting on-device pairing service…")
         let path = try await PairingController.shared.startAndWait()
         pairingFilePath = path
@@ -1486,7 +1600,7 @@ final class Engine {
         setGuide(nil)
         let ip = deviceHost
         let path = activePairingPath
-        let device = try await openDeviceLink { try self.performConnect(ip: ip, pairingPath: path) }
+        let device = try await openDeviceLink(holding: .connect) { try self.performConnect(ip: ip, pairingPath: path) }
         deviceSummary = device.summary
         deviceUDID = device.udid
         deviceName = device.name
@@ -1899,6 +2013,10 @@ final class Engine {
                 if Self.isAppleOutdatedMacRefusal(failure) {
                     appleRefusals.recordOutdated(ani)
                 }
+                // Every anisette identity offered through this server was refused.
+                if Self.isAppleEnvironmentMismatch(failure) {
+                    appleRefusals.recordMismatch(ani)
+                }
                 // So does Apple refusing the sign-in token for the anisette the
                 // servers of that library share.
                 if Self.isAppleTokenRefusal(failure) {
@@ -1991,9 +2109,9 @@ final class Engine {
 
     /// Anisette addresses a sign-in tries. With Auto on, every server, most
     /// likely to work first (`AnisetteServer.candidates`): the last one that
-    /// signed in, then the Windows-ADI servers, then the rest, macOS-ADI last,
-    /// each group's recent failures after the others. Off, only the server
-    /// picked in Settings.
+    /// signed in, then the macOS-ADI servers, then the rest, each group's
+    /// recent failures after the others. Off, only the server picked in
+    /// Settings.
     func anisetteCandidates() -> [String] {
         guard anisetteAuto else {
             let pick = anisetteURL.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -2027,7 +2145,7 @@ final class Engine {
         // No server got a better answer than this one, which reads as the
         // Apple ID being wrong when shown raw.
         if let shown = failures.shown, Self.isAppleEnvironmentMismatch(shown.error) {
-            return Self.appleEnvironmentMismatchMessage
+            return Self.appleEnvironmentMismatchFailure(auto: anisetteAuto)
         }
         let error = failures.shown?.error ?? "no anisette servers configured"
         guard anisetteAuto else {
@@ -2133,13 +2251,25 @@ final class Engine {
     /// Detects GrandSlam -29004, "This action could not be completed due to
     /// possible environment mismatch": Apple turning down the first sign-in
     /// request, before the password is checked (#223). It says nothing about
-    /// the account, and a server of another kind may get past it.
+    /// the account: Apple refuses about half of all new anisette identities
+    /// since December 2026. isideload replaces a refused one by itself, so
+    /// this is what's left after several (`AnisetteServer.AppleRefusals`).
     static func isAppleEnvironmentMismatch(_ raw: String) -> Bool {
         raw.contains("-29004") || raw.lowercased().contains("environment mismatch")
     }
 
     static var appleEnvironmentMismatchMessage: String {
         L("Apple refused the sign-in before checking your password (error -29004, “possible environment mismatch”). It isn't about your Apple ID or your password: Apple didn't accept the device details the anisette server sent. Try again later, pick another server in Settings › Anisette Server, or check for an iLoader X update.")
+    }
+
+    /// The -29004 message for a sign-in that failed on every server it tried.
+    /// With a server picked in Settings only that one was tried, so the
+    /// message also points to Auto, which goes on to another server when
+    /// Apple refuses every identity of the first (#235, #236).
+    static func appleEnvironmentMismatchFailure(auto: Bool) -> String {
+        guard !auto else { return appleEnvironmentMismatchMessage }
+        return appleEnvironmentMismatchMessage
+            + " " + L("Only the server picked in Settings › Anisette Server was tried. Choose Auto there to let iLoader X try the others when one fails.")
     }
 
     /// Detects isideload's `ANDROID_ADI_SKIP`: a sign-in through a server on
@@ -2158,7 +2288,7 @@ final class Engine {
     /// The error when Apple refused the sign-in token through `server` and no
     /// server of another kind is left.
     func appleTokenRefusalMessage(through server: String) -> String {
-        if AnisetteServer.library(of: server, in: anisetteServers) == .mac {
+        if AnisetteServer.library(of: server, in: anisetteServers).isMacOS {
             return L("Apple refused to finish signing in (error -80046), even through a Mac anisette server, the kind it still accepted. Try again later, or check for a iLoader X update.")
         }
         return L("Apple refused to finish signing in through “%@” (error -80046). It now only accepts sign-ins through anisette servers on its macOS library: in Settings › Anisette Server, choose Auto or a Mac server such as “SideStore (New)”.",
@@ -2346,10 +2476,20 @@ final class Engine {
     private func downloadBuild(source: InstallSource, channel: ReleaseChannel,
                                version: ReleaseVersion?) async throws -> String {
         let log: (String) -> Void = { line in self.log(line) }
-        guard let version else {
-            return try await SideStoreDownloader.downloadLatest(source: source, channel: channel, log: log)
+        downloadProgress = 0
+        let report: @Sendable (Double) -> Void = { fraction in
+            Task { @MainActor in
+                // A percent at a time, as all that shows the run redraws with it.
+                guard fraction == 1 || abs(fraction - self.downloadProgress) >= 0.01 else { return }
+                self.downloadProgress = fraction
+            }
         }
-        return try await SideStoreDownloader.download(version, source: source, channel: channel, log: log)
+        return try await SideStoreDownloader.$reportProgress.withValue(report) {
+            guard let version else {
+                return try await SideStoreDownloader.downloadLatest(source: source, channel: channel, log: log)
+            }
+            return try await SideStoreDownloader.download(version, source: source, channel: channel, log: log)
+        }
     }
 
     /// A build as the log names it: "Nightly SideStore", or "SideStore 0.6.3".
@@ -2479,12 +2619,15 @@ final class Engine {
             Self.discardInboxCopy(file)
             return true
         }
+        let isPairingFile = ["mobiledevicepairing", "plist"].contains(file.pathExtension.lowercased())
         guard !isRunning, !SideloadedAppsManager.shared.isRefreshing else {
-            log("⛔️ Didn't take in \(file.lastPathComponent), opened with iLoader X while an install was running.")
+            // A pairing file goes unnamed in the log, as in a report: people
+            // name these after themselves.
+            log("⛔️ Didn't take in \(isPairingFile ? "a pairing file" : file.lastPathComponent), opened with iLoader X while an install was running.")
             Self.discardInboxCopy(file)
             return false
         }
-        if ["mobiledevicepairing", "plist"].contains(file.pathExtension.lowercased()) {
+        if isPairingFile {
             Task { await importPairingFile(from: file) }
         } else {
             installSource = .custom
@@ -2505,15 +2648,25 @@ final class Engine {
             return false
         }
         isImportingIPA = true
-        importProgress = 0
-        defer { isImportingIPA = false; importProgress = nil }
+        importProgress = .fraction(0)
+        defer { isImportingIPA = false; importProgress = nil; linkDownload = nil }
         lastError = nil
         log("Downloading \(url.absoluteString) …")
-        do {
-            let downloaded = try await SideStoreDownloader.fetchDirect(
-                url, named: Self.importFileName(for: url)) { fraction in
-                    Task { @MainActor in self.importProgress = fraction }
+        let download = Task {
+            try await SideStoreDownloader.fetchDirect(url, named: Self.importFileName(for: url)) { progress in
+                Task { @MainActor in
+                    // The last of these can come after the import is over.
+                    if self.linkDownload != nil { self.importProgress = progress }
                 }
+            }
+        }
+        linkDownload = download
+        do {
+            let downloaded = try await withTaskCancellationHandler {
+                try await download.value
+            } onCancel: {
+                download.cancel()
+            }
             // The download lives in its own staging directory; remove all of it.
             defer { try? FileManager.default.removeItem(at: downloaded.deletingLastPathComponent()) }
             let dest = try await Self.copyImport(from: downloaded)
@@ -2692,6 +2845,39 @@ final class Engine {
             reply.resume(returning: false)
             cancelOneClick()
         }
+    }
+
+    /// With "Pause to switch VPNs" on: waits for the user to turn on the VPN
+    /// they reach Apple with, once the device work on the fresh link has ended,
+    /// as Loopback goes when that VPN comes on. The sign-in, the download and
+    /// the signing follow.
+    @MainActor
+    private func waitForOwnVPN() async throws {
+        _ = await devicePreparation?.value
+        try Task.checkCancellation()
+        log("Pause to switch VPNs: done with this iPhone for now. Waiting for Continue, once your own VPN is on.")
+        vpnSwitchPrompt = true
+        setStep(.signIn, .waiting)
+        let proceed = await withTaskCancellationHandler {
+            await withCheckedContinuation { vpnSwitchReply = $0 }
+        } onCancel: {
+            Task { @MainActor in self.answerVPNSwitch(false) }
+        }
+        vpnSwitchPrompt = false
+        guard proceed else { throw CancellationError() }
+        log("Pause to switch VPNs: going on with the sign-in, download and signing.")
+        setStep(.signIn, .active)
+    }
+
+    /// Answers the switch-VPN popup: true goes on with the run, false stops
+    /// it. Does nothing once answered.
+    @MainActor
+    func answerVPNSwitch(_ proceed: Bool) {
+        guard let reply = vpnSwitchReply else { return }
+        vpnSwitchReply = nil
+        reply.resume(returning: proceed)
+        // The run ends cancelled, the same as closing the popup.
+        if !proceed { cancelOneClick() }
     }
 
     private func performAppIDQuota(session: OpaquePointer, bundleID: String) throws -> AppIDCost {
@@ -2988,7 +3174,7 @@ final class Engine {
             // `isConnected` doesn't detect it, so reconnect first. Mobile Data
             // Mode reuses the tunnel it kept while that still answers.
             log("Refreshing device link before install (tunnel was idle during sign-in/download/sign) …")
-            try await openDeviceLink { try self.dial(ip: ip, path: path) }
+            try await openDeviceLink(holding: .install) { try self.dial(ip: ip, path: path) }
             try await onDeviceQueue {
                 guard self.connection.isConnected else { throw EngineError.message(L("Device link dropped — reconnect.")) }
                 self.log("Installing signed bundle via AFC + installation_proxy …")
@@ -3198,6 +3384,12 @@ final class Engine {
             throw EngineError.message(L("%@ isn't installed yet — install must run first.", source.displayName))
         }
         log("Resolved \(appName) bundle id: \(bundleID)")
+        // An imported IPA that isn't an app known to read the pairing file is
+        // left without it, and without everything else this step hands over.
+        guard source.receivesPairingFile(signedBundleID: signedAppBundleID()) else {
+            log("\(appName) isn't an app iLoader X knows to read a pairing file, so it wasn't given this iPhone's. Tools › Pairing puts it into the apps that use one.")
+            return Handed()
+        }
         if signedAppIsMadeira(source) {
             // Neither hand-off depends on the other, and Madeira works without both.
             var handed = MadeiraHandoff()
@@ -3740,6 +3932,42 @@ final class Engine {
         usesDirect && !directLookIsFresh(DirectLink.hosts())
     }
 
+    /// Whether there's a pairing file Direct Connection may open with, though
+    /// it may not answer here. Loopback is the backup then.
+    var opensDirectly: Bool { directConnection && directRecordExists && otherDevice == nil }
+
+    /// Works out `reach` from what was last seen.
+    private func updateReach() {
+        let new: Reach
+        if otherDevice != nil {
+            new = loopbackUp ? .loopback : .needsNetwork
+        } else {
+            let hosts = opensDirectly ? DirectLink.hosts() : []
+            new = Reach.now(opensDirectly: opensDirectly, answers: directHost != nil, hasAddress: !hosts.isEmpty,
+                            failed: DirectLink.isHeldOff || lastDirectLook?.hosts == hosts, loopback: loopbackUp)
+        }
+        if reach != new { reach = new }
+        let blocked = opensDirectly && lastDirectLook?.finding.answer == .blocked
+        if directIsBlocked != blocked { directIsBlocked = blocked }
+    }
+
+    /// True when a page says what to join or turn on (`ConnectionNote`): not
+    /// while the first look runs, and not when what's missing is started by
+    /// what the user does next.
+    var showsConnectionNote: Bool { !isRunning && !tunnelAvailable && reach != .checking }
+
+    /// Whether a page may read this iPhone by itself as it opens, with nothing
+    /// turned on, started or asked for. On mobile data alone a new connection
+    /// through Loopback needs Mobile Data Mode, which only asks for what the
+    /// user starts, so then only an open tunnel or Direct Connection will do.
+    @MainActor
+    var readsDeviceQuietly: Bool {
+        vpnConnected && (!NetworkStatus.links().mobileDataOnly || MobileDataMode.shared.mayHaveOpenTunnel)
+    }
+
+    /// Why something that needs this iPhone can't go on.
+    var connectionAdvice: String { Loopback.notOnMessage(deviceIP: deviceHost, reach: reach) }
+
     /// Starts a look at `hosts`, or returns the one already running there.
     /// Nil while one at other addresses runs; the next poll starts this one.
     @discardableResult
@@ -3769,6 +3997,7 @@ final class Engine {
     private func keepDirectLook(_ hosts: [String], _ finding: DirectLink.Finding) {
         lastDirectLook = (hosts, finding, Date())
         let host = usesDirect ? finding.host : nil
+        defer { updateReach() }
         guard directHost != host else { return }
         setDirectHost(host)
         log(host.map { "Direct Connection: this iPhone answers at \($0), without a loopback VPN." }
@@ -3872,11 +4101,12 @@ final class Engine {
     func importDirectRecord(from url: URL) -> DirectImport {
         defer { Self.discardInboxCopy(url) }
         let name = url.lastPathComponent
+        LogRedactor.hidePairingName(name)
         do {
             let data = try Self.readImport(from: url)
             let kind = PairingFileKind.of(data: data)
             guard kind.isUsable else {
-                log("⛔️ Direct Connection: \(name) isn't a pairing file.")
+                log("⛔️ Direct Connection: the file picked isn't a pairing file.")
                 return .failed(L("%@ isn't a pairing file. Pick the file your computer made — a .mobiledevicepairing or .plist holding this iPhone's pair record.", name))
             }
             let kept = try DirectLink.keepRecord(from: data)
@@ -3887,16 +4117,16 @@ final class Engine {
             closeDeviceLink()
             reloadDirectRecord()
             guard !kept else {
-                log("Direct Connection: kept the lockdown record in \(name).")
+                log("Direct Connection: kept the lockdown record in the file picked.")
                 return .kept
             }
             let hasRecord = DirectLink.recordPath() != nil
-            log("Direct Connection: \(name) holds a Remote pairing record only. "
+            log("Direct Connection: the file picked holds a Remote pairing record only. "
                 + (hasRecord ? "The lockdown record there is stays in use."
                     : "The check tells whether this iPhone opens with one."))
             return .remotePairingOnly(name, hasRecord: hasRecord)
         } catch {
-            log("⛔️ Direct Connection: couldn't import \(name): \(error)")
+            log("⛔️ Direct Connection: couldn't import the file picked: \(error)")
             return .failed(L("Couldn't import %@: %@", name, error.localizedDescription))
         }
     }
@@ -3914,6 +4144,7 @@ final class Engine {
         if wifiConnected != wifi { wifiConnected = wifi }
         if vpnStatus != vpnText { vpnStatus = vpnText }
         if wifiStatus != wifiText { wifiStatus = wifiText }
+        updateReach()
     }
 
     // MARK: - Starting LocalDevVPN
@@ -4063,70 +4294,8 @@ final class Engine {
             deviceIP = fallback
             return true
         }
-        log("⛔️ Device IP \(host) is an address this iPhone already holds — that's the tunnel's own end, not the one to connect to. Check Settings › Advanced › Device IP (the default is \(fallback)).")
+        log("⛔️ Device IP \(host) is an address this iPhone already holds — that's the tunnel's own end, not the one to connect to. Check Settings › Backup connection › Device IP (the default is \(fallback)).")
         return false
-    }
-
-    /// Start the RPPairing host; it reports back through the shared engine.
-    func generatePairingFile() {
-        Task { @MainActor in PairingController.shared.start() }
-    }
-
-    func connectAndReadDeviceInfo() {
-        Task { @MainActor in
-            do { try await connect() } catch { log("Connect FAILED: \(short(error))") }
-        }
-    }
-
-    func listInstalledApps() {
-        deviceQueue.async { [weak self] in
-            guard let self else { return }
-            guard self.connection.isConnected else {
-                self.log("Not connected — run “Connect + read device info” first.")
-                return
-            }
-            do {
-                let apps = try self.connection.listApps()
-                self.log("installation_proxy reachable — \(apps.count) apps:")
-                for a in apps.prefix(200) { self.log("  \(a)") }
-            } catch {
-                self.log("List apps FAILED: \(error)")
-            }
-        }
-    }
-
-    func appleSignIn() {
-        Task { @MainActor in
-            do { try await signIn() } catch { log("Sign-in FAILED: \(short(error))") }
-        }
-    }
-
-    func fetchCertAndProfile() {
-        log("Cert + App ID + provisioning profile are fetched/registered automatically during “Sign IPA” (isideload's sign_app handles them).")
-    }
-
-    func downloadLatestSideStore() {
-        Task { @MainActor in
-            do { try await download() } catch { log("Download FAILED: \(short(error))") }
-        }
-    }
-
-    func signIPA() {
-        Task { @MainActor in
-            do { try await signApp() } catch { log("Sign FAILED: \(short(error))") }
-        }
-    }
-
-    func installSideStore() {
-        Task { @MainActor in
-            do { try await install() } catch { log("Install FAILED: \(short(error))") }
-        }
-    }
-
-    func writePairingIntoSideStore() {
-        Task { @MainActor in
-            do { try await writePairing() } catch { log("Write pairing FAILED: \(short(error))") }
-        }
     }
 
     /// Read CFBundleIdentifier from the signed .app's Info.plist.
@@ -4185,14 +4354,17 @@ final class Engine {
         // Delete the picker's temporary copy once the import is done.
         defer { isImportingPairing = false; Self.discardInboxCopy(url) }
         lastError = nil
-        log("Importing pairing file \(url.lastPathComponent) …")
+        LogRedactor.hidePairingName(url.lastPathComponent)
+        log("Importing a pairing file …")
         do {
             let data = try Self.readImport(from: url)
             let kind = PairingFileKind.of(data: data)
             guard kind.isUsable else {
                 lastError = ErrorHelp.explained(L("%@ isn't a pairing file. Pick the file your computer made — a .mobiledevicepairing or .plist holding this iPhone's pair record.",
                                                   url.lastPathComponent))
-                log("⛔️ Pairing import: \(lastError ?? "")")
+                // The log leaves the file's name out, as a report does:
+                // people name these after themselves.
+                log("⛔️ Pairing import: the file picked isn't a pairing file.")
                 return
             }
             try adoptPairingFile(data, kind: kind, name: url.lastPathComponent)
@@ -4202,7 +4374,10 @@ final class Engine {
             log("⛔️ Pairing import: \(message)")
         } catch {
             lastError = L("Couldn't import %@: %@", url.lastPathComponent, error.localizedDescription)
-            log("⛔️ Pairing import: \(lastError ?? "")")
+            // Foundation's description quotes the file's name, so the log
+            // carries the error's domain and code instead.
+            let reason = error as NSError
+            log("⛔️ Pairing import: couldn't read or keep the file (\(reason.domain) \(reason.code)).")
         }
     }
 
@@ -4210,6 +4385,7 @@ final class Engine {
     /// import does, throwing what the picker would show.
     @MainActor
     func importPairingFile(data: Data, name: String) throws {
+        LogRedactor.hidePairingName(name)
         guard !isRunning else {
             throw EngineError.message(L("An install is already running. Wait for it to finish, then try again."))
         }
@@ -4218,7 +4394,7 @@ final class Engine {
             throw EngineError.message(ErrorHelp.explained(L("%@ isn't a pairing file. Pick the file your computer made — a .mobiledevicepairing or .plist holding this iPhone's pair record.",
                                                             name)))
         }
-        log("Importing pairing file \(name) from Shortcuts …")
+        log("Importing a pairing file from Shortcuts …")
         try adoptPairingFile(data, kind: kind, name: name)
     }
 
@@ -4250,7 +4426,7 @@ final class Engine {
         let records = [kind.hasLockdown ? "lockdown" : nil,
                        kind.hasRemotePairing ? "remote-pairing" : nil]
             .compactMap { $0 }.joined(separator: " + ")
-        log("Imported \(name) (\(data.count) bytes, \(records) record\(records.contains("+") ? "s" : "")\(kind.udid.map { ", UDID \($0)" } ?? "")).")
+        log("Imported the pairing file (\(data.count) bytes, \(records) record\(records.contains("+") ? "s" : "")\(kind.udid.map { ", UDID \($0)" } ?? "")).")
         if Self.lockdownWorksOverLoopback {
             if !kind.hasLockdown {
                 log("⚠️ No lockdown record in that file — SideStore and Feather can't read it, though the install itself will work.")
@@ -4688,11 +4864,11 @@ final class Engine {
         }
         // No Wi-Fi check: this all runs over the loopback tunnel.
         guard await tunnelUp() else {
-            throw EngineError.message(Loopback.notOnMessage(deviceIP: deviceHost))
+            throw EngineError.message(connectionAdvice)
         }
         // Install checks this before it starts; every other page comes here.
         guard deviceIPIsUsable() else {
-            throw EngineError.message(ErrorHelp.explained(L("Device IP is %@, one of this iPhone's own addresses, and iOS won't let an app connect to those. In Settings › Advanced, set Device IP back to 10.7.0.1, the default: the tunnel's other end, not its own.",
+            throw EngineError.message(ErrorHelp.explained(L("Device IP is %@, one of this iPhone's own addresses, and iOS won't let an app connect to those. In Settings › Backup connection, set Device IP back to 10.7.0.1, the default: the tunnel's other end, not its own.",
                                                             deviceHost)))
         }
         let path = activePairingPath
@@ -4742,17 +4918,35 @@ final class Engine {
     /// dials once more.
     ///
     /// When Direct Connection was counted on and didn't open, it goes on
-    /// through the loopback: on already, or LocalDevVPN started for it.
+    /// through the loopback: on already, or LocalDevVPN started for it. A run
+    /// waits for what's missing at `step`, its checklist row, and then goes on
+    /// by itself: another network, or the backup connection, turned on. So it
+    /// does when the network or the loopback went away since it started. A
+    /// page says what to do instead.
     @MainActor
-    private func openDeviceLink<T>(_ connect: @escaping () throws -> T) async throws -> T {
+    private func openDeviceLink<T>(holding step: Step? = nil,
+                                   _ connect: @escaping () throws -> T) async throws -> T {
         do {
             return try await dialDeviceLink(connect)
         } catch let error as DeviceConnection.TunnelError
             where error.direct && !DirectLink.isLocked(error.underlying.message) {
             // The last look said it answers, which no longer counts.
             reloadDirectRecord()
-            guard await tunnelUp() else { throw error }
-            log("Direct Connection didn't open (\(short(error))). Trying once more, with what's up now …")
+            if await tunnelUp() {
+                log("Direct Connection didn't open (\(short(error))). Trying once more, with what's up now …")
+            } else {
+                guard let step else { throw error }
+                log("Direct Connection didn't open (\(short(error))), and the backup connection isn't on.")
+                try await ensureNetwork(holding: step)
+            }
+            return try await dialDeviceLink(connect)
+        } catch let error as DeviceConnection.TunnelError
+            where error.neverReachedDevice && step != nil && otherDevice == nil {
+            await settleNetworkStatus()
+            // With a way there still up, that isn't what's missing.
+            guard let step, !vpnConnected else { throw error }
+            log("This iPhone wasn't reached (\(short(error))), and nothing to connect over is on.")
+            try await ensureNetwork(holding: step)
             return try await dialDeviceLink(connect)
         }
     }
@@ -5720,12 +5914,52 @@ enum Guides {
             systemImage: "link",
             steps: [
                 L("Get WireGuard from the App Store."),
-                L("Add Loopback to it from iLoader X: Settings › Loopback."),
+                L("Add Loopback to it from iLoader X: Settings › Backup connection."),
                 L("If GitHub is blocked where you are, use a VPN that can proxy your traffic too: iOS runs one VPN at a time, so a local-only tunnel leaves nothing to download SideStore through."),
                 L("Turn on Loopback in it. Then come back here — this continues automatically."),
             ],
             actionLabel: nil, actionURLString: nil,
             showsLoopbackSetup: true)
+    }
+
+    /// What a run that can't reach this iPhone waits with.
+    static func missing(for reach: Reach) -> Guide {
+        switch reach {
+        case .needsNetwork: network
+        case .needsBackup:  backup
+        default:            vpn
+        }
+    }
+
+    /// Shown while Direct Connection has no network to reach this iPhone over.
+    static var network: Guide {
+        Guide(
+            title: L("Join Wi-Fi"),
+            systemImage: "wifi",
+            steps: [
+                L("iLoader X connects to this iPhone over Wi-Fi. In the Settings app, open Wi-Fi and join a network."),
+                L("No Wi-Fi around? In the Settings app, open Personal Hotspot and turn on “Allow Others to Join”. Nobody has to join it."),
+                L("Then come back here — this continues automatically."),
+            ],
+            actionLabel: nil, actionURLString: nil,
+            offersLocalDevVPN: true)
+    }
+
+    /// Shown once Direct Connection was tried and didn't do. Drawn as
+    /// `LoopbackSetup`, after the other network to try.
+    static var backup: Guide {
+        Guide(
+            title: L("Couldn't connect to this iPhone"),
+            systemImage: "arrow.triangle.branch",
+            steps: [
+                ConnectionHelp.tryOtherNetwork,
+                L("Get WireGuard from the App Store."),
+                L("Add Loopback to it from iLoader X: Settings › Backup connection."),
+                L("Turn on Loopback in it. Then come back here — this continues automatically."),
+            ],
+            actionLabel: nil, actionURLString: nil,
+            showsLoopbackSetup: true,
+            afterDirectFailed: true)
     }
 
     /// Shown when WireGuard is the loopback but another app holds the port
@@ -5749,7 +5983,7 @@ enum Guides {
             title: L("Wrong device IP"),
             systemImage: "arrow.triangle.branch",
             steps: [
-                L("The address in Settings › Advanced › Device IP is one this iPhone already holds, so there's nothing at the other end to connect to."),
+                L("The address in Settings › Backup connection › Device IP is one this iPhone already holds, so there's nothing at the other end to connect to."),
                 L("Set it back to 10.7.0.1, the default: the tunnel's other end, which Loopback hands back to this iPhone. The tunnel's own end is the address the VPN app shows as this iPhone's."),
                 L("If you changed LocalDevVPN's addresses, copy its Device IP here — including the /32, if it shows one."),
             ],
@@ -5889,7 +6123,17 @@ enum Guides {
             actionLabel: L("Get the .ipa"), actionURLString: link.absoluteString)
     }
 
-    static var pairing: Guide {
+    static func pairing(codeRefused: Bool = false) -> Guide {
+        if codeRefused {
+            return Guide(
+                title: L("That code didn't match"),
+                systemImage: "lock.iphone",
+                steps: [
+                    L("In Settings, tap “Pair with iLoader X” again."),
+                    L("Type the new 6-digit code iLoader X shows you. It isn’t your iPhone’s passcode, and the old code no longer works."),
+                ],
+                actionLabel: nil, actionURLString: nil)
+        }
         // The Live Activity, or the notification standing in for it, puts the
         // code over Settings; without either it's only in the app.
         let codeOverSettings = PairingLiveActivity.isAvailable || PairingNotification.mayShow

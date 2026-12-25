@@ -83,7 +83,7 @@ struct AppIconSection: View {
                 .frame(width: 64, height: 64)
                 .clipShape(shape)
                 .overlay(shape.strokeBorder(Color.primary.opacity(0.12), lineWidth: 1))
-                .overlay(shape.strokeBorder(Color.accentColor, lineWidth: choice == selected ? 3 : 0).padding(-5))
+                .overlay(shape.strokeBorder(Theme.accent, lineWidth: choice == selected ? 3 : 0).padding(-5))
             Text(choice.title)
                 .font(.footnote.weight(choice == selected ? .semibold : .regular))
                 .foregroundStyle(choice == selected ? .primary : .secondary)

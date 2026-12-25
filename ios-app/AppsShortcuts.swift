@@ -181,8 +181,7 @@ extension Shortcuts {
         let jobs = outcome.jobs
         let refreshed = outcome.refreshed
         let headline = jobs.count == 1
-            ? (refreshed == 1 ? (outcome.withCertificate ? L("Refreshed.")
-                                                         : L("Refreshed. Its seven days start again now."))
+            ? (refreshed == 1 ? SideloadedAppsManager.refreshedNotice(withCertificate: outcome.withCertificate)
                               : L("Nothing was refreshed."))
             : L("Refreshed %d of %d apps.", refreshed, jobs.count)
         let failures = jobs.compactMap { job -> String? in
@@ -354,7 +353,9 @@ extension Shortcuts {
     /// When it can't start, it says why, as the Install tab does.
     static func install(named name: String) async throws -> String {
         let engine = Engine.shared
-        let guideBefore = engine.guide
+        // One may have started since the action's own check, during a download
+        // say, and this one would wait for that and take its outcome for its own.
+        try requireNoInstall()
         engine.runOneClick()
         // A full-tunnel VPN's probe holds the start back half a second at most.
         var waited = 0.0
@@ -364,7 +365,7 @@ extension Shortcuts {
         }
         guard engine.isRunning else {
             if let error = engine.lastError { throw ShortcutError(error) }
-            if let guide = engine.guide, guide != guideBefore {
+            if let guide = engine.guide {
                 throw ShortcutError(([guide.title] + guide.steps).joined(separator: "\n"))
             }
             throw ShortcutError(L("The install didn't start. Open iLoader X to see why."))

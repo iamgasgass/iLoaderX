@@ -1206,6 +1206,13 @@ struct JITApp: Identifiable, Equatable {
 
     var id: String { bundleID }
 
+    /// True when `query` is in the app's name or bundle ID, or is blank.
+    func matches(_ query: String) -> Bool {
+        let text = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        return text.isEmpty || name.localizedStandardContains(text)
+            || bundleID.localizedStandardContains(text)
+    }
+
     /// Nil unless the app's signature lets a debugger attach.
     init?(plist: [String: Any]) {
         guard let bundleID = plist["CFBundleIdentifier"] as? String, !bundleID.isEmpty,
@@ -1317,7 +1324,7 @@ final class JITManager: ObservableObject {
         followTarget()
         guard !didAutoLoad, !hasLoaded, !isLoading, engine.hasPairingFile else { return }
         engine.refreshNetworkStatus()
-        guard engine.vpnConnected else { return }
+        guard engine.readsDeviceQuietly else { return }
         didAutoLoad = true
         load(quiet: true)
     }
@@ -1602,7 +1609,7 @@ final class JITManager: ObservableObject {
         // without them.
         try requireDeveloperMode()
         guard await engine.tunnelUp() else {
-            throw EngineError.message(Loopback.notOnMessage(deviceIP: engine.deviceHost))
+            throw EngineError.message(engine.connectionAdvice)
         }
         engine.log("JIT: no pairing file yet, so pairing this iPhone with itself …")
         isPairing = true

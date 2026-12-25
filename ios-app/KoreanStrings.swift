@@ -55,6 +55,8 @@ let koreanStrings: [String: String] = [
     "Enter the password again to save this Apple ID.": "이 Apple ID를 저장하려면 암호를 다시 입력하세요.",
     "Account": "계정",
     "In use": "사용 중",
+    "The Apple ID can't be changed while an app is being installed or refreshed.":
+        "앱을 설치하거나 갱신하는 동안에는 Apple ID를 변경할 수 없습니다.",
     "Edit": "편집",
     "Remove": "삭제",
     "No Apple ID saved yet. Add one and iLoader X will use it for every sign-in.":
@@ -128,7 +130,6 @@ let koreanStrings: [String: String] = [
     // MARK: - Install tab
 
     "Tunnel connected": "터널 연결됨",
-    "Tunnel off": "터널 꺼짐",
     "Update available": "업데이트 가능",
     "iLoader X %@ is available — you're on %@.":
         "iLoader X %@ 버전을 사용할 수 있습니다. 현재 버전은 %@입니다.",
@@ -163,6 +164,7 @@ let koreanStrings: [String: String] = [
     "iLoader X recognizes this as %@ and sets it up just like its own download.":
         "iLoader X가 이 파일을 %@(으)로 인식하여 직접 다운로드한 경우와 똑같이 설정합니다.",
     "Downloading… %d%%": "다운로드 중… %d%%",
+    "Downloading… %@": "다운로드 중… %@",
     "iOS %@ required": "iOS %@ 필요",
     "This iPhone runs iOS %@, which iLoader X can't install on. Update to iOS %@ or later in Settings › General › Software Update.":
         "이 iPhone의 iOS 버전은 %@이므로 iLoader X로 설치할 수 없습니다. 설정 › 일반 › 소프트웨어 업데이트에서 iOS %@ 이상으로 업데이트하세요.",
@@ -176,10 +178,6 @@ let koreanStrings: [String: String] = [
     "Closing this popup will end the process. Are you sure?":
         "이 팝업을 닫으면 작업이 종료됩니다. 계속하시겠습니까?",
     "Cancel the install?": "설치를 취소하시겠습니까?",
-    "%@ is installed. Finish the trust step above to open it.":
-        "%@ 앱이 설치되었습니다. 위 안내에 따라 개발자 앱을 신뢰하면 열 수 있습니다.",
-    "%@ is installed. Finish the trust step below to open it.":
-        "%@ 앱이 설치되었습니다. 아래 안내에 따라 개발자 앱을 신뢰하면 열 수 있습니다.",
     "Success: last steps": "설치 완료: 마지막 단계",
     "Action needed": "직접 진행 필요",
     "Step %@ of %@": "%@/%@단계",
@@ -233,6 +231,8 @@ let koreanStrings: [String: String] = [
     "Installing into all apps": "모든 앱에 넣는 중…",
     "Pairing file installed into all %d apps.": "앱 %d개 모두에 페어링 파일을 넣었습니다.",
     "Couldn't write into %@.": "%@에 파일을 쓰지 못했습니다.",
+    "Couldn't write into %@. The pairing file went into %@.":
+        "%@에 파일을 쓰지 못했습니다. %@에는 페어링 파일을 넣었습니다.",
     "The %@ record isn't a plist dictionary.": "%@ 레코드가 plist 딕셔너리가 아닙니다.",
 
     // Importing a pairing file (required below iOS 27, under Advanced from 27)
@@ -304,8 +304,8 @@ let koreanStrings: [String: String] = [
         "iLoader X는 서명에 사용하는 인증서만 내보낼 수 있는데, 이 목록에는 해당하는 인증서가 없습니다. 인증서의 개인 키는 Apple에 인증서를 요청한 기기에만 남아 있기 때문입니다.",
     "iLoader X signs with this one": "iLoader X가 이 인증서로 서명합니다",
     "SideInstaller can export only the certificate it signs with, and none of these is it: a certificate's private key stays on the device that asked Apple for it.":
-        "SideInstaller는 서명에 사용하는 인증서만 내보낼 수 있는데, 이 목록에는 해당하는 인증서가 없습니다. 인증서의 개인 키는 Apple에 인증서를 요청한 기기에만 남아 있기 때문입니다.",
-    "SideInstaller signs with this one": "SideInstaller가 이 인증서로 서명합니다",
+        "iLoader X는 서명에 사용하는 인증서만 내보낼 수 있는데, 이 목록에는 해당하는 인증서가 없습니다. 인증서의 개인 키는 Apple에 인증서를 요청한 기기에만 남아 있기 때문입니다.",
+    "SideInstaller signs with this one": "iLoader X가 이 인증서로 서명합니다",
     "iLoader X itself is signed with this one": "iLoader X 자체가 이 인증서로 서명되었습니다",
 
     // MARK: - SideStore's certificate (sidestore://certificate)
@@ -348,6 +348,7 @@ let koreanStrings: [String: String] = [
     "Search for a place": "장소 검색",
     "Nothing found for “%@”.": "“%@”에 대한 검색 결과가 없습니다.",
     "Set location": "위치 설정",
+    "Downloading the developer disk image… %d%%": "개발자 디스크 이미지 다운로드 중… %d%%",
     "Setting": "설정 중",
     "Reset to real location": "실제 위치로 되돌리기",
     "Location set to %@.": "위치를 %@(으)로 설정했습니다.",
@@ -360,6 +361,8 @@ let koreanStrings: [String: String] = [
     // Location › saved places and GPX routes.
     "Saved places": "저장된 장소",
     "Save this place": "이 장소 저장",
+    "Rename this place": "이 장소 이름 변경",
+    "Rename": "이름 변경",
     "Name": "이름",
     "Show on map": "지도에 표시",
     "Tap Save under the map to keep the spot under the pin. Tapping a saved place sets it straight away.":
@@ -379,6 +382,13 @@ let koreanStrings: [String: String] = [
     "Speed": "속도",
     "Play route": "경로 재생",
     "Playing route · %d%%": "경로 재생 중 · %d%%",
+    "Route paused · %d%%": "경로 일시 중지됨 · %d%%",
+    "Pause": "일시 중지",
+    "Resume": "계속",
+    "At the end": "끝에 도달하면",
+    "Stay there": "그 자리에 머물기",
+    "Start again": "처음부터 다시",
+    "Go back to the real location": "실제 위치로 되돌리기",
     "Stop here": "여기서 중지",
     "%@ of %@": "%@ / %@",
     "Route finished. The device stays at its last point.": "경로가 끝났습니다. 기기는 마지막 지점에 머뭅니다.",
@@ -472,6 +482,10 @@ let koreanStrings: [String: String] = [
         "%@ 앱을 Apple ID로 다시 서명해 이 기기에 있는 앱 위에 설치합니다. 데이터는 그대로 유지되고, 7일이 다시 시작됩니다.",
     "%d apps will be signed again with your Apple ID and installed over the copies on this device. They keep their data, and their seven days start over.":
         "앱 %d개를 Apple ID로 다시 서명해 이 기기에 있는 앱 위에 설치합니다. 데이터는 그대로 유지되고, 7일이 다시 시작됩니다.",
+    "%@ will be signed again with your certificate and installed over the copy on this device. It keeps its data.":
+        "%@ 앱을 내 인증서로 다시 서명해 이 기기에 있는 앱 위에 설치합니다. 데이터는 그대로 유지됩니다.",
+    "%d apps will be signed again with your certificate and installed over the copies on this device. They keep their data.":
+        "앱 %d개를 내 인증서로 다시 서명해 이 기기에 있는 앱 위에 설치합니다. 데이터는 그대로 유지됩니다.",
     "%d app can be signed again from an IPA already on this iPhone.":
         "앱 %d개를 이 iPhone에 이미 있는 IPA로 다시 서명할 수 있습니다.",
     "%d apps can be signed again from IPAs already on this iPhone.":
@@ -563,6 +577,18 @@ let koreanStrings: [String: String] = [
     "Done": "완료",
     "Language": "언어",
     "App language": "앱 언어",
+    "Main color": "기본 색상",
+    "Secondary color": "보조 색상",
+    "Custom": "직접 지정",
+    "Hex code": "16진수 코드",
+    "Blue": "파란색",
+    "Purple": "보라색",
+    "Pink": "분홍색",
+    "Red": "빨간색",
+    "Orange": "주황색",
+    "Yellow": "노란색",
+    "Green": "초록색",
+    "Teal": "청록색",
     "Sounds": "사운드",
     "Sound effects": "효과음",
     "Auto": "자동",
@@ -766,6 +792,12 @@ let koreanStrings: [String: String] = [
     "Back in iLoader X, pick Custom .ipa under Install, tap “Import .ipa” and choose the file. iLoader X recognizes %@ and sets it up just like its own download.":
         "iLoader X로 돌아와 설치에서 “사용자 지정 .ipa”를 선택하고 “.ipa 가져오기”를 탭한 다음 파일을 고르세요. iLoader X가 %@을(를) 인식하여 직접 다운로드한 경우와 똑같이 설정합니다.",
     "Get the .ipa": ".ipa 받기",
+    "That code didn't match": "코드가 일치하지 않습니다",
+    "Tap “Pair with iLoader X” again for a new code.":
+        "“iLoader X와 페어링”을 다시 탭하면 새 코드가 나타납니다.",
+    "In Settings, tap “Pair with iLoader X” again.": "설정에서 “iLoader X와 페어링”을 다시 탭하세요.",
+    "Type the new 6-digit code iLoader X shows you. It isn’t your iPhone’s passcode, and the old code no longer works.":
+        "iLoader X에 표시되는 새 6자리 코드를 입력하세요. iPhone 암호가 아니며, 이전 코드는 더 이상 사용할 수 없습니다.",
     "Pair this iPhone in Settings": "설정에서 이 iPhone 페어링",
     "Open the Settings app, then go to Privacy & Security › Developer Mode.":
         "설정 앱을 열고 개인정보 보호 및 보안 › 개발자 모드로 이동하세요.",
@@ -919,8 +951,6 @@ let koreanStrings: [String: String] = [
     "Tap “Import Certificate From SideStore”.":
         "“Import Certificate From SideStore”를 탭하세요.",
     "Wrong device IP": "기기 IP가 올바르지 않습니다",
-    "The address in Settings › Advanced › Device IP is one this iPhone already holds, so there's nothing at the other end to connect to.":
-        "설정 › 고급 › 기기 IP의 주소는 이 iPhone이 이미 가지고 있는 주소라서, 반대편에 연결할 대상이 없습니다.",
     "If you changed LocalDevVPN's addresses, copy its Device IP here — including the /32, if it shows one.":
         "LocalDevVPN의 주소를 변경했다면 그 기기 IP를 여기에 복사하세요. /32가 표시된다면 그것도 포함하세요.",
 
@@ -1281,6 +1311,8 @@ let koreanStrings: [String: String] = [
         "재생 중인 경로가 없습니다.",
     "Open iLoader X and accept its terms first.":
         "먼저 iLoader X를 열고 약관에 동의하세요.",
+    "Hand over iLoader X's pairing file? Whoever holds it can install apps on this iPhone, read their data and debug them. Only continue if you trust where it's going.":
+        "iLoader X의 페어링 파일을 넘겨줄까요? 이 파일을 가진 사람은 이 iPhone에 앱을 설치하고, 앱 데이터를 읽고, 디버깅할 수 있습니다. 파일이 가는 곳을 신뢰할 때만 계속하세요.",
     "Pick where the route starts, or set a location first.":
         "경로의 출발 지점을 고르거나, 먼저 위치를 설정하세요.",
     "Route started: %@, about %@.":
@@ -1368,6 +1400,7 @@ let koreanStrings: [String: String] = [
     "%@ of JIT memory prepared": "JIT 메모리 %@ 준비됨",
     "%d app can use JIT": "JIT를 쓸 수 있는 앱 %d개",
     "%d apps can use JIT": "JIT를 쓸 수 있는 앱 %d개",
+    "Search by name or bundle ID": "이름 또는 번들 ID로 검색",
     "Attach and detach": "연결 후 분리",
     "Attaching the debugger": "디버거 연결 중",
     "Auto: %@": "자동: %@",
@@ -1495,8 +1528,6 @@ let koreanStrings: [String: String] = [
     // Settings › Icons
     "Icons":
         "아이콘",
-    "The look of the tool tiles and app tiles inside iLoader X: iLoader X's garnet glass, or siboot X's white glyphs on a garnet pattern. The apps' own icons stay the same.":
-        "iLoader X 안의 도구 및 앱 타일 모양: iLoader X의 가닛 글래스, 또는 가닛 패턴 위 흰색 글리프의 siboot X. 각 앱의 고유 아이콘은 그대로입니다.",
     // Settings › Appearance
     "Appearance":
         "화면 모드",
@@ -1541,14 +1572,15 @@ let koreanStrings: [String: String] = [
         "App ID를 읽는 중",
     "Load App IDs":
         "App ID 불러오기",
+    "Turn on Loopback": "Loopback 켜기",
+    "Set up Loopback": "Loopback 설정",
+    "Loopback is off": "Loopback 꺼짐",
+    "Loopback isn't on. Turn it on in WireGuard, then try again. If you haven't set it up yet, iLoader X's Settings show how, under Backup connection.":
+        "Loopback이 켜져 있지 않습니다. WireGuard에서 켠 뒤 다시 시도하세요. 아직 설정하지 않았다면 iLoader X 설정의 ‘예비 연결’에 방법이 나와 있습니다.",
+    "Loopback is a VPN you turn on in the free WireGuard app. It stays on this iPhone and carries only iLoader X's connection, not your internet traffic.":
+        "Loopback은 무료 WireGuard 앱에서 켜는 VPN입니다. 이 iPhone 안에서만 작동하고 iLoader X의 연결만 전달하며, 인터넷 트래픽은 지나가지 않습니다.",
 
     // MARK: - Loopback: WireGuard, in place of LocalDevVPN
-    "Turn on Loopback": "Loopback 켜기",
-    "The install runs over Loopback: a VPN in WireGuard that hands this iPhone's connections back to it.":
-        "설치는 Loopback을 통해 진행됩니다. Loopback은 WireGuard의 VPN으로, 이 iPhone의 연결을 다시 이 iPhone으로 돌려보냅니다.",
-    "Set up Loopback": "Loopback 설정",
-    "iOS refused the connection to %@ on this iPhone, before anything was sent. It does that for this iPhone's own addresses, like the tunnel's own end. Device IP, in Settings › Advanced, has to be the tunnel's other end: 10.7.0.1, the default. If it already is, turn Loopback off and on again, then try again.":
-        "iOS가 이 iPhone에서 %@ 주소로 향하는 연결을 아무 데이터도 보내기 전에 거부했습니다. 터널의 이 기기 쪽 끝처럼 이 iPhone 자체의 주소에는 이렇게 동작합니다. 설정 › 고급의 기기 IP는 터널의 반대쪽 끝인 기본값 10.7.0.1이어야 합니다. 이미 그렇게 설정되어 있다면 Loopback을 껐다 켠 뒤 다시 시도하세요.",
     "This iPhone hung up on the connection as soon as it opened. From iOS 26.4 on it does that to lockdown pairing files, like this one, when they come through Loopback. Pair this iPhone with itself instead: tap “Regenerate” under Tools › Pairing, or tap Install, which pairs it first.":
         "이 iPhone이 연결이 열리자마자 끊었습니다. iOS 26.4부터는 이 파일 같은 lockdown 방식 페어링 파일이 Loopback을 통해 들어오면 이렇게 동작합니다. 대신 이 iPhone을 자기 자신과 페어링하세요. 도구 › 페어링에서 “다시 생성”을 탭하거나, 먼저 페어링을 진행하는 설치를 탭하세요.",
     "This iPhone hung up on the connection as soon as it opened. Since iOS 26.4 it does that to lockdown pairing files, like this one, when they come through Loopback, so a new one of the same kind won't help. A remote pairing file still works: on a computer, open idevice_pair, choose “Remote pairing”, click “Create”, then “Save to file…”, and import the file under “Pairing file”.":
@@ -1559,15 +1591,9 @@ let koreanStrings: [String: String] = [
         "이 iPhone은 모바일 데이터를 사용 중이며, 이때 iOS는 페어링 포트를 닫아 두기 때문에 %@:%d이(가) 연결을 거부했습니다. 에어플레인 모드를 켜고 Loopback 연결을 유지한 뒤 다시 시도하세요.",
     "Something at %@:%d took the connection but didn't answer as this iPhone's pairing port, and no other port answered as one either. Check that Loopback is the VPN that's on and that Developer Mode is on (Settings › Privacy & Security › Developer Mode), then try again. If it still fails, restart the iPhone.":
         "%@:%d에서 연결을 받았지만 이 iPhone의 페어링 포트로 응답하지 않았고, 다른 포트도 그렇게 응답하지 않았습니다. 켜져 있는 VPN이 Loopback인지, 개발자 모드가 켜져 있는지(설정 › 개인정보 보호 및 보안 › 개발자 모드) 확인한 뒤 다시 시도하세요. 그래도 실패하면 iPhone을 재시동하세요.",
-    "LocalDevVPN isn't installed, and it's gone from the App Store. Turn on Loopback in WireGuard instead: iLoader X's Settings › Loopback shows how.":
-        "LocalDevVPN이 설치되어 있지 않고, App Store에서도 내려갔습니다. 대신 WireGuard에서 Loopback을 켜세요. 방법은 iLoader X의 설정 › Loopback에서 볼 수 있습니다.",
     "This iPhone hung up on the connection: from iOS 26.4 on, it does that to lockdown pairing files like this one when they come through Loopback. See the steps above.":
         "이 iPhone이 연결을 끊었습니다. iOS 26.4부터는 이 파일 같은 lockdown 방식 페어링 파일이 Loopback을 통해 들어오면 이렇게 동작합니다. 위의 단계를 참고하세요.",
-    "Device IP is %@, one of this iPhone's own addresses, and iOS won't let an app connect to those. In Settings › Advanced, set Device IP back to 10.7.0.1, the default: the tunnel's other end, not its own.":
-        "기기 IP가 %@인데, 이는 이 iPhone 자체의 주소 중 하나이며 iOS는 앱이 이런 주소에 연결하는 것을 허용하지 않습니다. 설정 › 고급에서 기기 IP를 기본값인 10.7.0.1로 되돌리세요. 터널의 이 기기 쪽 끝이 아니라 반대쪽 끝입니다.",
     "Get WireGuard from the App Store.": "App Store에서 WireGuard를 받으세요.",
-    "Add Loopback to it from iLoader X: Settings › Loopback.":
-        "iLoader X에서 Loopback을 추가하세요: 설정 › Loopback.",
     "Turn on Loopback in it. Then come back here — this continues automatically.":
         "그 앱에서 Loopback을 켜세요. 그런 다음 여기로 돌아오세요. 자동으로 이어집니다.",
     "Close the other app": "다른 앱 닫기",
@@ -1585,14 +1611,8 @@ let koreanStrings: [String: String] = [
         "가져온 페어링 파일은 lockdown 방식입니다. iOS 26.4부터 이 iPhone은 이런 파일이 Loopback을 통해 들어오면 연결을 끊으므로 연결할 수 없으며, 같은 방식으로 새로 만들어도 마찬가지입니다.",
     "Madeira renews its own signing from now on, when it's open and Loopback is connected. iLoader X gave it a sign-in for that: a token for Apple's developer service, not your password. Madeira can forget it under Settings › Signing.":
         "이제부터 Madeira는 앱이 열려 있고 Loopback이 연결되어 있을 때 스스로 서명을 갱신합니다. 이를 위해 iLoader X가 로그인 정보를 전달했습니다. 암호가 아니라 Apple 개발자 서비스용 토큰입니다. Madeira의 설정 › Signing에서 삭제할 수 있습니다.",
-    "Turn on Loopback. Spoofing runs over it, like everything else here.":
-        "Loopback을 켜세요. 위치 변경도 여기 있는 다른 기능처럼 Loopback을 통해 작동합니다.",
-    "Loopback isn't on. Turn it on in WireGuard, then try again.":
-        "Loopback이 켜져 있지 않습니다. WireGuard에서 켠 뒤 다시 시도하세요.",
     "WireGuard is on, but another app answers it (SideStore or siboot X), so iLoader X can't. Close that app: swipe it away in the App Switcher. Then try again.":
         "WireGuard가 켜져 있지만 다른 앱(SideStore 또는 siboot X)이 응답하고 있어서 iLoader X가 응답할 수 없습니다. 그 앱을 닫으세요. 앱 전환기에서 위로 쓸어 넘기면 됩니다. 그런 다음 다시 시도하세요.",
-    "iLoader X reaches this iPhone through a VPN that hands its connections back to it. LocalDevVPN did that, and it's gone from the App Store: use WireGuard.":
-        "iLoader X는 이 iPhone의 연결을 다시 이 iPhone으로 돌려보내는 VPN을 통해 이 iPhone에 접속합니다. 지금까지는 LocalDevVPN이 그 역할을 했지만 App Store에서 내려갔습니다. WireGuard를 사용하세요.",
     "Tap Share Loopback.conf, pick WireGuard, and allow the VPN configuration.":
         "“Loopback.conf 공유”를 탭하고 WireGuard를 고른 다음 VPN 구성을 허용하세요.",
     "Turn on Loopback in WireGuard, then come back here.": "WireGuard에서 Loopback을 켠 다음 여기로 돌아오세요.",
@@ -1608,11 +1628,7 @@ let koreanStrings: [String: String] = [
         "에어플레인 모드를 탭하여 켭니다. Wi-Fi는 끈 채로, Loopback은 연결된 채로 둡니다.",
     "Airplane Mode is on, but Loopback isn't connected. Turn it on again.":
         "에어플레인 모드는 켜졌지만 Loopback이 연결되어 있지 않습니다. 다시 켜세요.",
-    "Turn on Loopback to scan and install. The write runs over it.":
-        "앱을 검색하고 페어링 파일을 넣으려면 Loopback을 켜세요. 파일을 넣는 작업도 Loopback을 통해 진행됩니다.",
     "Loopback app": "Loopback 앱",
-    "iOS hands iLoader X its own crashes the next time it opens. Crash logs from SideStore, LiveContainer and Madeira are read from this iPhone through Loopback.":
-        "iLoader X 자체의 충돌 정보는 iOS가 다음에 앱을 열 때 전달해 줍니다. SideStore, LiveContainer, Madeira의 충돌 로그는 Loopback을 통해 이 iPhone에서 읽어 옵니다.",
     "LocalDevVPN didn't open, so it isn't installed. It's gone from the App Store: use Loopback in WireGuard instead.":
         "LocalDevVPN이 열리지 않았으므로 설치되어 있지 않습니다. LocalDevVPN은 App Store에서 내려갔습니다. 대신 WireGuard에서 Loopback을 사용하세요.",
     "Off": "끔",
@@ -1908,10 +1924,6 @@ let koreanStrings: [String: String] = [
     "%@ were signed again: %@.":
         "%@을(를) 다시 서명했습니다: %@.",
     // Corrections taken from SideInstaller and BariStore
-    "The Apple ID can't be changed while an app is being installed or refreshed.":
-        "앱을 설치하거나 갱신하는 동안에는 Apple ID를 변경할 수 없습니다.",
-    "Couldn't write into %@. The pairing file went into %@.":
-        "%@에 파일을 쓰지 못했습니다. %@에는 페어링 파일을 넣었습니다.",
     "Apple refused the sign-in before checking your password (error -29004, “possible environment mismatch”). It isn't about your Apple ID or your password: Apple didn't accept the device details the anisette server sent. Try again later, pick another server in Settings › Anisette Server, or check for an iLoader X update.":
         "Apple이 암호를 확인하기 전에 로그인을 거부했습니다(오류 -29004, “possible environment mismatch”). Apple ID나 암호 문제가 아닙니다. Anisette 서버가 보낸 기기 정보를 Apple이 받아들이지 않았습니다. 나중에 다시 시도하거나, 설정 › Anisette 서버에서 다른 서버를 선택하거나, iLoader X 업데이트를 확인하세요.",
     "iLoader X lost the connection to Apple while signing the app. Nothing is wrong with the app or your Apple ID: check the internet connection, then try again. On mobile data, Wi-Fi is more reliable.":
@@ -1928,10 +1940,6 @@ let koreanStrings: [String: String] = [
     "%@ can't have JIT: it isn't on this iPhone, or it wasn't signed for development.":
         "%@ 앱은 JIT를 사용할 수 없습니다. 이 iPhone에 없거나 개발용으로 서명되지 않았습니다.",
     "%@ quit before JIT was on.": "JIT가 켜지기 전에 %@ 앱이 종료되었습니다.",
-    "%@ will be signed again with your certificate and installed over the copy on this device. It keeps its data.":
-        "%@ 앱을 내 인증서로 다시 서명해 이 기기에 있는 앱 위에 설치합니다. 데이터는 그대로 유지됩니다.",
-    "%d apps will be signed again with your certificate and installed over the copies on this device. They keep their data.":
-        "앱 %d개를 내 인증서로 다시 서명해 이 기기에 있는 앱 위에 설치합니다. 데이터는 그대로 유지됩니다.",
     "A new identifier installs a separate copy of the app, with its own data.":
         "새 식별자를 쓰면 자체 데이터를 가진 별도의 앱 사본이 설치됩니다.",
     "Ad Hoc": "Ad Hoc",
@@ -2028,8 +2036,6 @@ let koreanStrings: [String: String] = [
         "컴퓨터에서 idevice_pair를 열고 이 iPhone을 선택한 다음 “Lockdown”을 선택하고 파일을 저장하세요. iLoader에서 내보낸 페어링 파일도 됩니다.",
     "Or connect without a VPN, with a pairing file made once on a computer.":
         "또는 컴퓨터에서 한 번만 만든 페어링 파일로 VPN 없이 연결하세요.",
-    "Reaches this iPhone without a VPN, on Wi-Fi or with Personal Hotspot on. Loopback is used when it doesn't answer.":
-        "Wi-Fi에 있거나 개인용 핫스팟이 켜져 있으면 VPN 없이 이 iPhone에 연결합니다. 응답이 없으면 Loopback을 사용합니다.",
     "Ready":
         "준비됨",
     "Ready, with Personal Hotspot":
@@ -2078,4 +2084,73 @@ let koreanStrings: [String: String] = [
         "열릴 때까지는 Loopback을 켜면 설치와 새로 고침이 작동합니다.",
     "its Lockdown record is incomplete. Save the file again with idevice_pair.":
         "Lockdown 레코드가 불완전합니다. idevice_pair로 파일을 다시 저장하세요.",
+    "The look of the tool tiles and app tiles inside iLoader X: iLoader X's glass, or siboot X's white glyphs on a pattern, both in the main color. The apps' own icons stay the same.":
+        "iLoader X 안의 도구 및 앱 타일 모양: iLoader X의 글래스, 또는 패턴 위 흰색 글리프의 siboot X. 둘 다 기본 색상으로 그려집니다. 각 앱의 고유 아이콘은 그대로입니다.",
+    "The page, cards, popups and quiet buttons use a faint shade of it.":
+        "배경, 카드, 팝업, 보조 버튼에 이 색상의 은은한 색조가 사용됩니다.",
+    "Garnet": "가닛",
+    "Pause to switch VPNs":
+        "VPN 전환을 위해 일시 정지",
+    "For where Apple is only reached through another VPN: iOS runs one VPN at a time. Install then waits while you switch to your VPN for the Apple sign-in, the download and the signing, and again while you switch back to Loopback to install.":
+        "다른 VPN을 통해서만 Apple에 연결할 수 있는 지역을 위한 설정입니다. iOS는 한 번에 VPN을 하나만 실행합니다. 켜 두면 설치는 Apple 로그인, 다운로드, 서명을 위해 사용자의 VPN으로 전환할 때까지 기다리고, 설치를 위해 Loopback으로 다시 전환할 때까지 한 번 더 기다립니다.",
+    "Switch to your VPN":
+        "사용자의 VPN으로 전환",
+    "iLoader X has what it needs from this iPhone for now. Next it signs in to Apple, downloads the app and has Apple sign it.":
+        "iLoader X가 이 iPhone에서 필요한 것을 일단 모두 받았습니다. 이제 Apple에 로그인하고, 앱을 다운로드한 뒤 Apple의 서명을 받습니다.",
+    "Turn on the VPN you reach Apple with. iOS turns Loopback off by itself.":
+        "Apple에 연결할 때 쓰는 VPN을 켜세요. Loopback은 iOS가 알아서 끕니다.",
+    "Come back here and tap Continue. iLoader X asks for Loopback again when it's time to install.":
+        "여기로 돌아와 계속을 탭하세요. 설치할 차례가 되면 iLoader X가 Loopback을 다시 요청합니다.",
+    "Turn on your own VPN, then open iLoader X and tap Continue.":
+        "사용자의 VPN을 켠 다음 iLoader X를 열고 계속을 탭하세요.",
+    "Add Loopback to it from iLoader X: Settings › Backup connection.":
+        "iLoader X에서 Loopback을 추가하세요: 설정 › 예비 연결.",
+    "Backup connection on": "예비 연결 켜짐",
+    "Backup connection": "예비 연결",
+    "Check the connection": "연결 확인",
+    "Couldn't connect to this iPhone": "이 iPhone에 연결할 수 없음",
+    "Couldn't connect": "연결할 수 없음",
+    "Device IP is %@, one of this iPhone's own addresses, and iOS won't let an app connect to those. In Settings › Backup connection, set Device IP back to 10.7.0.1, the default: the tunnel's other end, not its own.":
+        "기기 IP가 %@인데, 이는 이 iPhone 자체의 주소 중 하나이며 iOS는 앱이 이런 주소에 연결하는 것을 허용하지 않습니다. 설정 › 예비 연결에서 기기 IP를 기본값인 10.7.0.1로 되돌리세요. 터널의 이 기기 쪽 끝이 아니라 반대쪽 끝입니다.",
+    "It goes through Loopback, a VPN you turn on in the free WireGuard app. It stays on this iPhone and carries only iLoader X's connection, not your internet traffic.":
+        "무료 WireGuard 앱에서 켜는 VPN인 Loopback을 통해 연결합니다. 이 iPhone 안에서만 작동하고 iLoader X의 연결만 전달하며, 인터넷 트래픽은 지나가지 않습니다.",
+    "LocalDevVPN isn't installed, and it's gone from the App Store. Use Loopback in WireGuard instead: iLoader X's Settings show how, under Backup connection.":
+        "LocalDevVPN이 설치되어 있지 않고, App Store에서도 내려갔습니다. 대신 WireGuard에서 Loopback을 사용하세요. 방법은 iLoader X 설정의 예비 연결에서 볼 수 있습니다.",
+    "No Wi-Fi around? In the Settings app, open Personal Hotspot and turn on “Allow Others to Join”. Nobody has to join it.":
+        "주변에 Wi-Fi가 없나요? 설정 앱에서 개인용 핫스팟을 열고 “다른 사람의 연결 허용”을 켜세요. 실제로 누가 연결할 필요는 없습니다.",
+    "No Wi-Fi or hotspot": "Wi-Fi 또는 핫스팟 없음",
+    "Still not connecting? Use the backup connection:": "아직 연결되지 않나요? 예비 연결을 사용하세요:",
+    "The address in Settings › Backup connection › Device IP is one this iPhone already holds, so there's nothing at the other end to connect to.":
+        "설정 › 예비 연결 › 기기 IP의 주소는 이 iPhone이 이미 가지고 있는 주소라서, 반대편에 연결할 대상이 없습니다.",
+    "Try the other network first: Personal Hotspot if you're on Wi-Fi, or Wi-Fi if you're on Personal Hotspot.":
+        "먼저 다른 네트워크를 써 보세요. Wi-Fi를 쓰고 있다면 개인용 핫스팟을, 개인용 핫스팟을 쓰고 있다면 Wi-Fi를 사용하세요.",
+    "Use the backup connection": "예비 연결 사용",
+    "WireGuard is on, but nothing comes back through it. Turn on the tunnel named Loopback in it, then try again.":
+        "WireGuard는 켜져 있지만 아무것도 돌아오지 않습니다. WireGuard에서 Loopback이라는 이름의 터널을 켠 뒤 다시 시도하세요.",
+    "You only need this when iLoader X can't connect to this iPhone by itself.":
+        "iLoader X가 스스로 이 iPhone에 연결하지 못할 때만 필요합니다.",
+    "iLoader X connects to this iPhone over Wi-Fi. In the Settings app, open Wi-Fi and join a network.":
+        "iLoader X는 Wi-Fi를 통해 이 iPhone에 연결합니다. 설정 앱에서 Wi-Fi를 열고 네트워크에 연결하세요.",
+    "iLoader X connects to this iPhone over Wi-Fi. Join a network, or turn on Personal Hotspot, then try again.":
+        "iLoader X는 Wi-Fi를 통해 이 iPhone에 연결합니다. 네트워크에 연결하거나 개인용 핫스팟을 켠 뒤 다시 시도하세요.",
+    "iLoader X connects to this iPhone over Wi-Fi. No Wi-Fi around? Turn on Personal Hotspot instead: nobody has to join it.":
+        "iLoader X는 Wi-Fi를 통해 이 iPhone에 연결합니다. 주변에 Wi-Fi가 없나요? 대신 개인용 핫스팟을 켜세요. 실제로 누가 연결할 필요는 없습니다.",
+    "iLoader X couldn't connect to this iPhone. Try the other network: Personal Hotspot if you're on Wi-Fi, or Wi-Fi if you're on Personal Hotspot. If that doesn't work either, set up the backup connection: it's in iLoader X's Settings, under Backup connection.":
+        "iLoader X가 이 iPhone에 연결하지 못했습니다. 다른 네트워크를 써 보세요. Wi-Fi를 쓰고 있다면 개인용 핫스팟을, 개인용 핫스팟을 쓰고 있다면 Wi-Fi를 사용하세요. 그래도 안 되면 예비 연결을 설정하세요. iLoader X 설정의 예비 연결에 있습니다.",
+    "iOS refused the connection to %@ on this iPhone, before anything was sent. It does that for this iPhone's own addresses, like the tunnel's own end. Device IP, in Settings › Backup connection, has to be the tunnel's other end: 10.7.0.1, the default. If it already is, turn Loopback off and on again, then try again.":
+        "iOS가 이 iPhone에서 %@ 주소로 향하는 연결을 아무 데이터도 보내기 전에 거부했습니다. 터널의 이 기기 쪽 끝처럼 이 iPhone 자체의 주소에는 이렇게 동작합니다. 설정 › 예비 연결의 기기 IP는 터널의 반대쪽 끝인 기본값 10.7.0.1이어야 합니다. 이미 그렇게 설정되어 있다면 Loopback을 껐다 켠 뒤 다시 시도하세요.",
+    "iOS runs one VPN at a time, so turning on Loopback turns off any other.":
+        "iOS는 한 번에 VPN을 하나만 실행하므로, Loopback을 켜면 다른 VPN은 꺼집니다.",
+    "Checking": "확인 중",
+    "Loopback, for when Direct Connection doesn't open. Leave it off otherwise.":
+        "Direct Connection이 열리지 않을 때를 위한 Loopback입니다. 그 외에는 꺼 두세요.",
+    "Loopback, which iLoader X connects through until Direct Connection is set up.":
+        "Loopback입니다. Direct Connection을 설정하기 전까지 iLoader X는 이를 통해 연결합니다.",
+    "Reaches this iPhone without a VPN, on Wi-Fi or with Personal Hotspot on. The backup connection is used when it doesn't answer.":
+        "VPN 없이 Wi-Fi 또는 개인용 핫스팟이 켜진 상태에서 이 iPhone에 연결합니다. 응답하지 않으면 예비 연결을 사용합니다.",
+    "iLoader X connects to this iPhone through Loopback: a VPN in WireGuard that hands this iPhone's connections back to it.":
+        "iLoader X는 Loopback을 통해 이 iPhone에 연결합니다. Loopback은 이 iPhone의 연결을 자신에게 되돌려 주는 WireGuard의 VPN입니다.",
+    "Connection": "연결",
+    "iOS hands iLoader X its own crashes the next time it opens. Crash logs from SideStore, LiveContainer and Madeira are read from this iPhone.":
+        "iLoader X 자체의 충돌 정보는 iOS가 다음에 앱을 열 때 전달해 줍니다. SideStore, LiveContainer, Madeira의 충돌 로그는 이 iPhone에서 읽어 옵니다.",
 ]

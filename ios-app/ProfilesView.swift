@@ -47,8 +47,7 @@ final class ProfilesManager: ObservableObject {
     func autoLoad() {
         guard !didAutoLoad, !hasLoaded, !isWorking else { return }
         engine.refreshNetworkStatus()
-        guard engine.vpnConnected else { return }
-        guard !NetworkStatus.links().mobileDataOnly || MobileDataMode.shared.mayHaveOpenTunnel else { return }
+        guard engine.readsDeviceQuietly else { return }
         didAutoLoad = true
         load(quiet: true)
     }

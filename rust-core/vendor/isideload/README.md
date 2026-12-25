@@ -480,6 +480,46 @@ answered -20970 until the tenth (-20209, the made-up address locked), lillq
 and the macOS servers each provisioned an identity as this Mac. **Not
 verified:** a real account.
 
+Since about 2026-12-20 Apple answers `init` with ec -29004 (hsc 433), "This
+action could not be completed due to possible environment mismatch", for about
+half of all newly provisioned identities (iLoader #1591, #1600, #1608, #1611,
+xtool #556, AltStore #1919, SideStore #1838, SideInstaller #223, #229, #230,
+#234, #238, #241–#244). Measured 2026-12-24 with made-up accounts, `init` only:
+
+- 69 of 145 fresh identities were refused, through ani.iloader.app,
+  new.ani.sidestore.io, ani2/ani3.stikstore.app and jkcoxson's two alike.
+- The answer belongs to the provisioning: 9 refused and 5 accepted identities
+  gave the same answer about a minute later, and whichever Mac was reported.
+  Provisioning again, also with the same device ID, is a new even chance.
+- Another client or the full header set while provisioning changes nothing.
+
+SideStore's PR #1842 (closed, not merged) also starts over with a new identity,
+up to three times, and signed in with a real account on iOS 27.3.
+
+- `login_inner` offers another identity on -29004, up to `MAX_IDENTITIES` (6)
+  through one server, then returns the error as before.
+- `AnisetteProvider::refuse_identity` (default: no other to offer). For
+  `RemoteV3AnisetteProvider`, an identity made in this sign-in is deleted, and
+  an older one is noted in `anisette_slots.json` (`refused`), so `Slots::fits`
+  keeps it for a saved token only.
+- `client_info_to_use` replaces a client that names its OS `macOS` with
+  `CURRENT_MAC_CLIENT_INFO`. mac-ani.jkcoxson.com and ani.jkcoxson.com suggest
+  `<Mac15,7> <macOS;27.0;26A5378j>` since December 2026, which got HTTP 503 in
+  3 of 3; the same Mac spelled `Mac OS X` passes.
+- Those two and the other macOS servers no longer take each other's identities
+  (-45061 both ways, 2026-12-24); within each group they do. ani2.iloader.app
+  was down (HTTP 530). anisette.lillq.me says it's offline indefinitely.
+
+Tests: `cargo test --lib` (99; new: `refused_identity_tests` against a stand-in
+for GsService2, `a_refused_identity_gives_way_to_another`,
+`an_identity_apple_refused_only_fits_a_saved_token`,
+`a_mac_spelled_macos_is_never_reported`). A throwaway test ran the app's
+`apple_session::open` with made-up accounts, nine sign-ins through six servers,
+one on a storage directory holding an identity Apple refuses: all nine got to
+-20970, after one to six identities, and none got a 503. With a real account,
+SideInstaller signed in and installed all the way through on an iPhone 16 on
+iOS 27.3.1 the same day (its owner's report).
+
 **3. `src/auth/apple_account.rs`, `builder.rs`, `grandslam.rs` — let the user
 choose how the 2FA code arrives.**
 
@@ -983,11 +1023,49 @@ Tests: `cargo test -p isideload --lib sideloader` (`memory_is_judged_by_the_prof
 Local; not yet committed to the fork branch (`scripts/vendor-forks.sh check`
 reports it until it is). Not tested: a sign with an Apple ID.
 
+**22. `src/sideload/application.rs`: leave out an IPA's links that could lead
+out of the folder it's unpacked into.**
+
+`extract_archive` (change 17) checked where a link itself lands and then made it
+with whatever target the archive gave, as zip's `extract` does. Signing writes
+by name into the app, following links: `Info.plist` for the app, its extensions
+and its frameworks, `embedded.mobileprovision` (apple-codesign-quick's
+`bundle.rs`), `ALTCertificate.p12` for a store app. The app is unpacked at
+`<container>/tmp/<uuid>_extracted/Payload/X.app`, so an IPA carrying
+`embedded.mobileprovision` as a link to `../../../../Library/…` had the profile
+written over a file of SideInstaller's own (the pairing file, a preference
+file), without having to know the container's name. SideInstaller's upload reads
+files through links too, so a link under any name had its target's content sent
+to the device as a file of the app.
+
+A link is now made only when `link_stays_inside` says it can't lead out: its
+target is relative, every `..` in it comes before the first name, and there are
+no more of them than the folder the link is really in is deep below the
+extraction folder (really: the entry's own path may go through an earlier link).
+That is the form of the links bundles carry (`Versions/Current -> A`,
+`X -> Versions/Current/X`, `../Shared`). A target with a `..` after a name
+(`a/../../x`) is left out even when it reads as staying inside, because the
+`..` is followed from wherever `a` leads once `a` is a link, and following it
+at extraction time doesn't settle it either: later entries and signing (which
+makes `_CodeSignature` folders) still add to the app. A link with an empty
+target, which can't be made, is left out as well. Any other link is left out
+with a warning in the log and the rest of the app is extracted. Left out, not
+refused: such a link could never have worked once installed, and before this it
+reached the device only if its target happened to exist on this iPhone, so an
+IPA with a stray one installs as it did. Change 17's refusal of an entry that
+goes through a link out of the folder stays as it was, now with no link left
+for it to find: `refuses_to_write_through_a_link_out_of_the_app` puts one in
+the folder itself to reach it. Tested by
+`leaves_out_a_link_with_an_absolute_target`,
+`leaves_out_a_relative_link_that_escapes` and
+`keeps_relative_links_that_stay_inside`. Upstream `main` (`aa13fec`, 2026-12-14)
+calls zip's `extract`, which makes links with any target.
+
 ## Moving to a newer upstream
 
 Rebase the fork branch onto the new revision (NOTES.md, "Vendored crates"),
-after committing changes 16–18 and 21 and change 3's other-number fix to it (they're
-in this folder only for now, so `scripts/vendor-forks.sh check` reports them),
+after committing changes 16–18, 21, 22, change 2's part on -29004 and change 3's
+other-number fix to it (they're in this folder only for now, so `scripts/vendor-forks.sh check` reports them),
 and drop or shrink each commit whose change upstream now has. What to watch
 for, change by change:
 

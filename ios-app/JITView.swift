@@ -6,16 +6,22 @@ import SwiftUI
 struct JITView: View {
     /// Observed so labels redraw when the language changes.
     @EnvironmentObject private var loc: Localizer
+    @Environment(Engine.self) private var engine
     @ObservedObject var manager: JITManager
 
     @State private var showSettings = false
+    @State private var query = ""
 
     var body: some View {
         ScrollView {
             VStack(spacing: 16) {
                 header.cascadeItem(0)
+                if engine.showsConnectionNote {
+                    PanelCard { ConnectionNote() }.cascadeItem(1)
+                }
                 sessionCard
                 loadButton.cascadeItem(1)
+                if manager.apps.count >= Self.searchableCount { searchField }
                 // Errors show as a popup, which `RootView` lays over the app.
                 appList
             }
@@ -24,7 +30,9 @@ struct JITView: View {
             .animation(.smooth(duration: 0.35), value: manager.apps)
             .animation(.smooth(duration: 0.3), value: manager.isLoading)
             .animation(.smooth(duration: 0.35), value: manager.status)
+            .animation(.smooth(duration: 0.3), value: engine.reach)
         }
+        .scrollDismissesKeyboard(.interactively)
         .background(AppBackground())
         .toolbar { settingsToolbarItem(isPresented: $showSettings) }
         .sheet(isPresented: $showSettings) { SettingsView() }
@@ -130,6 +138,24 @@ struct JITView: View {
 
     // MARK: App list
 
+    /// From this many apps on, the list can be searched.
+    private static let searchableCount = 8
+
+    private var searchField: some View {
+        TextField(L("Search by name or bundle ID"), text: $query)
+            .textFieldStyle(.plain)
+            .textInputAutocapitalization(.never)
+            .autocorrectionDisabled()
+            .submitLabel(.search)
+            .fieldBackground()
+    }
+
+    /// The apps the search leaves, all of them without one.
+    private var shownApps: [JITApp] {
+        guard manager.apps.count >= Self.searchableCount else { return manager.apps }
+        return manager.apps.filter { $0.matches(query) }
+    }
+
     @ViewBuilder
     private var appList: some View {
         if manager.hasLoaded && manager.apps.isEmpty && !manager.isLoading {
@@ -137,8 +163,14 @@ struct JITView: View {
         } else if !manager.apps.isEmpty {
             VStack(spacing: 12) {
                 // Enumerated so rows redraw on a language change.
-                ForEach(Array(manager.apps.enumerated()), id: \.element.id) { index, app in
+                ForEach(Array(shownApps.enumerated()), id: \.element.id) { index, app in
                     appRow(app).cascadeItem(2 + index)
+                }
+                if shownApps.isEmpty {
+                    Text(L("Nothing found for “%@”.", query.trimmingCharacters(in: .whitespaces)))
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .padding(.top, 8)
                 }
             }
         }

@@ -9,14 +9,29 @@ import UniformTypeIdentifiers
 // pairing card), Developer Mode (Settings) and the activity log as Shortcuts
 // actions.
 
-// MARK: Loopback
+// MARK: Connection
 
 struct IsTunnelConnectedIntent: AppIntent {
-    static let title: LocalizedStringResource = "Is Loopback On"
+    static let title: LocalizedStringResource = "Is Backup Connection On"
     static let description = IntentDescription(
-        "True while Loopback's tunnel is up (WireGuard's, or LocalDevVPN's), or this iPhone answers without one (Direct Connection), which every action that talks to this iPhone needs: location spoofing, refreshing, installing.",
-        categoryName: "Loopback",
-        searchKeywords: ["vpn", "tunnel", "status", "connected"])
+        "True while iLoader X's Loopback is up: in WireGuard, or LocalDevVPN. The actions that talk to this iPhone (location spoofing, refreshing, installing) need it, unless Direct Connection reaches this iPhone without it.",
+        categoryName: "Backup connection",
+        searchKeywords: ["loopback", "vpn", "tunnel", "status", "connected"])
+
+    @MainActor
+    func perform() async throws -> some IntentResult & ReturnsValue<Bool> {
+        let engine = Engine.shared
+        await engine.settleNetworkStatus()
+        return .result(value: engine.loopbackUp)
+    }
+}
+
+struct IsDeviceReachableIntent: AppIntent {
+    static let title: LocalizedStringResource = "Can iLoader X Connect"
+    static let description = IntentDescription(
+        "True when iLoader X can reach this iPhone now, by Direct Connection or over Loopback. When it's false, turn on Wi-Fi, Personal Hotspot or Loopback before an action that talks to this iPhone.",
+        categoryName: "Backup connection",
+        searchKeywords: ["direct", "connection", "loopback", "vpn", "status", "reachable"])
 
     @MainActor
     func perform() async throws -> some IntentResult & ReturnsValue<Bool> {
@@ -29,8 +44,8 @@ struct IsTunnelConnectedIntent: AppIntent {
 struct ConnectLocalDevVPNIntent: AppIntent, ForegroundContinuableIntent {
     static let title: LocalizedStringResource = "Connect LocalDevVPN"
     static let description = IntentDescription(
-        "Connects LocalDevVPN's tunnel if it isn't up: iLoader X opens LocalDevVPN, which connects and comes back. Nothing opens when it's already connected. LocalDevVPN is gone from the App Store: for WireGuard's Loopback, use Shortcuts' Set VPN action.",
-        categoryName: "Loopback",
+        "Connects LocalDevVPN, one of iLoader X's backup connections, if it isn't up: iLoader X opens it, and it connects and comes back. Only needed where Direct Connection doesn't reach this iPhone. LocalDevVPN is gone from the App Store: for Loopback in WireGuard, use Shortcuts' Set VPN action.",
+        categoryName: "Backup connection",
         searchKeywords: ["vpn", "tunnel", "connect", "start"])
 
     @MainActor
@@ -44,7 +59,7 @@ struct ConnectLocalDevVPNIntent: AppIntent, ForegroundContinuableIntent {
                     Shortcuts.dialog(L("LocalDevVPN isn't connected. Continue in iLoader X to connect it.")))
             }
             guard await engine.startLocalDevVPN() else {
-                throw ShortcutError(L("LocalDevVPN isn't installed, and it's gone from the App Store. Turn on Loopback in WireGuard instead: iLoader X's Settings › Loopback shows how."))
+                throw ShortcutError(L("LocalDevVPN isn't installed, and it's gone from the App Store. Use Loopback in WireGuard instead: iLoader X's Settings show how, under Backup connection."))
             }
             // Only time back in iLoader X counts, as for an install, so
             // LocalDevVPN's own prompts don't use up the wait.
@@ -66,9 +81,13 @@ struct ConnectLocalDevVPNIntent: AppIntent, ForegroundContinuableIntent {
 struct GetPairingFileIntent: AppIntent {
     static let title: LocalizedStringResource = "Get Pairing File"
     static let description = IntentDescription(
-        "Gives the pairing file iLoader X connects to this iPhone with, as Export pairing file does: the one SideStore, StikDebug and other apps read, once it has been installed into one. Keep it private, as it lets its holder control this iPhone.",
+        "Gives the pairing file iLoader X connects to this iPhone with, as Export pairing file does: the one SideStore, StikDebug and other apps read, once it has been installed into one. Asks first, every time, and needs this iPhone unlocked. Keep it private, as it lets its holder control this iPhone.",
         categoryName: "Pairing",
         searchKeywords: ["pairing", "export", "plist", "mobiledevicepairing", "stikdebug"])
+
+    /// The file is the credential for this iPhone's developer services, so
+    /// iOS asks for the iPhone to be unlocked before the action runs.
+    static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
 
     @MainActor
     func perform() async throws -> some IntentResult & ReturnsValue<IntentFile> {
@@ -85,6 +104,13 @@ struct GetPairingFileIntent: AppIntent {
             return IntentFile(data: try Data(contentsOf: url), filename: url.lastPathComponent,
                               type: .propertyList)
         }
+        // A shortcut can send what it's given anywhere, and the export in the
+        // app is a share sheet somebody drives: here the question stands in
+        // for it. Turning it down throws, and nothing is handed over. It's
+        // asked outside `Shortcuts.run`, which would report that as a failure.
+        try await requestConfirmation(result: .result(dialog: Shortcuts.dialog(
+            L("Hand over iLoader X's pairing file? Whoever holds it can install apps on this iPhone, read their data and debug them. Only continue if you trust where it's going."))))
+        Engine.shared.log("Shortcuts: Get Pairing File: handed over after being confirmed.")
         return .result(value: file)
     }
 }
@@ -92,9 +118,13 @@ struct GetPairingFileIntent: AppIntent {
 struct ImportPairingFileIntent: AppIntent {
     static let title: LocalizedStringResource = "Import Pairing File"
     static let description = IntentDescription(
-        "Makes a pairing file made elsewhere (iLoader, idevice_pair, jitterbugpair, pymobiledevice3…) the one iLoader X uses, replacing the one it has, as Import pairing file does.",
+        "Makes a pairing file made elsewhere (iLoader, idevice_pair, jitterbugpair, pymobiledevice3…) the one iLoader X uses, as Import pairing file does. Asks before replacing the one it has, and needs this iPhone unlocked.",
         categoryName: "Pairing",
         searchKeywords: ["pairing", "import", "plist", "mobiledevicepairing"])
+
+    /// What iLoader X connects with isn't swapped while the iPhone is
+    /// locked.
+    static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
 
     // What the pairing-file picker takes (`UTType.pairingFileTypes`), and
     // plain data, as type identifiers: UTTypes need iOS 18 here.
@@ -109,6 +139,17 @@ struct ImportPairingFileIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult {
+        // Checked here as well as in `Shortcuts.run`, so the question below
+        // isn't asked before the terms are accepted.
+        try Shortcuts.requireAcceptedTerms()
+        // A pairing file in use is only replaced once that's confirmed, as a
+        // `iloaderx://pairingFile` link asks: the one that's lost may be
+        // the only one that connects. Turning it down throws, outside
+        // `Shortcuts.run`, which would report that as a failure.
+        if Engine.shared.hasPairingFile {
+            try await requestConfirmation(result: .result(dialog: Shortcuts.dialog(
+                L("Import this pairing file?") + " " + L("It replaces the pairing file in use now."))))
+        }
         try await Shortcuts.run("Import Pairing File") {
             let copy = try Shortcuts.temporaryCopy(of: file, defaultName: "pairingFile.plist")
             defer { Shortcuts.discard(copy) }

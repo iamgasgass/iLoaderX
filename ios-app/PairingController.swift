@@ -9,6 +9,9 @@ protocol PairingCodeSurface {
     func start()
     /// Settings is asking for `code`.
     func show(code: String)
+    /// The code typed there wasn't the one shown: a new one comes once the user
+    /// taps “Pair with iLoader X” again.
+    func codeRefused()
     /// Pairing ended.
     func finish(paired: Bool)
 }
@@ -26,7 +29,15 @@ final class PairingController {
 
     private let hostName = "iLoader X"
     private let hostModel = "Mac17,7"   // device sees a Mac-like pairing host
-    private let bindAddress = "0.0.0.0"
+    /// Where this iPhone's own host listens: IPv6 and IPv4, since an IPv6
+    /// socket takes both on iOS. Settings dials the host at an address this
+    /// iPhone holds on the Wi-Fi, and a network that runs IPv6 alone gives it
+    /// none in IPv4 (`NetworkStatus.wifiIsJoined`).
+    private let thisDeviceBindAddress = "::"
+    /// Where Side by Side's host listens: IPv4 alone, so their iPhone connects
+    /// from its IPv4 address, which is kept and dialled again, and the rest
+    /// of Side by Side takes IPv4 addresses only.
+    private let peerBindAddress = "0.0.0.0"
 
     /// The host name Side by Side pairs another iPhone with, shown on it as
     /// “Pair with …”.
@@ -147,7 +158,8 @@ final class PairingController {
         /// The identifier a new pairing file gets; "" derives it from `name`.
         let identifier: String
         /// Side by Side's PIN display; nil when pairing this iPhone.
-        let peerPIN: (@MainActor (String) -> Void)?
+        /// Nil takes a code down that was typed wrong.
+        let peerPIN: (@MainActor (String?) -> Void)?
         /// Another iPhone's address the announcement also goes to, straight
         /// (`UnicastAnnouncer`); nil for the Bonjour advertisement alone.
         let target: String?
@@ -164,7 +176,7 @@ final class PairingController {
         var isThisDevice: Bool { peerPIN == nil }
 
         init(name: String, outPath: String, altIRK: String, identifier: String,
-             peerPIN: (@MainActor (String) -> Void)?, target: String? = nil,
+             peerPIN: (@MainActor (String?) -> Void)?, target: String? = nil,
              continuation: CheckedContinuation<PairedDevice, Error>?) {
             self.name = name
             self.outPath = outPath
@@ -201,10 +213,6 @@ final class PairingController {
         overSettings.finish(paired: false)
     }
 
-    func start() {
-        begin(thisDeviceRun(continuation: nil))
-    }
-
     private func thisDeviceRun(continuation: CheckedContinuation<PairedDevice, Error>?) -> HostRun {
         // Derived from the name, as when this iPhone first paired: its record
         // is keyed by that identifier.
@@ -219,7 +227,8 @@ final class PairingController {
     ///
     /// Touches nothing that belongs to this iPhone's own pairing: not its
     /// pairing file, its stored `altIRK`, or the Install tab's status and PIN.
-    /// The PIN goes to `onPIN` instead. An existing file at `outPath` lends its
+    /// The PIN goes to `onPIN` instead, and nil once it was typed wrong, until
+    /// they try again. An existing file at `outPath` lends its
     /// key pair and identifier, as for this iPhone's own file.
     ///
     /// `identifier` names the record their iPhone keeps for this pairing; nil
@@ -229,7 +238,7 @@ final class PairingController {
     func pairPeer(outPath: String,
                   identifier: String? = nil,
                   target: String? = nil,
-                  onPIN: @escaping @MainActor (String) -> Void) async throws -> PairedDevice {
+                  onPIN: @escaping @MainActor (String?) -> Void) async throws -> PairedDevice {
         if running { throw PairingError.busy }
         return try await withCheckedThrowingContinuation { cont in
             // No stored altIRK: a fresh one each run, as StikPair does.
@@ -266,6 +275,7 @@ final class PairingController {
         }
         running = true
         current = run
+        if run.isThisDevice { engine.pairingCodeRefused = false }
         if run.isThisDevice { engine.pairingStatus = L("requesting Local Network…") }
         engine.log("RPPairing: requesting Local Network permission…")
 
@@ -295,7 +305,7 @@ final class PairingController {
     }
 
     private func runHost(_ run: HostRun) {
-        let bind = bindAddress
+        let bind = run.isThisDevice ? thisDeviceBindAddress : peerBindAddress
         let name = run.name
         let model = hostModel
         let outPath = run.outPath
@@ -390,6 +400,7 @@ final class PairingController {
 
     private func finishThisDevice(_ outcome: PairOutcome, _ run: HostRun) {
         engine.pairingPIN = nil
+        engine.pairingCodeRefused = false
 
         switch outcome {
         case let .success(name, model, udid, path, address, identifier, altIRK):
@@ -498,6 +509,21 @@ final class PairingController {
         self.announcer = announcer
     }
 
+    /// The code typed into Settings wasn't the one shown. The host goes on
+    /// waiting, and shows a new one once Settings asks again.
+    fileprivate func codeRefused() {
+        guard let run = current, !run.cancelled else { return }
+        engine.log("⚠️ RPPairing: the code typed in Settings isn't the one shown here. Still waiting: tap “Pair with \(run.name)” there again for a new code.")
+        if let peerPIN = run.peerPIN {
+            peerPIN(nil)
+            return
+        }
+        engine.pairingStatus = L("That code didn't match")
+        engine.pairingPIN = nil
+        engine.pairingCodeRefused = true
+        overSettings.codeRefused()
+    }
+
     private func stopAdvertising() {
         netService?.stop()
         netService = nil
@@ -533,6 +559,8 @@ private let pairPinCallback: SIPairPinCb = { pin, ctx in
     let controller = Unmanaged<PairingController>.fromOpaque(ctx).takeUnretainedValue()
     let pinString = String(cString: pin)
     DispatchQueue.main.async {
+        // Empty once a code was typed wrong.
+        guard !pinString.isEmpty else { return controller.codeRefused() }
         controller.presentPin(pinString)
     }
 }

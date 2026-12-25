@@ -245,7 +245,7 @@ struct CustomizeView: View {
                 Image(systemName: "pencil.circle.fill")
                     .font(.title3)
                     .symbolRenderingMode(.palette)
-                    .foregroundStyle(.white, Theme.blue)
+                    .foregroundStyle(Theme.onFill, Theme.fill)
                     .offset(x: 6, y: 6)
             }
         }
@@ -308,6 +308,7 @@ struct CustomizeView: View {
                     .contentShape(Rectangle())
                 }
                 .tint(.primary)
+                .disabled(engine.savedAccountInUse)
             } else {
                 signingAccount
             }

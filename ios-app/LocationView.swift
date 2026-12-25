@@ -163,9 +163,10 @@ enum DeveloperDiskImage {
         try await downloadMissing(preferred, progress: progress)
     }
 
-    /// Fetch whichever of `variant`'s files are missing or not whole, reporting
-    /// 0…1 across the whole set rather than per file. With the manifest on
-    /// disk, else with a new one, when the mirror has moved on to another image.
+    /// Fetch whichever of `variant`'s files are missing or not whole. `progress`
+    /// follows the image alone (0…1, on an arbitrary queue): it's nearly all of
+    /// the set, and the rest arrive in an instant. With the manifest on disk,
+    /// else with a new one, when the mirror has moved on to another image.
     static func downloadMissing(_ variant: Variant, progress: @escaping (Double) -> Void) async throws {
         try FileManager.default.createDirectory(at: variant.directory, withIntermediateDirectories: true)
         if let digests = keptDigests(variant) {
@@ -175,7 +176,9 @@ enum DeveloperDiskImage {
                 Engine.shared.log("DDI: the mirror has another image now; downloading its manifest again.")
             }
         }
-        try await fetch(manifestName, of: variant) { digests(inManifest: (try? Data(contentsOf: $0)) ?? Data()) != nil }
+        try await fetch(manifestName, of: variant) {
+            digests(inManifest: (try? Data(contentsOf: $0)) ?? Data()) != nil
+        }
         try await downloadFiles(variant, digests: keptDigests(variant) ?? [:], progress: progress)
     }
 
@@ -186,17 +189,18 @@ enum DeveloperDiskImage {
             name != manifestName
                 && !isWhole(variant.directory.appendingPathComponent(name), digests: digests[name])
         }
-        for (index, name) in missing.enumerated() {
-            progress(Double(index) / Double(missing.count))
-            try await fetch(name, of: variant) { isWhole($0, digests: digests[name]) }
+        for name in missing {
+            try await fetch(name, of: variant, progress: { if name == "Image.dmg" { progress($0) } }) {
+                isWhole($0, digests: digests[name])
+            }
         }
-        progress(1)
     }
 
     /// Downloads one of `variant`'s files into its folder.
     private static func fetch(_ name: String, of variant: Variant,
+                              progress: @escaping (Double) -> Void = { _ in },
                               isRight: (URL) -> Bool) async throws {
-        let tmp = try await download(name, from: sources(of: name, in: variant), isRight: isRight)
+        let tmp = try await download(name, from: sources(of: name, in: variant), progress: progress, isRight: isRight)
         let destination = variant.directory.appendingPathComponent(name)
         try? FileManager.default.removeItem(at: destination)
         try FileManager.default.moveItem(at: tmp, to: destination)
@@ -229,15 +233,17 @@ enum DeveloperDiskImage {
     /// `isRight` accepts, to a temporary file the caller moves. When none does,
     /// the error is `NotWhole` if one sent another file, else the first one's.
     private static func download(_ name: String, from urls: [URL],
+                                 progress: @escaping (Double) -> Void,
                                  isRight: (URL) -> Bool) async throws -> URL {
+        let tmp = FileManager.default.temporaryDirectory
+            .appendingPathComponent("\(UUID().uuidString)-\(name)")
         var firstError: Error?
         for url in urls {
             do {
-                let (tmp, response) = try await URLSession.shared.download(from: url)
-                guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
-                    try? FileManager.default.removeItem(at: tmp)
-                    let code = (response as? HTTPURLResponse)?.statusCode ?? 0
-                    throw EngineError.message(L("Downloading %@ failed (HTTP %d).", name, code))
+                try await SideStoreDownloader.transfer(URLRequest(url: url), to: tmp) { status in
+                    EngineError.message(L("Downloading %@ failed (HTTP %d).", name, status))
+                } progress: { arrived in
+                    if case .fraction(let fraction) = arrived { progress(fraction) }
                 }
                 guard isRight(tmp) else {
                     try? FileManager.default.removeItem(at: tmp)
@@ -743,6 +749,26 @@ enum RouteSpeed: String, CaseIterable, Identifiable {
     }
 }
 
+/// What a playing route does once it gets to its end.
+enum RouteEnd: CaseIterable, Identifiable {
+    /// The device stays at the last point.
+    case stay
+    /// From the first point again, until it's stopped.
+    case again
+    /// The device gets its own location back.
+    case reset
+
+    var id: Self { self }
+
+    var title: String {
+        switch self {
+        case .stay:  return L("Stay there")
+        case .again: return L("Start again")
+        case .reset: return L("Go back to the real location")
+        }
+    }
+}
+
 /// When playback reaches each point of a route, in seconds from the start.
 ///
 /// StikDebug cuts the route into half-second steps up front and sleeps between
@@ -858,6 +884,10 @@ final class LocationManager: ObservableObject {
     }
 
     @Published private(set) var stage: Stage = .notReady
+    /// How much of the developer disk image has arrived (0…1), while it's
+    /// downloading.
+    @Published private(set) var downloadProgress: Double?
+    private var downloadTask: Task<Void, Error>?
     @Published private(set) var isBusy = false
     /// The coordinate the device is currently being told it is at.
     @Published private(set) var simulated: CLLocationCoordinate2D?
@@ -867,8 +897,13 @@ final class LocationManager: ObservableObject {
     /// The imported GPX route, drawn on the map until it's removed.
     @Published private(set) var route: GPXRoute?
     @Published var routeSpeed: RouteSpeed = .walk
-    /// Set while a route is playing.
+    /// What a playing route does at its end. Read once it gets there, so it
+    /// can change on the way.
+    @Published var routeEnd: RouteEnd = .stay
+    /// Set while a route is playing, or paused on the way.
     @Published private(set) var routeProgress: RouteProgress?
+    /// True while a route is paused: the device stays where it got to.
+    @Published private(set) var isRoutePaused = false
     @Published private(set) var isImportingRoute = false
     /// Where a planned route goes, in order.
     @Published private(set) var stops: [RouteStop] = []
@@ -950,8 +985,17 @@ final class LocationManager: ObservableObject {
     /// only logged; `simulate` repeats the setup and shows errors to the user.
     ///
     /// Uses its own task, so leaving the page doesn't cancel it.
+    ///
+    /// Once setup has finished it runs again only for a session closed since
+    /// (`ensureReady`), and then not during an install or a refresh, which is
+    /// using the connection, nor while a location is held: the timer
+    /// re-sending it reports the closed session.
     func prepareQuietly() {
-        guard stage != .ready, !isBusy else { return }
+        guard !isBusy else { return }
+        if stage == .ready {
+            guard !engine.connection.isSimulatingLocation, simulated == nil,
+                  !engine.isRunning, !SideloadedAppsManager.shared.isRefreshing else { return }
+        }
         isBusy = true
         Task {
             do {
@@ -968,10 +1012,21 @@ final class LocationManager: ObservableObject {
 
     /// Download the image if it's missing, mount it if the device has none, and
     /// open the location session. Every step is a no-op once it has run, so this
-    /// is cheap to call again. `quietly` leaves the device alone unless the
-    /// tunnel is already up.
+    /// is cheap to call again. `quietly` leaves the device alone unless it can
+    /// be reached as things are.
+    ///
+    /// Ready counts only while the session is still open: whatever rebuilds the
+    /// device connection (an install, a refresh, a re-pair) closes it without
+    /// telling this page, and the setup runs again then. The timer re-sending
+    /// a held location stops first, or it would report the closed session
+    /// halfway through and close the new one; whoever asked for the setup
+    /// sends a location and starts it again.
     private func ensureReady(quietly: Bool = false) async throws {
-        guard stage != .ready else { return }
+        if stage == .ready {
+            if engine.connection.isSimulatingLocation { return }
+            stage = .notReady
+            stopResending()
+        }
         // Only what the user asked for offers Mobile Data Mode.
         guard quietly else {
             return try await MobileDataMode.shared.run(.location) {
@@ -986,11 +1041,11 @@ final class LocationManager: ObservableObject {
         if !DeveloperDiskImage.isDownloaded {
             try await MobileDataMode.shared.requireInternet(.diskImageDownload)
             stage = .downloading
-            try await DeveloperDiskImage.downloadMissing { _ in }
+            try await downloadDiskImage()
         }
         if quietly {
             engine.refreshNetworkStatus()
-            guard engine.vpnConnected else {
+            guard engine.readsDeviceQuietly else {
                 stage = .notReady
                 return
             }
@@ -1005,6 +1060,38 @@ final class LocationManager: ObservableObject {
             Engine.shared.log("DDI mount: \(step)%")
         }
         stage = .ready
+    }
+
+    /// Downloads the disk image, showing how far it has got. A task of its
+    /// own, so `cancelDownload` stops it whichever step is waiting for it.
+    private func downloadDiskImage() async throws {
+        downloadProgress = 0
+        let download = Task {
+            try await DeveloperDiskImage.downloadMissing { fraction in
+                Task { @MainActor in
+                    // A percent at a time, as the whole page redraws with it.
+                    guard let shown = self.downloadProgress,
+                          fraction == 1 || abs(fraction - shown) >= 0.01 else { return }
+                    self.downloadProgress = fraction
+                }
+            }
+        }
+        downloadTask = download
+        defer {
+            downloadTask = nil
+            downloadProgress = nil
+        }
+        try await withTaskCancellationHandler {
+            try await download.value
+        } onCancel: {
+            download.cancel()
+        }
+    }
+
+    /// Stops the disk image's download. The step that needed it ends too, as
+    /// if it had never been asked for.
+    func cancelDownload() {
+        downloadTask?.cancel()
     }
 
     // MARK: Simulating
@@ -1161,6 +1248,15 @@ final class LocationManager: ObservableObject {
         return place
     }
 
+    /// Renames a saved place. A blank name is its coordinate, as in
+    /// `savePlace`.
+    func renamePlace(_ place: SavedPlace, to name: String) {
+        guard let index = savedPlaces.firstIndex(where: { $0.id == place.id }) else { return }
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        savedPlaces[index].name = trimmed.isEmpty ? Self.format(place.coordinate) : trimmed
+        storeSavedPlaces()
+    }
+
     func deletePlace(_ place: SavedPlace) {
         savedPlaces.removeAll { $0.id == place.id }
         storeSavedPlaces()
@@ -1213,7 +1309,7 @@ final class LocationManager: ObservableObject {
 
     /// Sets the location to the route's first point, then moves it along the
     /// route: a GPX route at `routeSpeed`, a planned one at each road's speed.
-    /// At the end it stays on the last point.
+    /// `routeEnd` says what it does at the end.
     ///
     /// Sets up first, like `simulate`.
     func playRoute() {
@@ -1266,6 +1362,25 @@ final class LocationManager: ObservableObject {
         }
     }
 
+    /// Holds a playing route where it is, until `resumeRoute`. The device
+    /// stays there meanwhile.
+    func pauseRoute() {
+        guard isPlayingRoute, !isRoutePaused else { return }
+        playbackTask?.cancel()
+        playbackTask = nil
+        isRoutePaused = true
+        startResending()
+        engine.log("Location: route paused at \(Int(routeProgress?.elapsed ?? 0)) s.")
+    }
+
+    /// Carries on with a paused route from where it was.
+    func resumeRoute() {
+        guard isRoutePaused, let timeline, let elapsed = routeProgress?.elapsed else { return }
+        isRoutePaused = false
+        startPlayback(timeline, from: elapsed)
+        engine.log("Location: route resumed at \(Int(elapsed)) s.")
+    }
+
     /// Stops a playing route where it is, and keeps the device there.
     func stopRoute() {
         guard isPlayingRoute else { return }
@@ -1277,12 +1392,15 @@ final class LocationManager: ObservableObject {
 
     /// Sends where the route should be every `playbackTick`, going by the time
     /// that has actually passed. Stops at the first failed send and holds the
-    /// last point that went through, as StikDebug does.
-    private func startPlayback(_ timeline: RouteTimeline) {
+    /// last point that went through, as StikDebug does. `offset` is how far in
+    /// a paused route carries on.
+    private func startPlayback(_ timeline: RouteTimeline, from offset: TimeInterval = 0) {
         stopResending()
-        let started = Date()
-        routeProgress = RouteProgress(elapsed: 0, duration: timeline.duration)
+        self.timeline = timeline
+        routeProgress = RouteProgress(elapsed: offset, duration: timeline.duration,
+                                      segment: timeline.segment(at: offset))
         playbackTask = Task { [weak self] in
+            var started = Date().addingTimeInterval(-offset)
             while true {
                 try? await Task.sleep(for: .seconds(Self.playbackTick))
                 guard let self, !Task.isCancelled else { return }
@@ -1307,11 +1425,21 @@ final class LocationManager: ObservableObject {
                 self.simulated = coordinate
                 self.routeProgress = RouteProgress(elapsed: elapsed, duration: timeline.duration,
                                                    segment: timeline.segment(at: elapsed))
-                if elapsed >= timeline.duration {
+                guard elapsed >= timeline.duration else { continue }
+                switch self.routeEnd {
+                case .again where timeline.duration > 0:
+                    self.engine.log("Location: route finished, starting again.")
+                    started = Date()
+                case .stay, .again:
                     self.endPlayback()
                     self.lastError = nil
                     self.lastSuccess = L("Route finished. The device stays at its last point.")
                     self.engine.log("Location: route finished.")
+                    return
+                case .reset:
+                    self.endPlayback()
+                    self.engine.log("Location: route finished, back to the device's own location.")
+                    self.stop()
                     return
                 }
             }
@@ -1327,7 +1455,9 @@ final class LocationManager: ObservableObject {
     private func cancelPlayback() {
         playbackTask?.cancel()
         playbackTask = nil
+        timeline = nil
         routeProgress = nil
+        isRoutePaused = false
     }
 
     // MARK: Planned routes
@@ -1446,7 +1576,8 @@ final class LocationManager: ObservableObject {
     }
 
     /// Loads `imported` as the page's route and plays it at `speed`, in place
-    /// of any route playing now.
+    /// of any route playing now. The device stays at its last point, as the
+    /// action says, unless the page changes that on the way.
     func play(_ imported: GPXRoute, at speed: RouteSpeed) async throws {
         try await beginShortcutStep()
         defer { endShortcutStep() }
@@ -1454,6 +1585,7 @@ final class LocationManager: ObservableObject {
         dropPlannedRoute()
         route = imported
         routeSpeed = imported.speeds.contains(speed) ? speed : .walk
+        routeEnd = .stay
         try await beginPlayback(RouteTimeline(route: imported, speed: routeSpeed), name: imported.name)
     }
 
@@ -1471,6 +1603,7 @@ final class LocationManager: ObservableObject {
         // The page shows the route as if it had been planned there.
         startsFromDevice = start == nil
         travelMode = mode
+        routeEnd = .stay
         stops = [start, destination].compactMap { $0 }
         isPlanningRoute = true
         var planned: PlannedRoute
@@ -1573,6 +1706,8 @@ struct LocationView: View {
     /// The crosshair's coordinate when Save was tapped, while the name prompt
     /// is up.
     @State private var placeToSave: CLLocationCoordinate2D?
+    /// The saved place being renamed, while the prompt is up.
+    @State private var placeToRename: SavedPlace?
     @State private var placeName = ""
     @State private var showRouteImporter = false
     /// Bumped to scroll the map into view after moving it from further down.
@@ -1589,9 +1724,8 @@ struct LocationView: View {
             ScrollView {
                 VStack(spacing: 16) {
                     header.cascadeItem(0)
-                    // No note when Set location starts LocalDevVPN itself.
-                    if !engine.tunnelAvailable {
-                        vpnNote.cascadeItem(1)
+                    if engine.showsConnectionNote {
+                        PanelCard { ConnectionNote() }.cascadeItem(1)
                     }
                     mapCard.cascadeItem(2)
                         .id(Self.mapCardID)
@@ -1605,9 +1739,11 @@ struct LocationView: View {
                 .pageColumn()
                 .animation(.smooth(duration: 0.35), value: manager.stage)
                 .animation(.smooth(duration: 0.3), value: manager.isBusy)
-                .animation(.smooth(duration: 0.3), value: engine.vpnConnected)
+                .animation(.smooth(duration: 0.3), value: engine.reach)
                 .animation(.smooth(duration: 0.3), value: manager.savedPlaces)
                 .animation(.smooth(duration: 0.3), value: manager.isPlayingRoute)
+                .animation(.smooth(duration: 0.3), value: manager.isRoutePaused)
+                .animation(.smooth(duration: 0.3), value: manager.downloadProgress == nil)
                 .animation(.smooth(duration: 0.3), value: manager.route?.name)
                 .animation(.smooth(duration: 0.3), value: manager.stops)
                 .animation(.smooth(duration: 0.3), value: manager.plannedRoute?.id)
@@ -1649,6 +1785,20 @@ struct LocationView: View {
                 Text(LocationManager.format(placeToSave))
             }
         }
+        .alert(L("Rename this place"),
+               isPresented: Binding(get: { placeToRename != nil },
+                                    set: { if !$0 { placeToRename = nil } })) {
+            TextField(L("Name"), text: $placeName)
+            Button(L("Save")) {
+                if let placeToRename { manager.renamePlace(placeToRename, to: placeName) }
+                placeToRename = nil
+            }
+            Button(L("Cancel"), role: .cancel) { placeToRename = nil }
+        } message: {
+            if let placeToRename {
+                Text(LocationManager.format(placeToRename.coordinate))
+            }
+        }
         // Start setup in the background so it's ready when the user picks a
         // place. See `prepareQuietly`.
         .onAppear {
@@ -1671,26 +1821,15 @@ struct LocationView: View {
     @ViewBuilder
     private var statusPill: some View {
         if let progress = manager.routeProgress {
-            StatusDot(text: L("Playing route · %d%%", Int(progress.fraction * 100)),
+            let percent = Int(progress.fraction * 100)
+            StatusDot(text: manager.isRoutePaused ? L("Route paused · %d%%", percent)
+                                                  : L("Playing route · %d%%", percent),
                        color: Theme.positive)
         } else if let simulated = manager.simulated {
             StatusDot(text: LocationManager.format(simulated),
                        color: Theme.positive)
         } else {
             StatusDot(text: L("Not simulating"), color: Theme.warning, idle: true)
-        }
-    }
-
-    private var vpnNote: some View {
-        PanelCard {
-            HStack(alignment: .top, spacing: 8) {
-                Image(systemName: "shield.lefthalf.filled")
-                    .foregroundStyle(Theme.negative)
-                Text(L("Turn on Loopback. Spoofing runs over it, like everything else here."))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
         }
     }
 
@@ -1758,6 +1897,10 @@ struct LocationView: View {
                 .buttonStyle(PrimaryButtonStyle())
                 .disabled(!canSetLocation)
 
+                if let progress = manager.downloadProgress {
+                    diskImageDownload(progress)
+                }
+
                 if manager.isSimulating {
                     Button { manager.stop() } label: {
                         Label(L("Reset to real location"), systemImage: "location.slash")
@@ -1770,6 +1913,27 @@ struct LocationView: View {
                 }
             }
         }
+    }
+
+    /// First use only: how far the disk image's download has got, and a way
+    /// out of it.
+    private func diskImageDownload(_ progress: Double) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            ProgressView(value: progress)
+                .tint(Theme.accent)
+            HStack(spacing: 8) {
+                Text(L("Downloading the developer disk image… %d%%", Int(progress * 100)))
+                    .font(.caption.monospacedDigit())
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+                Button(L("Cancel")) { manager.cancelDownload() }
+                    .font(.caption.weight(.medium))
+                    .buttonStyle(SecondaryButtonStyle(), sound: .tap)
+                    .controlSize(.small)
+            }
+        }
+        .transition(.opacity)
     }
 
     /// The crosshair's coordinate, with Add stop and Save for it.
@@ -1823,7 +1987,7 @@ struct LocationView: View {
     private var crosshair: some View {
         Image(systemName: "mappin.circle.fill")
             .font(.system(size: 30))
-            .foregroundStyle(.white, Theme.accent)
+            .foregroundStyle(Theme.onFill, Theme.accent)
             .shadow(color: .black.opacity(0.4), radius: 4, y: 2)
     }
 
@@ -2159,7 +2323,8 @@ struct LocationView: View {
         }
     }
 
-    /// Tap to set the place; the menu shows it on the map or deletes it.
+    /// Tap to set the place; the menu shows it on the map, renames it or
+    /// deletes it.
     private func savedPlaceRow(_ place: SavedPlace) -> some View {
         HStack(spacing: 8) {
             Button {
@@ -2169,7 +2334,7 @@ struct LocationView: View {
                 HStack(spacing: 12) {
                     Image(systemName: "mappin.circle.fill")
                         .font(.title3)
-                        .foregroundStyle(.white, Theme.accent)
+                        .foregroundStyle(Theme.onFill, Theme.accent)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(place.name)
                             .font(.subheadline.weight(.medium))
@@ -2203,6 +2368,12 @@ struct LocationView: View {
                     Label(L("Add as stop"), systemImage: "plus")
                 }
                 .disabled(manager.isPlayingPlannedRoute)
+                Button {
+                    placeName = place.name
+                    placeToRename = place
+                } label: {
+                    Label(L("Rename"), systemImage: "pencil")
+                }
                 Button(role: .destructive) {
                     manager.deletePlace(place)
                 } label: {
@@ -2306,8 +2477,9 @@ struct LocationView: View {
         playbackControls { _ in EmptyView() }
     }
 
-    /// Play, or while playing the progress, `current` (what the route is on
-    /// now) and Stop here. Shared by both kinds of route.
+    /// What the route does at its end, and Play; while playing the progress,
+    /// `current` (what the route is on now), Pause and Stop here. Shared by
+    /// both kinds of route.
     @ViewBuilder
     private func playbackControls<Current: View>(
         @ViewBuilder current: (RouteProgress) -> Current) -> some View {
@@ -2325,14 +2497,28 @@ struct LocationView: View {
 
             current(progress)
 
-            Button { manager.stopRoute() } label: {
-                Label(L("Stop here"), systemImage: "pause.fill")
-                    .font(.subheadline.weight(.medium))
-                    .frame(maxWidth: .infinity)
+            routeEndMenu
+
+            HStack(spacing: 8) {
+                Button {
+                    if manager.isRoutePaused { manager.resumeRoute() } else { manager.pauseRoute() }
+                } label: {
+                    Label(manager.isRoutePaused ? L("Resume") : L("Pause"),
+                          systemImage: manager.isRoutePaused ? "play.fill" : "pause.fill")
+                        .font(.subheadline.weight(.medium))
+                        .frame(maxWidth: .infinity)
+                }
+                Button { manager.stopRoute() } label: {
+                    Label(L("Stop here"), systemImage: "stop.fill")
+                        .font(.subheadline.weight(.medium))
+                        .frame(maxWidth: .infinity)
+                }
             }
             .buttonStyle(SecondaryButtonStyle(), sound: .tap)
             .controlSize(.regular)
         } else {
+            routeEndMenu
+
             Button { manager.playRoute() } label: {
                 HStack(spacing: 8) {
                     if manager.isBusy {
@@ -2346,6 +2532,32 @@ struct LocationView: View {
             }
             .buttonStyle(PrimaryButtonStyle())
             .disabled(!canSetLocation)
+        }
+    }
+
+    /// What the route does at its end. It can change while the route plays.
+    private var routeEndMenu: some View {
+        Menu {
+            Picker(L("At the end"), selection: $manager.routeEnd) {
+                ForEach(RouteEnd.allCases) { end in
+                    Text(end.title).tag(end)
+                }
+            }
+        } label: {
+            HStack(spacing: 8) {
+                // The color itself: a menu tints the style of the same name.
+                Text(L("At the end"))
+                    .foregroundStyle(Color.secondary)
+                Spacer(minLength: 0)
+                Text(manager.routeEnd.title)
+                    .foregroundStyle(.primary)
+                    .multilineTextAlignment(.trailing)
+                Image(systemName: "chevron.up.chevron.down")
+                    .font(.footnote.weight(.medium))
+                    .foregroundStyle(.secondary)
+            }
+            .fieldBackground()
+            .contentShape(Rectangle())
         }
     }
 

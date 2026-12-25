@@ -30,7 +30,7 @@ struct PairingView: View {
             .animation(.smooth(duration: 0.35), value: manager.targets)
             .animation(.smooth(duration: 0.3), value: engine.deviceSummary)
             .animation(.smooth(duration: 0.3), value: engine.deviceDetails)
-            .animation(.smooth(duration: 0.3), value: engine.vpnConnected)
+            .animation(.smooth(duration: 0.3), value: engine.reach)
             .animation(.smooth(duration: 0.3), value: engine.wifiConnected)
         }
         .scrollDismissesKeyboard(.interactively)
@@ -172,10 +172,9 @@ struct PairingView: View {
             VStack(alignment: .leading, spacing: 16) {
                 sectionTitle(L("Install into an app"), systemImage: "tray.and.arrow.down")
 
-                // Scanning and writing only need the tunnel, not Wi-Fi. No note
-                // when scanning starts LocalDevVPN itself.
-                if !engine.tunnelAvailable {
-                    vpnNote
+                // Scanning and writing need this iPhone in reach.
+                if engine.showsConnectionNote {
+                    connectionNote
                 }
 
                 Button { manager.scan() } label: {
@@ -196,20 +195,12 @@ struct PairingView: View {
         }
     }
 
-    private var vpnNote: some View {
-        HStack(alignment: .top, spacing: 12) {
-            Image(systemName: "shield.lefthalf.filled")
-                .foregroundStyle(Theme.negative)
-            Text(L("Turn on Loopback to scan and install. The write runs over it."))
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .padding(12)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: Theme.controlRadius, style: .continuous).fill(Theme.control))
-        .overlay(RoundedRectangle(cornerRadius: Theme.controlRadius, style: .continuous)
-            .strokeBorder(Theme.hairline, lineWidth: 1))
+    private var connectionNote: some View {
+        ConnectionNote()
+            .padding(12)
+            .background(RoundedRectangle(cornerRadius: Theme.controlRadius, style: .continuous).fill(Theme.control))
+            .overlay(RoundedRectangle(cornerRadius: Theme.controlRadius, style: .continuous)
+                .strokeBorder(Theme.hairline, lineWidth: 1))
     }
 
     // MARK: Scanned targets
@@ -375,12 +366,13 @@ struct PairingPopup: View {
             PairingCodePopup(pin: pin, caption: L("Type this into the prompt in Settings."),
                              onClose: close)
         case .pairInSettings:
-            PopupCard(title: Self.pairInSettingsTitle,
+            let steps = Guides.pairing(codeRefused: Engine.shared.pairingCodeRefused)
+            PopupCard(title: Engine.shared.pairingCodeRefused ? steps.title : Self.pairInSettingsTitle,
                       systemImage: "gearshape",
                       tint: Theme.accent,
                       onClose: close) {
                 VStack(alignment: .leading, spacing: 14) {
-                    NumberedSteps(steps: Guides.pairing.steps)
+                    NumberedSteps(steps: steps.steps)
                     Text(L("No “Pair with iLoader X” after a minute? Import a pairing file instead, made by LL Pair: Developer Mode, SideStore, StikDebug or a computer."))
                         .font(.footnote)
                         .foregroundStyle(.secondary)

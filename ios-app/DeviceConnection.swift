@@ -130,9 +130,15 @@ final class DeviceConnection {
             // this iPhone with itself makes an RPPairing record instead, which
             // only iOS 27 can do.
             if lockdownRouteClosed { return Engine.deviceCanSelfPair }
-            return kind != TunnelFailureHostsRefused
-                && kind != TunnelFailureTimeout
-                && kind != TunnelFailureRsdUnreachable
+            return !neverReachedDevice
+        }
+
+        /// True when nothing got through to the iPhone, so what's missing or
+        /// wrong is the way there and not the pairing file.
+        var neverReachedDevice: Bool {
+            kind == TunnelFailureHostsRefused
+                || kind == TunnelFailureTimeout
+                || kind == TunnelFailureRsdUnreachable
         }
     }
 
@@ -301,7 +307,7 @@ final class DeviceConnection {
             ?? fail(String(describing: error))
         return TunnelError(
             kind: TunnelFailureRsdUnreachable,
-            advice: L("iOS refused the connection to %@ on this iPhone, before anything was sent. It does that for this iPhone's own addresses, like the tunnel's own end. Device IP, in Settings › Advanced, has to be the tunnel's other end: 10.7.0.1, the default. If it already is, turn Loopback off and on again, then try again.",
+            advice: L("iOS refused the connection to %@ on this iPhone, before anything was sent. It does that for this iPhone's own addresses, like the tunnel's own end. Device IP, in Settings › Backup connection, has to be the tunnel's other end: 10.7.0.1, the default. If it already is, turn Loopback off and on again, then try again.",
                       deviceIP),
             underlying: raw)
     }
@@ -1398,55 +1404,13 @@ final class DeviceConnection {
         try check(setError, "lockdownd_set_value(\(setting)) failed")
     }
 
-    // MARK: Installed apps (installation_proxy over RSD)
-
-    /// Installed apps as log lines. `applicationType` nil = all.
-    func listApps(applicationType: String? = nil) throws -> [String] {
-        guard let adapter, let handshake else { throw fail("not connected") }
-        var client: OpaquePointer?
-        try check(installation_proxy_connect_rsd(adapter, handshake, &client),
-                  "installation_proxy_connect_rsd failed")
-        guard let client else { throw fail("installation_proxy client was null") }
-        defer { installation_proxy_client_free(client) }
-
-        var result: UnsafeMutableRawPointer?
-        var count = 0
-        let err: UnsafeMutablePointer<IdeviceFfiError>?
-        if let applicationType {
-            err = applicationType.withCString {
-                installation_proxy_get_apps(client, $0, nil, 0, &result, &count)
-            }
-        } else {
-            err = installation_proxy_get_apps(client, nil, nil, 0, &result, &count)
-        }
-        try check(err, "installation_proxy_get_apps failed")
-        guard let result, count > 0 else { return [] }
-
-        let apps = result.assumingMemoryBound(to: plist_t?.self)
-        var out: [String] = []
-        out.reserveCapacity(count)
-        for i in 0..<count {
-            let appPlist = apps[i]
-            let bid = plistString(appPlist, "CFBundleIdentifier") ?? "?"
-            let name = plistString(appPlist, "CFBundleDisplayName")
-            let version = plistString(appPlist, "CFBundleShortVersionString")
-            var line = bid
-            if let name { line += "  \"\(name)\"" }
-            if let version { line += "  v\(version)" }
-            out.append(line)
-            if let appPlist { plist_free(appPlist) }
-        }
-        // The outer plist_t array has no exposed free: a tiny per-call leak.
-        return out
-    }
-
     /// One installed app as installation_proxy reports it.
     struct InstalledApp: Equatable {
         let bundleID: String
         let displayName: String?
     }
 
-    /// Every installed app as data, where `listApps` returns log lines.
+    /// Every installed app, with the fields the pages show.
     func installedApps() throws -> [InstalledApp] {
         guard let adapter, let handshake else { throw fail("not connected") }
         var client: OpaquePointer?
@@ -1884,16 +1848,25 @@ final class DeviceConnection {
     }
 
     /// Every directory and file under `root`, parents before their contents.
+    /// A link is sent as what it leads to, so one that leads out of `root` is
+    /// left out: the file sent in the app's name would be one of this iPhone's.
     private func bundleEntries(_ root: String) throws -> [BundleEntry] {
         let fm = FileManager.default
         guard let walker = fm.enumerator(atPath: root) else { throw fail("couldn't list \(root)") }
+        let realRoot = (root as NSString).resolvingSymlinksInPath
         var entries: [BundleEntry] = []
         for case let relative as String in walker {
             let path = (root as NSString).appendingPathComponent(relative)
             var isDir: ObjCBool = false
             guard fm.fileExists(atPath: path, isDirectory: &isDir) else { continue }
+            let real = (path as NSString).resolvingSymlinksInPath
+            if (try? fm.attributesOfItem(atPath: path)[.type]) as? FileAttributeType == .typeSymbolicLink,
+               real != realRoot, !real.hasPrefix(realRoot + "/") {
+                Engine.shared.log("⚠️ Left out \(relative): a link to outside the app.")
+                continue
+            }
             let size = isDir.boolValue ? 0
-                : ((try? fm.attributesOfItem(atPath: (path as NSString).resolvingSymlinksInPath)[.size]) as? Int) ?? 0
+                : ((try? fm.attributesOfItem(atPath: real)[.size]) as? Int) ?? 0
             entries.append(BundleEntry(relativePath: relative, isDirectory: isDir.boolValue, size: size))
         }
         return entries

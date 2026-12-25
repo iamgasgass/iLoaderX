@@ -29,9 +29,6 @@ struct ContentView: View {
     @State private var confirmingCancel = false
     /// Text in the IPA download-link field.
     @State private var ipaLink = ""
-    /// True while the Turn on Loopback sheet is up, from the card asking for it.
-    @State private var showLoopbackSetup = false
-    @State private var showDirectSetup = false
     @FocusState private var linkFieldFocused: Bool
 
     var body: some View {
@@ -54,14 +51,9 @@ struct ContentView: View {
                     if !engine.isRunning {
                         if !engine.osSupported {
                             osRequirement.cascadeItem(cascade(2))
-                        // Not when Install starts LocalDevVPN itself.
-                        } else if let other = engine.otherDevice {
-                            // Another iPhone needs Wi-Fi, not Loopback.
-                            if !engine.wifiConnected {
-                                wifiRequirement(other).cascadeItem(cascade(2))
-                            }
-                        } else if !engine.tunnelAvailable {
-                            vpnRequirement.cascadeItem(cascade(2))
+                        // What to join or turn on, once there's a need to.
+                        } else if engine.showsConnectionNote {
+                            PanelCard { ConnectionNote() }.cascadeItem(cascade(2))
                         }
                     }
                     // The Install button, which grows into the run's progress.
@@ -94,7 +86,7 @@ struct ContentView: View {
                 .pageColumn()
                 // One modifier per piece of state, so only its own card animates.
                 .animation(.smooth(duration: 0.35), value: updateChecker.showBanner)
-                .animation(.smooth(duration: 0.35), value: engine.vpnConnected)
+                .animation(.smooth(duration: 0.35), value: engine.reach)
                 .animation(.smooth(duration: 0.35), value: engine.wifiConnected)
                 // The surface's change of shape, and what it pushes along.
                 .animation(.smooth(duration: 0.45), value: showProgress)
@@ -109,8 +101,6 @@ struct ContentView: View {
             .toolbar { settingsToolbarItem(isPresented: $showSettings) }
             .sheet(isPresented: $showSettings) { SettingsView() }
             .sheet(isPresented: $showReleaseNotes) { ReleaseNotesView() }
-            .sheet(isPresented: $showLoopbackSetup) { LoopbackSetupSheet() }
-            .sheet(isPresented: $showDirectSetup) { DirectLinkSetupSheet() }
             .sheet(isPresented: $showImporter) {
                 FileImporterRepresentableView(allowedContentTypes: [.ipa]) { urls in
                     guard let url = urls.first else { return }   // empty means cancelled
@@ -186,7 +176,7 @@ struct ContentView: View {
     /// A stable identity so the dot cross-fades when its meaning changes.
     private var statusDotID: String {
         (engine.otherDevice.map { "other:" + $0.udid } ?? "")
-            + (engine.deviceSummary ?? (engine.directHost != nil ? "direct" : engine.vpnConnected ? "up" : "down"))
+            + (engine.deviceSummary ?? "\(engine.reach)")
     }
 
     @ViewBuilder
@@ -197,15 +187,21 @@ struct ContentView: View {
             // Another iPhone (Tools › Devices), reached over Wi-Fi.
             StatusDot(text: L("On %@", other.title),
                       color: engine.wifiConnected ? Theme.accent : Theme.negative)
-        } else if engine.directHost != nil {
-            StatusDot(text: L("Direct Connection"), color: Theme.positive)
-        } else if engine.vpnConnected {
-            StatusDot(text: L("Tunnel connected"), color: Theme.positive)
-        } else if engine.startsVPNWhenNeeded || engine.wakesHotspotWhenNeeded {
-            // Install starts it, so this isn't a problem to flag.
-            StatusDot(text: L("Tunnel off"), color: Theme.warning, idle: true)
         } else {
-            StatusDot(text: L("Tunnel off"), color: Theme.negative)
+            let text = ConnectionHelp.status(engine.reach, opensDirectly: engine.opensDirectly)
+            switch engine.reach {
+            case .direct, .loopback:
+                StatusDot(text: text, color: Theme.positive)
+            case .checking:
+                StatusDot(text: text, color: Theme.accent, idle: true)
+            case .needsNetwork, .needsLoopback:
+                // Idle when Install starts what's missing: that isn't a
+                // problem to flag.
+                StatusDot(text: text, color: Theme.warning, idle: engine.tunnelAvailable)
+            case .needsBackup:
+                StatusDot(text: text, color: engine.tunnelAvailable ? Theme.warning : Theme.negative,
+                          idle: engine.tunnelAvailable)
+            }
         }
     }
 
@@ -455,12 +451,17 @@ struct ContentView: View {
     /// The button's caption: what an import is doing, or what is loaded.
     private var importLabel: String {
         guard engine.isImportingIPA else { return engine.customIPAName ?? L("Import .ipa") }
-        // A file copy reports no fraction; a link download does.
-        guard let fraction = engine.importProgress else { return L("Importing…") }
-        return L("Downloading… %d%%", Int(fraction * 100))
+        // A file copy reports nothing; a link download does.
+        switch engine.importProgress {
+        case .fraction(let done)?: return L("Downloading… %d%%", Int(done * 100))
+        case .bytes(let count)?:
+            return L("Downloading… %@", ByteCountFormatter.string(fromByteCount: count, countStyle: .file))
+        case nil:                  return L("Importing…")
+        }
     }
 
-    /// Text field for importing an IPA from a direct download link.
+    /// Text field for importing an IPA from a direct download link. Its button
+    /// stops a link's download while one goes, wherever the link came from.
     private var linkField: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
@@ -477,30 +478,37 @@ struct ContentView: View {
                     .submitLabel(.go)
                     .lineLimit(1)
                     .onSubmit(downloadFromLink)
-                if !ipaLink.isEmpty {
+                if !ipaLink.isEmpty, !isDownloadingLink {
                     Button { ipaLink = "" } label: {
                         Image(systemName: "xmark.circle.fill")
                             .foregroundStyle(.tertiary)
                     }
                     .buttonStyle(.plain, sound: .tick)
                 }
-                Button(action: downloadFromLink) {
-                    Image(systemName: "arrow.down.circle.fill")
+                Button(action: isDownloadingLink ? engine.cancelLinkImport : downloadFromLink) {
+                    Image(systemName: isDownloadingLink ? "stop.circle.fill" : "arrow.down.circle.fill")
+                        .contentTransition(.symbolEffect(.replace))
                         .font(.title3)
-                        .foregroundStyle(linkIsUsable ? Theme.accent : Color.secondary.opacity(0.5))
+                        .foregroundStyle(isDownloadingLink || linkIsUsable ? Theme.accent
+                                                                          : Color.secondary.opacity(0.5))
                 }
                 .buttonStyle(.plain, sound: .tap)
-                .disabled(!linkIsUsable)
+                .disabled(!isDownloadingLink && !linkIsUsable)
+                .accessibilityLabel(isDownloadingLink ? L("Cancel") : L("Import .ipa"))
             }
             .fieldBackground()
-            // Progress bar for link downloads (file copies report no progress).
-            if engine.isImportingIPA, let fraction = engine.importProgress {
-                ProgressView(value: fraction)
+            // Progress bar for link downloads, when the server says how big the
+            // file is (file copies report no progress).
+            if engine.isImportingIPA, case .fraction(let done)? = engine.importProgress {
+                ProgressView(value: done)
                     .tint(Theme.accent)
             }
         }
-        .animation(.smooth(duration: 0.25), value: engine.importProgress == nil)
+        .animation(.smooth(duration: 0.25), value: isDownloadingLink)
     }
+
+    /// True while a link's download goes, which the field's button stops.
+    private var isDownloadingLink: Bool { engine.importProgress != nil }
 
     /// True once the field holds something worth trying to download.
     private var linkIsUsable: Bool {
@@ -519,7 +527,7 @@ struct ContentView: View {
     /// The Install button and the progress card it turns into, as one surface:
     /// starting a run reshapes the button instead of swapping it for a card.
     /// Only the two sets of content cross-fade; the surface itself changes
-    /// size and corners, and the button's blue gives way to the card's fill.
+    /// size and corners, and the button's fill gives way to the card's fill.
     private var installSurface: some View {
         let shape = RoundedRectangle(cornerRadius: showProgress ? Theme.cardRadius : Theme.controlRadius,
                                      style: .continuous)
@@ -533,7 +541,7 @@ struct ContentView: View {
                 Button(action: startInstall) {
                     installLabel
                         .font(.headline)
-                        .foregroundStyle(.white)
+                        .foregroundStyle(Theme.onFill)
                         .frame(maxWidth: .infinity, minHeight: 52)
                         .contentShape(Rectangle())
                 }
@@ -544,10 +552,10 @@ struct ContentView: View {
         .frame(maxWidth: .infinity)
         // Clips the incoming content to the surface while it's still growing.
         .clipShape(shape)
-        // The button's blue, which gives way to the card's fill.
+        // The button's fill, which gives way to the card's fill.
         .background(
             shape
-                .fill(Theme.blue)
+                .fill(Theme.fill)
                 .opacity(showProgress ? 0 : 1)
         )
         .cardSurface(in: shape, shown: showProgress)
@@ -915,70 +923,6 @@ struct ContentView: View {
         }
     }
 
-    // MARK: Another iPhone's Wi-Fi requirement
-
-    /// Shown while another iPhone is selected (Tools › Devices) and there's no
-    /// Wi-Fi, over which it's reached.
-    private func wifiRequirement(_ other: OtherDevice) -> some View {
-        PanelCard {
-            HStack(alignment: .top, spacing: 12) {
-                Image(systemName: "wifi.exclamationmark")
-                    .font(.title3)
-                    .foregroundStyle(Theme.negative)
-                    .frame(width: 28)
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(L("Join Wi-Fi"))
-                        .font(.subheadline.weight(.medium))
-                    Text(L("iLoader X reaches %@ over Wi-Fi, without Loopback: join the same Wi-Fi it's on.", other.title))
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-        }
-    }
-
-    // MARK: Loopback-VPN requirement
-
-    /// Shown while the tunnel is off: Loopback in WireGuard,
-    /// though any loopback VPN works.
-    private var vpnRequirement: some View {
-        PanelCard {
-            HStack(alignment: .top, spacing: 12) {
-                Image(systemName: "shield.lefthalf.filled")
-                    .font(.title3)
-                    .foregroundStyle(Theme.negative)
-                    .frame(width: 28)
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(L("Turn on Loopback"))
-                        .font(.subheadline.weight(.medium))
-                    Text(L("The install runs over Loopback: a VPN in WireGuard that hands this iPhone's connections back to it."))
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Button { showLoopbackSetup = true } label: {
-                        Label(L("Set up Loopback"), systemImage: "link")
-                            .font(.footnote.weight(.medium))
-                    }
-                    .buttonStyle(SecondaryButtonStyle(), sound: .tap)
-                    .controlSize(.small)
-                    .padding(.top, 8)
-                    Text(L("Or connect without a VPN, with a pairing file made once on a computer."))
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.top, 8)
-                    Button { showDirectSetup = true } label: {
-                        Label(L("Set up Direct Connection"), systemImage: "iphone.radiowaves.left.and.right")
-                            .font(.footnote.weight(.medium))
-                    }
-                    .buttonStyle(SecondaryButtonStyle(), sound: .tap)
-                    .controlSize(.small)
-                }
-            }
-        }
-    }
-
     // MARK: Progress + step timeline
 
     /// What the install surface holds as a card; `installSurface` draws the
@@ -1033,7 +977,7 @@ struct ContentView: View {
         .accessibilityLabel(L("Cancel"))
     }
 
-    /// Progress color: red on failure, green when finished, the blue while
+    /// Progress color: red on failure, green when finished, the accent while
     /// running.
     private var progressTint: Color {
         if runFailed { return Theme.negative }
@@ -1074,7 +1018,7 @@ struct ContentView: View {
                     StepRow(step: step,
                             title: engine.stepTitle(step),
                             state: engine.stepStates[step] ?? .pending,
-                            installProgress: engine.installProgress,
+                            progress: engine.progress(of: step),
                             isLast: idx == Step.allCases.count - 1)
                         // Staggered, so opening the list reads as it unrolling.
                         .cascadeItem(idx)
@@ -1094,7 +1038,7 @@ struct ContentView: View {
             CurrentStepRow(step: step,
                            title: engine.stepTitle(step),
                            state: engine.stepStates[step] ?? .pending,
-                           installProgress: engine.installProgress,
+                           progress: engine.progress(of: step),
                            index: (Step.allCases.firstIndex(of: step) ?? 0) + 1,
                            total: Step.allCases.count)
                 .id(step)
@@ -1120,7 +1064,8 @@ struct ContentView: View {
 
 /// One of the Install tab's popups, which `RootView` stacks over the whole app:
 /// what a waiting step needs (Wi-Fi, the tunnel, the pairing code), a guide for
-/// a run that couldn't start, or how the run ended. See `Engine.Popup`.
+/// a run that couldn't start, why one stopped, or the steps left after one
+/// that finished. See `Engine.Popup`.
 struct InstallPopup: View {
     let popup: Engine.Popup
 
@@ -1160,18 +1105,12 @@ struct InstallPopup: View {
                 }
             }
             .sheet(isPresented: $showReport) { ReportProblemView() }
-        case .success(let name, let leads):
-            PopupCard(title: L("Installed"), systemImage: "checkmark.seal", tint: Theme.positive,
-                      onClose: close) {
-                Text(leads ? L("%@ is installed. Finish the trust step below to open it.", name)
-                           : L("%@ is installed. Finish the trust step above to open it.", name))
-                    .font(.subheadline)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
         case .liveContainerImport:
             guidePopup(Guides.liveContainerImport)
         case .appIDCost(let cost):
             appIDCostPopup(cost)
+        case .vpnSwitch:
+            vpnSwitchPopup
         case .link(let link):
             linkPopup(link)
         }
@@ -1207,9 +1146,12 @@ struct InstallPopup: View {
                   onClose: close) {
             VStack(alignment: .leading, spacing: 16) {
                 if guide.showsLoopbackSetup {
-                    LoopbackSetup()
+                    LoopbackSetup(afterFailure: guide.afterDirectFailed)
                 } else {
                     NumberedSteps(steps: guide.steps)
+                    if guide.offersLocalDevVPN {
+                        StartLocalDevVPNButton()
+                    }
                     if let label = guide.actionLabel, let url = guide.actionURL {
                         Button { openURL(url) } label: {
                             Label(label, systemImage: "arrow.up.right")
@@ -1269,6 +1211,35 @@ struct InstallPopup: View {
                     }
                     .buttonStyle(SecondaryButtonStyle(tint: cost.isAffordable ? nil : Theme.warning),
                                  sound: .tap)
+                }
+            }
+        }
+    }
+
+    // MARK: Switching VPNs
+
+    /// The wait for the user's own VPN, with "Pause to switch VPNs" on: what
+    /// to turn on, and the Continue that takes the run to Apple.
+    private var vpnSwitchPopup: some View {
+        PopupCard(title: L("Switch to your VPN"), systemImage: "arrow.left.arrow.right",
+                  tint: Theme.accent, onClose: close) {
+            VStack(alignment: .leading, spacing: 16) {
+                NumberedSteps(steps: [
+                    L("iLoader X has what it needs from this iPhone for now. Next it signs in to Apple, downloads the app and has Apple sign it."),
+                    L("Turn on the VPN you reach Apple with. iOS turns Loopback off by itself."),
+                    L("Come back here and tap Continue. iLoader X asks for Loopback again when it's time to install."),
+                ])
+                VStack(spacing: 12) {
+                    Button { engine.answerVPNSwitch(true) } label: {
+                        Label(L("Continue"), systemImage: "arrow.right")
+                    }
+                    .buttonStyle(PrimaryButtonStyle())
+                    Button(role: .cancel) { engine.answerVPNSwitch(false) } label: {
+                        Text(L("Cancel"))
+                            .font(.subheadline.weight(.medium))
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(SecondaryButtonStyle(), sound: .tap)
                 }
             }
         }
@@ -1610,7 +1581,7 @@ private struct StepRow: View {
     let step: Step
     let title: String
     let state: StepState
-    let installProgress: Double
+    let progress: Double?
     let isLast: Bool
 
     var body: some View {
@@ -1622,7 +1593,7 @@ private struct StepRow: View {
                         .font(.subheadline)
                         .foregroundStyle(state == .pending ? .secondary : .primary)
                     Spacer()
-                    StepBadge(step: step, state: state, installProgress: installProgress)
+                    StepBadge(state: state, progress: progress)
                 }
                 .frame(minHeight: 24)
                 if !isLast { Spacer(minLength: 12) }
@@ -1654,7 +1625,7 @@ private struct CurrentStepRow: View {
     let step: Step
     let title: String
     let state: StepState
-    let installProgress: Double
+    let progress: Double?
     let index: Int
     let total: Int
 
@@ -1670,7 +1641,7 @@ private struct CurrentStepRow: View {
                     .foregroundStyle(Theme.muted)
             }
             Spacer(minLength: 8)
-            StepBadge(step: step, state: state, installProgress: installProgress)
+            StepBadge(state: state, progress: progress)
         }
         .animation(.smooth(duration: 0.3), value: state)
     }
@@ -1748,20 +1719,19 @@ struct StepNode: View {
     }
 }
 
-/// The right-hand side of a step: how far the install has got, or a call for
-/// the user to do something.
+/// The right-hand side of a step: how far the download or the install has got,
+/// or a call for the user to do something.
 private struct StepBadge: View {
-    let step: Step
     let state: StepState
-    let installProgress: Double
+    let progress: Double?
 
     var body: some View {
-        if step == .install, state == .active {
-            Text("\(Int(installProgress * 100))%")
+        if state == .active, let progress {
+            Text("\(Int(progress * 100))%")
                 .font(.caption.monospacedDigit())
                 .foregroundStyle(Theme.accent)
-                .contentTransition(.numericText(value: installProgress))
-                .animation(.smooth(duration: 0.3), value: installProgress)
+                .contentTransition(.numericText(value: progress))
+                .animation(.smooth(duration: 0.3), value: progress)
                 .transition(.opacity)
         } else if state == .waiting {
             Text(L("Action needed"))
@@ -1865,14 +1835,9 @@ struct AppIconTile: View {
     /// the setting itself.
     var style: IconStyle? = nil
 
-    @AppStorage(IconStyle.key) private var storedStyle: IconStyle = .iLoaderX
-
     var body: some View {
         let tile = RoundedRectangle(cornerRadius: side * 23 / 86, style: .continuous)
-        Image((style ?? storedStyle).art(source.iconImage))
-            .resizable()
-            .interpolation(.high)
-            .scaledToFill()
+        LogoArt(source.iconImage, style: style)
             .frame(width: side, height: side)
             .clipShape(tile)
             // A dark icon would melt into the field without it.
@@ -1890,7 +1855,7 @@ enum AppIconMenuImage {
 
     static func image(for source: InstallSource) -> UIImage {
         let style = IconStyle.current
-        let key = source.rawValue + "|" + style.rawValue
+        let key = [source.rawValue, style.rawValue, AppColor.shared.color.hexDigits].joined(separator: "|")
         if let image = drawn[key] { return image }
         let renderer = ImageRenderer(content: AppIconTile(source: source, side: 28, style: style)
             .environment(\.colorScheme, .dark))

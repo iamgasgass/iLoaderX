@@ -2,9 +2,298 @@
 
 All notable changes to SideInstaller are documented here.
 
-## 2.6.0
+## 2.7.0
+
+Many of these come from [wozofa-ship-it](https://github.com/wozofa-ship-it)'s fork (#174).
 
 ### Added
+- **With a pairing file made on a computer, SideInstaller connects to the iPhone with no VPN** (from
+  [zhosix/ldprobe](https://github.com/zhosix/ldprobe)'s research note). The file needs a lockdown
+  record, as iLoader's exported one has. It opens a socket from the iPhone's own Wi-Fi or Personal
+  Hotspot address, which is what lockdownd accepts since iOS 26.4. The technique is reimplemented
+  from scratch: no ldprobe code is used. Tested on an iPhone 16 on iOS 27.3.1, over Wi-Fi: the
+  connection and the list of installed apps. Not tested over Personal Hotspot or below iOS 27. See
+  NOTES.md ("A VPN-free route to lockdownd").
+- **Loopback is asked for only where it's needed.** With such a file it's the backup: SideInstaller
+  says nothing about it until it couldn't connect by itself, and suggests the other network first
+  (Personal Hotspot or Wi-Fi). An iPhone that paired itself (iOS 27) has no lockdown record, and iOS
+  takes its connection only through Loopback in WireGuard (or LocalDevVPN, where it's still
+  installed), so there SideInstaller says so from the start and shows how to set it up. It's all
+  under Settings › Backup connection, with Device IP and "Pause to switch VPNs".
+- **The log starts with SideInstaller's version, the iPhone's model and its iOS**, so a log someone
+  sends says which build it came from.
+- **Import a certificate on the Certificates page.** A .p12 exported from SideInstaller on another
+  iPhone or iPad (Certificates › Export) can be imported with "Import Certificate", with its
+  password if it has one, so both devices sign with the same certificate and a free Apple ID
+  doesn't have to revoke one. The certificate has to belong to the Apple ID that's signed in;
+  otherwise nothing is changed (#222).
+- **Pause to switch VPNs, for where Apple is only reached through another VPN** (#211). iOS runs
+  one VPN at a time, so that VPN and Loopback can't both be on. This matters only when SideInstaller
+  uses the backup connection: without it there is nothing to switch. With the new toggle under
+  Settings › Backup connection, Install opens the device link, then waits while you turn on your own VPN
+  and tap Continue, signs in, downloads and signs, then waits for Loopback again and installs.
+  Off by default. Install only: Refresh isn't covered. The download and the staging don't run
+  alongside other steps in this mode, so it is slower.
+- **Refresh with profiles only (Beta), off by default, under Settings › Advanced** (#209). With it
+  on, a refresh asks Apple for a new provisioning profile and installs only that, which takes
+  seconds and almost no free space, instead of signing and installing the whole app again. It is
+  used only when the new profile is for the same App ID, lasts longer, trusts the same
+  certificates, grants every entitlement the current one does and lists this iPhone, and when the
+  IPA on disk is the installed version with no Customize changes. Anything else, and any error,
+  falls back to the full refresh. SideStore, AltStore, StikStore, LiveContainer, Madeira and apps
+  signed with an imported certificate always get the full refresh.
+- **Pick the app's colors.** Settings has a main and a secondary color, each with eight presets, a hex
+  code field and the color picker. Buttons, icons, the glow at the top of each page and the Live
+  Activities follow the main one; cards, popups and quiet buttons take a dark shade of the secondary
+  one. The black behind them stays, and a main color too dark or too light to read is adjusted only
+  where it has to be.
+- **Pause a route, and choose how it ends.** Location can pause a route it's playing and go on from
+  the same spot. "At the end" picks what happens after the last point: stay there, start again, or
+  go back to the real location.
+- **Rename saved places**, from the menu beside each one.
+- **Location shows the developer disk image downloading**, with how far along it is and a Cancel
+  button.
+- **Downloads show how far along they are.** The Install tab's download step has a percentage. An
+  .ipa coming from a link shows its size, or how much has arrived when the server doesn't say, and
+  can be stopped; the last import then stays.
+- **Search in JIT**, by name or bundle ID, once there are 8 apps or more.
+- **Sources offers the newest version your iOS runs.** Versions it can't run are greyed out with the
+  iOS they need, and a source that couldn't be refreshed is marked, with the reason.
+
+### Changed
+- **A finished install shows only the steps left to do.** The "Installed" card beside them is gone:
+  the progress card already says so.
+- **A pairing port that answers nobody: pair again.** When something takes the connection on the
+  iPhone's pairing port and no port answers as one, an iPhone on iOS 27 is now told to close any
+  other pairing app and tap "Regenerate" under Tools › Pairing, which is what fixed it before. The
+  old advice asked to check Loopback and Developer Mode, which were on (#183, #208, #220).
+- **"Three sideloaded apps already" says where to find them.** An expired app that isn't on the
+  Home Screen still counts: the steps now point to Tools › Sideloaded apps, the App Library and
+  Settings › General › iPhone Storage (#216).
+- **A sign-in that can't reach Apple says why.** With the iPhone online, the message now ends with
+  the reason the connection failed (DNS, connection or TLS), so it shows in problem reports
+  too (#186).
+- **Install's first step is "Check the connection"**, not "Turn on Loopback". Without Wi-Fi, or
+  Loopback where it's needed, it says how to turn it on and goes on by itself once it's there. When the
+  connection goes away later in an install, the install waits for it instead of stopping.
+- **Every page says what's wrong with the connection, and only then**: "Join Wi-Fi", or "Couldn't
+  connect to this iPhone" with what to try, or "Turn on Loopback" where the pairing file needs it.
+  The dot under SideInstaller's name says the same in a few words, or Ready.
+- **The "Is Loopback On" action in Shortcuts is now "Is Backup Connection On".** Shortcuts that use
+  it keep working.
+- **What a page reads by itself as it opens fails quietly.** Pairing's scan and the crash logs in
+  Report a problem could show an error, or offer Mobile Data Mode, before anything was tapped. A
+  failure only goes to the log now.
+- **iLoader's anisette server is the first one.** lillq's, the default since 2.1.1, is offline with
+  no date for its return. It stays on the list, and once it has failed, Auto tries the Mac servers
+  before it. SideStore is no longer left on lillq's server either: it gets “SideStore (New)”.
+- **An app from your own IPA no longer gets the pairing file.** After installing a custom .ipa, from
+  a file, a link or a source, SideInstaller wrote this iPhone's pairing file into the app's
+  Documents, whatever the app was. That file lets its holder install apps on the iPhone, read the
+  data of sideloaded apps and attach a debugger. Only the apps known to read it get it now:
+  SideStore, LiveContainer + SideStore, Madeira and AltStore, downloaded here or brought as an
+  IPA. For the other apps it knows to use one, Tools › Pairing puts it in.
+- **The pairing file Shortcuts actions ask first.** Get Pairing File now asks every time before it
+  hands the file to the shortcut, and says what the file allows. Import Pairing File asks before
+  it replaces a pairing file in use, as a pairing file link already does. Both need the iPhone
+  unlocked.
+- **A release is only built from a commit whose checks passed.** The release workflow stops unless
+  the three jobs of the checks workflow (Rust tests and clippy, simulator build and Swift tests,
+  translations) passed for the commit it's run on. A dry run skips this.
+- **The log no longer carries an imported pairing file's name.** A problem report already left the
+  name out, since people name these files after themselves, but the log inside the report printed
+  it at import, on a failed import, when a file opened with SideInstaller was turned away during a
+  run, and at the start of each run. Those lines now say "the pairing file". One line still names a
+  file: a Shortcuts import of a file that isn't a pairing file logs the action's error, which quotes
+  the name.
+- **The source lists the SHA-256 of each IPA, and a release checks the file it published.**
+  `frizzlem.json` now carries, for each version, the hash GitHub computed for the IPA when it was
+  uploaded. AltStore and SideStore check the file they download against it and refuse another one,
+  and a file replaced on a release shows as a change in the source. The release workflow writes the
+  hash of the IPA it built to the run's summary and stops if the file on the release has another
+  one. The app's own update download isn't checked against it yet.
+
+### Fixed
+- **A wrong pairing code no longer stops the install.** It ended with "pairing failed: SRP auth
+  failed". SideInstaller now says the code didn't match and goes on waiting: tapping "Pair with
+  SideInstaller" again in Settings brings up a new one, up to five tries. The steps also say that the
+  code isn't the iPhone's passcode. The same goes for Side by Side.
+- **The right pairing code is no longer refused now and then.** About 1 pairing in 256 failed
+  with that same error even with the code typed right, because of how a number that starts with a
+  zero byte was handled.
+- **Pairing works on a Wi-Fi that gives no IPv4 address.** A network that runs IPv6 alone, and
+  reaches IPv4 sites through NAT64, gives the iPhone no IPv4 address, and SideInstaller took that
+  for Wi-Fi being off: a run that had to pair stopped at “Connect to Wi-Fi”. It now counts the
+  Wi-Fi when it gave the iPhone an IPv6 address of its own (a link-local one doesn't count), and
+  the pairing host that Settings dials on this iPhone listens on IPv6 as well as IPv4, since such
+  a network gives Settings only IPv6 addresses to dial. Side by Side still pairs over IPv4.
+- **SideStore isn't installed with a certificate that can't run it.** A certificate whose profile
+  has no SideStore app group gave a SideStore that stopped at "App Group Container Inaccessible".
+  Install now says so before it starts and points to the Apple ID under Settings › Signing (#224).
+- **A connection lost while signing says so**, and to try again, instead of "Signing failed" with
+  the raw error. It could also be read as Apple refusing to register the iPhone (#217).
+- **Sign-in gets past error -29004**, "possible environment mismatch" (#223, #229–#232,
+  #234–#236, #238, #240–#244, #246). Since about 20 December Apple turns down roughly half of all
+  new anisette identities, the made-up Mac a sign-in comes from, before it looks at the Apple ID,
+  and never takes one it has turned down. SideInstaller went on using the same one, so every try
+  failed. It now makes another and tries again, up to six on each of two servers. Apple asks for a
+  verification code again after that, as it does for any new Mac. If they're all refused, the
+  message says the Apple ID isn't the problem and what to try.
+- **Error -29004 with a server picked in Settings points to Auto.** With a server picked under
+  Settings › Anisette Server, a sign-in tries that server alone, so it stopped once Apple had
+  turned down six identities there, and the message said to pick another server without naming
+  Auto. It now ends with the sentence the other failures of a picked server have: only that server
+  was tried, and Auto goes on to the others when one fails (#235, #236).
+- **jkcoxson's anisette servers no longer end in "HTTP 503".** They name a Mac in a spelling Apple
+  turns away, and SideInstaller passed it on. It now signs in as the same Mac through every server.
+- **Re-signing SideInstaller with your certificate could delete your IPAs** (2.6.0). If it was
+  cancelled or stopped early, and another app had been installed since SideInstaller was opened, it
+  deleted everything in SideInstaller's Documents: downloaded and imported IPAs and the developer
+  disk image. It now deletes only the copy it made.
+- **Switching Apple ID while something was loading** could crash SideInstaller, or show the old
+  account's certificates and App IDs under the new one. What was loading for the old account is
+  dropped now, and Settings leaves the Apple ID alone while an app is installed or refreshed with it.
+- **An install cancelled during the sign-in or the download stops there.** It went on to sign the
+  app first.
+- **After a finished install, errors show again.** A failed import, or an install that couldn't
+  start, said nothing until SideInstaller was reopened.
+- **An app that needs a newer iOS stops before it's signed**, and says which iOS it needs, on this
+  iPhone and in Side by Side. iOS refused it only at the end.
+- **Installs leave nothing behind.** The unpacked copy of an app is deleted once it's installed, or
+  when the install stops. So is the copy iOS makes of a file opened from another app, which stayed in
+  the Inbox folder, pairing files included. Two IPAs of the same name no longer share a folder while
+  they're signed.
+- **A VPN that's on but doesn't answer** no longer leaves the connection to the iPhone waiting
+  forever: it stops after 10 to 120 seconds, depending on the step.
+- **Pairing lists every copy of an app**, such as two SideStores signed by different Apple IDs. When
+  one app refuses the file, installing into all of them says which ones got it.
+- **Install links with an unencoded address** (`sideinstaller://install?url=https://…?a=1&b=2`) no
+  longer lose what follows the first `&`.
+- **A certificate that was revoked** is no longer reported as failed when only the list couldn't be
+  loaded again.
+- **Location says when the iPhone stops taking the location**, after three tries in a row, instead of
+  showing one that's no longer set.
+- **A file opened during an install or a refresh is left out**, with an alert. It could change the
+  app or the pairing file being used.
+- **A link in an IPA that leads out of the app is left out.** An IPA can carry symbolic links, and
+  one named like a file that signing writes (`embedded.mobileprovision`, `Info.plist`) and
+  pointing out of the folder the app is unpacked into had that file written over one of
+  SideInstaller's own, such as the pairing file. Under any other name, the file it pointed to on
+  this iPhone was sent along as part of the app. A link is now kept only when it can't lead out:
+  a relative target, with any `..` at its start and no more of them than the link is deep. Links
+  with an absolute target, or with a `..` after a name (`Versions/Current/../A`), are left out
+  with a line in the log, and the app installs without them. The links frameworks carry
+  (`Versions/Current`, `X -> Versions/Current/X`) are kept.
+- **A pairing file this iPhone refuses is reported, not replaced behind your back.** When the
+  iPhone didn't accept the pairing file, the connection went on to start a new pairing with
+  whatever had answered on that address, with the PIN `000000`. It now stops with the message
+  that the iPhone rejected the pairing file and has to be paired again, and sooner, since the
+  pairing attempt is no longer waited for.
+- **The encrypted tunnel is refused when its handshake doesn't check out.** The last check of the
+  handshake with the iPhone (the server's Finished) was worked out and logged, but a mismatch
+  was ignored. It now ends the connection.
+- **A malformed answer on the tunnel port no longer crashes the app.** While the tunnel was being
+  opened, three lengths were used as the other end sent them: a record's padding length (read
+  before the record's MAC was checked), a ServerHello that stopped one byte before its session ID
+  length, and the length field of the tunnel handshake's answer. A wrong one stopped SideInstaller
+  outright. Each is now an ordinary connection error, and a normal connection is handled as before.
+- **A malformed executable in an IPA or a tweak no longer closes SideInstaller.** The code that
+  reads and rewrites an executable's load commands trusted some of the offsets and sizes written in
+  the file. An IPA whose main executable had a 64-bit fat header with an offset no file can have
+  closed the app when the Customize sheet opened. So did a tweak with a fat entry whose offset and
+  size overflowed or a library command too short to hold its versions, and an app whose executable
+  had a segment placed where no file reaches, when a tweak was added to it. Each of these is now
+  read as what it is: no libraries listed, no arm64 slice, the file left as it was, or no room for
+  another library.
+- **A re-sign that stops halfway no longer leaves the certificate behind.** Re-signing
+  SideInstaller with a certificate hands the .p12, its profile and the pairing file to the new
+  copy. If the link dropped partway, those files stayed in the new copy's Documents, which is in
+  backups and open to file sharing, and nothing removed them. The old copy now removes what it
+  wrote when a write fails, and the new copy removes at launch any handover files left without
+  their closing plist for more than five minutes.
+- **Links in the activity log no longer carry their secrets.** A download, source or install link
+  is now logged without its query and fragment and without a user name and password before the
+  host, so a private or signed link (`access_token`, `X-Amz-Signature`, `rlkey` and the like) can't
+  be reused from a shared log. The host and path stay. A query is taken out as well when the link
+  was written without `https://` or has a space in its path. What you write in Report a problem and
+  SideInstaller's own crash diagnostics are now redacted like the log, so an Apple ID or a pasted
+  link in the description is masked too.
+- **Clearing Device IP uses the default straight away.** With the field under Settings › Backup
+  connection emptied, the app dialled an empty address until it was restarted, and every connection
+  over the backup route failed while the field showed 10.7.0.1. An empty field now means 10.7.0.1
+  at once.
+- **iOS 17.4 to 17.x is no longer turned away.** SideInstaller installs on iOS 17.4 and the README
+  says it works there with a pairing file, but the app still checked for iOS 18 and showed "iOS 18
+  required". The check now asks for iOS 17.4. A run on iOS 17 has not been tried on a device yet.
+- **An Apple Account that's too young for developer services is told so everywhere.** When Apple
+  refuses the account for its owner's age (developer error 1102), the Certificates page, the
+  Entitlements page and Side by Side now stop with the message the Install tab already showed. They
+  used to blame the anisette server, try the next one and end with advice about servers. The
+  Entitlements page also no longer signs in twice when two loads waited for the same turn.
+- **A problem report opened from Side by Side is about that run.** The report used to name the app
+  picked on the Install tab, the step the last install on this iPhone stopped at and its error, so
+  the issue described the wrong run. It now says “Side by Side”, the app being installed on the
+  other iPhone, the Side by Side step that failed and its error.
+- **Side by Side's log says how to reset SideStore's anisette identity.** After it sets SideStore's
+  anisette settings on the other iPhone, the log now carries the same advice as the Install tab for
+  a SideStore sign-in that still fails with -22410 or -45061: Reset adi.pb with “Keep header
+  customizations” ticked.
+- **Refresh all no longer talks about your Apple ID and seven days when a certificate signs.** With
+  a certificate picked under Settings › Signing, "Refresh all apps?" on Sideloaded apps and on My
+  apps still said the apps would be signed again with your Apple ID and that their seven days start
+  over. It now says they will be signed again with your certificate and keep their data. The
+  Refresh App and Refresh All Apps shortcuts answer "Refreshed." for one app in that case, as the
+  page already did.
+- **Installing from a source keeps a download address's own query.** A source whose download link
+  had a query of its own, such as a token or a signature (`App.ipa?token=a&sig=b`), was asked for
+  with that query mangled, so the download answered 403 or 404 or returned a web page instead of
+  the .ipa. The address is now requested exactly as the source gives it.
+- **Location no longer fails once after an install or a refresh.** Anything that rebuilt the
+  connection to the iPhone (an install, a refresh, the JIT app list, a re-pair) closed the location
+  session, and the Location page didn't notice: the next Set location, saved place, route or
+  Shortcuts action failed with "Location session closed" and only the second try worked. The page
+  now checks that the session is still open and sets it up again first when it isn't.
+- **Release notes stay on screen when a refresh is refused.** Pulling to refresh while GitHub was
+  limiting requests (or answered with an error) replaced the notes with the error message. They now
+  stay, as they already did when the network was unreachable.
+- **Editing an Apple ID into one that's already saved no longer makes a second row.** Changing a
+  saved Apple ID's email to that of another saved one left the same Apple ID twice in Settings,
+  each with its own password, and removing one of them signed the other out and forgot its team.
+  The two are now merged: the account already saved takes the new password and becomes the active
+  one. A double saved by an earlier version can be removed without signing its twin out.
+
+## 2.6.0
+
+### Changed
+- **SideStore and LiveContainer + SideStore install their nightly builds only.** The Stable
+  choice is gone for both, and Nightly is now the default wherever there's a choice (Madeira, once
+  it has a stable release, and the Install App shortcut).
+
+### Added
+- **Sign with your own certificate.** A paid developer account's development or distribution
+  certificate (a .p12), or an enterprise one, with its provisioning profile, can sign in place of
+  the Apple ID: import them under Settings › Signing, or open a link that carries them, in
+  Feather's format (`sideinstaller://import-certificate?p12=…&mobileprovision=…&password=…`).
+  Install and refreshes then ask Apple nothing: no sign-in, App ID or device to register, and the
+  app lasts as long as the profile does, up to a year, instead of seven days. The profile has to
+  list this iPhone, unless it's an enterprise one, and App Store profiles aren't taken. Apps keep
+  their own bundle IDs, as Feather, ESign and KSign sign them, so a profile with a single App ID
+  still installs any number of apps side by side. Its development and ad hoc apps need no trust
+  step in Settings. Side by Side still signs with an Apple ID.
+- **SideInstaller on a free Apple ID moves onto your certificate.** With a paid certificate picked
+  under Settings › Signing, the Install tab offers to re-sign SideInstaller itself so it lasts as
+  long as the certificate. iOS won't replace an app with one another team signed, so the new copy
+  installs beside the old one, takes over its certificate and pairing file, and offers to remove
+  it.
+- **Updates with your certificate replace SideInstaller.** The update banner's "Sign it with your
+  certificate" signs the new version under the bundle ID of the copy that's running, so iOS
+  updates it in place, data and all. If your certificate is from another team than the one that
+  signed this copy, the update installs beside it and takes over, as above.
+- **Certificates bought on sideinstaller.net** come in with `sideinstaller://order?id=<order>`:
+  SideInstaller downloads the order's certificate from the store, with its password, and asks
+  before importing it. The import under Settings › Signing also takes the .zip a certificate comes
+  in, and fills in the password its readme names. SideInstaller installed from the order page
+  comes with that certificate inside it and imports it the first time it opens, as Feather does.
 - **Customize an app before it's signed**, as Feather does. Installing a custom .ipa opens
   **Customize** first: change its icon, name, identifier and version; leave out frameworks,
   extensions and libraries it injects; set Info.plist switches (appearance, minimum iOS, files in

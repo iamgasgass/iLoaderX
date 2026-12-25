@@ -63,6 +63,7 @@ struct SettingsView: View {
                 AppearanceSection()
                 AppIconSection()
                 IconStyleSection()
+                ColorSections()
                 soundsSection
                 refreshSection
                 directSection
@@ -70,7 +71,6 @@ struct SettingsView: View {
                 developerModeSection
                 downloadsSection
                 anisetteSection
-                advancedSection
                 logSection
             }
             .sheet(item: $editorTarget) { AccountEditor(target: $0) }
@@ -251,6 +251,7 @@ struct SettingsView: View {
                     Text(language.displayName).tag(language)
                 }
             }
+            .redrawsWithAppColor()
         } header: {
             Text(L("Language"))
         }
@@ -303,7 +304,7 @@ struct SettingsView: View {
         } header: {
             Text(L("Direct Connection"))
         } footer: {
-            Text(L("Reaches this iPhone without a VPN, on Wi-Fi or with Personal Hotspot on. Loopback is used when it doesn't answer."))
+            Text(L("Reaches this iPhone without a VPN, on Wi-Fi or with Personal Hotspot on. The backup connection is used when it doesn't answer."))
         }
     }
 
@@ -330,7 +331,7 @@ struct SettingsView: View {
                     LoopbackSetup()
                         .padding(20)
                 }
-                .navigationTitle(L("Turn on Loopback"))
+                .navigationTitle(engine.opensDirectly ? L("Backup connection") : L("Turn on Loopback"))
                 .navigationBarTitleDisplayMode(.inline)
             } label: {
                 Label(L("Set up Loopback"), systemImage: "link")
@@ -346,13 +347,30 @@ struct SettingsView: View {
                     Label(L("Start LocalDevVPN now"), systemImage: "bolt.horizontal.circle")
                 }
             }
+            HStack {
+                Text(L("Device IP"))
+                Spacer()
+                TextField("10.7.0.1", text: Bindable(engine).deviceIP)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .keyboardType(.numbersAndPunctuation)
+                    .multilineTextAlignment(.trailing)
+                    .foregroundStyle(.secondary)
+            }
+            Toggle(L("Pause to switch VPNs"), isOn: Bindable(engine).pausesForVPNSwitch)
         } header: {
-            Text(L("Loopback"))
+            Text(L("Backup connection"))
         } footer: {
-            if engine.wireGuardTaken {
-                Text(Loopback.wireGuardTakenMessage)
-            } else if localDevVPNDidntOpen {
-                Text(L("LocalDevVPN didn't open, so it isn't installed. It's gone from the App Store: use Loopback in WireGuard instead."))
+            VStack(alignment: .leading, spacing: 8) {
+                Text(engine.opensDirectly
+                    ? L("Loopback, for when Direct Connection doesn't open. Leave it off otherwise.")
+                    : L("Loopback, which iLoader X connects through until Direct Connection is set up."))
+                if engine.wireGuardTaken {
+                    Text(Loopback.wireGuardTakenMessage)
+                } else if localDevVPNDidntOpen {
+                    Text(L("LocalDevVPN didn't open, so it isn't installed. It's gone from the App Store: use Loopback in WireGuard instead."))
+                }
+                Text(L("For where Apple is only reached through another VPN: iOS runs one VPN at a time. Install then waits while you switch to your VPN for the Apple sign-in, the download and the signing, and again while you switch back to Loopback to install."))
             }
         }
     }
@@ -514,6 +532,7 @@ struct SettingsView: View {
                 Divider()
                 Text(L("Custom…")).tag(AnisetteChoice.custom)
             }
+            .redrawsWithAppColor()
             if engine.anisetteAuto {
                 Text(L("Starts with %@", anisetteName))
                     .font(.caption)
@@ -568,25 +587,6 @@ struct SettingsView: View {
                 }
             }
         )
-    }
-
-    // MARK: Advanced
-
-    private var advancedSection: some View {
-        Section {
-            HStack {
-                Text(L("Device IP"))
-                Spacer()
-                TextField("10.7.0.1", text: Bindable(engine).deviceIP)
-                    .textInputAutocapitalization(.never)
-                    .autocorrectionDisabled()
-                    .keyboardType(.numbersAndPunctuation)
-                    .multilineTextAlignment(.trailing)
-                    .foregroundStyle(.secondary)
-            }
-        } header: {
-            Text(L("Advanced"))
-        }
     }
 
     // MARK: Activity log

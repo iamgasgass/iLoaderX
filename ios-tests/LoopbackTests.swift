@@ -45,4 +45,40 @@ struct LoopbackTests {
         #expect(guide.steps.contains { $0.contains("WireGuard") })
         #expect(!guide.steps.contains { $0.lowercased().contains("sing-box") })
     }
+
+    @Test("Once connecting directly failed, the card has the other network first, then the setup")
+    func backupGuide() {
+        let guide = Guides.missing(for: .needsBackup)
+        #expect(guide.showsLoopbackSetup && guide.afterDirectFailed)
+        #expect(guide.steps.first == ConnectionHelp.tryOtherNetwork)
+        #expect(Guides.missing(for: .needsLoopback) == Guides.vpn)
+    }
+
+    @Test("With no network, the card asks for Wi-Fi or Personal Hotspot and says nothing of a VPN")
+    func networkGuide() {
+        let guide = Guides.missing(for: .needsNetwork)
+        #expect(!guide.showsLoopbackSetup)
+        #expect(!guide.steps.contains { $0.contains("WireGuard") || $0.contains("Loopback") })
+    }
+
+    @Test("Loopback is asked for only once connecting directly failed, or where no pairing file does it")
+    func reach() {
+        func now(_ opens: Bool, answers: Bool = false, address: Bool = true, failed: Bool = false,
+                 loopback: Bool = false) -> Reach {
+            Reach.now(opensDirectly: opens, answers: answers, hasAddress: address, failed: failed, loopback: loopback)
+        }
+        #expect(now(true) == .checking)
+        #expect(now(true, answers: true, loopback: true) == .direct)
+        #expect(now(true, failed: true) == .needsBackup)
+        #expect(now(true, failed: true, loopback: true) == .loopback)
+        #expect(now(true, address: false) == .needsNetwork)
+        #expect(now(false) == .needsLoopback)
+        #expect(now(false, address: false) == .needsLoopback)
+        #expect(now(false, loopback: true) == .loopback)
+    }
+
+    @Test("A code typed wrong has its own steps")
+    func refusedCode() {
+        #expect(Guides.pairing(codeRefused: true) != Guides.pairing())
+    }
 }

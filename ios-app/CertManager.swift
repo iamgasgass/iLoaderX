@@ -693,6 +693,10 @@ final class CertManager: ObservableObject {
                     engine.log("Apple has locked this Apple Account: \(failure)")
                     throw EngineError.accountLocked
                 }
+                if Engine.isUnderageError(failure) {
+                    engine.log("Apple won't let this Apple Account use developer services: \(failure)")
+                    throw EngineError.underage
+                }
                 if Engine.isEmailUnverifiedError(failure) {
                     engine.log("Apple wants this Apple Account's email address verified first: \(failure)")
                     throw EngineError.emailUnverified
@@ -722,6 +726,10 @@ final class CertManager: ObservableObject {
                 // see `AnisetteServer.AppleRefusals`.
                 if Engine.isAppleOutdatedMacRefusal(failure) {
                     appleRefusals.recordOutdated(ani)
+                }
+                // Every anisette identity offered through this server was refused.
+                if Engine.isAppleEnvironmentMismatch(failure) {
+                    appleRefusals.recordMismatch(ani)
                 }
                 if Engine.isAppleTokenRefusal(failure) {
                     appleRefusals.recordTokenRefusal(ani)

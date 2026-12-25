@@ -257,6 +257,22 @@ wget -qO- https://raw.githubusercontent.com/iamgasgass/sibootX/main/minis/instal
 
 siboot X pairs, signs and installs iLoader X, and hands it the pairing and the certificate, as above.
 
+### Sign-in stops at error -29004
+
+"Auth error -29004", "possible environment mismatch", is Apple turning down the made-up Mac the
+sign-in comes from (the anisette identity) before it looks at your Apple account or password. Your
+account is fine. Since about 20 December 2026 Apple refuses roughly half of all new identities and
+never takes one it has refused.
+
+iLoader X 1.7.6 and older keep the refused identity, so trying again gives the same error. From
+1.8.0 on, iLoader X makes another and tries again by itself, and Apple asks for a verification code
+once more. Leave Settings › Anisette Server on Auto, which goes on to a second server when one keeps
+being refused.
+
+A version that can't sign in can't sign its own update either. Install the new `iLoaderX.ipa` with
+[siboot X](https://github.com/iamgasgass/sibootX), whose sign-in is its own, or open it in
+LiveContainer: it's a separate copy there, so it needs the pairing file and the sign-in again.
+
 ### Loopback
 
 iLoader X and siboot X reach the iPhone through a VPN that hands its connections to 10.7.0.1 back to
@@ -323,7 +339,7 @@ siboot X 2.8.0 in a-Shell and Node.js Lab, 1.6.0 in iSH). That means:
 
 - Get [WireGuard](https://apps.apple.com/app/id1441195209) (free, App Store), download
   [Loopback.conf](https://iamgasgass.github.io/iLoaderX/loopback.html#wireguard), then in WireGuard tap **+** ›
-  **Create from file or archive**, pick it and turn Loopback on. iLoader X's Settings › Loopback
+  **Create from file or archive**, pick it and turn Loopback on. iLoader X's Settings › Backup connection
   shares the same file, and so does siboot X's Turn on Loopback (**Save Loopback.conf**).
 - It works only while iLoader X or siboot X runs. SideStore can answer the same tunnel: in its
   settings, turn on **EMProxy (WireGuard) Server**.
@@ -344,15 +360,17 @@ on Wi-Fi and with Personal Hotspot alone. Set it up in **Settings › Direct Con
    [idevice_pair](https://github.com/jkcoxson/idevice_pair/releases/latest) (iLoader's exported file works
    too). iOS 27 doesn't let an app make this file by itself.
 2. Import the file there, then tap **Check Direct Connection**, which opens a real connection and closes it.
-   The **Remote pairing** file iLoader X makes by itself isn't enough: iOS 27 closed the connection to it, and
-   doesn't give an app a Lockdown one (`PairingProhibitedOverThisConnection`). The check says which file opened
-   the connection, and importing a Remote pairing file leaves the Lockdown one in use.
+   The **Remote pairing** file iLoader X makes by itself can open it too, with no computer: it's used once the
+   check has opened a connection with it on this iPhone. The check says which file opened the connection, and
+   importing a Remote pairing file leaves the Lockdown one in use.
 3. For mobile data without Wi-Fi: in Shortcuts, make one named exactly **iLoader X Hotspot** with **Set
    Personal Hotspot** Off, **Wait** 1 second, **Set Personal Hotspot** On, then turn on **Turn on Personal
    Hotspot when needed**. Your plan has to include Personal Hotspot.
 
 Signing still needs the internet, to reach Apple. When the iPhone doesn't answer directly, or answers and the
-connection doesn't open, iLoader X goes on with Loopback and Mobile Data Mode as before. Only iLoader X connects
+connection doesn't open, iLoader X suggests the other network first (Wi-Fi or Personal Hotspot), then the
+**backup connection**: Loopback and Mobile Data Mode as before, under **Settings › Backup connection** with Device
+IP and Pause to switch VPNs. Loopback isn't mentioned until then. Only iLoader X connects
 this way: what SideStore refreshes by itself still needs Loopback.
 
 ### Already sideloading
@@ -386,7 +404,7 @@ a tray in the notch. Three app icons, **Liquid Glass**, **iOS 6** and **siboot X
 the appearances iOS asks for (see the table); the app's 13 tool tiles (Apps, My apps, Certificates,
 Downloads, Entitlements, Location, Pairing, Side by Side, JIT, Sources, Profiles, Devices, and
 the custom IPA tile) are drawn in the same glass design (`tools/icon/tools.mjs`), and the
-whole app is garnet (`ios-app/Theme.swift`, `AccentColor`).
+whole app is garnet by default (`ios-app/Theme.swift`, `AccentColor`).
 Every app in the app's lists has its icon: iLoader X, SideStore, LiveContainer, AltStore and
 Madeira their own, anything else the custom IPA tile.
 
@@ -445,7 +463,7 @@ image; `pages.yml` publishes `site/` to GitHub Pages (Settings › Pages › Sou
 
 ## What this fork changes
 
-Compared with SideInstaller 2.6.0 (`bea5f60`), as its licence asks:
+Compared with SideInstaller 2.7.0 (`3b244a3`), as its licence asks:
 
 - **Name**: “iLoader X” everywhere the app shows its name, in all ten languages
   (product/target `iLoaderX`, `iLoaderXTests`, `iLoaderXLiveActivity`; the
@@ -460,7 +478,7 @@ Compared with SideInstaller 2.6.0 (`bea5f60`), as its licence asks:
   ([above](#the-icon)), the in-app logo, the 13 tool tiles, a Settings › App Icon picker
   (`ios-app/AppIconPicker.swift`), Settings › Icons for the tiles in iLoader X's garnet glass or
   siboot X's look (`ios-app/IconStyle.swift`; 1.5.0), every app in the lists shown with its own
-  icon, and a garnet theme and accent colour throughout.
+  icon, and a garnet theme and accent colour throughout, unless another is picked (1.8.0).
 - **Links**: update banner, Side by Side, problem reports, source-code link and
   terms use `iamgasgass/iLoaderX` and its install page, not FrizzleM's; the official-source
   check points to iamgasgass.github.io/iLoaderX instead of sideinstaller.net.
@@ -669,8 +687,30 @@ Compared with SideInstaller 2.6.0 (`bea5f60`), as its licence asks:
   - the developer disk image's files are checked against its manifest;
   - clearer messages for Apple's error -29004, a connection lost while signing, a sign-in that can't
     reach Apple and a pairing port another app holds.
+- **SideInstaller 2.7.0** (1.8.0) merged in the same way, its text saying iLoader X in all ten languages:
+  - **a main and a secondary color** in Settings, each with nine presets (iLoader X's garnet first), a hex code
+    and the color picker, for buttons, icons, page glow, cards and the Live Activities; a color that can't be read
+    is adjusted (`ios-app/AccentPalette.swift`, `AppColor.swift`). The garnet stays the default;
+  - **Loopback asked for only where it's needed**, a **Backup connection** group in Settings, the first step
+    **Check the connection**, and a note on every page that says what to join or turn on
+    (`ios-app/ConnectionNote.swift`). An install waits when the connection goes away, then goes on. All of it is
+    written on iLoader X's own Direct Connection, which SideInstaller's replaces with one for Lockdown files only;
+  - **Pause to switch VPNs**, for where Apple is only reached through another VPN;
+  - **sign-in past error -29004**: a refused anisette identity is replaced, up to six on each of two servers;
+    iLoader's anisette server is the first one, and lillq's, offline, comes last;
+  - **a wrong pairing code** can be typed again, up to five times, and a right one is no longer refused now and
+    then; pairing works on a Wi-Fi that gives only IPv6;
+  - **the pairing file goes only to apps known to read it**, not to any custom IPA; the Shortcuts actions that
+    hand it over or replace it ask first; its name, and links' secrets, stay out of the log, which starts with the
+    version, the iPhone and its iOS;
+  - links in an IPA that lead out of the app are left out, malformed IPAs, tweaks and tunnel answers no longer
+    crash the app, and iOS 17.4 to 17.x is let in;
+  - in Shortcuts, **Is Loopback On** is **Is Backup Connection On**, and **Can iLoader X Connect** is new.
+  - Left out: the certificate store and re-signing of the official app, its own release workflow, and its beta
+    “Refresh with profiles only”, which iLoader X's Quick refresh already does.
 - **Direct Connection**: install, refresh and the Tools without a loopback VPN, on Wi-Fi or with
-  Personal Hotspot on, with a lockdown pairing file made once on a computer
+  Personal Hotspot on, with a lockdown pairing file made once on a computer or, once the check has opened it,
+  the Remote pairing file the iPhone makes by itself
   ([Direct Connection](#direct-connection-no-vpn); `rust-core/src/direct.rs`, `ios-app/DirectLink.swift`).
 - **How to use it**: siboot X in a-Shell or a-Shell mini first (recommended), then iSH and Node.js Lab; rootshell (WebAssembly is off
   in a current one) and Open Minis (gone from the App Store) for where they still run.

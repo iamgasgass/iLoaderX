@@ -1,57 +1,57 @@
 import SwiftUI
 import UIKit
 
-/// The app's shared visual language: iLoader X's garnet. A ramp of
-/// near-black garnets, three reds with a job each, and the cards, buttons and
-/// headers every screen is composed from.
+/// The app's shared visual language: a ramp of quiet surfaces, a few shades
+/// of one colour with a job each, and the cards, buttons and headers every
+/// screen is composed from.
 ///
-/// The surfaces are a garnet so dark they read as night, and the reds are
-/// kept apart by what they do: `navy` (deep garnet) for the logo art and the
-/// wash at the top of a page, `blue` (garnet red) for what's filled behind
-/// white (the main button), `accent` (light garnet) for what's drawn on the
-/// dark (progress, links, the selection). The names are SideInstaller's, kept
-/// so upstream changes still merge. Depth comes from a step between surfaces
+/// Both colours are the user's, picked in Settings (`AppColor`), iLoader X's
+/// garnet until then. The secondary one tints the page and the surfaces on it,
+/// which stay so dark they read as night whatever it is, or so pale they read
+/// as white in light mode. The main one's shades are kept apart by what they
+/// do: `shade` for a drawn tile, `wash` for the top of a page, `fill` for
+/// what's filled (the main button), `accent` for what's drawn on the surfaces
+/// (progress, links, the selection). Depth comes from a step between surfaces
 /// and a hairline edge.
+///
+/// Read the colours in a view's body, which is what redraws it when another
+/// one is picked.
 enum Theme {
+    private static var shades: ThemeShades { AppColor.shared.shades }
+
     // MARK: Ramp
 
-    // Each colour has a dark value, a light one (Settings › Appearance ›
-    // Light, or the system's light mode under System) and, for the page and
-    // its surfaces, a black one (Black background), all siboot X's.
-
-    /// The page behind everything: a garnet so deep it reads as black until a
-    /// card sits on it; a pale rose in light mode; black on OLED.
-    static let page = dynamic(dark: (20, 6, 10), light: (248, 241, 243), black: (0, 0, 0))
+    /// The page behind everything: so deep it reads as black until a card sits
+    /// on it; a pale tint in light mode; black on OLED.
+    static var page: Color { shades.page }
     /// A card on the page.
-    static let card = dynamic(dark: (33, 12, 17), light: (255, 255, 255), black: (14, 7, 9))
+    static var card: Color { shades.card }
     /// One step above a card: popups, which float over the dimmed app.
-    static let raised = dynamic(dark: (46, 18, 24), light: (255, 255, 255), black: (21, 10, 13))
-    /// The pale rose that controls and edges are drawn in, faintly, so they
-    /// stay in the ramp's hue instead of greying it; the deep garnet in light
-    /// mode.
-    static let ice = dynamic(dark: (250, 204, 212), light: (112, 14, 34))
+    static var raised: Color { shades.raised }
+    /// The pale tone that controls and edges are drawn in, faintly, so they
+    /// stay in the ramp's hue instead of greying it; a deep one in light mode.
+    static var ice: Color { shades.ice }
     /// A control's fill, a step up from whatever it sits on.
-    static let control = dynamic(dark: (250, 204, 212, 0.07), light: (112, 14, 34, 0.06))
+    static var control: Color { shades.control }
     /// The edge of a card or control.
-    static let hairline = dynamic(dark: (250, 204, 212, 0.1), light: (112, 14, 34, 0.1))
-    /// Captions, meta and quiet icons: a warm mauve grey, at least 4.5:1 on a
-    /// popup and more on a card.
-    static let muted = dynamic(dark: (176, 140, 148), light: (123, 90, 98))
-    /// The garnet wash at the top of every page.
-    static let wash = dynamic(dark: (112, 14, 34, 0.4), light: (172, 26, 50, 0.1), black: (112, 14, 34, 0.22))
+    static var hairline: Color { shades.hairline }
+    /// Captions, meta and quiet icons: at least 4.5:1 on a popup and more on
+    /// a card.
+    static var muted: Color { shades.muted }
 
     // MARK: Colour
 
-    /// The deep garnet of the logo art's patterns, and of the wash at the top
-    /// of every page.
-    static let navy = Color(red: 112 / 255, green: 14 / 255, blue: 34 / 255)
-    /// The filled garnet red: the main button and a ticked box. White on it
-    /// reads at 7:1.
-    static let blue = Color(red: 172 / 255, green: 26 / 255, blue: 50 / 255)
-    /// The light garnet drawn on the dark: progress, the selection, links and
-    /// a card's label icon. At least 6:1 on every surface above. The garnet
-    /// red in light mode.
-    static let accent = dynamic(dark: (255, 112, 130), light: (172, 26, 50))
+    /// The deep shade a drawn tile is filled with.
+    static var shade: Color { shades.shade }
+    /// The wash at the top of every page, its opacity included.
+    static var wash: Color { shades.wash }
+    /// What's filled: the main button and a ticked box.
+    static var fill: Color { shades.fill }
+    /// What's drawn on `fill`: white, or near-black on a light one.
+    static var onFill: Color { shades.onFill }
+    /// What's drawn on the surfaces: progress, the selection, links and a
+    /// card's label icon. At least 4.5:1 on every one above.
+    static var accent: Color { shades.accent }
     /// Done, connected, granted.
     static let positive = dynamic(dark: (76, 195, 138), light: (31, 157, 85))
     /// Something needs the user, or will soon.
@@ -72,7 +72,7 @@ enum Theme {
     /// A colour that follows Settings › Appearance: `light` in light mode,
     /// `black` in dark mode on a black background (when it has one), `dark`
     /// otherwise.
-    private static func dynamic(dark: RGBA, light: RGBA, black: RGBA? = nil) -> Color {
+    fileprivate static func dynamic(dark: RGBA, light: RGBA, black: RGBA? = nil) -> Color {
         let d = ui(dark), l = ui(light), b = black.map(ui)
         return Color(uiColor: UIColor { traits in
             if traits.userInterfaceStyle == .light { return l }
@@ -81,7 +81,7 @@ enum Theme {
         })
     }
 
-    private static func dynamic(dark: RGB, light: RGB, black: RGB? = nil) -> Color {
+    fileprivate static func dynamic(dark: RGB, light: RGB, black: RGB? = nil) -> Color {
         dynamic(dark: (dark.0, dark.1, dark.2, 1), light: (light.0, light.1, light.2, 1),
                 black: black.map { ($0.0, $0.1, $0.2, 1) })
     }
@@ -102,6 +102,38 @@ enum Theme {
     static let columnWidth: CGFloat = 600
 }
 
+/// `Theme`'s colours, drawn from the two picked in Settings: made once for a
+/// pick, and handed to every view that asks. Each has a dark value, a light one
+/// (Settings › Appearance › Light, or the system's light mode under System)
+/// and, for the page and its surfaces, a black one (Black background).
+struct ThemeShades {
+    let page, card, raised, ice, control, hairline, muted: Color
+    let shade, wash, fill, onFill, accent: Color
+
+    init(_ palette: AccentPalette, _ surfaces: SurfacePalette) {
+        func make(_ dark: RGBColor, _ light: RGBColor, black: RGBColor? = nil,
+                  opacity: (dark: Double, light: Double, black: Double) = (1, 1, 1)) -> Color {
+            func rgba(_ color: RGBColor, _ alpha: Double) -> Theme.RGBA {
+                (Int(color.red), Int(color.green), Int(color.blue), alpha)
+            }
+            return Theme.dynamic(dark: rgba(dark, opacity.dark), light: rgba(light, opacity.light),
+                                 black: black.map { rgba($0, opacity.black) })
+        }
+        page = make(surfaces.page, surfaces.lightPage, black: .black)
+        card = make(surfaces.card, .white, black: surfaces.blackCard)
+        raised = make(surfaces.raised, .white, black: surfaces.blackRaised)
+        ice = make(surfaces.ice, surfaces.lightIce)
+        control = make(surfaces.ice, surfaces.lightIce, opacity: (0.07, 0.06, 0.07))
+        hairline = make(surfaces.ice, surfaces.lightIce, opacity: (0.1, 0.1, 0.1))
+        muted = make(surfaces.muted, surfaces.lightMuted)
+        shade = palette.shade.color
+        wash = make(palette.wash, palette.lightFill, black: palette.wash, opacity: (0.4, 0.1, 0.22))
+        fill = make(palette.fill, palette.lightFill)
+        onFill = make(palette.onFill, palette.onLightFill)
+        accent = make(palette.accent, palette.lightAccent)
+    }
+}
+
 // MARK: - Page column
 
 extension View {
@@ -116,7 +148,7 @@ extension View {
 
 // MARK: - Background
 
-/// The page every screen sits on: the night-blue page with a wash of navy at
+/// The page every screen sits on: the night-blue page with a wash of colour at
 /// the top, where each page's logo tile and title sit, gone by the middle of
 /// a phone's screen. Still: nothing in it moves.
 struct AppBackground: View {
@@ -616,7 +648,7 @@ struct PairingCodePopup: View {
 // MARK: - Small components
 
 /// A card's label: what the card is for, quieter than what it holds, after
-/// an icon in the light blue.
+/// an icon in the accent.
 struct SectionTitle: View {
     var title: String
     var systemImage: String
@@ -672,15 +704,6 @@ struct BetaBadge: View {
     }
 }
 
-extension Image {
-    /// A logo tile's art, filling its frame: iLoader X's own are the
-    /// `navy` patterns and a white glyph on a night-blue tile.
-    func logoArt() -> some View {
-        resizable()
-            .scaledToFill()
-    }
-}
-
 /// The top of each screen: the page's logo tile, the title, and an accessory.
 ///
 /// In a short window (an iPhone on its side, or a closed iPhone Duo stood up
@@ -698,8 +721,6 @@ struct BrandHeader<Accessory: View>: View {
     @ViewBuilder var accessory: () -> Accessory
 
     @Environment(\.verticalSizeClass) private var verticalSizeClass
-    /// Settings › Icons: which look the tile art is drawn in.
-    @AppStorage(IconStyle.key) private var iconStyle: IconStyle = .iLoaderX
 
     /// True in a short window, where the header takes one row.
     private var isRow: Bool { verticalSizeClass == .compact }
@@ -744,14 +765,13 @@ struct BrandHeader<Accessory: View>: View {
     @ViewBuilder
     private var glyph: some View {
         if let image {
-            Image(iconStyle.art(image))
-                .logoArt()
+            LogoArt(image)
                 .clipShape(tile)
                 // The art's dark tile would melt into the page without it.
                 .overlay(tile.strokeBorder(Theme.hairline, lineWidth: 1))
         } else {
             ZStack {
-                tile.fill(Theme.navy)
+                tile.fill(Theme.shade)
                 tile.strokeBorder(Theme.hairline, lineWidth: 1)
                 Image(systemName: icon)
                     .font(.system(size: glyphSide * 32 / 72))
@@ -783,8 +803,8 @@ extension View {
 
 // MARK: - Buttons
 
-/// The full-width call to action: filled `blue` under a white label, the one
-/// solid colour on a page. Plays `sound` as it fires.
+/// The full-width call to action: filled with the picked colour, the one solid
+/// colour on a page. Plays `sound` as it fires.
 struct PrimaryButtonStyle: PrimitiveButtonStyle {
     var sound: UISound = .press
 
@@ -809,12 +829,12 @@ private struct PrimaryButtonBody: View {
         let shape = RoundedRectangle(cornerRadius: Theme.controlRadius, style: .continuous)
         configuration.label
             .font(.headline)
-            .foregroundStyle(isEnabled ? Color.white : Theme.muted)
+            .foregroundStyle(isEnabled ? Theme.onFill : Theme.muted)
             // A spinner in the label, while the button's action is under way.
-            .tint(.white)
+            .tint(Theme.onFill)
             .frame(maxWidth: .infinity, minHeight: 52)
             .padding(.horizontal, 20)
-            .background(shape.fill(isEnabled ? Theme.blue : Theme.control))
+            .background(shape.fill(isEnabled ? Theme.fill : Theme.control))
             .contentShape(shape)
             .modifier(PressFeedback(isPressed: configuration.isPressed))
     }

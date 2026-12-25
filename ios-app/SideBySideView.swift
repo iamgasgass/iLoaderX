@@ -113,6 +113,18 @@ enum SideBySideStep: Int, CaseIterable, Identifiable {
         }
     }
 
+    /// `title(for:)` in English, for a problem report.
+    func englishTitle(for app: SideBySideApp) -> String {
+        switch self {
+        case .connect:  return "Pair with their iPhone"
+        case .signIn:   return "Sign in to Apple ID"
+        case .download: return app == .custom ? "Use your imported IPA" : "Download \(app.displayName)"
+        case .sign:     return "Sign the app"
+        case .install:  return "Install on their iPhone"
+        case .setUp:    return "Finish setup"
+        }
+    }
+
     /// The steps a run goes through: all of them, unless the app it installs
     /// gets no pairing file (`setsUp` false), which leaves out the last.
     static func steps(setsUp: Bool) -> [SideBySideStep] {
@@ -308,6 +320,18 @@ final class SideBySideManager: ObservableObject {
     @Published private(set) var lastError: String?
     /// True while a pair record with someone else's iPhone is saved here.
     @Published private(set) var remembersTheirIPhone = PrivateStore.hasPeerPairings
+
+    /// The current or last run, for a problem report opened from this page. A
+    /// picked IPA goes by what it is and not by its name, as on the Install tab.
+    var reportSnapshot: ProblemReport.SideBySideRun {
+        let failed = SideBySideStep.allCases.first { stepStates[$0] == .failed }
+        return ProblemReport.SideBySideRun(
+            app: runApp == .custom ? "imported IPA" : runApp.displayName,
+            appShown: runApp.displayName,
+            failedStep: failed?.englishTitle(for: runApp),
+            failedStepShown: failed?.title(for: runApp),
+            error: lastError)
+    }
 
     private var task: Task<Void, Never>?
 
@@ -1269,6 +1293,12 @@ final class SideBySideManager: ObservableObject {
                     engine.log("Apple has locked this Apple Account: \(failure)")
                     throw EngineError.accountLocked
                 }
+                // Apple turns the account down for its owner's age through
+                // every anisette server alike.
+                if Engine.isUnderageError(failure) {
+                    engine.log("Apple won't let this Apple Account use developer services: \(failure)")
+                    throw EngineError.underage
+                }
                 if Engine.isEmailUnverifiedError(failure) {
                     engine.log("Apple wants this Apple Account's email address verified first: \(failure)")
                     throw EngineError.emailUnverified
@@ -1299,6 +1329,10 @@ final class SideBySideManager: ObservableObject {
                 // see `AnisetteServer.AppleRefusals`.
                 if Engine.isAppleOutdatedMacRefusal(failure) {
                     appleRefusals.recordOutdated(anisette)
+                }
+                // Every anisette identity offered through this server was refused.
+                if Engine.isAppleEnvironmentMismatch(failure) {
+                    appleRefusals.recordMismatch(anisette)
                 }
                 if Engine.isAppleTokenRefusal(failure) {
                     appleRefusals.recordTokenRefusal(anisette)
@@ -1423,7 +1457,8 @@ final class SideBySideManager: ObservableObject {
         engine.log("Fetching the latest iLoader X release from \(Self.releaseIPA.absoluteString) …")
         do {
             let file = try await SideStoreDownloader.fetchDirect(
-                Self.releaseIPA, named: Self.ipaFileName) { fraction in
+                Self.releaseIPA, named: Self.ipaFileName) { progress in
+                    guard case .fraction(let fraction) = progress else { return }
                     Task { @MainActor in self.downloadProgress = fraction }
                 }
             // Validate now, so an error page or truncated download doesn't fail
@@ -1831,6 +1866,9 @@ final class SideBySideManager: ObservableObject {
             }
             guard !changes.isEmpty else { return }
             engine.log("Set \(appName)'s anisette the way SideStore's users get past Apple's -80046 and HTTP 503s: \(changes.joined(separator: ", ")) (/\(prefsPath)).")
+            // -22410 after a change of client info, until the identity is made
+            // again; unticking would put back the default, which gets 503s.
+            engine.log("If \(appName)'s own sign-in still fails (-22410, -45061), use its Settings › User Customizations › Reset adi.pb, with “Keep header customizations” ticked, then sign in again.")
         } catch {
             engine.log("⚠️ Couldn't set \(appName)'s anisette settings (\(short(error))). If its sign-in fails with -80046 or HTTP 503, turn off On-device Anisette and Auto Rotation in its settings, pick “SideStore (New)”, and set its client info to say “Mac OS X” where it says “macOS”.")
         }
@@ -2062,7 +2100,7 @@ struct SideBySideView: View {
             settingsToolbarItem(isPresented: $showSettings)
         }
         .sheet(isPresented: $showSettings) { SettingsView() }
-        .sheet(isPresented: $showReport) { ReportProblemView() }
+        .sheet(isPresented: $showReport) { ReportProblemView(sideBySide: manager.reportSnapshot) }
         .sheet(item: $customizing, onDismiss: { customizedRevision += 1 }) { request in
             CustomizeView(request: request)
         }
@@ -3067,13 +3105,11 @@ struct SideBySideView: View {
 private struct AppGlyph: View {
     let app: SideBySideApp
     var size: CGFloat = 52
-    /// Settings › Icons: which look the custom IPA tile is drawn in.
-    @AppStorage(IconStyle.key) private var iconStyle: IconStyle = .iLoaderX
 
     var body: some View {
         Group {
             if let image = app.image {
-                Image(iconStyle.art(image)).logoArt()
+                LogoArt(image)
             } else {
                 ZStack {
                     Rectangle().fill(Theme.raised)
@@ -3129,7 +3165,7 @@ private struct AppChoiceCard: View {
             }
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
-            // A picked card takes a tint of the light blue, under its content.
+            // A picked card takes a tint of the accent, under its content.
             .background(shape.fill(Theme.accent.opacity(selected ? 0.08 : 0)))
             .cardSurface(in: shape)
             .overlay(shape.strokeBorder(Theme.accent.opacity(selected ? 0.6 : 0), lineWidth: 1))
@@ -3183,7 +3219,7 @@ private struct OptionRow: View {
             }
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
-            // A picked card takes a tint of the light blue, under its content.
+            // A picked card takes a tint of the accent, under its content.
             .background(shape.fill(Theme.accent.opacity(selected ? 0.08 : 0)))
             .cardSurface(in: shape)
             .overlay(shape.strokeBorder(Theme.accent.opacity(selected ? 0.6 : 0), lineWidth: 1))

@@ -1,8 +1,8 @@
 import SwiftUI
 
 /// The look of the tiles inside the app (tools, headers, My apps, the custom
-/// IPA): iLoader X's garnet Liquid Glass, or siboot X's white glyphs on a
-/// garnet pattern. Settings › Icons switches it; every tile follows at once.
+/// IPA): iLoader X's Liquid Glass, or siboot X's white glyphs on a pattern,
+/// both garnet until another main colour is picked. Settings › Icons switches it; every tile follows at once.
 /// The app icons (SideStore, LiveContainer, AltStore, Madeira, iLoader X) are
 /// the apps' own and look the same in both.
 enum IconStyle: String, CaseIterable, Identifiable {
@@ -32,8 +32,15 @@ enum IconStyle: String, CaseIterable, Identifiable {
 
     /// The asset to draw for `name` in this look.
     func art(_ name: String) -> String {
-        self == .sibootX && Self.sibootArt.contains(name) ? name + "-Siboot" : name
+        self == .sibootX && Self.sibootArt.contains(name) ? name + Self.sibootSuffix : name
     }
+
+    /// What a tile's siboot X drawing is called after its own name.
+    static let sibootSuffix = "-Siboot"
+
+    /// iLoader X's own tiles, which take the colour picked in Settings; the
+    /// other icons are other apps'.
+    static let ownArt = sibootArt.union(["AppLogo"])
 
     static var current: IconStyle {
         IconStyle(rawValue: UserDefaults.standard.string(forKey: key) ?? "") ?? .iLoaderX
@@ -59,14 +66,9 @@ struct AppArtTile: View {
     let bundleID: String
     var side: CGFloat = 32
 
-    @AppStorage(IconStyle.key) private var style: IconStyle = .iLoaderX
-
     var body: some View {
         let tile = RoundedRectangle(cornerRadius: side * 23 / 86, style: .continuous)
-        Image(style.art(AppArt.image(forBundleID: bundleID)))
-            .resizable()
-            .interpolation(.high)
-            .scaledToFill()
+        LogoArt(AppArt.image(forBundleID: bundleID))
             .frame(width: side, height: side)
             .clipShape(tile)
             // A dark icon would melt into the card without it.
@@ -103,7 +105,7 @@ struct IconStyleSection: View {
         } header: {
             Text(L("Icons"))
         } footer: {
-            Text(L("The look of the tool tiles and app tiles inside iLoader X: iLoader X's garnet glass, or siboot X's white glyphs on a garnet pattern. The apps' own icons stay the same."))
+            Text(L("The look of the tool tiles and app tiles inside iLoader X: iLoader X's glass, or siboot X's white glyphs on a pattern, both in the main color. The apps' own icons stay the same."))
         }
     }
 
@@ -114,9 +116,7 @@ struct IconStyleSection: View {
         return VStack(spacing: 8) {
             HStack(spacing: 6) {
                 ForEach(Self.sample, id: \.self) { name in
-                    Image(choice.art(name))
-                        .resizable()
-                        .interpolation(.high)
+                    LogoArt(name, style: choice)
                         .frame(width: 28, height: 28)
                         .clipShape(tile)
                         .overlay(tile.strokeBorder(Theme.hairline, lineWidth: 1))
@@ -129,7 +129,7 @@ struct IconStyleSection: View {
         .padding(10)
         .frame(maxWidth: .infinity)
         .background(shape.fill(Color.primary.opacity(0.04)))
-        .overlay(shape.strokeBorder(selected ? Color.accentColor : Color.primary.opacity(0.12),
+        .overlay(shape.strokeBorder(selected ? Theme.accent : Color.primary.opacity(0.12),
                                     lineWidth: selected ? 2.5 : 1))
         .contentShape(shape)
     }

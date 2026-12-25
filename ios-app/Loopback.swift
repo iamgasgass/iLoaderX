@@ -88,13 +88,13 @@ enum Loopback {
         }
     }
 
-    /// Why something that needs the loopback can't go on: another app holds
-    /// WireGuard's port, or it isn't on.
-    static func notOnMessage(deviceIP: String) -> String {
-        if WireGuardServer.status().state == .taken, current(deviceIP: deviceIP) == .wireGuard {
-            return wireGuardTakenMessage
-        }
-        return L("Loopback isn't on. Turn it on in WireGuard, then try again.")
+    /// Why something that has to connect can't go on: another app holds
+    /// WireGuard's port, nothing comes back through WireGuard, or what `reach`
+    /// says is missing.
+    static func notOnMessage(deviceIP: String, reach: Reach) -> String {
+        guard current(deviceIP: deviceIP) == .wireGuard else { return ConnectionHelp.advice(reach) }
+        if WireGuardServer.status().state == .taken { return wireGuardTakenMessage }
+        return ErrorHelp.explained(L("WireGuard is on, but nothing comes back through it. Turn on the tunnel named Loopback in it, then try again."))
     }
 
     static var wireGuardTakenMessage: String {
@@ -209,19 +209,32 @@ final class WireGuardServer {
 // MARK: - Setting it up
 
 /// How to turn on Loopback in WireGuard, from the App Store to switched on.
-/// Drawn in the Turn on Loopback popup, the install page's sheet and
-/// Settings › Loopback.
+/// Drawn in the popup of a run that needs it, the pages' sheet and
+/// Settings › Backup connection.
 struct LoopbackSetup: View {
+    /// True right after Direct Connection didn't open, which has the other
+    /// network to try first.
+    var afterFailure = false
+
     @Environment(\.openURL) private var openURL
+    @Environment(Engine.self) private var engine
     /// Loopback.conf, once written for the share sheet.
     @State private var configURL: URL?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text(L("iLoader X reaches this iPhone through a VPN that hands its connections back to it. LocalDevVPN did that, and it's gone from the App Store: use WireGuard."))
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
+            if afterFailure {
+                paragraph(ConnectionHelp.tryOtherNetwork)
+                Text(L("Still not connecting? Use the backup connection:"))
+                    .font(.subheadline.weight(.medium))
+                    .fixedSize(horizontal: false, vertical: true)
+            } else if engine.opensDirectly {
+                paragraph(L("You only need this when iLoader X can't connect to this iPhone by itself."))
+            }
+            paragraph(engine.opensDirectly
+                ? L("It goes through Loopback, a VPN you turn on in the free WireGuard app. It stays on this iPhone and carries only iLoader X's connection, not your internet traffic.")
+                : L("Loopback is a VPN you turn on in the free WireGuard app. It stays on this iPhone and carries only iLoader X's connection, not your internet traffic."),
+                      secondary: true)
 
             NumberedSteps(steps: [
                 L("Get WireGuard from the App Store."),
@@ -241,12 +254,22 @@ struct LoopbackSetup: View {
 
             VStack(alignment: .leading, spacing: 6) {
                 note(L("WireGuard works only while iLoader X is open, and stops in Airplane Mode, so Mobile Data Mode can't use it."))
-                note(L("Still have LocalDevVPN? Connecting it works too."))
+                note(L("iOS runs one VPN at a time, so turning on Loopback turns off any other."))
+                if engine.localDevVPNInstalled {
+                    note(L("Still have LocalDevVPN? Connecting it works too."))
+                }
             }
         }
         .task {
             if configURL == nil { configURL = try? Loopback.configFile() }
         }
+    }
+
+    private func paragraph(_ text: String, secondary: Bool = false) -> some View {
+        Text(text)
+            .font(.subheadline)
+            .foregroundStyle(secondary ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary))
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     private func link(_ title: String, to url: URL) -> some View {
@@ -272,14 +295,15 @@ struct LoopbackSetup: View {
 /// `LoopbackSetup` as a sheet of its own.
 struct LoopbackSetupSheet: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(Engine.self) private var engine
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                LoopbackSetup()
+                LoopbackSetup(afterFailure: engine.reach == .needsBackup)
                     .padding(20)
             }
-            .navigationTitle(L("Turn on Loopback"))
+            .navigationTitle(engine.opensDirectly ? L("Backup connection") : L("Turn on Loopback"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {

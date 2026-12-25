@@ -52,7 +52,9 @@ typedef void (*SIPairReadyCb)(void *ctx,
                               const char *const *txt_vals,
                               size_t txt_count);
 
-// Fires with the PIN the user must confirm in Developer Mode settings.
+// Fires with the PIN the user must confirm in Developer Mode settings, and with
+// "" when the one typed there was wrong: the host goes on waiting, and fires
+// again with a new PIN once the device asks for one.
 typedef void (*SIPairPinCb)(const char *pin, void *ctx);
 
 // Result of a pairing run. All char* fields are heap-allocated; release the
@@ -88,6 +90,7 @@ typedef struct SIPairCancel SIPairCancel;
 // Waiting for a device to connect has no time limit (cancel ends it). Once
 // one has, it has 30 s to ask for a code, and from then on 5 minutes to finish
 // pairing (the user types the code into Settings); past either, it returns 1.
+// The fifth wrong code in a row returns 1 too.
 // `cancel` comes from si_pairing_cancel_new, or is NULL for a run nothing can
 // stop.
 // `host_alt_irk_hex` is the `host_alt_irk_hex` a previous successful run
@@ -388,11 +391,13 @@ int32_t si_sign_ipa(SignSession *session,
                     char **out_error);
 
 // Unpack the IPA at ipa_path the way si_sign_ipa does, to
-// <temp>/<ipa file name>_extracted/Payload/<name>.app, and set *out_app_path to
-// that .app. BLOCKS. si_sign_ipa takes a .app directory as well as an .ipa and
-// signs a directory where it is, so the caller can change the bundle (name,
-// bundle ID, icon, files) in between. Returns 0 on success, non-zero on error
-// (*out_error set). Free strings with si_string_free.
+// <temp>/<uuid>_extracted/Payload/<name>.app, and set *out_app_path to that
+// .app. BLOCKS. si_sign_ipa takes a .app directory as well as an .ipa and signs
+// a directory where it is, so the caller can change the bundle (name, bundle
+// ID, icon, files) in between. The <uuid>_extracted folder is the caller's to
+// delete, here and after si_sign_ipa; a call that fails to unpack or sign an
+// IPA leaves none behind. Returns 0 on success, non-zero on error (*out_error
+// set). Free strings with si_string_free.
 int32_t si_extract_ipa(const char *ipa_path,
                        char **out_app_path,
                        char **out_error);

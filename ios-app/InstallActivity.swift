@@ -137,10 +137,12 @@ final class InstallActivity {
         withObservationTracking {
             _ = engine.stepStates
             _ = engine.installProgress
+            _ = engine.downloadProgress
             _ = engine.isCancelling
             _ = engine.twoFactor
             _ = engine.teamQuestion
             _ = engine.appIDCost
+            _ = engine.vpnSwitchPrompt
             _ = engine.guide
         } onChange: {
             // `shared` lives for the app's lifetime, so holding it costs nothing.
@@ -297,7 +299,13 @@ final class InstallActivity {
         if engine.attention.isHeld {
             return (L("Tap Trust"), L("Unlock this iPhone and tap Trust when it asks."), "hand.tap.fill")
         }
-        if engine.stepStates[.network] == .waiting, let guide = engine.guide {
+        if engine.vpnSwitchPrompt {
+            return (L("Switch to your VPN"), L("Turn on your own VPN, then open iLoader X and tap Continue."),
+                    "arrow.left.arrow.right")
+        }
+        // Loopback, at the start or when a run comes back to it to install.
+        if engine.stepStates[.network] == .waiting || engine.stepStates[.install] == .waiting,
+           let guide = engine.guide {
             return (guide.title, guide.steps.first ?? "", guide.systemImage)
         }
         return nil
@@ -608,7 +616,9 @@ final class InstallActivity {
     /// What the user's turn is gets in front of the run's progress, here and
     /// beside other apps' activities.
     private static func content(_ state: State) -> ActivityContent<State> {
-        ActivityContent(state: state, staleDate: nil, relevanceScore: state.needsUser ? 100 : 50)
+        var state = state
+        state.accent = AppColor.shared.color
+        return ActivityContent(state: state, staleDate: nil, relevanceScore: state.needsUser ? 100 : 50)
     }
 
     /// The alert for an update. Its text only shows on a paired Apple Watch; on

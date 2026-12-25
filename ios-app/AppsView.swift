@@ -525,10 +525,7 @@ final class SideloadedAppsManager: ObservableObject {
     func autoLoad() {
         guard !didAutoLoad, !hasLoaded, !isWorking else { return }
         engine.refreshNetworkStatus()
-        guard engine.vpnConnected else { return }
-        // On mobile data alone reading the device needs Mobile Data Mode,
-        // which only asks when the user taps Load, unless its tunnel is open.
-        guard !NetworkStatus.links().mobileDataOnly || MobileDataMode.shared.mayHaveOpenTunnel else { return }
+        guard engine.readsDeviceQuietly else { return }
         didAutoLoad = true
         load(quiet: true)
     }
@@ -651,8 +648,7 @@ final class SideloadedAppsManager: ObservableObject {
         guard !isWorking, !isRefreshing,
               !InstalledAppsLedger.installed().isSubset(of: recorded) else { return }
         engine.refreshNetworkStatus()
-        guard engine.vpnConnected,
-              !NetworkStatus.links().mobileDataOnly || MobileDataMode.shared.mayHaveOpenTunnel else { return }
+        guard engine.readsDeviceQuietly else { return }
         load(quiet: true)
     }
 
@@ -768,8 +764,7 @@ final class SideloadedAppsManager: ObservableObject {
 
                 jobs.removeAll { leftAlone.contains($0.bundleID) }
                 refreshSummary = [jobs.count == 1
-                    ? (refreshed == 1 ? (certificate != nil ? L("Refreshed.")
-                                                            : L("Refreshed. Its seven days start again now."))
+                    ? (refreshed == 1 ? Self.refreshedNotice(withCertificate: certificate != nil)
                                       : L("Nothing was refreshed."))
                     : L("Refreshed %d of %d apps.", refreshed, jobs.count),
                     QuickRefresh.againLine(again), Self.oldCopiesLine(oldCopies)].filter { !$0.isEmpty }.joined(separator: " ")
@@ -945,16 +940,7 @@ final class SideloadedAppsManager: ObservableObject {
             return false
         }.map(\.name)
         let count = jobs.count, name = jobs.first?.name ?? ""
-        let question: String
-        if certificate != nil {
-            question = count == 1
-                ? L("%@ will be signed again with your certificate and installed over the copy on this device. It keeps its data.", name)
-                : L("%d apps will be signed again with your certificate and installed over the copies on this device. They keep their data.", count)
-        } else {
-            question = count == 1
-                ? L("%@ will be signed again with your Apple ID and installed over the copy on this device. It keeps its data, and its seven days start over.", name)
-                : L("%d apps will be signed again with your Apple ID and installed over the copies on this device. They keep their data, and their seven days start over.", count)
-        }
+        let question = Self.refreshQuestion(count: count, name: name, withCertificate: certificate != nil)
         guard !anew.isEmpty else { return question }
         let warning = L("Signed by another team, so installed as a new copy without its data, beside the old one: %@.",
                         anew.joined(separator: ", "))
@@ -1023,6 +1009,34 @@ final class SideloadedAppsManager: ObservableObject {
     }
 }
 
+extension SideloadedAppsManager {
+    /// What "Refresh all apps?" says will happen to `count` apps, the only one
+    /// being `name`. An imported certificate signs in the Apple ID's place and
+    /// its apps last as long as its profile does, so with one the question
+    /// names the certificate and promises no seven days.
+    nonisolated static func refreshQuestion(count: Int, name: String, withCertificate: Bool) -> String {
+        if withCertificate {
+            return count == 1
+                ? L("%@ will be signed again with your certificate and installed over the copy on this device. It keeps its data.",
+                    name)
+                : L("%d apps will be signed again with your certificate and installed over the copies on this device. They keep their data.",
+                    count)
+        }
+        return count == 1
+            ? L("%@ will be signed again with your Apple ID and installed over the copy on this device. It keeps its data, and its seven days start over.",
+                name)
+            : L("%d apps will be signed again with your Apple ID and installed over the copies on this device. They keep their data, and their seven days start over.",
+                count)
+    }
+
+    /// What a refresh of one app says when it worked, on the page and from
+    /// Shortcuts. The seven days are the Apple ID's, so a certificate's
+    /// refresh doesn't mention them.
+    nonisolated static func refreshedNotice(withCertificate: Bool) -> String {
+        withCertificate ? L("Refreshed.") : L("Refreshed. Its seven days start again now.")
+    }
+}
+
 // MARK: - View
 
 /// Sideloaded apps page: apps installed with a provisioning profile, their App
@@ -1042,6 +1056,9 @@ struct AppsView: View {
         ScrollView {
             VStack(spacing: 16) {
                 header.cascadeItem(0)
+                if engine.showsConnectionNote {
+                    PanelCard { ConnectionNote() }.cascadeItem(1)
+                }
                 refreshAllButton
                 loadButton
                 refreshRunCard
@@ -1056,6 +1073,7 @@ struct AppsView: View {
             .animation(.smooth(duration: 0.3), value: manager.isWorking)
             .animation(.smooth(duration: 0.35), value: manager.jobs)
             .animation(.smooth(duration: 0.35), value: manager.refreshable)
+            .animation(.smooth(duration: 0.3), value: engine.reach)
         }
         .background(AppBackground())
         .toolbar { settingsToolbarItem(isPresented: $showSettings) }

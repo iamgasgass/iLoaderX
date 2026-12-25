@@ -55,6 +55,8 @@ let spanishStrings: [String: String] = [
         "Introduce de nuevo la contraseña para guardar este Apple ID.",
     "Account": "Cuenta",
     "In use": "En uso",
+    "The Apple ID can't be changed while an app is being installed or refreshed.":
+        "No se puede cambiar el Apple ID mientras se instala o se renueva una app.",
     "Edit": "Editar",
     "Remove": "Eliminar",
     "No Apple ID saved yet. Add one and iLoader X will use it for every sign-in.":
@@ -130,7 +132,6 @@ let spanishStrings: [String: String] = [
     // MARK: - Install tab
 
     "Tunnel connected": "Túnel conectado",
-    "Tunnel off": "Túnel desactivado",
     "Update available": "Actualización disponible",
     "iLoader X %@ is available — you're on %@.":
         "iLoader X %@ ya está disponible — tienes instalada la %@.",
@@ -165,6 +166,7 @@ let spanishStrings: [String: String] = [
     "iLoader X recognizes this as %@ and sets it up just like its own download.":
         "iLoader X lo reconoce como %@ y lo configura igual que si lo hubiera descargado él mismo.",
     "Downloading… %d%%": "Descargando… %d%%",
+    "Downloading… %@": "Descargando… %@",
     "iOS %@ required": "Se requiere iOS %@",
     "This iPhone runs iOS %@, which iLoader X can't install on. Update to iOS %@ or later in Settings › General › Software Update.":
         "Este iPhone tiene iOS %@, y con esa versión iLoader X no puede instalar nada. Actualiza a iOS %@ o posterior en Ajustes › General › Actualización de software.",
@@ -178,10 +180,6 @@ let spanishStrings: [String: String] = [
     "Closing this popup will end the process. Are you sure?":
         "Cerrar esta ventana terminará el proceso. ¿Seguro que quieres cerrarla?",
     "Cancel the install?": "¿Cancelar la instalación?",
-    "%@ is installed. Finish the trust step above to open it.":
-        "%@ ya está instalado. Completa el paso de confianza de arriba para abrirlo.",
-    "%@ is installed. Finish the trust step below to open it.":
-        "%@ ya está instalado. Completa el paso de confianza de abajo para abrirlo.",
     "Success: last steps": "Listo: últimos pasos",
     "Action needed": "Necesita tu atención",
     "Step %@ of %@": "Paso %@ de %@",
@@ -236,6 +234,8 @@ let spanishStrings: [String: String] = [
     "Installing into all apps": "Instalando en todas las apps",
     "Pairing file installed into all %d apps.": "Archivo de emparejamiento instalado en las %d apps.",
     "Couldn't write into %@.": "No se ha podido escribir en %@.",
+    "Couldn't write into %@. The pairing file went into %@.":
+        "No se ha podido escribir en %@. El archivo de emparejamiento se ha instalado en %@.",
     "The %@ record isn't a plist dictionary.": "El registro %@ no es un diccionario plist.",
 
     // Importing a pairing file (required below iOS 27, under Advanced from 27)
@@ -352,6 +352,7 @@ let spanishStrings: [String: String] = [
     "Search for a place": "Busca un lugar",
     "Nothing found for “%@”.": "No se ha encontrado nada para “%@”.",
     "Set location": "Fijar ubicación",
+    "Downloading the developer disk image… %d%%": "Descargando la imagen de disco de desarrollador… %d%%",
     "Setting": "Fijando",
     "Reset to real location": "Volver a la ubicación real",
     "Location set to %@.": "Ubicación fijada en %@.",
@@ -367,6 +368,8 @@ let spanishStrings: [String: String] = [
     // Location › saved places and GPX routes.
     "Saved places": "Lugares guardados",
     "Save this place": "Guardar este lugar",
+    "Rename this place": "Renombrar este lugar",
+    "Rename": "Renombrar",
     "Name": "Nombre",
     "Show on map": "Ver en el mapa",
     "Tap Save under the map to keep the spot under the pin. Tapping a saved place sets it straight away.":
@@ -386,6 +389,13 @@ let spanishStrings: [String: String] = [
     "Speed": "Velocidad",
     "Play route": "Reproducir ruta",
     "Playing route · %d%%": "Reproduciendo ruta · %d%%",
+    "Route paused · %d%%": "Ruta en pausa · %d%%",
+    "Pause": "Pausar",
+    "Resume": "Reanudar",
+    "At the end": "Al final",
+    "Stay there": "Quedarse ahí",
+    "Start again": "Empezar de nuevo",
+    "Go back to the real location": "Volver a la ubicación real",
     "Stop here": "Parar aquí",
     "%@ of %@": "%@ de %@",
     "Route finished. The device stays at its last point.":
@@ -487,6 +497,10 @@ let spanishStrings: [String: String] = [
         "%@ se firmará de nuevo con tu Apple ID y se instalará sobre la copia de este dispositivo. Conserva sus datos y sus siete días empiezan de cero.",
     "%d apps will be signed again with your Apple ID and installed over the copies on this device. They keep their data, and their seven days start over.":
         "%d apps se firmarán de nuevo con tu Apple ID y se instalarán sobre las copias de este dispositivo. Conservan sus datos y sus siete días empiezan de cero.",
+    "%@ will be signed again with your certificate and installed over the copy on this device. It keeps its data.":
+        "%@ se firmará de nuevo con tu certificado y se instalará sobre la copia de este dispositivo. Conserva sus datos.",
+    "%d apps will be signed again with your certificate and installed over the copies on this device. They keep their data.":
+        "%d apps se firmarán de nuevo con tu certificado y se instalarán sobre las copias de este dispositivo. Conservan sus datos.",
     "%d app can be signed again from an IPA already on this iPhone.":
         "%d app puede firmarse de nuevo desde un IPA que ya está en este iPhone.",
     "%d apps can be signed again from IPAs already on this iPhone.":
@@ -649,6 +663,18 @@ let spanishStrings: [String: String] = [
     "Done": "Listo",
     "Language": "Idioma",
     "App language": "Idioma de la app",
+    "Main color": "Color principal",
+    "Secondary color": "Color secundario",
+    "Custom": "Personalizado",
+    "Hex code": "Código hexadecimal",
+    "Blue": "Azul",
+    "Purple": "Morado",
+    "Pink": "Rosa",
+    "Red": "Rojo",
+    "Orange": "Naranja",
+    "Yellow": "Amarillo",
+    "Green": "Verde",
+    "Teal": "Verde azulado",
     "Sounds": "Sonidos",
     "Sound effects": "Efectos de sonido",
     "Auto": "Automático",
@@ -853,6 +879,13 @@ let spanishStrings: [String: String] = [
     "Back in iLoader X, pick Custom .ipa under Install, tap “Import .ipa” and choose the file. iLoader X recognizes %@ and sets it up just like its own download.":
         "De vuelta en iLoader X, elige IPA personalizado en Instalar, toca “Importar .ipa” y selecciona el archivo. iLoader X reconoce %@ y lo configura igual que si lo hubiera descargado él mismo.",
     "Get the .ipa": "Obtener el .ipa",
+    "That code didn't match": "El código no coincide",
+    "Tap “Pair with iLoader X” again for a new code.":
+        "Toca otra vez “Emparejar con iLoader X” para obtener un código nuevo.",
+    "In Settings, tap “Pair with iLoader X” again.":
+        "En Ajustes, toca otra vez “Emparejar con iLoader X”.",
+    "Type the new 6-digit code iLoader X shows you. It isn’t your iPhone’s passcode, and the old code no longer works.":
+        "Escribe el nuevo código de 6 cifras que muestra iLoader X. No es el código de desbloqueo de tu iPhone, y el código anterior ya no sirve.",
     "Pair this iPhone in Settings": "Empareja este iPhone en Ajustes",
     "Open the Settings app, then go to Privacy & Security › Developer Mode.":
         "Abre la app Ajustes y ve a Privacidad y seguridad › Modo desarrollador.",
@@ -1009,8 +1042,6 @@ let spanishStrings: [String: String] = [
     "Tap “Import Certificate From SideStore”.":
         "Toca “Import Certificate From SideStore”.",
     "Wrong device IP": "IP de dispositivo incorrecta",
-    "The address in Settings › Advanced › Device IP is one this iPhone already holds, so there's nothing at the other end to connect to.":
-        "La dirección en Ajustes › Avanzado › IP del dispositivo es una que este iPhone ya tiene, así que no hay nada al otro extremo a lo que conectarse.",
     "If you changed LocalDevVPN's addresses, copy its Device IP here — including the /32, if it shows one.":
         "Si cambiaste las direcciones de LocalDevVPN, copia aquí su Device IP, incluido el /32 si lo muestra.",
 
@@ -1315,6 +1346,8 @@ let spanishStrings: [String: String] = [
         "No se está reproduciendo ninguna ruta.",
     "Open iLoader X and accept its terms first.":
         "Primero abre iLoader X y acepta sus términos.",
+    "Hand over iLoader X's pairing file? Whoever holds it can install apps on this iPhone, read their data and debug them. Only continue if you trust where it's going.":
+        "¿Entregar el archivo de emparejamiento de iLoader X? Quien lo tenga puede instalar apps en este iPhone, leer sus datos y depurarlas. Continúa solo si confías en su destino.",
     "Pick where the route starts, or set a location first.":
         "Elige dónde empieza la ruta o fija antes una ubicación.",
     "Route started: %@, about %@.":
@@ -1402,6 +1435,7 @@ let spanishStrings: [String: String] = [
     "%@ of JIT memory prepared": "%@ de memoria JIT preparada",
     "%d app can use JIT": "%d app puede usar JIT",
     "%d apps can use JIT": "%d apps pueden usar JIT",
+    "Search by name or bundle ID": "Buscar por nombre o bundle id",
     "Attach and detach": "Adjuntar y soltar",
     "Attaching the debugger": "Adjuntando el depurador",
     "Auto: %@": "Automático: %@",
@@ -1533,8 +1567,6 @@ let spanishStrings: [String: String] = [
     // Settings › Icons
     "Icons":
         "Iconos",
-    "The look of the tool tiles and app tiles inside iLoader X: iLoader X's garnet glass, or siboot X's white glyphs on a garnet pattern. The apps' own icons stay the same.":
-        "El aspecto de los mosaicos de herramientas y apps dentro de iLoader X: el cristal granate de iLoader X, o los glifos blancos sobre patrón granate de siboot X. Los iconos propios de las apps no cambian.",
     // Settings › Appearance
     "Appearance":
         "Apariencia",
@@ -1579,14 +1611,15 @@ let spanishStrings: [String: String] = [
         "Leyendo los App IDs",
     "Load App IDs":
         "Cargar App IDs",
+    "Turn on Loopback": "Activa Loopback",
+    "Set up Loopback": "Configurar Loopback",
+    "Loopback is off": "Loopback está desactivado",
+    "Loopback isn't on. Turn it on in WireGuard, then try again. If you haven't set it up yet, iLoader X's Settings show how, under Backup connection.":
+        "Loopback no está activado. Actívalo en WireGuard y vuelve a intentarlo. Si aún no lo has configurado, los Ajustes de iLoader X explican cómo, en Conexión de respaldo.",
+    "Loopback is a VPN you turn on in the free WireGuard app. It stays on this iPhone and carries only iLoader X's connection, not your internet traffic.":
+        "Loopback es una VPN que activas en la app gratuita WireGuard. Se queda en este iPhone y solo lleva la conexión de iLoader X, no tu tráfico de internet.",
 
     // MARK: - Loopback: WireGuard, in place of LocalDevVPN
-    "Turn on Loopback": "Activa Loopback",
-    "The install runs over Loopback: a VPN in WireGuard that hands this iPhone's connections back to it.":
-        "La instalación pasa por Loopback: una VPN en WireGuard que devuelve a este iPhone sus propias conexiones.",
-    "Set up Loopback": "Configurar Loopback",
-    "iOS refused the connection to %@ on this iPhone, before anything was sent. It does that for this iPhone's own addresses, like the tunnel's own end. Device IP, in Settings › Advanced, has to be the tunnel's other end: 10.7.0.1, the default. If it already is, turn Loopback off and on again, then try again.":
-        "iOS rechazó la conexión a %@ en este iPhone, antes de que se enviara nada. Lo hace con las direcciones del propio iPhone, como el extremo del túnel de su lado. La IP del dispositivo, en Ajustes › Avanzado, tiene que ser el otro extremo del túnel: 10.7.0.1, el valor por omisión. Si ya lo es, apaga y vuelve a encender Loopback, y vuelve a intentarlo.",
     "This iPhone hung up on the connection as soon as it opened. From iOS 26.4 on it does that to lockdown pairing files, like this one, when they come through Loopback. Pair this iPhone with itself instead: tap “Regenerate” under Tools › Pairing, or tap Install, which pairs it first.":
         "Este iPhone ha cortado la conexión nada más abrirse. Desde iOS 26.4 lo hace con los archivos de emparejamiento lockdown, como este, cuando llegan a través de Loopback. En su lugar, empareja este iPhone consigo mismo: toca “Regenerar” en Herramientas › Emparejamiento, o toca Instalar, que primero lo empareja.",
     "This iPhone hung up on the connection as soon as it opened. Since iOS 26.4 it does that to lockdown pairing files, like this one, when they come through Loopback, so a new one of the same kind won't help. A remote pairing file still works: on a computer, open idevice_pair, choose “Remote pairing”, click “Create”, then “Save to file…”, and import the file under “Pairing file”.":
@@ -1597,15 +1630,9 @@ let spanishStrings: [String: String] = [
         "Este iPhone está usando datos móviles, y en ese caso iOS mantiene cerrado su puerto de emparejamiento, así que %@:%d rechazó la conexión. Activa el Modo Avión, deja Loopback conectado y vuelve a intentarlo.",
     "Something at %@:%d took the connection but didn't answer as this iPhone's pairing port, and no other port answered as one either. Check that Loopback is the VPN that's on and that Developer Mode is on (Settings › Privacy & Security › Developer Mode), then try again. If it still fails, restart the iPhone.":
         "Algo en %@:%d aceptó la conexión pero no respondió como el puerto de emparejamiento de este iPhone, y ningún otro puerto respondió como tal. Comprueba que la VPN activa sea Loopback y que el Modo de desarrollador esté activado (Ajustes › Privacidad y seguridad › Modo de desarrollador) y vuelve a intentarlo. Si sigue fallando, reinicia el iPhone.",
-    "LocalDevVPN isn't installed, and it's gone from the App Store. Turn on Loopback in WireGuard instead: iLoader X's Settings › Loopback shows how.":
-        "LocalDevVPN no está instalada, y ya no está en la App Store. Activa en su lugar Loopback en WireGuard: Ajustes › Loopback, en iLoader X, muestra cómo.",
     "This iPhone hung up on the connection: from iOS 26.4 on, it does that to lockdown pairing files like this one when they come through Loopback. See the steps above.":
         "Este iPhone ha cortado la conexión: desde iOS 26.4 lo hace con los archivos de emparejamiento lockdown como este cuando llegan a través de Loopback. Consulta los pasos de arriba.",
-    "Device IP is %@, one of this iPhone's own addresses, and iOS won't let an app connect to those. In Settings › Advanced, set Device IP back to 10.7.0.1, the default: the tunnel's other end, not its own.":
-        "La IP del dispositivo es %@, una de las direcciones de este iPhone, e iOS no deja que una app se conecte a ellas. En Ajustes › Avanzado, vuelve a poner la IP del dispositivo en 10.7.0.1, el valor por omisión: el otro extremo del túnel, no el de este iPhone.",
     "Get WireGuard from the App Store.": "Descarga WireGuard desde la App Store.",
-    "Add Loopback to it from iLoader X: Settings › Loopback.":
-        "Añádele Loopback desde iLoader X: Ajustes › Loopback.",
     "Turn on Loopback in it. Then come back here — this continues automatically.":
         "Activa Loopback en la app. Después vuelve aquí: el proceso continúa solo.",
     "Close the other app": "Cierra la otra app",
@@ -1624,14 +1651,8 @@ let spanishStrings: [String: String] = [
         "El archivo de emparejamiento que has importado es de tipo lockdown. Desde iOS 26.4, este iPhone corta la conexión con esos archivos cuando llegan a través de Loopback, así que no puede conectarse, y uno nuevo del mismo tipo tampoco.",
     "Madeira renews its own signing from now on, when it's open and Loopback is connected. iLoader X gave it a sign-in for that: a token for Apple's developer service, not your password. Madeira can forget it under Settings › Signing.":
         "A partir de ahora Madeira renueva su propia firma, cuando está abierto y Loopback está conectado. iLoader X le ha dado un inicio de sesión para eso: un token para el servicio de desarrolladores de Apple, no tu contraseña. Madeira puede olvidarlo en Settings › Signing.",
-    "Turn on Loopback. Spoofing runs over it, like everything else here.":
-        "Activa Loopback. La simulación pasa por él, como todo lo demás aquí.",
-    "Loopback isn't on. Turn it on in WireGuard, then try again.":
-        "Loopback no está activado. Actívalo en WireGuard y vuelve a intentarlo.",
     "WireGuard is on, but another app answers it (SideStore or siboot X), so iLoader X can't. Close that app: swipe it away in the App Switcher. Then try again.":
         "WireGuard está activado, pero otra app le responde (SideStore o siboot X), así que iLoader X no puede hacerlo. Cierra esa app: deslízala hacia arriba en el selector de apps. Después vuelve a intentarlo.",
-    "iLoader X reaches this iPhone through a VPN that hands its connections back to it. LocalDevVPN did that, and it's gone from the App Store: use WireGuard.":
-        "iLoader X llega a este iPhone a través de una VPN que le devuelve sus propias conexiones. LocalDevVPN lo hacía, y ya no está en la App Store: usa WireGuard.",
     "Tap Share Loopback.conf, pick WireGuard, and allow the VPN configuration.":
         "Toca Compartir Loopback.conf, elige WireGuard y permite la configuración de VPN.",
     "Turn on Loopback in WireGuard, then come back here.":
@@ -1649,11 +1670,7 @@ let spanishStrings: [String: String] = [
         "Toca Modo Avión para activarlo. Deja el Wi-Fi apagado y Loopback conectado.",
     "Airplane Mode is on, but Loopback isn't connected. Turn it on again.":
         "El Modo Avión está activado, pero Loopback no está conectado. Vuelve a activarlo.",
-    "Turn on Loopback to scan and install. The write runs over it.":
-        "Activa Loopback para buscar e instalar. La escritura se hace a través de él.",
     "Loopback app": "App de Loopback",
-    "iOS hands iLoader X its own crashes the next time it opens. Crash logs from SideStore, LiveContainer and Madeira are read from this iPhone through Loopback.":
-        "iOS entrega a iLoader X sus propios fallos la próxima vez que se abre. Los registros de fallos de SideStore, LiveContainer y Madeira se leen de este iPhone a través de Loopback.",
     "LocalDevVPN didn't open, so it isn't installed. It's gone from the App Store: use Loopback in WireGuard instead.":
         "LocalDevVPN no se abrió, así que no está instalada. Ya no está en la App Store: usa en su lugar Loopback en WireGuard.",
     "Off": "Desactivado",
@@ -1954,10 +1971,6 @@ let spanishStrings: [String: String] = [
     "%@ were signed again: %@.":
         "%@ se volvieron a firmar: %@.",
     // Corrections taken from SideInstaller and BariStore
-    "The Apple ID can't be changed while an app is being installed or refreshed.":
-        "No se puede cambiar el Apple ID mientras se instala o se renueva una app.",
-    "Couldn't write into %@. The pairing file went into %@.":
-        "No se ha podido escribir en %@. El archivo de emparejamiento se ha instalado en %@.",
     "Apple refused the sign-in before checking your password (error -29004, “possible environment mismatch”). It isn't about your Apple ID or your password: Apple didn't accept the device details the anisette server sent. Try again later, pick another server in Settings › Anisette Server, or check for an iLoader X update.":
         "Apple ha rechazado el inicio de sesión antes de comprobar tu contraseña (error -29004, “possible environment mismatch”). No es tu Apple ID ni tu contraseña: Apple no ha aceptado los datos del dispositivo enviados por el servidor Anisette. Inténtalo más tarde, elige otro servidor en Ajustes › Servidor Anisette o comprueba si hay una actualización de iLoader X.",
     "iLoader X lost the connection to Apple while signing the app. Nothing is wrong with the app or your Apple ID: check the internet connection, then try again. On mobile data, Wi-Fi is more reliable.":
@@ -1974,10 +1987,6 @@ let spanishStrings: [String: String] = [
     "%@ can't have JIT: it isn't on this iPhone, or it wasn't signed for development.":
         "%@ no puede tener JIT: no está en este iPhone o no se firmó para desarrollo.",
     "%@ quit before JIT was on.": "%@ se cerró antes de que el JIT estuviera activado.",
-    "%@ will be signed again with your certificate and installed over the copy on this device. It keeps its data.":
-        "%@ se firmará de nuevo con tu certificado y se instalará sobre la copia de este dispositivo. Conserva sus datos.",
-    "%d apps will be signed again with your certificate and installed over the copies on this device. They keep their data.":
-        "%d apps se firmarán de nuevo con tu certificado y se instalarán sobre las copias de este dispositivo. Conservan sus datos.",
     "A new identifier installs a separate copy of the app, with its own data.":
         "Un identificador nuevo instala una copia aparte de la app, con sus propios datos.",
     "Ad Hoc": "Ad hoc",
@@ -2077,8 +2086,6 @@ let spanishStrings: [String: String] = [
         "Abre idevice_pair en el ordenador, selecciona este iPhone, elige “Lockdown” y guarda el archivo. También sirve un archivo de emparejamiento exportado de iLoader.",
     "Or connect without a VPN, with a pairing file made once on a computer.":
         "O conéctate sin VPN, con un archivo de emparejamiento creado una sola vez en un ordenador.",
-    "Reaches this iPhone without a VPN, on Wi-Fi or with Personal Hotspot on. Loopback is used when it doesn't answer.":
-        "Llega a este iPhone sin VPN, por Wi-Fi o con Compartir Internet activado. Si no responde, se usa Loopback.",
     "Ready":
         "Lista",
     "Ready, with Personal Hotspot":
@@ -2127,4 +2134,74 @@ let spanishStrings: [String: String] = [
         "Mientras no se abra, instalar y actualizar funcionan con Loopback activado.",
     "its Lockdown record is incomplete. Save the file again with idevice_pair.":
         "su registro Lockdown está incompleto. Vuelve a guardar el archivo con idevice_pair.",
+    "The look of the tool tiles and app tiles inside iLoader X: iLoader X's glass, or siboot X's white glyphs on a pattern, both in the main color. The apps' own icons stay the same.":
+        "El aspecto de los mosaicos de herramientas y apps dentro de iLoader X: el cristal de iLoader X, o los glifos blancos sobre patrón de siboot X, ambos en el color principal. Los iconos propios de las apps no cambian.",
+    "The page, cards, popups and quiet buttons use a faint shade of it.":
+        "El fondo, las tarjetas, las ventanas emergentes y los botones secundarios usan un tono tenue de este color.",
+    "Garnet": "Granate",
+    "Pause to switch VPNs":
+        "Pausar para cambiar de VPN",
+    "For where Apple is only reached through another VPN: iOS runs one VPN at a time. Install then waits while you switch to your VPN for the Apple sign-in, the download and the signing, and again while you switch back to Loopback to install.":
+        "Para donde solo se llega a Apple a través de otra VPN: iOS ejecuta una VPN a la vez. La instalación espera entonces mientras cambias a tu VPN para el inicio de sesión en Apple, la descarga y la firma, y otra vez mientras vuelves a Loopback para instalar.",
+    "Switch to your VPN":
+        "Cambia a tu VPN",
+    "iLoader X has what it needs from this iPhone for now. Next it signs in to Apple, downloads the app and has Apple sign it.":
+        "iLoader X ya tiene lo que necesita de este iPhone por ahora. A continuación inicia sesión en Apple, descarga la app y hace que Apple la firme.",
+    "Turn on the VPN you reach Apple with. iOS turns Loopback off by itself.":
+        "Activa la VPN con la que llegas a Apple. iOS desactiva Loopback por sí solo.",
+    "Come back here and tap Continue. iLoader X asks for Loopback again when it's time to install.":
+        "Vuelve aquí y toca Continuar. iLoader X vuelve a pedir Loopback cuando toque instalar.",
+    "Turn on your own VPN, then open iLoader X and tap Continue.":
+        "Activa tu propia VPN, luego abre iLoader X y toca Continuar.",
+    "Add Loopback to it from iLoader X: Settings › Backup connection.":
+        "Añádele Loopback desde iLoader X: Ajustes › Conexión de respaldo.",
+    "Backup connection on": "Conexión de respaldo activada",
+    "Backup connection": "Conexión de respaldo",
+    "Check the connection": "Comprobar la conexión",
+    "Couldn't connect to this iPhone": "No se pudo conectar a este iPhone",
+    "Couldn't connect": "No se pudo conectar",
+    "Device IP is %@, one of this iPhone's own addresses, and iOS won't let an app connect to those. In Settings › Backup connection, set Device IP back to 10.7.0.1, the default: the tunnel's other end, not its own.":
+        "La IP del dispositivo es %@, una de las direcciones de este iPhone, e iOS no deja que una app se conecte a ellas. En Ajustes › Conexión de respaldo, vuelve a poner la IP del dispositivo en 10.7.0.1, el valor por omisión: el otro extremo del túnel, no el de este iPhone.",
+    "It goes through Loopback, a VPN you turn on in the free WireGuard app. It stays on this iPhone and carries only iLoader X's connection, not your internet traffic.":
+        "Pasa por Loopback, una VPN que activas en la app gratuita WireGuard. Se queda en este iPhone y solo lleva la conexión de iLoader X, no tu tráfico de internet.",
+    "LocalDevVPN isn't installed, and it's gone from the App Store. Use Loopback in WireGuard instead: iLoader X's Settings show how, under Backup connection.":
+        "LocalDevVPN no está instalada, y ya no está en la App Store. Usa en su lugar Loopback en WireGuard: los Ajustes de iLoader X muestran cómo, en Conexión de respaldo.",
+    "No Wi-Fi around? In the Settings app, open Personal Hotspot and turn on “Allow Others to Join”. Nobody has to join it.":
+        "¿No hay Wi-Fi? En la app Ajustes, abre Punto de acceso personal y activa “Permitir a otros conectarse”. No hace falta que nadie se conecte.",
+    "No Wi-Fi or hotspot": "Sin Wi-Fi ni punto de acceso",
+    "Still not connecting? Use the backup connection:":
+        "¿Sigue sin conectarse? Usa la conexión de respaldo:",
+    "The address in Settings › Backup connection › Device IP is one this iPhone already holds, so there's nothing at the other end to connect to.":
+        "La dirección en Ajustes › Conexión de respaldo › IP del dispositivo es una que este iPhone ya tiene, así que no hay nada al otro extremo a lo que conectarse.",
+    "Try the other network first: Personal Hotspot if you're on Wi-Fi, or Wi-Fi if you're on Personal Hotspot.":
+        "Prueba primero con la otra red: el Punto de acceso personal si estás en Wi-Fi, o el Wi-Fi si usas el Punto de acceso personal.",
+    "Use the backup connection": "Usar la conexión de respaldo",
+    "WireGuard is on, but nothing comes back through it. Turn on the tunnel named Loopback in it, then try again.":
+        "WireGuard está activado, pero no vuelve nada a través de él. Activa en él el túnel llamado Loopback y vuelve a intentarlo.",
+    "You only need this when iLoader X can't connect to this iPhone by itself.":
+        "Solo la necesitas cuando iLoader X no puede conectarse por sí solo a este iPhone.",
+    "iLoader X connects to this iPhone over Wi-Fi. In the Settings app, open Wi-Fi and join a network.":
+        "iLoader X se conecta a este iPhone por Wi-Fi. En la app Ajustes, abre Wi-Fi y conéctate a una red.",
+    "iLoader X connects to this iPhone over Wi-Fi. Join a network, or turn on Personal Hotspot, then try again.":
+        "iLoader X se conecta a este iPhone por Wi-Fi. Conéctate a una red, o activa el Punto de acceso personal, y vuelve a intentarlo.",
+    "iLoader X connects to this iPhone over Wi-Fi. No Wi-Fi around? Turn on Personal Hotspot instead: nobody has to join it.":
+        "iLoader X se conecta a este iPhone por Wi-Fi. ¿No hay Wi-Fi? Activa el Punto de acceso personal: no hace falta que nadie se conecte.",
+    "iLoader X couldn't connect to this iPhone. Try the other network: Personal Hotspot if you're on Wi-Fi, or Wi-Fi if you're on Personal Hotspot. If that doesn't work either, set up the backup connection: it's in iLoader X's Settings, under Backup connection.":
+        "iLoader X no pudo conectarse a este iPhone. Prueba con la otra red: el Punto de acceso personal si estás en Wi-Fi, o el Wi-Fi si usas el Punto de acceso personal. Si tampoco funciona, configura la conexión de respaldo: está en los Ajustes de iLoader X, en Conexión de respaldo.",
+    "iOS refused the connection to %@ on this iPhone, before anything was sent. It does that for this iPhone's own addresses, like the tunnel's own end. Device IP, in Settings › Backup connection, has to be the tunnel's other end: 10.7.0.1, the default. If it already is, turn Loopback off and on again, then try again.":
+        "iOS rechazó la conexión a %@ en este iPhone, antes de que se enviara nada. Lo hace con las direcciones del propio iPhone, como el extremo del túnel de su lado. La IP del dispositivo, en Ajustes › Conexión de respaldo, tiene que ser el otro extremo del túnel: 10.7.0.1, el valor por omisión. Si ya lo es, apaga y vuelve a encender Loopback, y vuelve a intentarlo.",
+    "iOS runs one VPN at a time, so turning on Loopback turns off any other.":
+        "iOS ejecuta solo una VPN a la vez, así que activar Loopback desactiva cualquier otra.",
+    "Checking": "Comprobando",
+    "Loopback, for when Direct Connection doesn't open. Leave it off otherwise.":
+        "Loopback, para cuando Direct Connection no se abre. Si no, déjalo desactivado.",
+    "Loopback, which iLoader X connects through until Direct Connection is set up.":
+        "Loopback, por donde iLoader X se conecta hasta que se configure Direct Connection.",
+    "Reaches this iPhone without a VPN, on Wi-Fi or with Personal Hotspot on. The backup connection is used when it doesn't answer.":
+        "Llega a este iPhone sin VPN, por Wi-Fi o con Compartir Internet activado. La conexión de respaldo se usa cuando no responde.",
+    "iLoader X connects to this iPhone through Loopback: a VPN in WireGuard that hands this iPhone's connections back to it.":
+        "iLoader X se conecta a este iPhone por Loopback: una VPN en WireGuard que devuelve a este iPhone sus propias conexiones.",
+    "Connection": "Conexión",
+    "iOS hands iLoader X its own crashes the next time it opens. Crash logs from SideStore, LiveContainer and Madeira are read from this iPhone.":
+        "iOS entrega a iLoader X sus propios fallos la próxima vez que se abre. Los registros de fallos de SideStore, LiveContainer y Madeira se leen de este iPhone.",
 ]

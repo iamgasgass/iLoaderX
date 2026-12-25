@@ -22,10 +22,10 @@ keeps of its own.
 
 ## Local changes
 
-Changes 1–5 are this repo's own. Changes 6–11 are upstream fixes from after
+Changes 1–5 and 12–14 are this repo's own. Changes 6–11 are upstream fixes from after
 the pinned revision, taken from `master` @ `c8fff6d` (2026-11-22) because
 StikDebug ships them: they're in the idevice its 2026-11 builds link. The fork
-branch (`forks.txt`) has changes 1–4 as one commit each; changes 5–11 are in
+branch (`forks.txt`) has changes 1–4 as one commit each; changes 5–14 are in
 this folder only until they're committed there too, so `scripts/vendor-forks.sh
 check` reports them. To list the files again:
 `git -C ~/Desktop/SideInstaller-forks/idevice log --stat 7bd551c..sideinstaller -- idevice`,
@@ -190,17 +190,81 @@ dropped, so the caller got an AFC client on a connection with nothing behind
 it and a confusing failure on its first request. It's now
 `UnexpectedResponse("house_arrest VendContainer failed: …")`.
 
+**12. `src/remote_pairing/responder.rs`, `Cargo.toml` — a right code is no
+longer refused 1 time in 256.**
+
+Pairing answered "SRP auth failed" to the right code whenever the device's SRP
+public key started with a zero byte. `idevice-srp` drops leading zero bytes
+from the key everywhere it's hashed; Apple's CoreUtils pads it to 384 bytes for
+the scrambling parameter `u` and drops them in the two proofs. The host side
+computes its proofs itself now (`SrpProofs`), with `num-bigint`, which
+`idevice-srp` already brings in. Measured against CoreUtils on macOS 27.3, a
+`PairingSession` setup client given the right code: before, 26 of 5050
+exchanges were refused, all with a 383-byte key; with this formula, 20 of 20
+such exchanges matched, and CoreUtils took the answer. Two exchanges are the
+tests' vectors.
+
+**13. `src/remote_pairing/tls_psk.rs`: a server Finished that doesn't match
+ends the handshake.**
+
+The TLS-PSK client worked out the server's Finished `verify_data`, compared
+it, and on a mismatch logged `Server Finished verify_data mismatch (continuing
+anyway)` and went on. The record's MAC had already shown that the peer holds
+the key; the `verify_data` is what shows both ends saw the same handshake, the
+cipher suite chosen included, and that was never enforced. A mismatch is now an
+error (`TLS server Finished doesn't match the handshake`), which
+idevice-ffi's dial reports as `TunnelFailureTlsHandshake`.
+
+A peer that follows TLS 1.2 can't mismatch: it sends its Finished only after
+accepting the client's, which covers the same messages, and the one message
+added after that is the client's own Finished. A device log has the match too
+(NOTES.md, "Tunnel dial": `Server Finished verified!`, 2026-08-24). The tests
+play back what OpenSSL 4.1.0's `s_server` sent this client for each of the two
+suites offered (`TLS_PSK_WITH_AES_256_CBC_SHA384`,
+`TLS_PSK_WITH_AES_128_CBC_SHA`), which must be accepted, and the same flight
+with the Finished re-encrypted around other `verify_data`, which must not. For
+the playback the handshake takes its client random as an argument
+(`handshake_with_random`); `tls_psk_handshake` still draws one.
+
+**14. `src/remote_pairing/tls_psk.rs`, `src/remote_pairing/tunnel.rs`: a
+length the peer sends is checked before it's used.**
+
+Three lengths were taken from the peer's bytes and used as they came, so a
+wrong one was a panic, and a panic under idevice-ffi's `extern "C"` functions
+ends the app:
+
+- `decrypt_record` took the padding length from a record's last byte and
+  subtracted it from the record's length before the MAC was compared. A byte
+  larger than the record underflowed.
+- The ServerHello was read up to its session_id length, byte 38, once it had
+  38 bytes.
+- The CDTunnel handshake answer was sliced by its own length field without a
+  look at how many bytes had come.
+
+Each is now an error of the kind its neighbours return (`Decrypted content too
+short for MAC`, a ServerHello passed over so the handshake fails on what
+follows, `CDTunnel handshake response shorter than its length field`). The
+first two run before the server's Finished is checked, so whatever answers the
+tunnel port could reach them; the third needs the key. A well-formed exchange
+takes the same path as before. The CDTunnel check is in
+`handshake_response_body`, taken out of `connect_tls_psk_tunnel_native` so it
+can be tested without a server. The tests give `decrypt_record` records whose
+last byte claims more padding than they hold, for both suites, play a 38-byte
+ServerHello to the handshake, and give `handshake_response_body` length fields
+that count more bytes than came.
+
 ## Moving to a newer upstream
 
 Rebase the fork branch onto the new revision (NOTES.md, "Vendored crates"),
-after committing changes 5–11 to it.
+after committing changes 5–14 to it.
 
 Upstream merged change 1 as `6fb49ae` (2026-09-12, "fix(rppairing): decode
 OPACK back-references"), copied from this file, so a rebase onto a revision
 at or after it can take upstream's `opack.rs` — diff it against this one and
-keep the tests. Changes 2–4 are not upstream as of `master` @ `8970209`
+keep the tests. Changes 2–4 and 12 are not upstream as of `master` @ `8970209`
 (2026-10-27) and have to be carried over, as does change 5 while upstream's
-`tun-rs` requirement lets cargo pick a release that doesn't build. Changes 6–11
+`tun-rs` requirement lets cargo pick a release that doesn't build, and change
+12, unless `responder.rs` no longer uses `idevice-srp`'s proofs. Changes 6–11
 come with any revision at or after `c8fff6d` (2026-11-22); there, `tss.rs`
 can be taken whole. Change 2 matters most:
 `rust-core/src/logging.rs` holds idevice's DEBUG output back unless Verbose

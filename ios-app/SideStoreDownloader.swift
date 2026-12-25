@@ -359,7 +359,9 @@ enum InstallSource: String, CaseIterable, Identifiable {
     }
 
     /// Where the pairing file lands inside the host app's Documents; under
-    /// LiveContainer, SideStore is a guest with a nested Documents folder.
+    /// LiveContainer, SideStore is a guest with a nested Documents folder. A
+    /// custom IPA has SideStore's path, for one that turns out to be SideStore;
+    /// `receivesPairingFile` says whether it gets the file at all.
     var pairingRemoteRelativePath: String {
         switch self {
         case .sideStore, .custom: return "ALTPairingFile.mobiledevicepairing"
@@ -377,6 +379,22 @@ enum InstallSource: String, CaseIterable, Identifiable {
         switch self {
         case .sideStore, .liveContainer:   return false
         case .madeira, .altStore, .custom: return true
+        }
+    }
+
+    /// True when the app a run installed is handed the pairing file after the
+    /// install. Whoever holds that file can install apps on this iPhone, read
+    /// the data of sideloaded apps and attach a debugger, so it goes only to
+    /// an app known to read it: the builds offered here, and a custom IPA
+    /// whose signed bundle id is SideStore's or Madeira's. Any other custom
+    /// IPA gets none; Tools › Pairing is where the user places it on purpose.
+    func receivesPairingFile(signedBundleID: String?) -> Bool {
+        switch self {
+        case .sideStore, .liveContainer, .madeira, .altStore: return true
+        case .custom:
+            guard let signedBundleID else { return false }
+            return signedBundleID.hasPrefix("com.SideStore.SideStore")
+                || MadeiraPairingHandoff.isMadeira(bundleID: signedBundleID)
         }
     }
 
@@ -1002,14 +1020,23 @@ enum SideStoreDownloader {
         }
     }
 
+    /// How much of a link's download has arrived.
+    enum LinkProgress: Equatable {
+        /// 0…1, when the server says how big the file is.
+        case fraction(Double)
+        /// The bytes so far, when it doesn't.
+        case bytes(Int64)
+    }
+
     /// Downloads a pasted link into its own temp directory, saved as `name`.
-    /// `progress` is called on an arbitrary queue.
+    /// `progress` is called on an arbitrary queue. Cancelling the task stops
+    /// the transfer, and nothing is left behind when it fails.
     ///
     /// Separate from `fetch`: there's no release tag to record, and errors refer
     /// to the link rather than GitHub.
     static func fetchDirect(_ url: URL,
                             named name: String,
-                            progress: @escaping (Double) -> Void) async throws -> URL {
+                            progress: @escaping (LinkProgress) -> Void) async throws -> URL {
         var req = URLRequest(url: url)
         req.setValue("iLoaderX", forHTTPHeaderField: "User-Agent")
 
@@ -1018,35 +1045,81 @@ enum SideStoreDownloader {
         try FileManager.default.createDirectory(at: staging, withIntermediateDirectories: true)
         let dest = staging.appendingPathComponent(name)
 
-        return try await withCheckedThrowingContinuation { cont in
-            // Progress is observed via KVO on the task's `Progress` instead of
-            // a download delegate, which would conflict over the downloaded file.
-            var observation: NSKeyValueObservation?
-            let task = URLSession.shared.downloadTask(with: req) { file, response, error in
-                observation?.invalidate()
-                do {
-                    if let error { throw error }
-                    guard let file, let http = response as? HTTPURLResponse else {
-                        throw DownloadError.badURL
+        do {
+            try await transfer(req, to: dest, refusal: DownloadError.linkStatus, progress: progress)
+            return dest
+        } catch {
+            try? FileManager.default.removeItem(at: staging)
+            if let error = error as? URLError { throw DownloadError.unreachable(error) }
+            throw error
+        }
+    }
+
+    /// Downloads `request` to `destination`, where nothing may be yet. An
+    /// answer other than a 2xx throws what `refusal` makes of its status.
+    /// `progress` is called on an arbitrary queue. Cancelling the task stops
+    /// the transfer.
+    static func transfer(_ request: URLRequest, to destination: URL,
+                         refusal: @escaping (Int) -> Error,
+                         progress: @escaping (LinkProgress) -> Void) async throws {
+        let transfer = CancellableTransfer()
+        try await withTaskCancellationHandler {
+            try await withCheckedThrowingContinuation { (cont: CheckedContinuation<Void, Error>) in
+                // Progress is observed via KVO on the task instead of a
+                // download delegate, which would conflict over the downloaded
+                // file.
+                var observation: NSKeyValueObservation?
+                let task = URLSession.shared.downloadTask(with: request) { file, response, error in
+                    observation?.invalidate()
+                    do {
+                        if let error { throw error }
+                        guard let file, let http = response as? HTTPURLResponse else {
+                            throw DownloadError.badURL
+                        }
+                        guard (200...299).contains(http.statusCode) else {
+                            throw refusal(http.statusCode)
+                        }
+                        // The temp file is deleted when this handler returns,
+                        // so move it now.
+                        try FileManager.default.moveItem(at: file, to: destination)
+                        cont.resume()
+                    } catch let error as URLError where error.code == .cancelled {
+                        cont.resume(throwing: CancellationError())
+                    } catch {
+                        cont.resume(throwing: error)
                     }
-                    guard (200...299).contains(http.statusCode) else {
-                        throw DownloadError.linkStatus(http.statusCode)
-                    }
-                    // The temp file is deleted when this handler returns, so
-                    // move it now.
-                    try FileManager.default.moveItem(at: file, to: dest)
-                    cont.resume(returning: dest)
-                } catch let urlError as URLError {
-                    cont.resume(throwing: urlError.code == .cancelled
-                                ? CancellationError() : DownloadError.unreachable(urlError))
-                } catch {
-                    cont.resume(throwing: error)
                 }
+                observation = task.observe(\.countOfBytesReceived) { task, _ in
+                    let done = task.countOfBytesReceived, total = task.countOfBytesExpectedToReceive
+                    progress(total > 0 ? .fraction(min(1, Double(done) / Double(total))) : .bytes(done))
+                }
+                transfer.start(task)
             }
-            observation = task.progress.observe(\.fractionCompleted) { done, _ in
-                progress(done.fractionCompleted)
+        } onCancel: {
+            transfer.cancel()
+        }
+    }
+
+    /// A transfer that can be cancelled from another thread, before it has
+    /// even started.
+    private final class CancellableTransfer: @unchecked Sendable {
+        private let lock = NSLock()
+        private var task: URLSessionTask?
+        private var isCancelled = false
+
+        func start(_ task: URLSessionTask) {
+            lock.withLock {
+                self.task = task
+                task.resume()
+                if isCancelled { task.cancel() }
             }
-            task.resume()
+        }
+
+        func cancel() {
+            lock.withLock {
+                isCancelled = true
+                task?.cancel()
+            }
         }
     }
 
@@ -1280,7 +1353,7 @@ enum SideStoreDownloader {
     }
 
     /// "27.2", or "26.0.1" when there's a patch number.
-    private static func osText(_ os: OperatingSystemVersion) -> String {
+    static func osText(_ os: OperatingSystemVersion) -> String {
         os.patchVersion == 0 ? "\(os.majorVersion).\(os.minorVersion)"
                              : "\(os.majorVersion).\(os.minorVersion).\(os.patchVersion)"
     }
