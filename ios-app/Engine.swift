@@ -2212,7 +2212,7 @@ final class Engine {
     /// Friendly name for an anisette address (falls back to the address itself).
     private func anisetteName(for address: String) -> String {
         if AnisetteServer.isOnDevice(address) { return L("this iPhone") }
-        anisetteServers.first { $0.address == address }?.name ?? address
+        return anisetteServers.first { $0.address == address }?.name ?? address
     }
 
     /// GrandSlam codes meaning the credentials themselves were rejected.
