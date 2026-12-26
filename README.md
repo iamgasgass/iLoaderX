@@ -803,26 +803,25 @@ Compared with SideInstaller 2.7.1 (`11c0868`), as its licence asks:
 ## Releases
 
 <!-- release:latest:start -->
-### Latest: iLoader X 1.8.0 (2026-12-25)
+### Latest: iLoader X 1.8.1 (2026-12-26)
 
-**Direct Connection: install without a VPN, and sign-in past Apple's error -29004** (with SideInstaller 2.7.0)
+**Developer portal, expiry widgets, and anisette made on this iPhone** (with SideInstaller 2.7.1)
 
-- **Direct Connection** (Tools › Pairing): installs, refreshes and the Tools reach the iPhone at its own address, with no loopback VPN, on Wi-Fi or on mobile data with Personal Hotspot on. It takes a Lockdown pairing file, made once on a computer with idevice_pair, and siboot X takes the same one. Loopback and Mobile Data Mode stay as the backup, in Settings › Backup connection. A shortcut can turn on Personal Hotspot when it's needed.
-- **Sign-in gets past error -29004** (“possible environment mismatch”): when Apple refuses the anisette identity, iLoader X makes another and tries again, on a second server too. iLoader's anisette server is now the first one.
-- **Your colors** (Settings): a main and a secondary color, each from nine presets, a hex code or the color picker. The garnet stays the default.
-- **A steadier install**: it waits when the connection goes away, then goes on. **Pause to switch VPNs** is for where Apple is only reached through another VPN.
-- **Pairing**: a wrong code can be typed again, up to five times, and a right one is no longer refused now and then. It works on a Wi-Fi with IPv6 alone too.
-- **Safer**: the pairing file goes only to apps known to read it, the Shortcuts actions that hand it over or replace it ask first, and secrets in links stay out of the log.
-- **Shortcuts**: **Can iLoader X Connect** is new, and **Is Loopback On** is now **Is Backup Connection On**.
-- **Fixes** (from SideInstaller): links in an IPA that lead out of the app are left out; malformed IPAs, tweaks and tunnel answers no longer crash the app; iOS 17.4 to 17.x is let in.
+- **Developer portal** (Tools): the team's devices, App IDs and app groups, to add and delete, and each App ID's provisioning profile to save.
+- **Expiry widgets** for the Home Screen and the Lock Screen, reminders before an app expires, and Refresh in the background.
+- **SideStore and AltStore open signed in** (Settings › SideStore, AltStore): SideStore with a token, without the password.
+- **Anisette made on this iPhone** (Settings › Anisette Server, off by default): macOS's own ADI, downloaded from Apple, instead of a server.
+- **Client configuration** for it, with everything SideStore's page has, **Reset to defaults** and **Reset adi.pb**.
+- **Sign-in gets past error -20970**. When Apple answers -29004 it goes on to up to 20 anisette identities on each server, or up to 100 made on this iPhone, says which one it's at, and Cancel stops it.
+- **My apps › Delete app**, and the SHA-256 a source gives is checked before an .ipa is kept.
 - New strings translated in all nine languages. Confirmed working on an iPhone.
 
 | File | |
 |---|---|
-| [`iLoaderX.ipa`](https://github.com/iamgasgass/iLoaderX/releases/download/v1.8.0/iLoaderX.ipa) | SideStore, AltStore, LiveContainer, Sideloadly · 25.0 MB · SHA-256 `0101bf935c2d10df3d52f6bc18e86fd1631593efa57a6ea7889f0809e50452bd` |
-| [`iLoaderX.tipa`](https://github.com/iamgasgass/iLoaderX/releases/download/v1.8.0/iLoaderX.tipa) | TrollStore |
+| [`iLoaderX.ipa`](https://github.com/iamgasgass/iLoaderX/releases/download/v1.8.1/iLoaderX.ipa) | SideStore, AltStore, LiveContainer, Sideloadly · 25.7 MB · SHA-256 `495b627689ff2101484057ea5bd3c03084c7d51d6bcbe91a37ab665969c16fd2` |
+| [`iLoaderX.tipa`](https://github.com/iamgasgass/iLoaderX/releases/download/v1.8.1/iLoaderX.tipa) | TrollStore |
 
-Release page: <https://github.com/iamgasgass/iLoaderX/releases/tag/v1.8.0>
+Release page: <https://github.com/iamgasgass/iLoaderX/releases/tag/v1.8.1>
 <!-- release:latest:end -->
 
 Each release has `iLoaderX.ipa` and `iLoaderX.tipa`:
