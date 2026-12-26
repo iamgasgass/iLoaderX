@@ -188,6 +188,14 @@ struct RootView: View {
             // A new Apple ID may be the one the handed-over certificate is for.
             certManager.importHandedOverCertificate()
         }
+        // Each anisette engine has a sign-in of its own: the pages that keep
+        // one open start again with the engine chosen now.
+        .onChange(of: engine.usesOnDeviceAnisette) { _, _ in
+            certManager.signOut()
+            entitlementsManager.signOut()
+            portalManager.signOut()
+            sideBySideManager.savedAccountChanged()
+        }
         // The sources are checked for updates once when iLoader X opens,
         // as SideInstallerApp checks iLoader X itself, so the Sources tile
         // can show how many there are.
