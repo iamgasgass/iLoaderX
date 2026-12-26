@@ -446,7 +446,7 @@ struct PortalView: View {
     }
 
     private func card(_ title: String, _ symbol: String, count: String, add: @escaping () -> Void,
-                      @ViewBuilder content: () -> some View) -> some View {
+                      @ViewBuilder content: @escaping () -> some View) -> some View {
         PanelCard {
             VStack(alignment: .leading, spacing: 16) {
                 HStack {
