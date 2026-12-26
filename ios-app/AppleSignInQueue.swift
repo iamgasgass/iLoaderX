@@ -1,3 +1,4 @@
+import SideInstallerFFI
 import SwiftUI
 
 /// What an Apple ID sign-in is for, as the log names it.
