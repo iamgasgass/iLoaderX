@@ -794,6 +794,8 @@ let chineseStrings: [String: String] = [
         "iLoader X 无法连接 Apple：这台 iPhone 没有连接互联网。请连接无线局域网或打开蜂窝数据，然后重试。",
     "Apple is temporarily limiting sign-ins for this Apple ID or network (HTTP 429). Trying other servers won't help, and every attempt can extend the wait, so leave it a while before signing in again.":
         "Apple 正在暂时限制此 Apple ID 或此网络的登录（HTTP 429）。换用其他服务器无济于事，每次尝试还可能延长等待时间，请过一段时间再登录。",
+    "Apple turned this sign-in down before checking the password (error -20970). Check that the Apple ID's email address has no typo. If it's right, the cause is most likely on Apple's side: a new password or more attempts won't help, and too many attempts can lock the account. Try again later.":
+        "Apple 在检查密码之前就拒绝了这次登录（错误 -20970）。请检查 Apple ID 的电子邮件地址有没有输错。如果没有输错，原因很可能在 Apple 那边：更改密码或反复尝试都没有用，而且尝试次数过多可能会导致账户被锁定。请稍后再试。",
     "If you're sure the password is right, Apple may be limiting sign-in attempts: wait a while before trying again.":
         "如果你确定密码正确，可能是 Apple 正在限制登录尝试：请过一段时间再试。",
     "Apple has locked this Apple Account for security reasons (error -20209), so every sign-in fails until it's unlocked. Reset its password at iforgot.apple.com, then sign in again with the new password.":
@@ -2232,4 +2234,63 @@ let chineseStrings: [String: String] = [
         "这会从 iPhone 上删除该 App 及其数据。它的 App ID 仍保留在你的 Apple ID 中。",
     "the file isn't the one its source describes (its SHA-256 differs), so it wasn't kept":
         "该文件与软件源描述的不一致（SHA-256 不同），因此未保留",
+
+    // MARK: - Anisette client configuration
+
+    "An empty field goes back to iLoader X's own value. Another client info, device identifier or local user ID is another Mac to Apple: it gets an identity and a sign-in of its own, and the ones of before come back with their values.":
+        "留空的字段会恢复为 iLoader X 自己的值。更改客户端信息、设备标识符或本地用户 ID 后，在 Apple 看来就是另一台 Mac：它有自己的身份和登录，换回原来的值时，之前的身份和登录也会回来。",
+    "Apple sees another Mac now: the next sign-in may ask for a verification code.":
+        "Apple 现在看到的是另一台 Mac：下次登录可能会要求输入验证码。",
+    "As Apple gives it": "由 Apple 提供",
+    "Ask the server": "询问服务器",
+    "Asking the server…": "正在询问服务器…",
+    "Changed: %@": "已更改：%@",
+    "Client configuration": "客户端配置",
+    "Configuration file": "配置文件",
+    "Deletes the anisette identity made on this iPhone and the sign-ins made with it. The next one makes another and may ask for a verification code. Your certificate, your apps and the servers' sign-in stay.":
+        "删除在这台 iPhone 上生成的 anisette 身份以及用它进行的登录。下次登录会生成新的身份，并可能要求输入验证码。你的证书、App 和服务器的登录会保留。",
+    "Device and identity": "设备与身份",
+    "Device identifier": "设备标识符",
+    "Environment": "环境",
+    "Every value goes back to iLoader X's own.": "所有值都会恢复为 iLoader X 自己的值。",
+    "From an anisette server": "来自 anisette 服务器",
+    "Identity reset": "身份已重置",
+    "Interactive": "交互式",
+    "It's used from the next request on.": "从下一次请求开始使用。",
+    "It's used when anisette is made on this iPhone.": "在这台 iPhone 上生成 anisette 时使用。",
+    "Keep this configuration": "保留此配置",
+    "Language and region": "语言与地区",
+    "Local user ID": "本地用户 ID",
+    "Made for each request": "每次请求时生成",
+    "Made on this iPhone each time. It can't be set.": "每次都在这台 iPhone 上生成，无法设置。",
+    "Made with the identity": "随身份生成",
+    "No anisette server answered: %@": "没有 anisette 服务器响应：%@",
+    "Not sent": "不发送",
+    "Nothing changed.": "没有任何更改。",
+    "Primary client headers": "主要客户端标头",
+    "Reset and sign out": "重置并退出登录",
+    "Reset this iPhone's identity?": "重置这台 iPhone 的身份？",
+    "Reset to defaults": "恢复默认值",
+    "Reset to defaults?": "恢复默认值？",
+    "Routing info": "路由信息",
+    "Saved": "已保存",
+    "Serial number": "序列号",
+    "That didn't work": "操作未成功",
+    "That isn't a client configuration.": "这不是客户端配置。",
+    "The next sign-in with this iPhone's anisette starts over.": "下次使用这台 iPhone 的 anisette 登录将从头开始。",
+    "The time of the request, sent along with a time zone.": "请求的时间，设置时区后一并发送。",
+    "These are the values in use.": "这些就是正在使用的值。",
+    "This %1$@ can't be sent. It should look like %2$@.": "无法发送此值（%1$@）。它应类似于 %2$@。",
+    "This iPhone's identity": "这台 iPhone 的身份",
+    "This iPhone's identity, as Apple made it. It can't be set.": "由 Apple 生成的这台 iPhone 的身份，无法设置。",
+    "Time zone": "时区",
+    "Use these values": "使用这些值",
+    "Used only while anisette is made on this iPhone: a server says itself what it is.":
+        "仅在这台 iPhone 上生成 anisette 时使用：服务器会自行说明自己的身份。",
+    "What this iPhone tells Apple it is when it makes the anisette.":
+        "这台 iPhone 生成 anisette 时向 Apple 表明的身份。",
+    "What your anisette server says it is, or the first that answers.":
+        "你的 anisette 服务器（或第一个响应的服务器）表明的身份。",
+    "Xcode version": "Xcode 版本",
+    "iLoader X's own values are in use.": "正在使用 iLoader X 自己的值。",
 ]

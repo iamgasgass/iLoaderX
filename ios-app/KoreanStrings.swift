@@ -737,6 +737,8 @@ let koreanStrings: [String: String] = [
         "iLoader X가 Apple에 연결할 수 없습니다. 이 iPhone이 인터넷에 연결되어 있지 않습니다. Wi-Fi에 연결하거나 셀룰러 데이터를 켠 뒤 다시 시도하세요.",
     "Apple is temporarily limiting sign-ins for this Apple ID or network (HTTP 429). Trying other servers won't help, and every attempt can extend the wait, so leave it a while before signing in again.":
         "이 Apple ID 또는 네트워크의 로그인을 Apple이 일시적으로 제한하고 있습니다(HTTP 429). 다른 서버를 시도해도 소용없고, 시도할 때마다 대기 시간이 늘어날 수 있으니 한동안 기다렸다가 다시 로그인하세요.",
+    "Apple turned this sign-in down before checking the password (error -20970). Check that the Apple ID's email address has no typo. If it's right, the cause is most likely on Apple's side: a new password or more attempts won't help, and too many attempts can lock the account. Try again later.":
+        "Apple이 암호를 확인하기 전에 이 로그인을 거부했습니다(오류 -20970). Apple ID의 이메일 주소에 오타가 없는지 확인하세요. 주소가 맞다면 원인은 Apple 쪽에 있을 가능성이 높습니다. 암호를 바꾸거나 여러 번 시도해도 소용이 없으며, 너무 많이 시도하면 계정이 잠길 수 있습니다. 나중에 다시 시도하세요.",
     "If you're sure the password is right, Apple may be limiting sign-in attempts: wait a while before trying again.":
         "암호가 확실히 맞다면, Apple이 로그인 시도를 제한하고 있을 수 있습니다. 잠시 기다린 뒤 다시 시도하세요.",
     "Apple has locked this Apple Account for security reasons (error -20209), so every sign-in fails until it's unlocked. Reset its password at iforgot.apple.com, then sign in again with the new password.":
@@ -2253,4 +2255,63 @@ let koreanStrings: [String: String] = [
         "앱과 데이터가 iPhone에서 삭제됩니다. App ID는 사용자의 Apple ID에 그대로 남습니다.",
     "the file isn't the one its source describes (its SHA-256 differs), so it wasn't kept":
         "파일이 소스에서 설명한 것과 다르므로(SHA-256 불일치) 보관하지 않았습니다",
+
+    // MARK: - Anisette client configuration
+
+    "An empty field goes back to iLoader X's own value. Another client info, device identifier or local user ID is another Mac to Apple: it gets an identity and a sign-in of its own, and the ones of before come back with their values.":
+        "빈 필드는 iLoader X 자체 값으로 돌아갑니다. 클라이언트 정보, 기기 식별자 또는 로컬 사용자 ID를 바꾸면 Apple에는 다른 Mac으로 보입니다. 별도의 신원과 로그인을 갖게 되며, 값을 되돌리면 이전 것도 돌아옵니다.",
+    "Apple sees another Mac now: the next sign-in may ask for a verification code.":
+        "이제 Apple에는 다른 Mac으로 보입니다. 다음 로그인 때 확인 코드를 요구할 수 있습니다.",
+    "As Apple gives it": "Apple이 지정한 값",
+    "Ask the server": "서버에 묻기",
+    "Asking the server…": "서버에 묻는 중…",
+    "Changed: %@": "변경됨: %@",
+    "Client configuration": "클라이언트 구성",
+    "Configuration file": "구성 파일",
+    "Deletes the anisette identity made on this iPhone and the sign-ins made with it. The next one makes another and may ask for a verification code. Your certificate, your apps and the servers' sign-in stay.":
+        "이 iPhone에서 만든 anisette 신원과 그 신원으로 한 로그인을 삭제합니다. 다음 로그인 때 새로 만들며 확인 코드를 요구할 수 있습니다. 인증서, 앱, 서버 로그인은 남습니다.",
+    "Device and identity": "기기 및 신원",
+    "Device identifier": "기기 식별자",
+    "Environment": "환경",
+    "Every value goes back to iLoader X's own.": "모든 값이 iLoader X 자체 값으로 돌아갑니다.",
+    "From an anisette server": "anisette 서버에서",
+    "Identity reset": "신원이 재설정됨",
+    "Interactive": "항목별",
+    "It's used from the next request on.": "다음 요청부터 사용됩니다.",
+    "It's used when anisette is made on this iPhone.": "이 iPhone에서 anisette를 만들 때 사용됩니다.",
+    "Keep this configuration": "이 구성 유지",
+    "Language and region": "언어 및 지역",
+    "Local user ID": "로컬 사용자 ID",
+    "Made for each request": "요청마다 만드는 값",
+    "Made on this iPhone each time. It can't be set.": "매번 이 iPhone에서 만듭니다. 설정할 수 없습니다.",
+    "Made with the identity": "신원과 함께 생성",
+    "No anisette server answered: %@": "응답한 anisette 서버가 없습니다: %@",
+    "Not sent": "보내지 않음",
+    "Nothing changed.": "변경된 내용이 없습니다.",
+    "Primary client headers": "기본 클라이언트 헤더",
+    "Reset and sign out": "재설정 및 로그아웃",
+    "Reset this iPhone's identity?": "이 iPhone의 신원을 재설정하시겠습니까?",
+    "Reset to defaults": "기본값으로 재설정",
+    "Reset to defaults?": "기본값으로 재설정하시겠습니까?",
+    "Routing info": "라우팅 정보",
+    "Saved": "저장됨",
+    "Serial number": "일련 번호",
+    "That didn't work": "작동하지 않았습니다",
+    "That isn't a client configuration.": "클라이언트 구성이 아닙니다.",
+    "The next sign-in with this iPhone's anisette starts over.": "이 iPhone의 anisette를 사용하는 다음 로그인은 처음부터 시작됩니다.",
+    "The time of the request, sent along with a time zone.": "요청 시각이며, 시간대를 설정하면 함께 보냅니다.",
+    "These are the values in use.": "현재 사용 중인 값입니다.",
+    "This %1$@ can't be sent. It should look like %2$@.": "이 값은 보낼 수 없습니다(%1$@). %2$@와 같은 형식이어야 합니다.",
+    "This iPhone's identity": "이 iPhone의 신원",
+    "This iPhone's identity, as Apple made it. It can't be set.": "Apple이 만든 이 iPhone의 신원입니다. 설정할 수 없습니다.",
+    "Time zone": "시간대",
+    "Use these values": "이 값 사용",
+    "Used only while anisette is made on this iPhone: a server says itself what it is.":
+        "이 iPhone에서 anisette를 만들 때만 사용됩니다. 서버는 자신이 무엇인지 스스로 알립니다.",
+    "What this iPhone tells Apple it is when it makes the anisette.":
+        "이 iPhone이 anisette를 만들 때 Apple에 자신을 무엇이라고 알리는지입니다.",
+    "What your anisette server says it is, or the first that answers.":
+        "사용 중인 anisette 서버 또는 처음 응답한 서버가 자신을 무엇이라고 알리는지입니다.",
+    "Xcode version": "Xcode 버전",
+    "iLoader X's own values are in use.": "iLoader X 자체 값을 사용 중입니다.",
 ]

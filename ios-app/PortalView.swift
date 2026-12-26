@@ -351,7 +351,7 @@ struct PortalView: View {
     // MARK: Header
 
     private var header: some View {
-        BrandHeader(icon: "person.text.rectangle", title: L("Developer portal")) {
+        BrandHeader(icon: "person.text.rectangle", image: "PortalLogo", title: L("Developer portal")) {
             if let overview = manager.overview {
                 StatusDot(text: "\(overview.team_name) (\(overview.team_id))", color: Theme.positive)
                     .transition(.opacity)
@@ -399,6 +399,13 @@ struct PortalView: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
+                NavigationLink {
+                    AnisetteClientView()
+                } label: {
+                    Label(L("Client configuration"), systemImage: "slider.horizontal.3").frame(maxWidth: .infinity)
+                }
+                .buttonStyle(SecondaryButtonStyle(), sound: .tap)
+                .controlSize(.regular)
             }
         }
         .disabled(manager.isWorking || engine.isRunning)

@@ -1,6 +1,6 @@
 // The in-app tool tiles (Apps, Certificates, Downloads, Entitlements,
 // Location, Pairing, Side by Side, JIT, Sources, My apps, custom IPA, Profiles,
-// Devices), redrawn in the iLoader X icon's design:
+// Devices, Developer portal), redrawn in the iLoader X icon's design:
 // the same light backdrop and garnet Liquid Glass glyph (lift shadow, inner
 // glow, specular rim, sheen) as the app icon, with a dark variant.
 //
@@ -34,6 +34,7 @@ export const TOOL_DEFS = [
   cut("cutPin", `<circle cx="512" cy="420" r="92" fill="#000"/>`),
   cut("cutBadge", `<circle cx="676" cy="684" r="176" fill="#000"/>`),
   cut("cutBadgeCheck", line("M614,688 L660,734 L740,650", "#000", 48)),
+  cut("cutWindow", [292, 372, 452].map((x) => `<circle cx="${x}" cy="312" r="26" fill="#000"/>`).join("")),
   cut("cutBox", line("M232,340 L512,480 L792,340 M512,480 L512,840 M372,270 L652,410", "#000", 36)),
 ].join("");
 
@@ -101,4 +102,9 @@ export const TOOLS = {
     line("M432,268 Q512,212 592,268", p, 48) +
     line("M352,200 Q512,92 672,200", p, 48) +
     `<circle cx="512" cy="326" r="30" fill="${p}"/>`,
+  // A website's window with code in it: the developer portal (Tools › Developer portal).
+  PortalLogo: (p) =>
+    rrect(196, 236, 632, 552, 92, `fill="none" stroke="${p}" stroke-width="${W - 8}"`) +
+    `<path d="M196,388 V328 Q196,236 288,236 H736 Q828,236 828,328 V388 Z" fill="${p}" mask="url(#cutWindow)"/>` +
+    line("M400,500 L312,588 L400,676 M624,500 L712,588 L624,676 M552,484 L472,692", p, 52),
 };

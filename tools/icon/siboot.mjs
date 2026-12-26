@@ -2,7 +2,7 @@
 // over near-black, as siboot X (iamgasgass/sibootX) draws its tools. Its
 // tiles are SideInstaller's original art with blue turned garnet
 // (tools/icon/siboot-art/, cut by build_assets.py); the tiles SideInstaller
-// never drew (My apps, custom IPA, Profiles, Devices) are drawn here in the
+// never drew (My apps, custom IPA, Profiles, Devices, Developer portal) are drawn here in the
 // same manner: Profiles and Devices as siboot X draws them (hexagons; rings
 // spreading from the Wi-Fi).
 
@@ -53,6 +53,17 @@ const PATTERNS = {
     for (let r = 120; r < 1500; r += 150)
       out += `<circle cx="512" cy="300" r="${r}" fill="none" stroke="${(r / 150) % 2 < 1 ? INK : MID}" stroke-width="40"/>`;
     return out;
+  },
+  // Zigzags, one lit in two.
+  PortalLogo: () => {
+    let out = "";
+    for (let row = 0; row < 12; row++) {
+      let d = "";
+      for (let i = -1; i < 10; i++) d += `${i < 0 ? "M" : "L"}${i * 128},${row * 100 - 60 + (i % 2 ? 64 : 0)}`;
+      out += `<path d="${d}" fill="none" stroke="${row % 2 ? MID : INK}" stroke-width="28" stroke-linejoin="round"/>`;
+    }
+    // The window's inside stays plain, for the code in it to be read.
+    return out + `<rect x="168" y="208" width="688" height="608" rx="112" fill="${BG}"/>`;
   },
 };
 

@@ -288,7 +288,10 @@ impl GrandSlam {
             "User-Agent",
             HeaderValue::from_str(&client_info.user_agent)?,
         );
-        headers.insert("X-Xcode-Version", HeaderValue::from_static("14.2 (14C18)"));
+        headers.insert(
+            "X-Xcode-Version",
+            HeaderValue::from_str(client_info.xcode_version.as_deref().unwrap_or("14.2 (14C18)"))?,
+        );
         headers.insert(
             "X-Apple-App-Info",
             HeaderValue::from_static("com.apple.gs.xcode.auth"),
@@ -374,6 +377,7 @@ mod client_info_tests {
             client_info: AnisetteClientInfo {
                 client_info: WINDOWS.into(),
                 user_agent: "akd/1.0 CFNetwork/808.1.4".into(),
+                ..Default::default()
             },
             url_bag: Dictionary::new(),
         }
@@ -491,6 +495,7 @@ mod retry_429_tests {
             client_info: AnisetteClientInfo {
                 client_info: "<test>".into(),
                 user_agent: "test".into(),
+                ..Default::default()
             },
             url_bag: Dictionary::new(),
         };

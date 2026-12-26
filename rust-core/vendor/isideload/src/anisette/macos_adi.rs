@@ -25,7 +25,7 @@ use tracing::{info, warn};
 use uuid::Uuid;
 
 use crate::SideloadError;
-use crate::anisette::remote_v3::{CURRENT_MAC_CLIENT_INFO, CURRENT_MAC_USER_AGENT};
+use crate::anisette::client_config::ClientConfig;
 use crate::anisette::{AnisetteClientInfo, AnisetteData, AnisetteProvider};
 use crate::auth::grandslam::GrandSlam;
 use crate::util::plist::PlistDataExtract;
@@ -39,7 +39,11 @@ pub fn is_this_device(url: &str) -> bool {
     url.trim().trim_end_matches('/').eq_ignore_ascii_case(ADDRESS)
 }
 
-const IDENTITY_KEY: &str = "anisette_on_this_device.json";
+/// The identity's name in storage: another Mac the user set has its own, so
+/// setting the values back finds the one of before.
+fn identity_key(config: &ClientConfig) -> String {
+    format!("anisette_on_this_device{}.json", config.identity())
+}
 
 /// One identity: what a Mac would be to Apple.
 #[derive(Serialize, Deserialize, Clone, Default)]
@@ -72,18 +76,24 @@ impl Identity {
         sixteen(&self.identifier).is_some() && sixteen(&self.host).is_some() && !self.adi_pb.is_empty()
     }
 
-    fn device_id(&self) -> String {
+    fn device_id(&self, config: &ClientConfig) -> String {
+        if let Some(set) = config.get("customDeviceID") {
+            return set.to_string();
+        }
         Uuid::from_bytes(sixteen(&self.identifier).unwrap_or_default()).to_string()
     }
 
-    fn local_user(&self) -> String {
+    fn local_user(&self, config: &ClientConfig) -> String {
+        if let Some(set) = config.get("customLocalUserID") {
+            return set.to_string();
+        }
         hex::encode(Sha256::digest(sixteen(&self.identifier).unwrap_or_default()))
     }
 
-    fn headers(&self) -> Result<HeaderMap, Report> {
+    fn headers(&self, config: &ClientConfig) -> Result<HeaderMap, Report> {
         let mut headers = HeaderMap::new();
-        headers.insert("X-Apple-I-MD-LU", HeaderValue::from_str(&self.local_user())?);
-        headers.insert("X-Mme-Device-Id", HeaderValue::from_str(&self.device_id())?);
+        headers.insert("X-Apple-I-MD-LU", HeaderValue::from_str(&self.local_user(config))?);
+        headers.insert("X-Mme-Device-Id", HeaderValue::from_str(&self.device_id(config))?);
         Ok(headers)
     }
 
@@ -114,6 +124,8 @@ fn failed(e: AdiError) -> Report {
 
 pub struct MacosAdiProvider {
     storage: Box<dyn SideloadingStorage>,
+    /// What the user set of what Apple is told.
+    config: ClientConfig,
     /// Behind a lock because a resync, which only borrows the provider, changes it.
     identity: Mutex<Option<Identity>>,
     daemon: Option<Arc<Vec<u8>>>,
@@ -123,21 +135,22 @@ pub struct MacosAdiProvider {
 
 impl MacosAdiProvider {
     pub fn new(storage: Box<dyn SideloadingStorage>) -> Self {
-        let identity = Self::load(storage.as_ref());
-        Self { storage, identity: Mutex::new(identity), daemon: None, full_sign_in: false }
+        let config = ClientConfig::load(storage.as_ref());
+        let identity = Self::load(storage.as_ref(), &config);
+        Self { storage, config, identity: Mutex::new(identity), daemon: None, full_sign_in: false }
     }
 
     fn identity(&self) -> std::sync::MutexGuard<'_, Option<Identity>> {
         self.identity.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
     }
 
-    fn load(storage: &dyn SideloadingStorage) -> Option<Identity> {
-        let raw = storage.retrieve_data(IDENTITY_KEY).ok().flatten()?;
+    fn load(storage: &dyn SideloadingStorage, config: &ClientConfig) -> Option<Identity> {
+        let raw = storage.retrieve_data(&identity_key(config)).ok().flatten()?;
         serde_json::from_slice::<Identity>(&raw).ok().filter(Identity::is_whole)
     }
 
     fn save(&self, identity: &Identity) -> Result<(), Report> {
-        self.storage.store_data(IDENTITY_KEY, &serde_json::to_vec(identity)?)
+        self.storage.store_data(&identity_key(&self.config), &serde_json::to_vec(identity)?)
     }
 
     fn daemon_key(source: &Source) -> String {
@@ -234,24 +247,26 @@ impl MacosAdiProvider {
         Ok(AnisetteData {
             machine_id: BASE64_STANDARD.encode(passwords.machine),
             one_time_password: BASE64_STANDARD.encode(passwords.one_time),
-            routing_info: identity.routing.clone(),
-            _device_description: CURRENT_MAC_CLIENT_INFO.to_string(),
-            device_unique_identifier: identity.device_id(),
-            _local_user_id: identity.local_user(),
+            routing_info: self.config.get("customRoutingInfo").unwrap_or(&identity.routing).to_string(),
+            _device_description: self.config.client_info().client_info,
+            device_unique_identifier: identity.device_id(&self.config),
+            _local_user_id: identity.local_user(&self.config),
             generated_at: SystemTime::now(),
+            extra: self.config.headers(),
+            locale: self.config.get("customLocale").map(str::to_string),
         })
     }
 
     /// Has Apple provision a new identity: the same two requests a new Mac
     /// makes, with no Apple Account in them.
-    async fn make_identity(daemon: &[u8], gs: Arc<GrandSlam>) -> Result<Identity, Report> {
+    async fn make_identity(daemon: &[u8], config: &ClientConfig, gs: Arc<GrandSlam>) -> Result<Identity, Report> {
         let (start, finish) = (gs.get_url("midStartProvisioning")?, gs.get_url("midFinishProvisioning")?);
         let mut identity = Identity::new();
         let mut adi = identity.open(daemon)?;
 
         let body = plist!(dict { "Header": {}, "Request": {} });
         let reply = gs
-            .plist_request(&start, &body, Some(identity.headers()?), false)
+            .plist_request(&start, &body, Some(identity.headers(config)?), false)
             .await
             .context("Failed to send start provisioning request")?;
         let spim = BASE64_STANDARD.decode(reply.get_str("spim")?)?;
@@ -262,7 +277,7 @@ impl MacosAdiProvider {
             "Request": { "cpim": BASE64_STANDARD.encode(cpim) }
         });
         let reply = gs
-            .plist_request(&finish, &body, Some(identity.headers()?), false)
+            .plist_request(&finish, &body, Some(identity.headers(config)?), false)
             .await
             .context("Failed to send end provisioning request")?;
         let ptm = BASE64_STANDARD.decode(reply.get_str("ptm")?)?;
@@ -279,7 +294,7 @@ impl MacosAdiProvider {
         adi.passwords().map_err(failed)?;
         identity.adi_pb = BASE64_STANDARD
             .encode(adi.state().ok_or_else(|| report!("On-device anisette kept no identity"))?);
-        identity.provisioned_as = CURRENT_MAC_CLIENT_INFO.to_string();
+        identity.provisioned_as = config.client_info().client_info;
         Ok(identity)
     }
 
@@ -287,7 +302,7 @@ impl MacosAdiProvider {
     fn has_identity(&self) -> bool {
         self.identity()
             .as_ref()
-            .is_some_and(|i| !self.full_sign_in || i.provisioned_as == CURRENT_MAC_CLIENT_INFO)
+            .is_some_and(|i| !self.full_sign_in || i.provisioned_as == self.config.client_info().client_info)
     }
 }
 
@@ -302,10 +317,7 @@ impl AnisetteProvider for MacosAdiProvider {
     }
 
     async fn get_client_info(&self) -> Result<AnisetteClientInfo, Report> {
-        Ok(AnisetteClientInfo {
-            client_info: CURRENT_MAC_CLIENT_INFO.to_string(),
-            user_agent: CURRENT_MAC_USER_AGENT.to_string(),
-        })
+        Ok(self.config.client_info())
     }
 
     fn require_current_mac_identity(&mut self) {
@@ -317,7 +329,7 @@ impl AnisetteProvider for MacosAdiProvider {
     /// once the saved token is of no use, so nothing is lost with this one.
     fn refuse_identity(&mut self) -> bool {
         *self.identity() = None;
-        if let Err(e) = self.storage.delete(IDENTITY_KEY) {
+        if let Err(e) = self.storage.delete(&identity_key(&self.config)) {
             warn!("Couldn't delete the anisette identity Apple refused: {e}");
             return false;
         }
@@ -335,7 +347,7 @@ impl AnisetteProvider for MacosAdiProvider {
         };
         if rejected || !self.has_identity() {
             info!("On-device anisette: provisioning a new identity with Apple");
-            let identity = Self::make_identity(&daemon, gs)
+            let identity = Self::make_identity(&daemon, &self.config, gs)
                 .await
                 .context("On-device anisette couldn't be provisioned")?;
             self.save(&identity)?;
@@ -350,6 +362,8 @@ impl AnisetteProvider for MacosAdiProvider {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::anisette::client_config::CONFIG_KEY;
+    use crate::anisette::remote_v3::CURRENT_MAC_CLIENT_INFO;
     use crate::util::storage::InMemoryStorage;
 
     fn wait<T>(work: impl std::future::Future<Output = T>) -> T {
@@ -376,16 +390,16 @@ mod tests {
     fn an_identity_is_kept_and_a_refused_one_is_dropped() {
         let storage = Box::new(InMemoryStorage::new());
         let made = whole();
-        storage.store_data(IDENTITY_KEY, &serde_json::to_vec(&made).unwrap()).unwrap();
+        storage.store_data(&identity_key(&ClientConfig::default()), &serde_json::to_vec(&made).unwrap()).unwrap();
         let mut provider = MacosAdiProvider::new(storage);
-        assert_eq!(provider.identity().as_ref().unwrap().device_id(), made.device_id());
+        assert_eq!(provider.identity().as_ref().unwrap().device_id(&ClientConfig::default()), made.device_id(&ClientConfig::default()));
         // The daemon still has to be there.
         assert!(provider.needs_provisioning().unwrap());
         provider.daemon = Some(Arc::new(Vec::new()));
         assert!(!provider.needs_provisioning().unwrap());
         assert!(provider.refuse_identity());
         assert!(provider.needs_provisioning().unwrap());
-        assert!(MacosAdiProvider::load(provider.storage.as_ref()).is_none());
+        assert!(MacosAdiProvider::load(provider.storage.as_ref(), &provider.config).is_none());
         // And without one, the generator is told to provision.
         let error = wait(provider.get_anisette_data()).unwrap_err();
         assert!(crate::anisette::is_not_provisioned(&error));
@@ -395,12 +409,56 @@ mod tests {
     fn an_identity_made_as_another_mac_isnt_used_to_sign_in() {
         let storage = Box::new(InMemoryStorage::new());
         let old = Identity { provisioned_as: "<Mac14,2> <macOS;13.1;22C65>".into(), ..whole() };
-        storage.store_data(IDENTITY_KEY, &serde_json::to_vec(&old).unwrap()).unwrap();
+        storage.store_data(&identity_key(&ClientConfig::default()), &serde_json::to_vec(&old).unwrap()).unwrap();
         let mut provider = MacosAdiProvider::new(storage);
         provider.daemon = Some(Arc::new(Vec::new()));
         assert!(!provider.needs_provisioning().unwrap());
         provider.require_current_mac_identity();
         assert!(provider.needs_provisioning().unwrap());
+    }
+
+    #[test]
+    fn another_mac_the_user_set_has_an_identity_of_its_own() {
+        let storage = Box::new(InMemoryStorage::new());
+        let own = whole();
+        storage.store_data(&identity_key(&ClientConfig::default()), &serde_json::to_vec(&own).unwrap()).unwrap();
+        let config = br#"{"clientInfo": "<Mac15,3> <Mac OS X;15.1;24B83> <x>", "customLocalUserID": "0", "customLocale": "it_IT",
+            "customDeviceID": "01234567-89AB-CDEF-0123-456789ABCDEF", "customRoutingInfo": "42", "customTimeZone": "CET",
+            "customSerialNumber": "C02X", "customXcodeVersion": "26.0 (26A242)"}"#;
+        storage.store_data(CONFIG_KEY, config).unwrap();
+        let mut provider = MacosAdiProvider::new(storage);
+        provider.daemon = Some(Arc::new(Vec::new()));
+        assert!(provider.needs_provisioning().unwrap());
+        let info = wait(provider.get_client_info()).unwrap();
+        assert_eq!(info.client_info, "<Mac15,3> <Mac OS X;15.1;24B83> <x>");
+        assert_eq!((info.xcode_version.as_deref(), info.locale.as_deref()), (Some("26.0 (26A242)"), Some("it_IT")));
+
+        // Provisioned as it, and kept beside iLoader X's own.
+        let made = Identity { provisioned_as: info.client_info, ..whole() };
+        let told = made.headers(&provider.config).unwrap();
+        assert_eq!(told["X-Apple-I-MD-LU"], "0");
+        assert_eq!(told["X-Mme-Device-Id"], "01234567-89AB-CDEF-0123-456789ABCDEF");
+        provider.save(&made).unwrap();
+        *provider.identity() = Some(made);
+        provider.require_current_mac_identity();
+        assert!(!provider.needs_provisioning().unwrap());
+        let kept = MacosAdiProvider::load(provider.storage.as_ref(), &ClientConfig::default()).unwrap();
+        assert_eq!(kept.identifier, own.identifier);
+
+        // What goes with each request.
+        let data = AnisetteData {
+            extra: provider.config.headers(),
+            locale: Some("it_IT".into()),
+            ..AnisetteData::for_tests()
+        };
+        let headers = data.get_headers();
+        for (name, value) in [("X-Apple-I-MD-LU", "0"), ("X-Apple-I-SRL-NO", "C02X"), ("X-Apple-I-MD-RINFO", "42"),
+                              ("X-Apple-Locale", "it_IT"), ("X-Apple-I-TimeZone", "CET")] {
+            assert_eq!(headers[name], value);
+        }
+        assert!(headers["X-Apple-I-Client-Time"].ends_with('Z') && headers["X-Apple-I-Client-Time"].len() == 20);
+        assert_eq!(data.get_client_provided_data()["loc"].as_string(), Some("it_IT"));
+        assert_eq!(AnisetteData::for_tests().get_headers().len(), 3);
     }
 
     #[test]
@@ -414,8 +472,8 @@ mod tests {
     fn a_damaged_identity_is_no_identity() {
         let storage = InMemoryStorage::new();
         for raw in [&b"{}"[..], b"nonsense", br#"{"identifier":"AA==","host":"AA==","adi_pb":"AA==","routing":"","provisioned_as":""}"#] {
-            storage.store_data(IDENTITY_KEY, raw).unwrap();
-            assert!(MacosAdiProvider::load(&storage).is_none());
+            storage.store_data(&identity_key(&ClientConfig::default()), raw).unwrap();
+            assert!(MacosAdiProvider::load(&storage, &ClientConfig::default()).is_none());
         }
     }
 

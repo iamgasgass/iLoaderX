@@ -824,6 +824,8 @@ let spanishStrings: [String: String] = [
         "iLoader X no puede conectar con Apple: este iPhone no tiene conexión a internet. Conéctate a una red Wi-Fi o activa los datos móviles y vuelve a intentarlo.",
     "Apple is temporarily limiting sign-ins for this Apple ID or network (HTTP 429). Trying other servers won't help, and every attempt can extend the wait, so leave it a while before signing in again.":
         "Apple está limitando temporalmente los inicios de sesión de este Apple ID o de esta red (HTTP 429). Probar otros servidores no servirá de nada y cada intento puede alargar la espera, así que deja pasar un rato antes de volver a iniciar sesión.",
+    "Apple turned this sign-in down before checking the password (error -20970). Check that the Apple ID's email address has no typo. If it's right, the cause is most likely on Apple's side: a new password or more attempts won't help, and too many attempts can lock the account. Try again later.":
+        "Apple rechazó este inicio de sesión antes de comprobar la contraseña (error -20970). Comprueba que el correo del Apple ID no tenga ninguna errata. Si es correcto, lo más probable es que la causa esté en Apple: cambiar la contraseña o hacer más intentos no servirá, y demasiados intentos pueden bloquear la cuenta. Vuelve a intentarlo más tarde.",
     "If you're sure the password is right, Apple may be limiting sign-in attempts: wait a while before trying again.":
         "Si estás seguro de que la contraseña es correcta, puede que Apple esté limitando los intentos de inicio de sesión: espera un rato antes de volver a intentarlo.",
     "Apple has locked this Apple Account for security reasons (error -20209), so every sign-in fails until it's unlocked. Reset its password at iforgot.apple.com, then sign in again with the new password.":
@@ -2305,4 +2307,63 @@ let spanishStrings: [String: String] = [
         "Se eliminan la app y sus datos del iPhone. Su App ID sigue en tu Apple ID.",
     "the file isn't the one its source describes (its SHA-256 differs), so it wasn't kept":
         "el archivo no es el que describe su fuente (su SHA-256 es distinto), así que no se ha guardado",
+
+    // MARK: - Anisette client configuration
+
+    "An empty field goes back to iLoader X's own value. Another client info, device identifier or local user ID is another Mac to Apple: it gets an identity and a sign-in of its own, and the ones of before come back with their values.":
+        "Un campo vacío vuelve al valor de iLoader X. Con otra información de cliente, otro identificador del dispositivo u otro ID de usuario local, para Apple es otro Mac: recibe una identidad y un inicio de sesión propios, y los de antes vuelven con sus valores.",
+    "Apple sees another Mac now: the next sign-in may ask for a verification code.":
+        "Apple ve ahora otro Mac: el próximo inicio de sesión puede pedir un código de verificación.",
+    "As Apple gives it": "Como lo da Apple",
+    "Ask the server": "Preguntar al servidor",
+    "Asking the server…": "Preguntando al servidor…",
+    "Changed: %@": "Cambiados: %@",
+    "Client configuration": "Configuración del cliente",
+    "Configuration file": "Archivo de configuración",
+    "Deletes the anisette identity made on this iPhone and the sign-ins made with it. The next one makes another and may ask for a verification code. Your certificate, your apps and the servers' sign-in stay.":
+        "Elimina la identidad anisette creada en este iPhone y las sesiones iniciadas con ella. La próxima crea otra y puede pedir un código de verificación. Tu certificado, tus apps y la sesión de los servidores se quedan.",
+    "Device and identity": "Dispositivo e identidad",
+    "Device identifier": "Identificador del dispositivo",
+    "Environment": "Entorno",
+    "Every value goes back to iLoader X's own.": "Todos los valores vuelven a los de iLoader X.",
+    "From an anisette server": "Desde un servidor anisette",
+    "Identity reset": "Identidad restablecida",
+    "Interactive": "Interactiva",
+    "It's used from the next request on.": "Se usa desde la próxima solicitud.",
+    "It's used when anisette is made on this iPhone.": "Se usa cuando la anisette se crea en este iPhone.",
+    "Keep this configuration": "Conservar esta configuración",
+    "Language and region": "Idioma y región",
+    "Local user ID": "ID de usuario local",
+    "Made for each request": "Creados en cada solicitud",
+    "Made on this iPhone each time. It can't be set.": "Se crea cada vez en este iPhone. No se puede definir.",
+    "Made with the identity": "Se crea con la identidad",
+    "No anisette server answered: %@": "Ningún servidor anisette ha respondido: %@",
+    "Not sent": "No se envía",
+    "Nothing changed.": "No ha cambiado nada.",
+    "Primary client headers": "Cabeceras principales del cliente",
+    "Reset and sign out": "Restablecer y cerrar sesión",
+    "Reset this iPhone's identity?": "¿Restablecer la identidad de este iPhone?",
+    "Reset to defaults": "Restablecer valores predeterminados",
+    "Reset to defaults?": "¿Restablecer los valores predeterminados?",
+    "Routing info": "Información de enrutamiento",
+    "Saved": "Guardada",
+    "Serial number": "Número de serie",
+    "That didn't work": "No ha funcionado",
+    "That isn't a client configuration.": "Eso no es una configuración de cliente.",
+    "The next sign-in with this iPhone's anisette starts over.": "El próximo inicio de sesión con la anisette de este iPhone empieza de cero.",
+    "The time of the request, sent along with a time zone.": "La hora de la solicitud, que se envía junto con una zona horaria.",
+    "These are the values in use.": "Estos son los valores en uso.",
+    "This %1$@ can't be sent. It should look like %2$@.": "Este valor no se puede enviar (%1$@). Debería parecerse a %2$@.",
+    "This iPhone's identity": "Identidad de este iPhone",
+    "This iPhone's identity, as Apple made it. It can't be set.": "La identidad de este iPhone, tal como la creó Apple. No se puede definir.",
+    "Time zone": "Zona horaria",
+    "Use these values": "Usar estos valores",
+    "Used only while anisette is made on this iPhone: a server says itself what it is.":
+        "Solo se usa mientras la anisette se crea en este iPhone: un servidor dice por sí mismo qué es.",
+    "What this iPhone tells Apple it is when it makes the anisette.":
+        "Lo que este iPhone le dice a Apple que es cuando crea la anisette.",
+    "What your anisette server says it is, or the first that answers.":
+        "Lo que tu servidor anisette dice que es, o el primero que responda.",
+    "Xcode version": "Versión de Xcode",
+    "iLoader X's own values are in use.": "Se usan los valores de iLoader X.",
 ]

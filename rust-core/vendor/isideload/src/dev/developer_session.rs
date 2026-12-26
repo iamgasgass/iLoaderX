@@ -108,7 +108,7 @@ impl DeveloperSession {
             "clientId": "XABBG36SBA",
             "protocolVersion": "QH65B2",
             "requestId": Uuid::new_v4().to_string().to_uppercase(),
-            "userLocale": ["en_US"],
+            "userLocale": [self.client.client_info.locale.as_deref().unwrap_or(crate::anisette::LOCALE)],
         });
 
         let body = base.into_iter().chain(body.into_iter()).collect();
@@ -344,6 +344,7 @@ mod services_request_tests {
             AnisetteClientInfo {
                 client_info: "<test>".into(),
                 user_agent: "test".into(),
+                ..Default::default()
             },
             false,
         )

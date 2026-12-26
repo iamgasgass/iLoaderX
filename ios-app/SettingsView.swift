@@ -561,6 +561,8 @@ struct SettingsView: View {
                 }))
                 .disabled(engine.isRunning)
             if !engine.usesOnDeviceAnisette { anisetteServerPicker }
+            NavigationLink(L("Client configuration")) { AnisetteClientView() }
+                .disabled(engine.isRunning)
         } header: {
             Text(L("Anisette Server"))
         } footer: {

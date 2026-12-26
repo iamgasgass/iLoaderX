@@ -792,6 +792,8 @@ let turkishStrings: [String: String] = [
         "iLoader X Apple'a ulaşamıyor: bu iPhone'un internet bağlantısı yok. Wi-Fi'ye bağlan veya hücresel veriyi aç, sonra yeniden dene.",
     "Apple is temporarily limiting sign-ins for this Apple ID or network (HTTP 429). Trying other servers won't help, and every attempt can extend the wait, so leave it a while before signing in again.":
         "Apple bu Apple kimliği veya ağ için oturum açmaları geçici olarak sınırlıyor (HTTP 429). Diğer sunucuları denemek yardımcı olmaz ve her deneme beklemeyi uzatabilir; yeniden oturum açmadan önce bir süre bekle.",
+    "Apple turned this sign-in down before checking the password (error -20970). Check that the Apple ID's email address has no typo. If it's right, the cause is most likely on Apple's side: a new password or more attempts won't help, and too many attempts can lock the account. Try again later.":
+        "Apple bu oturum açma isteğini parolayı kontrol etmeden reddetti (hata -20970). Apple kimliğinin e-posta adresinde yazım hatası olmadığını kontrol et. Adres doğruysa sorun büyük olasılıkla Apple tarafında: parolayı değiştirmek veya tekrar tekrar denemek işe yaramaz, çok fazla deneme de hesabı kilitleyebilir. Daha sonra yeniden dene.",
     "If you're sure the password is right, Apple may be limiting sign-in attempts: wait a while before trying again.":
         "Parolanın doğru olduğundan eminsen Apple oturum açma denemelerini sınırlıyor olabilir: yeniden denemeden önce bir süre bekle.",
     "Apple has locked this Apple Account for security reasons (error -20209), so every sign-in fails until it's unlocked. Reset its password at iforgot.apple.com, then sign in again with the new password.":
@@ -2233,4 +2235,63 @@ let turkishStrings: [String: String] = [
         "Uygulama ve verileri iPhone'dan silinir. App ID'si Apple ID'nde kalır.",
     "the file isn't the one its source describes (its SHA-256 differs), so it wasn't kept":
         "dosya, kaynağının tanımladığı dosya değil (SHA-256'sı farklı), bu yüzden saklanmadı",
+
+    // MARK: - Anisette client configuration
+
+    "An empty field goes back to iLoader X's own value. Another client info, device identifier or local user ID is another Mac to Apple: it gets an identity and a sign-in of its own, and the ones of before come back with their values.":
+        "Boş bir alan iLoader X'in kendi değerine döner. Başka bir istemci bilgisi, aygıt tanımlayıcısı veya yerel kullanıcı kimliği Apple için başka bir Mac demektir: kendi kimliğini ve oturumunu alır, öncekiler de değerleriyle birlikte geri gelir.",
+    "Apple sees another Mac now: the next sign-in may ask for a verification code.":
+        "Apple artık başka bir Mac görüyor: bir sonraki giriş doğrulama kodu isteyebilir.",
+    "As Apple gives it": "Apple'ın verdiği gibi",
+    "Ask the server": "Sunucuya sor",
+    "Asking the server…": "Sunucuya soruluyor…",
+    "Changed: %@": "Değiştirilenler: %@",
+    "Client configuration": "İstemci yapılandırması",
+    "Configuration file": "Yapılandırma dosyası",
+    "Deletes the anisette identity made on this iPhone and the sign-ins made with it. The next one makes another and may ask for a verification code. Your certificate, your apps and the servers' sign-in stay.":
+        "Bu iPhone'da oluşturulan anisette kimliğini ve onunla açılan oturumları siler. Bir sonraki giriş yenisini oluşturur ve doğrulama kodu isteyebilir. Sertifikan, uygulamaların ve sunucuların oturumu kalır.",
+    "Device and identity": "Aygıt ve kimlik",
+    "Device identifier": "Aygıt tanımlayıcısı",
+    "Environment": "Ortam",
+    "Every value goes back to iLoader X's own.": "Tüm değerler iLoader X'inkine döner.",
+    "From an anisette server": "Bir anisette sunucusundan",
+    "Identity reset": "Kimlik sıfırlandı",
+    "Interactive": "Etkileşimli",
+    "It's used from the next request on.": "Bir sonraki istekten itibaren kullanılır.",
+    "It's used when anisette is made on this iPhone.": "Anisette bu iPhone'da oluşturulduğunda kullanılır.",
+    "Keep this configuration": "Bu yapılandırmayı koru",
+    "Language and region": "Dil ve bölge",
+    "Local user ID": "Yerel kullanıcı kimliği",
+    "Made for each request": "Her istek için oluşturulanlar",
+    "Made on this iPhone each time. It can't be set.": "Her seferinde bu iPhone'da oluşturulur. Ayarlanamaz.",
+    "Made with the identity": "Kimlikle oluşturulur",
+    "No anisette server answered: %@": "Hiçbir anisette sunucusu yanıt vermedi: %@",
+    "Not sent": "Gönderilmez",
+    "Nothing changed.": "Hiçbir şey değişmedi.",
+    "Primary client headers": "Ana istemci başlıkları",
+    "Reset and sign out": "Sıfırla ve çıkış yap",
+    "Reset this iPhone's identity?": "Bu iPhone'un kimliği sıfırlansın mı?",
+    "Reset to defaults": "Varsayılanlara sıfırla",
+    "Reset to defaults?": "Varsayılanlara sıfırlansın mı?",
+    "Routing info": "Yönlendirme bilgisi",
+    "Saved": "Kaydedildi",
+    "Serial number": "Seri numarası",
+    "That didn't work": "İşe yaramadı",
+    "That isn't a client configuration.": "Bu bir istemci yapılandırması değil.",
+    "The next sign-in with this iPhone's anisette starts over.": "Bu iPhone'un anisette'iyle yapılacak sonraki giriş baştan başlar.",
+    "The time of the request, sent along with a time zone.": "İsteğin saati; bir saat dilimiyle birlikte gönderilir.",
+    "These are the values in use.": "Kullanılan değerler bunlar.",
+    "This %1$@ can't be sent. It should look like %2$@.": "Bu değer gönderilemez (%1$@). Şuna benzemeli: %2$@.",
+    "This iPhone's identity": "Bu iPhone'un kimliği",
+    "This iPhone's identity, as Apple made it. It can't be set.": "Apple'ın oluşturduğu haliyle bu iPhone'un kimliği. Ayarlanamaz.",
+    "Time zone": "Saat dilimi",
+    "Use these values": "Bu değerleri kullan",
+    "Used only while anisette is made on this iPhone: a server says itself what it is.":
+        "Yalnızca anisette bu iPhone'da oluşturulurken kullanılır: bir sunucu ne olduğunu kendisi söyler.",
+    "What this iPhone tells Apple it is when it makes the anisette.":
+        "Bu iPhone'un anisette oluştururken Apple'a kendini ne olarak tanıttığı.",
+    "What your anisette server says it is, or the first that answers.":
+        "Anisette sunucunun, ya da ilk yanıt verenin, kendini ne olarak tanıttığı.",
+    "Xcode version": "Xcode sürümü",
+    "iLoader X's own values are in use.": "iLoader X'in kendi değerleri kullanılıyor.",
 ]

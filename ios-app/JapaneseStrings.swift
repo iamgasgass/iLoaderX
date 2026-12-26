@@ -736,6 +736,8 @@ let japaneseStrings: [String: String] = [
         "iLoader X が Apple に接続できません。この iPhone はインターネットに接続されていません。Wi-Fi に接続するかモバイルデータ通信をオンにしてから、もう一度お試しください。",
     "Apple is temporarily limiting sign-ins for this Apple ID or network (HTTP 429). Trying other servers won't help, and every attempt can extend the wait, so leave it a while before signing in again.":
         "Apple がこの Apple ID またはネットワークからのサインインを一時的に制限しています（HTTP 429）。別のサーバーを試しても解決せず、試すたびに待ち時間が延びる可能性があるため、しばらく時間をおいてから再度サインインしてください。",
+    "Apple turned this sign-in down before checking the password (error -20970). Check that the Apple ID's email address has no typo. If it's right, the cause is most likely on Apple's side: a new password or more attempts won't help, and too many attempts can lock the account. Try again later.":
+        "Apple はパスワードを確認する前にこのサインインを拒否しました（エラー -20970）。Apple ID のメールアドレスに入力ミスがないか確認してください。正しい場合、原因は Apple 側にある可能性が高く、パスワードを変更したり何度も試したりしても解決しません。試行回数が多すぎるとアカウントがロックされることがあります。しばらくしてから再度お試しください。",
     "If you're sure the password is right, Apple may be limiting sign-in attempts: wait a while before trying again.":
         "パスワードが正しいことが確かな場合は、Apple がサインインの試行を制限している可能性があります。しばらく時間をおいてから再度お試しください。",
     "Apple has locked this Apple Account for security reasons (error -20209), so every sign-in fails until it's unlocked. Reset its password at iforgot.apple.com, then sign in again with the new password.":
@@ -2253,4 +2255,63 @@ let japaneseStrings: [String: String] = [
         "Appとそのデータが iPhone から削除されます。App ID は Apple ID に残ります。",
     "the file isn't the one its source describes (its SHA-256 differs), so it wasn't kept":
         "ファイルがソースの記載と一致しない（SHA-256 が異なる）ため、保存しませんでした",
+
+    // MARK: - Anisette client configuration
+
+    "An empty field goes back to iLoader X's own value. Another client info, device identifier or local user ID is another Mac to Apple: it gets an identity and a sign-in of its own, and the ones of before come back with their values.":
+        "空欄にすると iLoader X 自身の値に戻ります。クライアント情報、デバイス識別子、ローカルユーザIDを変えると、Apple からは別の Mac に見えます。専用のIDとサインインが作られ、値を戻せば以前のものも戻ります。",
+    "Apple sees another Mac now: the next sign-in may ask for a verification code.":
+        "Apple からは別の Mac に見えるようになりました。次のサインインで確認コードを求められることがあります。",
+    "As Apple gives it": "Apple が決めた値",
+    "Ask the server": "サーバに問い合わせる",
+    "Asking the server…": "サーバに問い合わせ中…",
+    "Changed: %@": "変更済み: %@",
+    "Client configuration": "クライアント設定",
+    "Configuration file": "設定ファイル",
+    "Deletes the anisette identity made on this iPhone and the sign-ins made with it. The next one makes another and may ask for a verification code. Your certificate, your apps and the servers' sign-in stay.":
+        "この iPhone で作った anisette のIDと、それを使ったサインインを削除します。次のサインインで新しく作られ、確認コードを求められることがあります。証明書、App、サーバでのサインインは残ります。",
+    "Device and identity": "デバイスとID",
+    "Device identifier": "デバイス識別子",
+    "Environment": "環境",
+    "Every value goes back to iLoader X's own.": "すべての値が iLoader X 自身の値に戻ります。",
+    "From an anisette server": "anisette サーバから",
+    "Identity reset": "IDをリセットしました",
+    "Interactive": "項目ごと",
+    "It's used from the next request on.": "次のリクエストから使われます。",
+    "It's used when anisette is made on this iPhone.": "anisette をこの iPhone で作るときに使われます。",
+    "Keep this configuration": "この設定を残す",
+    "Language and region": "言語と地域",
+    "Local user ID": "ローカルユーザID",
+    "Made for each request": "リクエストごとに作られるもの",
+    "Made on this iPhone each time. It can't be set.": "毎回この iPhone で作られます。設定はできません。",
+    "Made with the identity": "IDと一緒に作成",
+    "No anisette server answered: %@": "応答した anisette サーバがありません: %@",
+    "Not sent": "送信しない",
+    "Nothing changed.": "変更はありません。",
+    "Primary client headers": "主なクライアントヘッダ",
+    "Reset and sign out": "リセットしてサインアウト",
+    "Reset this iPhone's identity?": "この iPhone のIDをリセットしますか？",
+    "Reset to defaults": "デフォルトに戻す",
+    "Reset to defaults?": "デフォルトに戻しますか？",
+    "Routing info": "ルーティング情報",
+    "Saved": "保存しました",
+    "Serial number": "シリアル番号",
+    "That didn't work": "うまくいきませんでした",
+    "That isn't a client configuration.": "クライアント設定ではありません。",
+    "The next sign-in with this iPhone's anisette starts over.": "この iPhone の anisette を使う次のサインインは最初からになります。",
+    "The time of the request, sent along with a time zone.": "リクエストの時刻。時間帯を設定すると一緒に送られます。",
+    "These are the values in use.": "これが使用中の値です。",
+    "This %1$@ can't be sent. It should look like %2$@.": "この値は送れません（%1$@）。%2$@ のような形にしてください。",
+    "This iPhone's identity": "この iPhone のID",
+    "This iPhone's identity, as Apple made it. It can't be set.": "Apple が作ったこの iPhone のID。設定はできません。",
+    "Time zone": "時間帯",
+    "Use these values": "これらの値を使う",
+    "Used only while anisette is made on this iPhone: a server says itself what it is.":
+        "anisette をこの iPhone で作るときだけ使われます。サーバは自分が何であるかを自分で伝えます。",
+    "What this iPhone tells Apple it is when it makes the anisette.":
+        "この iPhone が anisette を作るとき、Apple に何と名乗るか。",
+    "What your anisette server says it is, or the first that answers.":
+        "使っている anisette サーバ、または最初に応答したサーバが何と名乗るか。",
+    "Xcode version": "Xcode のバージョン",
+    "iLoader X's own values are in use.": "iLoader X 自身の値を使用中です。",
 ]

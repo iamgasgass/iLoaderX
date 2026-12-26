@@ -179,6 +179,35 @@ final class Engine {
         forgetAppleSession()
     }
 
+    /// How often the client configuration (`AnisetteClientConfig`), or this
+    /// iPhone's identity, changed since iLoader X opened.
+    private var anisetteClientChanges = 0
+
+    /// What makes the anisette now: 0 for the servers, another number for this
+    /// iPhone, with each configuration it's given. A page that keeps an Apple
+    /// session open starts again when it changes.
+    var anisetteEngine: Int { usesOnDeviceAnisette ? 1 + anisetteClientChanges : 0 }
+
+    /// The client configuration was saved, or this iPhone's identity reset:
+    /// the session open now was made with what was before.
+    @MainActor
+    func anisetteClientChanged() {
+        anisetteClientChanges += 1
+        if usesOnDeviceAnisette { forgetAppleSession() }
+    }
+
+    /// The servers to ask what they say they are: the one picked, now or
+    /// before this iPhone took over, or with Auto the first on the list of
+    /// those that work.
+    var anisetteServersToAsk: [String] {
+        let defaults = UserDefaults.standard
+        let onDevice = usesOnDeviceAnisette
+        let auto = onDevice ? defaults.object(forKey: Self.anisetteAutoBeforeKey) as? Bool ?? true : anisetteAuto
+        let picked = onDevice ? defaults.string(forKey: Self.anisetteServerBeforeKey) : anisetteURL
+        if !auto, let picked, !AnisetteServer.isOnDevice(picked) { return [picked] }
+        return AnisetteServer.extras.prefix(4).map(\.address)
+    }
+
     private static let anisetteServerBeforeKey = "anisetteServerBeforeOnDevice"
     private static let anisetteAutoBeforeKey = "anisetteAutoBeforeOnDevice"
 
@@ -2027,7 +2056,7 @@ final class Engine {
                 if Self.isCredentialError(failure) {
                     signInStatus = "sign-in failed"
                     log("Apple ID credentials rejected: \(failure)")
-                    throw EngineError.message(Self.credentialErrorMessage)
+                    throw EngineError.message(Self.credentialErrorMessage(for: failure))
                 }
                 // Not logged in through a server on Apple's Android library
                 // (-80046): nothing reached Apple, and the server isn't at fault.
@@ -2218,14 +2247,20 @@ final class Engine {
     /// GrandSlam codes meaning the credentials themselves were rejected.
     private static let credentialErrorCodes = [
         "-20101",   // invalid username/password
-        "-20970",   // "Your account information was entered incorrectly." (no such Apple ID, since 2026-10-15; was -20101)
+        "-20970",   // "Your account information was entered incorrectly." (no such Apple ID since 2026-10-15, when it was -20101; also for right ones since 2026-12-25)
         "-22406",   // "Enter the correct password for this Apple Account."
     ]
 
-    /// Shown when Apple rejects the credentials. Includes a rate-limit hint because
-    /// Apple can also return -22406 for a correct password while throttling.
-    static var credentialErrorMessage: String {
-        L("Incorrect Apple ID or password. Check your Apple Account email and password, then try again.")
+    /// Shown when Apple rejects the credentials, from the raw error. Includes a
+    /// rate-limit hint because Apple can also return -22406 for a correct
+    /// password while throttling. -20970 gets its own text: it answers the first
+    /// request, which carries the address and not the password, and since
+    /// 2026-12-25 Apple gives it to addresses that are right as well.
+    static func credentialErrorMessage(for raw: String) -> String {
+        if raw.contains("-20970") {
+            return L("Apple turned this sign-in down before checking the password (error -20970). Check that the Apple ID's email address has no typo. If it's right, the cause is most likely on Apple's side: a new password or more attempts won't help, and too many attempts can lock the account. Try again later.")
+        }
+        return L("Incorrect Apple ID or password. Check your Apple Account email and password, then try again.")
             + " " + L("If you're sure the password is right, Apple may be limiting sign-in attempts: wait a while before trying again.")
     }
 
@@ -2300,8 +2335,8 @@ final class Engine {
     /// Detects GrandSlam -29004, "This action could not be completed due to
     /// possible environment mismatch": Apple turning down the first sign-in
     /// request, before the password is checked (#223). It says nothing about
-    /// the account: Apple refuses about half of all new anisette identities
-    /// since December 2026. isideload replaces a refused one by itself, so
+    /// the account: Apple refuses most new anisette identities since
+    /// December 2026. isideload replaces a refused one by itself, so
     /// this is what's left after several (`AnisetteServer.AppleRefusals`).
     static func isAppleEnvironmentMismatch(_ raw: String) -> Bool {
         raw.contains("-29004") || raw.lowercased().contains("environment mismatch")

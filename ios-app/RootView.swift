@@ -188,9 +188,10 @@ struct RootView: View {
             // A new Apple ID may be the one the handed-over certificate is for.
             certManager.importHandedOverCertificate()
         }
-        // Each anisette engine has a sign-in of its own: the pages that keep
-        // one open start again with the engine chosen now.
-        .onChange(of: engine.usesOnDeviceAnisette) { _, _ in
+        // Each anisette engine, and each Mac the client configuration makes of
+        // this iPhone, has a sign-in of its own: the pages that keep one open
+        // start again with the one chosen now.
+        .onChange(of: engine.anisetteEngine) { _, _ in
             certManager.signOut()
             entitlementsManager.signOut()
             portalManager.signOut()
@@ -746,7 +747,7 @@ struct ToolsView: View {
                         NavigationLink {
                             PortalView(manager: portalManager, account: entitlementsManager)
                         } label: {
-                            ToolTile(icon: "person.text.rectangle", title: L("Developer portal"))
+                            ToolTile(image: "PortalLogo", title: L("Developer portal"))
                         }
                         .buttonStyle(.plain, sound: .tick)
                         .cascadeItem(11)

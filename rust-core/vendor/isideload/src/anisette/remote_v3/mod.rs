@@ -113,18 +113,21 @@ pub fn client_info_to_use(advertised: &AnisetteClientInfo) -> AnisetteClientInfo
         return AnisetteClientInfo {
             client_info: WINDOWS_CLIENT_INFO.to_string(),
             user_agent: AKD_USER_AGENT.to_string(),
+            ..Default::default()
         };
     }
     if client.contains("<macOS;") || mac_version(client).is_some_and(|version| version < (10, 13)) {
         return AnisetteClientInfo {
             client_info: CURRENT_MAC_CLIENT_INFO.to_string(),
             user_agent: CURRENT_MAC_USER_AGENT.to_string(),
+            ..Default::default()
         };
     }
     let user_agent = advertised.user_agent.trim();
     AnisetteClientInfo {
         client_info: client.to_string(),
         user_agent: if user_agent.is_empty() { AKD_USER_AGENT } else { user_agent }.to_string(),
+        ..Default::default()
     }
 }
 
@@ -427,12 +430,13 @@ impl AnisetteProvider for RemoteV3AnisetteProvider {
         }
     }
 
-    /// Since about 2026-12-20 Apple refuses roughly half of all newly
-    /// provisioned identities at the first sign-in request, with -29004,
-    /// "possible environment mismatch". The answer belongs to the identity: it
-    /// stays the same however often it's asked, through whichever server and
-    /// whatever client is reported, while another identity has the same even
-    /// chance again. One made in this sign-in is deleted, as nothing was ever
+    /// Since about 2026-12-20 Apple refuses many newly provisioned identities
+    /// at the first sign-in request, with -29004, "possible environment
+    /// mismatch": half of them on 2026-12-24, eleven in twelve the day after.
+    /// The answer belongs to the identity: it stays the same however often
+    /// it's asked, through whichever server and whatever client is reported,
+    /// while another identity has the same chance again. One made in this
+    /// sign-in is deleted, as nothing was ever
     /// issued to it; one from before is only marked, for the token it may have.
     fn refuse_identity(&mut self) -> bool {
         self.full_sign_in = true;
@@ -669,6 +673,8 @@ impl RemoteV3AnisetteProvider {
                     device_unique_identifier: state.get_device_id(),
                     _local_user_id: hex::encode(state.get_md_lu()),
                     generated_at: SystemTime::now(),
+                    extra: Vec::new(),
+                    locale: None,
                 };
 
                 Ok(data)
@@ -912,6 +918,7 @@ mod tests {
         AnisetteClientInfo {
             client_info: client_info.into(),
             user_agent: user_agent.into(),
+            ..Default::default()
         }
     }
 

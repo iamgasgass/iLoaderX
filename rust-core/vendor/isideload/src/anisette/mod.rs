@@ -1,3 +1,4 @@
+pub mod client_config;
 pub mod macos_adi;
 pub mod remote_v3;
 
@@ -11,11 +12,19 @@ use std::{collections::HashMap, sync::Arc, time::SystemTime};
 use tokio::sync::RwLock;
 use tracing::warn;
 
-#[derive(Deserialize, Debug, Clone)]
+#[derive(Deserialize, Debug, Clone, Default)]
 pub struct AnisetteClientInfo {
     pub client_info: String,
     pub user_agent: String,
+    /// Set by `client_config` alone, never read from a server's answer.
+    #[serde(skip)]
+    pub xcode_version: Option<String>,
+    #[serde(skip)]
+    pub locale: Option<String>,
 }
+
+/// The language Apple is told, unless `client_config` sets another.
+pub const LOCALE: &str = "en_US";
 
 #[derive(Debug, Clone)]
 pub struct AnisetteData {
@@ -26,6 +35,9 @@ pub struct AnisetteData {
     device_unique_identifier: String,
     _local_user_id: String,
     generated_at: SystemTime,
+    /// `client_config`'s: headers sent besides these, and the cpd's language.
+    extra: Vec<(&'static str, String)>,
+    locale: Option<String>,
 }
 
 // Some headers don't seem to be required. I guess not including them is technically more efficient soooo
@@ -33,7 +45,7 @@ impl AnisetteData {
     pub fn get_headers(&self) -> HashMap<String, String> {
         //let dt: DateTime<Utc> = Utc::now().round_subsecs(0);
 
-        HashMap::from_iter([
+        let mut headers = HashMap::from_iter([
             // (
             //     "X-Apple-I-Client-Time".to_string(),
             //     dt.format("%+").to_string().replace("+00:00", "Z"),
@@ -53,7 +65,15 @@ impl AnisetteData {
             //     "X-Mme-Client-Info".to_string(),
             //     self.device_description.clone(),
             // ),
-        ])
+        ]);
+        headers.extend(self.extra.iter().map(|(name, value)| (name.to_string(), value.clone())));
+        // A time zone goes with the time it's said in.
+        if headers.contains_key("X-Apple-I-TimeZone") {
+            let now = SystemTime::now().duration_since(SystemTime::UNIX_EPOCH).unwrap_or_default().as_secs();
+            let now = SystemTime::UNIX_EPOCH + std::time::Duration::from_secs(now);
+            headers.insert("X-Apple-I-Client-Time".to_string(), plist::Date::from(now).to_xml_format());
+        }
+        headers
     }
 
     pub fn get_header_map(&self) -> Result<HeaderMap, Report> {
@@ -76,7 +96,7 @@ impl AnisetteData {
         let mut cpd = plist!(dict {
             "bootstrap": "true",
             "icscrec": "true",
-            "loc": "en_US",
+            "loc": self.locale.as_deref().unwrap_or(LOCALE),
             "pbe": "false",
             "prkgen": "true",
             "svct": "iCloud"
@@ -106,6 +126,8 @@ impl AnisetteData {
             device_unique_identifier: device_id.into(),
             _local_user_id: "local-user".into(),
             generated_at: SystemTime::now(),
+            extra: Vec::new(),
+            locale: None,
         }
     }
 

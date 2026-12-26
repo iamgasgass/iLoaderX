@@ -820,6 +820,8 @@ let vietnameseStrings: [String: String] = [
         "iLoader X không kết nối được tới Apple: iPhone này không có kết nối internet. Hãy kết nối Wi-Fi hoặc bật dữ liệu di động, rồi thử lại.",
     "Apple is temporarily limiting sign-ins for this Apple ID or network (HTTP 429). Trying other servers won't help, and every attempt can extend the wait, so leave it a while before signing in again.":
         "Apple đang tạm thời giới hạn việc đăng nhập cho Apple ID hoặc mạng này (HTTP 429). Thử máy chủ khác cũng không giúp được, và mỗi lần thử có thể kéo dài thời gian chờ, nên hãy đợi một lúc rồi mới đăng nhập lại.",
+    "Apple turned this sign-in down before checking the password (error -20970). Check that the Apple ID's email address has no typo. If it's right, the cause is most likely on Apple's side: a new password or more attempts won't help, and too many attempts can lock the account. Try again later.":
+        "Apple đã từ chối lần đăng nhập này trước khi kiểm tra mật khẩu (lỗi -20970). Hãy kiểm tra xem địa chỉ email của Apple ID có bị gõ sai không. Nếu địa chỉ đúng, nguyên nhân rất có thể nằm ở phía Apple: đổi mật khẩu hay thử thêm nhiều lần cũng không có tác dụng, và thử quá nhiều lần có thể khiến tài khoản bị khóa. Hãy thử lại sau.",
     "If you're sure the password is right, Apple may be limiting sign-in attempts: wait a while before trying again.":
         "Nếu bạn chắc chắn mật khẩu đúng, có thể Apple đang giới hạn số lần đăng nhập: hãy đợi một lúc rồi thử lại.",
     "Apple has locked this Apple Account for security reasons (error -20209), so every sign-in fails until it's unlocked. Reset its password at iforgot.apple.com, then sign in again with the new password.":
@@ -2297,4 +2299,63 @@ let vietnameseStrings: [String: String] = [
         "Ứng dụng và dữ liệu của nó sẽ bị xóa khỏi iPhone. App ID của nó vẫn ở lại với Apple ID của bạn.",
     "the file isn't the one its source describes (its SHA-256 differs), so it wasn't kept":
         "tệp không phải là tệp mà nguồn mô tả (SHA-256 khác), nên đã không được giữ lại",
+
+    // MARK: - Anisette client configuration
+
+    "An empty field goes back to iLoader X's own value. Another client info, device identifier or local user ID is another Mac to Apple: it gets an identity and a sign-in of its own, and the ones of before come back with their values.":
+        "Trường để trống sẽ trở về giá trị của iLoader X. Thông tin máy khách, mã định danh thiết bị hoặc ID người dùng cục bộ khác nghĩa là một máy Mac khác đối với Apple: nó có danh tính và phiên đăng nhập riêng, còn những cái trước đó trở lại cùng với giá trị của chúng.",
+    "Apple sees another Mac now: the next sign-in may ask for a verification code.":
+        "Giờ Apple thấy một máy Mac khác: lần đăng nhập tới có thể yêu cầu mã xác minh.",
+    "As Apple gives it": "Theo Apple cung cấp",
+    "Ask the server": "Hỏi máy chủ",
+    "Asking the server…": "Đang hỏi máy chủ…",
+    "Changed: %@": "Đã thay đổi: %@",
+    "Client configuration": "Cấu hình máy khách",
+    "Configuration file": "Tệp cấu hình",
+    "Deletes the anisette identity made on this iPhone and the sign-ins made with it. The next one makes another and may ask for a verification code. Your certificate, your apps and the servers' sign-in stay.":
+        "Xóa danh tính anisette được tạo trên iPhone này và các phiên đăng nhập dùng nó. Lần đăng nhập tới sẽ tạo danh tính khác và có thể yêu cầu mã xác minh. Chứng chỉ, ứng dụng và phiên đăng nhập của các máy chủ được giữ lại.",
+    "Device and identity": "Thiết bị và danh tính",
+    "Device identifier": "Mã định danh thiết bị",
+    "Environment": "Môi trường",
+    "Every value goes back to iLoader X's own.": "Mọi giá trị trở về giá trị của iLoader X.",
+    "From an anisette server": "Từ máy chủ anisette",
+    "Identity reset": "Đã đặt lại danh tính",
+    "Interactive": "Tương tác",
+    "It's used from the next request on.": "Được dùng từ yêu cầu tiếp theo.",
+    "It's used when anisette is made on this iPhone.": "Được dùng khi anisette được tạo trên iPhone này.",
+    "Keep this configuration": "Giữ cấu hình này",
+    "Language and region": "Ngôn ngữ và vùng",
+    "Local user ID": "ID người dùng cục bộ",
+    "Made for each request": "Được tạo cho mỗi yêu cầu",
+    "Made on this iPhone each time. It can't be set.": "Được tạo trên iPhone này mỗi lần. Không thể đặt.",
+    "Made with the identity": "Được tạo cùng danh tính",
+    "No anisette server answered: %@": "Không có máy chủ anisette nào trả lời: %@",
+    "Not sent": "Không gửi",
+    "Nothing changed.": "Không có gì thay đổi.",
+    "Primary client headers": "Header chính của máy khách",
+    "Reset and sign out": "Đặt lại và đăng xuất",
+    "Reset this iPhone's identity?": "Đặt lại danh tính của iPhone này?",
+    "Reset to defaults": "Đặt lại về mặc định",
+    "Reset to defaults?": "Đặt lại về mặc định?",
+    "Routing info": "Thông tin định tuyến",
+    "Saved": "Đã lưu",
+    "Serial number": "Số sê-ri",
+    "That didn't work": "Không thành công",
+    "That isn't a client configuration.": "Đó không phải là cấu hình máy khách.",
+    "The next sign-in with this iPhone's anisette starts over.": "Lần đăng nhập tới bằng anisette của iPhone này sẽ bắt đầu lại từ đầu.",
+    "The time of the request, sent along with a time zone.": "Thời điểm của yêu cầu, được gửi kèm múi giờ.",
+    "These are the values in use.": "Đây là các giá trị đang dùng.",
+    "This %1$@ can't be sent. It should look like %2$@.": "Không thể gửi giá trị này (%1$@). Giá trị phải giống như %2$@.",
+    "This iPhone's identity": "Danh tính của iPhone này",
+    "This iPhone's identity, as Apple made it. It can't be set.": "Danh tính của iPhone này do Apple tạo. Không thể đặt.",
+    "Time zone": "Múi giờ",
+    "Use these values": "Dùng các giá trị này",
+    "Used only while anisette is made on this iPhone: a server says itself what it is.":
+        "Chỉ dùng khi anisette được tạo trên iPhone này: máy chủ tự khai báo nó là gì.",
+    "What this iPhone tells Apple it is when it makes the anisette.":
+        "Những gì iPhone này khai báo với Apple khi tạo anisette.",
+    "What your anisette server says it is, or the first that answers.":
+        "Máy chủ anisette của bạn, hoặc máy chủ đầu tiên trả lời, khai báo nó là gì.",
+    "Xcode version": "Phiên bản Xcode",
+    "iLoader X's own values are in use.": "Đang dùng các giá trị của iLoader X.",
 ]

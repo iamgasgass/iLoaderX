@@ -30,7 +30,7 @@ No computer: <a href="https://iamgasgass.github.io/iLoaderX/install.html">iamgas
 ---
 
 iLoader X is a fork of **[SideInstaller by FrizzleM](https://github.com/FrizzleM/SideInstaller)**
-(version 2.7.0, commit `3b244a3`; first forked at 2.1.1, `141d7ee`), redistributed in source form under its
+(version 2.7.1, commit `11c0868`; first forked at 2.1.1, `141d7ee`), redistributed in source form under its
 [licence](LICENSE.md). It builds on SideInstaller's engine (on-device pairing, provisioning, signing and
 installing SideStore, LiveContainer and other IPAs), with every SideInstaller release merged in, and goes
 further:
@@ -272,13 +272,19 @@ siboot X pairs, signs and installs iLoader X, and hands it the pairing and the c
 
 "Auth error -29004", "possible environment mismatch", is Apple turning down the made-up Mac the
 sign-in comes from (the anisette identity) before it looks at your Apple account or password. Your
-account is fine. Since about 20 December 2026 Apple refuses roughly half of all new identities and
-never takes one it has refused.
+account is fine. Since about 20 December 2026 Apple refuses many new identities, roughly half at first
+and eleven in twelve on 25 December, and never takes one it has refused.
 
 iLoader X 1.7.6 and older keep the refused identity, so trying again gives the same error. From
 1.8.0 on, iLoader X makes another and tries again by itself, as siboot X does from 2.11.0 (1.10.0 in iSH), and Apple asks for a verification code
-once more. Leave Settings › Anisette Server on Auto, which goes on to a second server when one keeps
-being refused.
+once more. On branch `xtools` it makes up to twenty on each server instead of six, so a first sign-in can
+take up to two and a half minutes. Leave Settings › Anisette Server on Auto, which goes on to a second
+server when one keeps being refused.
+
+**Error -20970** is another matter: since 25 December 2026 Apple answers it, for Apple IDs that are right
+too and before the password is checked, to a sign-in that doesn't say which app it comes from. 1.8.0 shows
+it as a wrong Apple ID or password; branch `xtools` names iLoader X, which gets past it. Don't change your
+password because of it, and don't keep trying: too many attempts can lock the account.
 
 A version that can't sign in can't sign its own update either. Install the new `iLoaderX.ipa` with
 [siboot X](https://github.com/iamgasgass/sibootX), whose sign-in is its own, or open it in
@@ -480,7 +486,7 @@ image; `pages.yml` publishes `site/` to GitHub Pages (Settings › Pages › Sou
 
 ## What this fork changes
 
-Compared with SideInstaller 2.7.0 (`3b244a3`), as its licence asks:
+Compared with SideInstaller 2.7.1 (`11c0868`), as its licence asks:
 
 - **Name**: “iLoader X” everywhere the app shows its name, in all ten languages
   (product/target `iLoaderX`, `iLoaderXTests`, `iLoaderXLiveActivity`; the
@@ -648,6 +654,16 @@ Compared with SideInstaller 2.7.0 (`3b244a3`), as its licence asks:
   works in no other app: with it, SideStore and Madeira aren't handed the sign-in. Apple provisions it
   and its headers are made, both checked against Apple's servers; a whole sign-in with an Apple ID
   hasn't been tried yet.
+- **Client configuration** (branch `xtools`, Tools › Developer portal and Settings › Anisette Server): what
+  this iPhone's own anisette engine tells Apple it is, with everything SideStore's page of that name has.
+  Client info, user agent, device identifier, local user ID, serial number, routing info, language, time
+  zone and Xcode version, by hand or as JSON; import and export in SideStore's file format; what an anisette
+  server says it is, to look at or to use; the defaults back; and SideStore's “Reset adi.pb”, which leaves
+  the certificate and the servers' sign-in alone. A value left empty is iLoader X's own, and one Apple
+  couldn't take is refused before it's saved. Another client info, device identifier or local user ID is
+  another Mac to Apple, with an identity and a sign-in of its own. A server says itself what it is, so none
+  of this reaches a sign-in made through one (`ios-app/AnisetteClient.swift`,
+  `isideload/src/anisette/client_config.rs`). **Not tried on an iPhone, nor with an Apple ID.**
 - **My apps › Delete app** (branch `xtools`), on a long press, and **Sources check the SHA-256** a source
   gives (`sha256`, as SideStore's do) before an .ipa is kept.
 - **Quick refresh** (1.7.5, on by default, Settings › Refresh; as AltStore, SideStore, BariStore
@@ -759,6 +775,11 @@ Compared with SideInstaller 2.7.0 (`3b244a3`), as its licence asks:
   - in Shortcuts, **Is Loopback On** is **Is Backup Connection On**, and **Can iLoader X Connect** is new.
   - Left out: the certificate store and re-signing of the official app, its own release workflow, and its beta
     “Refresh with profiles only”, which iLoader X's Quick refresh already does.
+- **SideInstaller 2.7.1** (branch `xtools`) merged in the same way:
+  - **sign-in past error -20970**: the sign-in requests name iLoader X, without which Apple turns down Apple
+    IDs that are right (`app_headers` in isideload's `apple_account.rs`);
+  - **up to 20 anisette identities** on each of two servers, up from six, as Apple now refuses eleven in twelve;
+  - **the message for -20970** no longer says the password is wrong, in all ten languages.
 - **Direct Connection**: install, refresh and the Tools without a loopback VPN, on Wi-Fi or with
   Personal Hotspot on, with a lockdown pairing file made once on a computer (or the Remote pairing file the
   iPhone makes by itself, only if a check has opened a connection with it). It's set up in Tools › Pairing, as in
