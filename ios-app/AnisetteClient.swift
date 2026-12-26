@@ -244,18 +244,18 @@ extension AnisetteClientConfig {
     }
 
     /// SideStore's "Reset adi.pb": deletes the identities made on this iPhone,
-    /// whatever Mac each one is, and the sign-ins saved with them. The signing
-    /// keys and the servers' identities and sign-ins stay.
-    static func resetIdentities(in folder: URL = PrivateStore.isideload) throws {
+    /// whatever Mac each one is, or the ones made with the servers, and the
+    /// sign-ins saved with them. The signing keys and the other engine's stay.
+    static func resetIdentities(onDevice: Bool, in folder: URL = PrivateStore.isideload) throws {
         let files = FileManager.default
         guard files.fileExists(atPath: folder.path) else { return }
         for name in try files.contentsOfDirectory(atPath: folder.path) {
             let entry = folder.appendingPathComponent(name)
-            if name.hasPrefix("anisette_on_this_device") {
+            if onDevice ? name.hasPrefix("anisette_on_this_device") : name.hasPrefix("anisette_state") || name == "anisette_slots.json" {
                 try files.removeItem(at: entry)
             } else if let inside = try? files.contentsOfDirectory(atPath: entry.path) {
                 // An account's folder.
-                for name in inside where name.hasPrefix("developer_session_on_device") {
+                for name in inside where onDevice ? name.hasPrefix("developer_session_on_device") : name == "developer_session.json" {
                     try files.removeItem(at: entry.appendingPathComponent(name))
                 }
             }
@@ -296,7 +296,6 @@ struct AnisetteClientView: View {
 
     private typealias Field = AnisetteClientConfig.Field
     private enum Mode { case fields, raw }
-    private enum Question { case defaults, identity }
     private struct Notice { let title, text: String }
 
     @State private var saved = AnisetteClientConfig()
@@ -305,10 +304,9 @@ struct AnisetteClientView: View {
     @State private var mode = Mode.fields
     @State private var fetched: (server: String, json: Data)?
     @State private var isFetching = false
-    @State private var keepsConfiguration = true
     @State private var isImporting = false
     @State private var notice: Notice?
-    @State private var question: Question?
+    @State private var asksToReset = false
     @FocusState private var isTyping: Bool
 
     var body: some View {
@@ -322,7 +320,6 @@ struct AnisetteClientView: View {
                 tokensCard
                 serverCard
                 actionsCard
-                resetCard
             }
             .padding(20)
             .pageColumn()
@@ -352,21 +349,11 @@ struct AnisetteClientView: View {
         } message: { notice in
             Text(notice.text)
         }
-        .confirmationDialog(question == .identity ? L("Reset this iPhone's identity?") : L("Reset to defaults?"),
-                            isPresented: Binding(get: { question != nil }, set: { if !$0 { question = nil } }),
-                            titleVisibility: .visible, presenting: question) { question in
-            switch question {
-            case .defaults:
-                Button(L("Reset"), role: .destructive) { save { AnisetteClientConfig() } }
-            case .identity:
-                Button(L("Reset and sign out"), role: .destructive) { resetIdentity() }
-            }
+        .alert(L("Reset to defaults?"), isPresented: $asksToReset) {
+            Button(L("Reset"), role: .destructive) { resetToDefaults() }
             Button(L("Cancel"), role: .cancel) { }
-        } message: { question in
-            switch question {
-            case .defaults: Text(L("Every value goes back to iLoader X's own."))
-            case .identity: Text(L("The next sign-in with this iPhone's anisette starts over."))
-            }
+        } message: {
+            Text(L("Every value goes back to iLoader X's own."))
         }
     }
 
@@ -506,32 +493,40 @@ struct AnisetteClientView: View {
         }
     }
 
+    /// SideStore's Actions.
     private var actionsCard: some View {
         PanelCard {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: 4) {
                 SectionTitle(title: L("Configuration file"), systemImage: "doc")
-                button(L("Import"), "square.and.arrow.down") { isImporting = true }
+                action(L("Import"), "square.and.arrow.down") { isImporting = true }
                     .disabled(engine.isRunning)
-                button(L("Export"), "square.and.arrow.up") { export() }
-                if !saved.values.isEmpty {
-                    button(L("Reset to defaults"), "arrow.counterclockwise", tint: Theme.negative) { question = .defaults }
-                        .disabled(engine.isRunning)
-                }
+                Rectangle().fill(Theme.hairline).frame(height: 1)
+                action(L("Export"), "square.and.arrow.up") { export() }
+                Rectangle().fill(Theme.hairline).frame(height: 1)
+                action(L("Reset to defaults"), "arrow.circlepath", isReset: true) { asksToReset = true }
+                    .disabled(engine.isRunning)
             }
         }
     }
 
-    private var resetCard: some View {
-        PanelCard {
-            VStack(alignment: .leading, spacing: 12) {
-                SectionTitle(title: L("This iPhone's identity"), systemImage: "exclamationmark.triangle")
-                note(L("Deletes the anisette identity made on this iPhone and the sign-ins made with it. The next one makes another and may ask for a verification code. Your certificate, your apps and the servers' sign-in stay."))
-                Toggle(L("Keep this configuration"), isOn: $keepsConfiguration)
-                    .font(.subheadline)
-                button(L("Reset and sign out"), "trash", tint: Theme.negative) { question = .identity }
-                    .disabled(engine.isRunning)
+    private func action(_ title: String, _ symbol: String, isReset: Bool = false,
+                        action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 12) {
+                Image(systemName: symbol).frame(width: 24)
+                Text(title).font(.body.weight(.semibold))
+                Spacer(minLength: 8)
+                if !isReset {
+                    Image(systemName: "chevron.right")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(Theme.muted)
+                }
             }
+            .foregroundStyle(isReset ? Theme.negative : Color.primary)
+            .frame(minHeight: 48)
+            .contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
     }
 
     private func note(_ text: String) -> some View {
@@ -626,21 +621,111 @@ struct AnisetteClientView: View {
         }
     }
 
-    private func resetIdentity() {
+    /// SideStore's "Reset to Defaults": every value, typed or saved, goes back.
+    /// The identities (adi.pb) and the sign-ins stay.
+    private func resetToDefaults() {
+        isTyping = false
         do {
-            try AnisetteClientConfig.resetIdentities()
-            if !keepsConfiguration { try AnisetteClientConfig().save() }
-            engine.log("Anisette: this iPhone's identity was reset\(keepsConfiguration ? "" : ", and its client configuration").")
-            notice = Notice(title: L("Identity reset"), text: L("The next sign-in with this iPhone's anisette starts over."))
+            let before = saved
+            let own = AnisetteClientConfig()
+            try own.save()
+            if before != own {
+                engine.anisetteClientChanged()
+                engine.log("Anisette: client configuration: reset to defaults")
+            }
+            read()
+            let isAnotherMac = engine.usesOnDeviceAnisette && own.isAnotherMac(than: before)
+            notice = Notice(title: L("Back to the default configuration"),
+                            text: isAnotherMac ? L("Apple sees another Mac now: the next sign-in may ask for a verification code.") : "")
         } catch {
             fail(error)
         }
-        engine.anisetteClientChanged()
-        read()
     }
 
     private func fail(_ error: Error) {
         notice = Notice(title: L("That didn't work"),
                         text: (error as? LocalizedError)?.errorDescription ?? error.localizedDescription)
+    }
+}
+
+// MARK: - Reset adi.pb
+
+/// SideStore's "Reset adi.pb", a row under the client configuration in the
+/// Developer portal and in Settings: signs out of the Apple ID and clears the
+/// anisette data of the engine in use, this iPhone's or the servers'.
+struct ResetAdiRow: View {
+    @Environment(Engine.self) private var engine
+    /// Observed so labels redraw when the language changes.
+    @EnvironmentObject private var loc: Localizer
+    @AppStorage("keepsAnisetteClientConfiguration") private var keepsConfiguration = true
+    @State private var isAsking = false
+    @State private var outcome: String?
+    @State private var showsOutcome = false
+    @State private var failed = false
+
+    var body: some View {
+        Button { isAsking = true } label: {
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: "Reset adi.pb")
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(Theme.negative)
+                    Text(L("Clear the anisette data kept on this iPhone"))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 8)
+                Image(systemName: "trash").foregroundStyle(Theme.negative)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(engine.isRunning)
+        .sheet(isPresented: $isAsking, onDismiss: { showsOutcome = outcome != nil }) { question }
+        .alert(failed ? L("That didn't work") : L("adi.pb cleared"), isPresented: $showsOutcome) {
+            Button(L("OK"), role: .cancel) { outcome = nil }
+        } message: {
+            Text(outcome ?? "")
+        }
+    }
+
+    /// An alert can't hold a switch, so it's a small sheet.
+    private var question: some View {
+        ScrollView {
+            VStack(spacing: 16) {
+                Text(verbatim: "Reset adi.pb").font(.headline)
+                Text(L("This signs you out of your Apple ID and clears the anisette data (adi.pb) in use now. Your signing certificate stays, and so does the Apple ID saved in iLoader X."))
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                Toggle(L("Keep the client configuration"), isOn: $keepsConfiguration)
+                    .font(.subheadline)
+                Button(role: .destructive) { reset() } label: {
+                    Text(L("Reset and sign out")).frame(maxWidth: .infinity)
+                }
+                .buttonStyle(SecondaryButtonStyle(tint: Theme.negative), sound: .press)
+                Button { isAsking = false } label: {
+                    Text(L("Cancel")).frame(maxWidth: .infinity)
+                }
+                .buttonStyle(SecondaryButtonStyle(), sound: .tap)
+            }
+            .padding(24)
+        }
+        .presentationDetents([.medium, .large])
+        .presentationDragIndicator(.visible)
+    }
+
+    private func reset() {
+        do {
+            try engine.resetAnisetteIdentity(keepsConfiguration: keepsConfiguration)
+            failed = false
+            outcome = L("Signed out. The next sign-in makes a new identity and may ask for a verification code.")
+        } catch {
+            failed = true
+            outcome = error.localizedDescription
+        }
+        isAsking = false
     }
 }

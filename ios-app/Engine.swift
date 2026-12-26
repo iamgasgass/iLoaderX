@@ -179,17 +179,36 @@ final class Engine {
         forgetAppleSession()
     }
 
-    /// How often the client configuration (`AnisetteClientConfig`), or this
-    /// iPhone's identity, changed since iLoader X opened.
+    /// How often the client configuration (`AnisetteClientConfig`) changed, and
+    /// adi.pb was reset, since iLoader X opened.
     private var anisetteClientChanges = 0
+    private var anisetteResets = 0
 
-    /// What makes the anisette now: 0 for the servers, another number for this
-    /// iPhone, with each configuration it's given. A page that keeps an Apple
-    /// session open starts again when it changes.
-    var anisetteEngine: Int { usesOnDeviceAnisette ? 1 + anisetteClientChanges : 0 }
+    /// What makes the anisette now: the servers (0 first) or this iPhone, with
+    /// each configuration it's given, and which identity. A page that keeps an
+    /// Apple session open starts again when it changes.
+    var anisetteEngine: [Int] { [usesOnDeviceAnisette ? 1 + anisetteClientChanges : 0, anisetteResets] }
 
-    /// The client configuration was saved, or this iPhone's identity reset:
-    /// the session open now was made with what was before.
+    /// SideStore's "Reset adi.pb", for the engine in use: its identities go and
+    /// so do the sign-ins made with them. The saved Apple ID stays.
+    @MainActor
+    func resetAnisetteIdentity(keepsConfiguration: Bool) throws {
+        let onDevice = usesOnDeviceAnisette
+        // Whatever is deleted, the session open now ends.
+        defer {
+            anisetteResets += 1
+            forgetAppleSession()
+        }
+        try AnisetteClientConfig.resetIdentities(onDevice: onDevice)
+        if !keepsConfiguration {
+            try AnisetteClientConfig().save()
+            anisetteClientChanges += 1
+        }
+        log("Anisette: \(onDevice ? "this iPhone's" : "the servers'") adi.pb was reset\(keepsConfiguration ? "" : ", and the client configuration").")
+    }
+
+    /// The client configuration was saved: the session open now was made with
+    /// what was before.
     @MainActor
     func anisetteClientChanged() {
         anisetteClientChanges += 1

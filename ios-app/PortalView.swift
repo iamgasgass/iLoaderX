@@ -406,6 +406,7 @@ struct PortalView: View {
                 }
                 .buttonStyle(SecondaryButtonStyle(), sound: .tap)
                 .controlSize(.regular)
+                ResetAdiRow()
             }
         }
         .disabled(manager.isWorking || engine.isRunning)

@@ -563,6 +563,7 @@ struct SettingsView: View {
             if !engine.usesOnDeviceAnisette { anisetteServerPicker }
             NavigationLink(L("Client configuration")) { AnisetteClientView() }
                 .disabled(engine.isRunning)
+            ResetAdiRow()
         } header: {
             Text(L("Anisette Server"))
         } footer: {

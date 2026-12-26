@@ -90,18 +90,19 @@ struct AnisetteClientTests {
         #expect(!FileManager.default.fileExists(atPath: file.path))
     }
 
-    @Test("Resetting the identity leaves the certificate's key and the servers' sign-in")
-    func reset() throws {
+    @Test("Resetting adi.pb is for the engine in use, and leaves the certificate's key", arguments: [true, false])
+    func reset(onDevice: Bool) throws {
         let folder = try folder()
         defer { try? FileManager.default.removeItem(at: folder) }
         let account = folder.appendingPathComponent("abc", isDirectory: true)
         try FileManager.default.createDirectory(at: account, withIntermediateDirectories: true)
-        let gone = ["anisette_on_this_device.json", "anisette_on_this_device-01234567.json",
+        let here = ["anisette_on_this_device.json", "anisette_on_this_device-01234567.json",
                     "abc/developer_session_on_device.json", "abc/developer_session_on_device-01234567.json"]
-        let kept = ["anisette_state", "anisette_slots.json", "macos_adid_0123", "anisette_client.json",
-                    "abc/key", "abc/developer_session.json"]
+        let servers = ["anisette_state", "anisette_state_2", "anisette_slots.json", "abc/developer_session.json"]
+        let gone = onDevice ? here : servers
+        let kept = (onDevice ? servers : here) + ["macos_adid_0123", "anisette_client.json", "abc/key"]
         for name in gone + kept { try Data("x".utf8).write(to: folder.appendingPathComponent(name)) }
-        try AnisetteClientConfig.resetIdentities(in: folder)
+        try AnisetteClientConfig.resetIdentities(onDevice: onDevice, in: folder)
         for name in gone { #expect(!FileManager.default.fileExists(atPath: folder.appendingPathComponent(name).path), "\(name)") }
         for name in kept { #expect(FileManager.default.fileExists(atPath: folder.appendingPathComponent(name).path), "\(name)") }
     }

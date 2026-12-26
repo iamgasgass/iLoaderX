@@ -658,8 +658,10 @@ Compared with SideInstaller 2.7.1 (`11c0868`), as its licence asks:
   this iPhone's own anisette engine tells Apple it is, with everything SideStore's page of that name has.
   Client info, user agent, device identifier, local user ID, serial number, routing info, language, time
   zone and Xcode version, by hand or as JSON; import and export in SideStore's file format; what an anisette
-  server says it is, to look at or to use; the defaults back; and SideStore's “Reset adi.pb”, which leaves
-  the certificate and the servers' sign-in alone. A value left empty is iLoader X's own, and one Apple
+  server says it is, to look at or to use; and **Reset to defaults**, which puts every value back and leaves
+  adi.pb and the sign-ins, as SideStore's. **Reset adi.pb** is under it on both pages, for the engine in use
+  (this iPhone's or the servers'): it signs out and clears that anisette identity, and leaves the certificate,
+  the saved Apple ID and, unless you say otherwise, the client configuration. A value left empty is iLoader X's own, and one Apple
   couldn't take is refused before it's saved. Another client info, device identifier or local user ID is
   another Mac to Apple, with an identity and a sign-in of its own. A server says itself what it is, so none
   of this reaches a sign-in made through one (`ios-app/AnisetteClient.swift`,
