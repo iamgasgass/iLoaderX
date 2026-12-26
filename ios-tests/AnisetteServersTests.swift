@@ -44,6 +44,21 @@ struct AnisetteServerTests {
         #expect(kinds.firstIndex(of: .windows)! > kinds.lastIndex(of: .pool)!)
     }
 
+    @Test("This iPhone's own anisette is told from a server, and Auto never goes to it")
+    func onDevice() {
+        let here = AnisetteServer.onDevice.address
+        #expect(AnisetteServer.isOnDevice(here))
+        #expect(AnisetteServer.isOnDevice(" ADI://macOS/ "))
+        #expect(!AnisetteServer.isOnDevice(iLoader))
+        #expect(!AnisetteServer.isOnDevice(""))
+        #expect(AnisetteServer.library(of: here) == .thisDevice)
+        #expect(AnisetteServer.library(of: here).isMacOS)
+        #expect(!servers.contains { $0.address == here })
+        #expect(!AnisetteServer.candidates(pick: here, servers: servers).contains(here))
+        #expect(AnisetteServer.candidates(pick: here, servers: servers).first == iLoader)
+        #expect(AnisetteServer.sameLibrary(asFirstOf: [here, iLoader], in: servers) == [here])
+    }
+
     /// Its saved token only works with the identity it was issued to, which
     /// the servers on its library take and the others don't.
     @Test("A macOS pick keeps its library ahead of the rest")

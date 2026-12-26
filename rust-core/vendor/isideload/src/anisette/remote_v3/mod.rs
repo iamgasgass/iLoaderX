@@ -81,7 +81,7 @@ const AKD_USER_AGENT: &str = "akd/1.0 CFNetwork/808.1.4";
 /// and signed in (iLoader #1203, #1205, #1304; SideStore #1745).
 pub const CURRENT_MAC_CLIENT_INFO: &str =
     "<MacBookPro18,3> <Mac OS X;26.6;25F84> <com.apple.AuthKit/1 (com.apple.akd/1.0)>";
-const CURRENT_MAC_USER_AGENT: &str = "AuthKit/1 (Macintosh; OS X 26.6) (com.apple.akd/1.0)";
+pub(crate) const CURRENT_MAC_USER_AGENT: &str = "AuthKit/1 (Macintosh; OS X 26.6) (com.apple.akd/1.0)";
 
 /// Device and OS of the stock client info of anisette-v3-server and of
 /// AltServer/omnisette. Servers hand these out whatever library they run, and

@@ -51,6 +51,7 @@ further:
 - **Expiry widgets** for the Home Screen and the Lock Screen, reminders before apps expire, and a refresh in the
   background when iOS allows it.
 - **Tools › Developer portal**: register devices, create and delete App IDs and app groups, download profiles.
+- **Anisette made on this iPhone**, with macOS's own ADI, in place of a server, if you choose it.
 - **SideStore opens already signed in** when iLoader X installs it, with a token instead of the password.
 - **Sign with your own certificate**: a `.p12` and its provisioning profile, or the `.zip` they came in, in
   place of the Apple ID, as many as you like.
@@ -637,6 +638,16 @@ Compared with SideInstaller 2.7.0 (`3b244a3`), as its licence asks:
   unread after 7 days; for SideStore inside LiveContainer it lies in LiveContainer's Documents, which
   the Files app shows. Not done with an imported certificate, nor for a store signed in with another
   Apple ID (`ios-app/StoreSignIn.swift`).
+- **Anisette made on this iPhone** (branch `xtools`, Settings › Anisette Server and Tools › Developer
+  portal, off by default): the data Apple asks a Mac for at sign-in, made by **macOS's own ADI daemon**
+  instead of a server. iLoader X downloads it from Apple's servers, out of a macOS installer's recovery
+  image (one 2 MB block of it), uses it only if its SHA-256 is the expected one, and runs it in an
+  x86-64 interpreter of its own (`rust-core/mac-adi`, no JIT; `isideload/src/anisette/macos_adi.rs`).
+  Nothing of Apple's is in this repository or in the .ipa. It has an identity and a saved sign-in of
+  its own, so the servers' are as they were on going back, and Auto never goes to it. That identity
+  works in no other app: with it, SideStore and Madeira aren't handed the sign-in. Apple provisions it
+  and its headers are made, both checked against Apple's servers; a whole sign-in with an Apple ID
+  hasn't been tried yet.
 - **My apps › Delete app** (branch `xtools`), on a long press, and **Sources check the SHA-256** a source
   gives (`sha256`, as SideStore's do) before an .ipa is kept.
 - **Quick refresh** (1.7.5, on by default, Settings › Refresh; as AltStore, SideStore, BariStore

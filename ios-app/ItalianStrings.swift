@@ -700,6 +700,19 @@ let italianStrings: [String: String] = [
     "Custom…": "Personalizzato…",
     "Server URL": "URL del server",
     "Anisette Server": "Server Anisette",
+    "this iPhone": "questo iPhone",
+    "Apple ID sign-in failed with the anisette made on this iPhone. Error: %@":
+        "L'accesso con l'Apple ID non è riuscito con l'anisette creata su questo iPhone. Errore: %@",
+    "The anisette servers weren't tried: turn off “Make anisette on this iPhone” to use them.":
+        "I server anisette non sono stati provati: disattiva “Crea l'anisette su questo iPhone” per usarli.",
+    "Make anisette on this iPhone": "Crea l'anisette su questo iPhone",
+    "The data Apple asks a Mac for at sign-in is made here, with macOS's own code, and no server sees it. The first sign-in downloads that code from Apple (2 MB) and may ask for a verification code. Another app can't take over a sign-in made this way: to have SideStore open signed in, use a server.":
+        "I dati che Apple chiede a un Mac per l'accesso vengono creati qui, con il codice di macOS, e nessun server li vede. Il primo accesso scarica quel codice da Apple (2 MB) e può chiedere un codice di verifica. Un'altra app non può riprendere un accesso fatto così: perché SideStore si apra già con l'accesso fatto, usa un server.",
+    "Anisette": "Anisette",
+    "With macOS's own code, downloaded from Apple. No anisette server is used.":
+        "Con il codice di macOS, scaricato da Apple. Non viene usato nessun server anisette.",
+    "Anisette comes from the servers in Settings.":
+        "L'anisette arriva dai server scelti nelle Impostazioni.",
     "Starts with %@": "Parte da %@",
     "Auto starts with the server that signed in last, then tries the others, the ones most likely to work first.":
         "La modalità Automatica parte dal server con cui è riuscito l'ultimo accesso, poi prova gli altri, prima quelli che hanno più probabilità di funzionare.",

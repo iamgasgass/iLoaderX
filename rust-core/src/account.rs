@@ -14,7 +14,10 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use base64::{prelude::BASE64_STANDARD, Engine as _};
 use idevice::remote_pairing::RpPairingFile;
 use isideload::{
-    anisette::remote_v3::{state::AnisetteState, state_key_for},
+    anisette::{
+        macos_adi::is_this_device,
+        remote_v3::{state::AnisetteState, state_key_for},
+    },
     auth::apple_account::{TwoFactorCallbackParams, TwoFactorCallbackResponse},
     dev::{
         app_ids::{AppIdsApi, ListAppIdsResponse},
@@ -141,6 +144,10 @@ impl From<TwoFactorAnswer> for TwoFactorCallbackResponse {
     }
 }
 
+/// Why a sign-in made with on-device anisette can't be handed to another app.
+/// The app goes by "on-device anisette" in it.
+const ON_DEVICE_ANISETTE: &str = "this sign-in uses on-device anisette, whose identity only works in iLoader X: choose an anisette server in Settings and sign in with it to hand it over";
+
 /// Opaque handle owning the tokio runtime and the built Sideloader.
 pub struct SignSession {
     pub(crate) rt: tokio::runtime::Runtime,
@@ -156,7 +163,13 @@ pub struct SignSession {
 
 impl SignSession {
     /// The provisioned anisette identity this session signed in with.
+    ///
+    /// One made on this iPhone isn't handed on: it's ADI's file and a hardware
+    /// UUID, which apps that use anisette servers have no place for.
     fn anisette_state(&self, storage: &FsStorage) -> Result<(AnisetteState, Vec<u8>), String> {
+        if is_this_device(&self.anisette_url) {
+            return Err(ON_DEVICE_ANISETTE.into());
+        }
         let key = state_key_for(storage, &self.anisette_url);
         let raw = storage
             .retrieve_data(&key)
@@ -701,7 +714,14 @@ pub unsafe fn store_signin(
 
     let result = catch_unwind(AssertUnwindSafe(|| {
         let storage = FsStorage::new(session.storage_dir.clone());
-        let (state, adi_pb) = session.anisette_state(&storage)?;
+        // Without an identity to hand on, Swift can still hand the password to
+        // a store that signs in with it.
+        let (identifier, adi_pb) = if is_this_device(&session.anisette_url) {
+            Default::default()
+        } else {
+            let (state, adi_pb) = session.anisette_state(&storage)?;
+            (BASE64_STANDARD.encode(state.keychain_identifier), BASE64_STANDARD.encode(adi_pb))
+        };
 
         session.rt.block_on(async {
             let team = session
@@ -744,8 +764,8 @@ pub unsafe fn store_signin(
                 adsid: dev.adsid().to_string(),
                 token: token.token.clone(),
                 token_expires: apple_session::stated_expiry(token.expiry).unwrap_or(0),
-                anisette_identifier: BASE64_STANDARD.encode(state.keychain_identifier),
-                anisette_adi_pb: BASE64_STANDARD.encode(adi_pb),
+                anisette_identifier: identifier,
+                anisette_adi_pb: adi_pb,
                 certificate,
                 certificate_password,
                 account: store_account(developer.as_ref(), &team.team_id),

@@ -89,4 +89,9 @@ for crate in "${VENDORED[@]}"; do
   (cd "$dir" && cargo test --lib --no-default-features ${list:+--features "$list"} \
     ${patches[@]+"${patches[@]}"} -- ${skips[@]+"${skips[@]}"})
 done
+# The x86-64 interpreter that runs macOS's ADI. On an x86-64 machine every
+# instruction it has is compared with the processor's (tests/native.rs); with
+# MAC_ADI_BINARY set to Apple's daemon, that is run too.
+echo "==> mac-adi"
+(cd "$CORE/mac-adi" && cargo test --release)
 echo "==> All Rust tests passed"

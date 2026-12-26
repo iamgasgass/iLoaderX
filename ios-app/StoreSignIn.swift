@@ -24,6 +24,9 @@ enum StoreSignIn {
     static let passwordKey = "handsStoresPassword"
 
     static var isOn: Bool { UserDefaults.standard.object(forKey: key) as? Bool ?? true }
+    static var tokenTravels: Bool {
+        !AnisetteServer.isOnDevice(UserDefaults.standard.string(forKey: Engine.anisetteURLKey) ?? "")
+    }
     static var mayHandPassword: Bool { UserDefaults.standard.bool(forKey: passwordKey) }
 
     /// The library's name in the store's Frameworks folder, and how the
@@ -68,7 +71,12 @@ enum StoreSignIn {
     // MARK: Before signing
 
     /// The store in the unpacked app at `app`, nil for any other app.
-    static func store(inAppAt app: URL) -> Store? {
+    ///
+    /// `tokenTravels`: a token can be handed over. One signed in with this
+    /// iPhone's own anisette can't, since it only works with an identity that
+    /// SideStore has no way to use; a store is then treated as one that wants
+    /// the password.
+    static func store(inAppAt app: URL, tokenTravels: Bool = StoreSignIn.tokenTravels) -> Store? {
         func plist(_ bundle: URL) -> [String: Any]? {
             guard let data = try? Data(contentsOf: bundle.appendingPathComponent("Info.plist")) else { return nil }
             return (try? PropertyListSerialization.propertyList(from: data, format: nil)) as? [String: Any]
@@ -92,7 +100,7 @@ enum StoreSignIn {
         }
         guard let binary = try? Data(contentsOf: executable, options: .mappedIfSafe) else { return nil }
         return Store(kind: kind, executable: executable,
-                     takesToken: kind != .altStore && binary.range(of: tokenMarker) != nil)
+                     takesToken: kind != .altStore && tokenTravels && binary.range(of: tokenMarker) != nil)
     }
 
     /// True when the app at `path`, unpacked or signed, carries the library.
@@ -128,6 +136,10 @@ enum StoreSignIn {
         let url = URL(fileURLWithPath: app)
         guard let store = store(inAppAt: url) else { return app }
         guard store.takesToken || mayHandPassword else {
+            guard tokenTravels else {
+                log("This sign-in uses this iPhone's own anisette, which another app can't use, so the store asks for the Apple ID when it opens. To have it open signed in, turn off Settings › Anisette Server › Make anisette on this iPhone.")
+                return app
+            }
             log("This store signs in with the password only, which iLoader X doesn't hand over unless Settings says so. It asks for it when it opens.")
             return app
         }

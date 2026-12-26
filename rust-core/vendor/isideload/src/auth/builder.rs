@@ -46,6 +46,12 @@ impl AppleAccountBuilder {
         self
     }
 
+    /// The same, for a provider already behind its generator (`anisette::provider_for`).
+    pub fn anisette_generator(mut self, generator: AnisetteDataGenerator) -> Self {
+        self.anisette_generator = Some(generator);
+        self
+    }
+
     /// Build the AppleAccount without logging in
     ///
     /// # Errors

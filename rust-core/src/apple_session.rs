@@ -13,7 +13,7 @@ use std::sync::Arc;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use isideload::{
-    anisette::{remote_v3::RemoteV3AnisetteProvider, AnisetteDataGenerator, AnisetteProvider},
+    anisette::{macos_adi, provider_for},
     auth::{
         apple_account::{AppToken, AppleAccount, TwoFactorCallbackParams, TwoFactorCallbackResponse},
         grandslam::GrandSlam,
@@ -29,7 +29,6 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
 use crate::error_text::report_text;
-use tokio::sync::RwLock;
 
 /// Sign in again this long before Apple's stated expiry rather than race it.
 const EXPIRY_MARGIN_SECS: u64 = 10 * 60;
@@ -145,20 +144,24 @@ pub(crate) fn account_dir(storage_dir: &Path, apple_id: &str) -> PathBuf {
 }
 
 /// Path of an account's saved session: `<sha256(email)>/developer_session.json`,
-/// next to isideload's `<sha256(email)>/key`.
-fn session_path(storage_dir: &Path, apple_id: &str) -> PathBuf {
-    account_dir(storage_dir, apple_id).join("developer_session.json")
+/// next to isideload's `<sha256(email)>/key`. A token only works with the
+/// anisette identity it was issued to, so one signed in with this device's own
+/// (`on_device`) has a file of its own: moving between the two engines finds
+/// each one's sign-in as it was left.
+fn session_path(storage_dir: &Path, apple_id: &str, on_device: bool) -> PathBuf {
+    let name = if on_device { "developer_session_on_device.json" } else { "developer_session.json" };
+    account_dir(storage_dir, apple_id).join(name)
 }
 
-fn load(storage_dir: &Path, apple_id: &str) -> Option<SavedSession> {
-    let bytes = std::fs::read(session_path(storage_dir, apple_id)).ok()?;
+fn load(storage_dir: &Path, apple_id: &str, on_device: bool) -> Option<SavedSession> {
+    let bytes = std::fs::read(session_path(storage_dir, apple_id, on_device)).ok()?;
     serde_json::from_slice(&bytes).ok()
 }
 
 /// Writes to a temp file and renames it, so a concurrent reader never sees a
 /// partial file.
-fn store(storage_dir: &Path, session: &SavedSession) -> std::io::Result<()> {
-    let path = session_path(storage_dir, &session.apple_id);
+fn store(storage_dir: &Path, session: &SavedSession, on_device: bool) -> std::io::Result<()> {
+    let path = session_path(storage_dir, &session.apple_id, on_device);
     if let Some(parent) = path.parent() {
         std::fs::create_dir_all(parent)?;
     }
@@ -167,15 +170,22 @@ fn store(storage_dir: &Path, session: &SavedSession) -> std::io::Result<()> {
     std::fs::rename(tmp, path)
 }
 
-/// Drop an account's saved session, under the email in lower case and as typed
-/// (one not signed in to since it was lower-cased). Returns whether there was
-/// one.
-pub(crate) fn forget(storage_dir: &Path, apple_id: &str) -> bool {
+/// Drop an account's saved session with one engine, under the email in lower
+/// case and as typed (one not signed in to since it was lower-cased). Returns
+/// whether there was one.
+fn forget_one(storage_dir: &Path, apple_id: &str, on_device: bool) -> bool {
     let id = normalize_id(apple_id);
     let typed = apple_id.trim();
-    let lower = std::fs::remove_file(session_path(storage_dir, &id)).is_ok();
-    let as_typed = typed != id && std::fs::remove_file(session_path(storage_dir, typed)).is_ok();
+    let lower = std::fs::remove_file(session_path(storage_dir, &id, on_device)).is_ok();
+    let as_typed = typed != id && std::fs::remove_file(session_path(storage_dir, typed, on_device)).is_ok();
     lower || as_typed
+}
+
+/// Drop an account's saved sessions, for signing out.
+pub(crate) fn forget(storage_dir: &Path, apple_id: &str) -> bool {
+    let with_servers = forget_one(storage_dir, apple_id, false);
+    let on_device = forget_one(storage_dir, apple_id, true);
+    with_servers || on_device
 }
 
 /// What a full sign-in through an anisette server on Apple's Android ADI
@@ -235,7 +245,8 @@ where
     Fut: Future<Output = Result<TwoFactorCallbackResponse, Report>> + Send,
 {
     let now = unix_now();
-    let saved = if remember { load(storage_dir, apple_id) } else { None };
+    let on_device = macos_adi::is_this_device(anisette_url);
+    let saved = if remember { load(storage_dir, apple_id, on_device) } else { None };
 
     // Reusing a saved session only talks to the developer portal, which needs no
     // GrandSlam URL bag, so that's tried first without fetching one. If anything
@@ -258,16 +269,12 @@ where
     }
 
     tracing::info!("{label}: building anisette provider ({anisette_url})");
-    let anisette = RemoteV3AnisetteProvider::new(
-        anisette_url,
-        Box::new(FsStorage::new(storage_dir.to_path_buf())),
-        "0".to_string(),
-    )
+    let anisette = provider_for(anisette_url, Box::new(FsStorage::new(storage_dir.to_path_buf())))
     .map_err(|e| format!("anisette provider: {}", report_text(&e)))?;
 
     // Only fetches client info and the URL bag; doesn't sign in.
     let mut account = AppleAccount::builder(apple_id)
-        .anisette_provider(anisette)
+        .anisette_generator(anisette)
         .build()
         .await
         .map_err(|e| format!("login failed: {}", report_text(&e)))?;
@@ -297,12 +304,12 @@ where
                         "{label}: Apple no longer accepts the saved session ({}); signing in again",
                         first_line(&text)
                     );
-                    forget(storage_dir, apple_id);
+                    forget_one(storage_dir, apple_id, on_device);
                 }
             }
         } else {
             tracing::info!("{label}: the saved developer session has expired; signing in again");
-            forget(storage_dir, apple_id);
+            forget_one(storage_dir, apple_id, on_device);
         }
     }
 
@@ -341,7 +348,7 @@ where
 
     if remember {
         let saved = SavedSession::new(apple_id, &adsid, &token, now);
-        match store(storage_dir, &saved) {
+        match store(storage_dir, &saved, on_device) {
             Ok(()) => tracing::info!(
                 "{label}: saved the developer session for later sign-ins{}",
                 saved.describe_lifetime(now)
@@ -374,11 +381,7 @@ async fn reuse_without_url_bag(
     anisette_url: &str,
     storage_dir: &Path,
 ) -> Result<(DeveloperSession, Vec<DeveloperTeam>), String> {
-    let anisette = RemoteV3AnisetteProvider::new(
-        anisette_url,
-        Box::new(FsStorage::new(storage_dir.to_path_buf())),
-        "0".to_string(),
-    )
+    let anisette = provider_for(anisette_url, Box::new(FsStorage::new(storage_dir.to_path_buf())))
     .map_err(|e| format!("anisette provider: {}", report_text(&e)))?;
     let client_info = anisette
         .get_client_info()
@@ -390,7 +393,7 @@ async fn reuse_without_url_bag(
         saved.app_token(),
         saved.adsid.clone(),
         Arc::new(client),
-        AnisetteDataGenerator::new(Arc::new(RwLock::new(anisette))),
+        anisette,
     );
     let teams = dev.list_teams().await.map_err(|e| report_text(&e))?;
     Ok((dev, teams))
@@ -447,7 +450,7 @@ mod tests {
     fn lives_beside_the_signing_key() {
         // isideload keys `<sha256(email)>/key`; SHA-256("abc") is the FIPS vector.
         assert_eq!(
-            session_path(Path::new("/store"), "abc"),
+            session_path(Path::new("/store"), "abc", false),
             PathBuf::from(
                 "/store/ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad/developer_session.json"
             )
@@ -458,11 +461,11 @@ mod tests {
     fn round_trips_and_forgets() {
         let dir = std::env::temp_dir().join(format!("si-session-test-{}", std::process::id()));
         let session = saved(1_789_400_000_000, 31_536_000, NOW);
-        assert!(load(&dir, &session.apple_id).is_none());
-        store(&dir, &session).unwrap();
-        assert_eq!(load(&dir, &session.apple_id), Some(session.clone()));
+        assert!(load(&dir, &session.apple_id, false).is_none());
+        store(&dir, &session, false).unwrap();
+        assert_eq!(load(&dir, &session.apple_id, false), Some(session.clone()));
         assert!(forget(&dir, &session.apple_id));
-        assert!(load(&dir, &session.apple_id).is_none());
+        assert!(load(&dir, &session.apple_id, false).is_none());
         assert!(!forget(&dir, &session.apple_id));
         let _ = std::fs::remove_dir_all(dir);
     }
@@ -475,12 +478,12 @@ mod tests {
         // Saved by an earlier SideInstaller under the email as typed.
         let mut session = saved(0, 0, NOW);
         session.apple_id = "Someone@Example.com".into();
-        store(&dir, &session).unwrap();
+        store(&dir, &session, false).unwrap();
         std::fs::write(account_dir(&dir, "Someone@Example.com").join("key"), b"KEY").unwrap();
         assert_eq!(normalized(&dir, " Someone@Example.com "), "someone@example.com");
         assert!(!account_dir(&dir, "Someone@Example.com").exists());
         assert_eq!(std::fs::read(account_dir(&dir, "someone@example.com").join("key")).unwrap(), b"KEY");
-        let moved = load(&dir, "someone@example.com").unwrap();
+        let moved = load(&dir, "someone@example.com", false).unwrap();
         assert!(moved.usable_for("someone@example.com", NOW));
         // Already lower case: nothing moves, and a folder there is never overwritten.
         assert_eq!(normalized(&dir, "someone@example.com"), "someone@example.com");
@@ -489,17 +492,17 @@ mod tests {
         assert!(account_dir(&dir, "Someone@Example.com").is_dir());
         // Forgotten under either name.
         assert!(forget(&dir, "Someone@Example.com"));
-        assert!(load(&dir, "someone@example.com").is_none());
+        assert!(load(&dir, "someone@example.com", false).is_none());
         let _ = std::fs::remove_dir_all(dir);
     }
 
     #[test]
     fn a_corrupt_file_reads_as_no_session() {
         let dir = std::env::temp_dir().join(format!("si-session-corrupt-{}", std::process::id()));
-        let path = session_path(&dir, "someone@example.com");
+        let path = session_path(&dir, "someone@example.com", false);
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();
         std::fs::write(&path, b"{not json").unwrap();
-        assert!(load(&dir, "someone@example.com").is_none());
+        assert!(load(&dir, "someone@example.com", false).is_none());
         let _ = std::fs::remove_dir_all(dir);
     }
 
@@ -544,5 +547,23 @@ mod tests {
             first_line("\n ● Developer error 1100: expired\n ├ src/dev.rs:1"),
             "Developer error 1100: expired"
         );
+    }
+
+    #[test]
+    fn each_anisette_engine_keeps_its_own_session_and_signing_out_drops_both() {
+        let dir = std::env::temp_dir().join(format!("si-session-engines-{}", std::process::id()));
+        let with_server = saved(1_789_400_000_000, 0, NOW);
+        let on_device = SavedSession { token: "other".into(), ..with_server.clone() };
+        store(&dir, &with_server, false).unwrap();
+        store(&dir, &on_device, true).unwrap();
+        assert_eq!(load(&dir, "someone@example.com", false).unwrap(), with_server);
+        assert_eq!(load(&dir, "someone@example.com", true).unwrap(), on_device);
+        assert!(forget_one(&dir, "someone@example.com", true));
+        assert!(load(&dir, "someone@example.com", false).is_some());
+        store(&dir, &on_device, true).unwrap();
+        assert!(forget(&dir, "someone@example.com"));
+        assert!(load(&dir, "someone@example.com", false).is_none());
+        assert!(load(&dir, "someone@example.com", true).is_none());
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 }

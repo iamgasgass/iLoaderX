@@ -677,6 +677,18 @@ let chineseStrings: [String: String] = [
     "Custom…": "自定义…",
     "Server URL": "服务器 URL",
     "Anisette Server": "Anisette 服务器",
+    "this iPhone": "这部 iPhone",
+    "Apple ID sign-in failed with the anisette made on this iPhone. Error: %@":
+        "使用这部 iPhone 上生成的 anisette 登录 Apple ID 失败。错误：%@",
+    "The anisette servers weren't tried: turn off “Make anisette on this iPhone” to use them.":
+        "没有尝试 anisette 服务器：关闭“在这部 iPhone 上生成 anisette”即可使用它们。",
+    "Make anisette on this iPhone": "在这部 iPhone 上生成 anisette",
+    "The data Apple asks a Mac for at sign-in is made here, with macOS's own code, and no server sees it. The first sign-in downloads that code from Apple (2 MB) and may ask for a verification code. Another app can't take over a sign-in made this way: to have SideStore open signed in, use a server.":
+        "登录时 Apple 向 Mac 索取的数据由 macOS 自己的代码在本机生成，任何服务器都看不到。首次登录会从 Apple 下载这段代码（2 MB），并可能要求输入验证码。其他 App 无法接手这样的登录：要让 SideStore 打开时已登录，请使用服务器。",
+    "Anisette": "Anisette",
+    "With macOS's own code, downloaded from Apple. No anisette server is used.":
+        "使用从 Apple 下载的 macOS 代码，不使用 anisette 服务器。",
+    "Anisette comes from the servers in Settings.": "Anisette 来自设置中的服务器。",
     "Starts with %@": "从 %@ 开始",
     "Auto starts with the server that signed in last, then tries the others, the ones most likely to work first.":
         "“自动”会先使用上次成功登录的服务器，然后按成功可能性从高到低尝试其他服务器。",

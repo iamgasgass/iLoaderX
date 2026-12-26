@@ -196,6 +196,9 @@ struct ProblemReport {
     /// someone's own server.
     @MainActor
     private static func anisette(_ engine: Engine) -> Detail {
+        if engine.usesOnDeviceAnisette {
+            return Detail(label: "Anisette", value: "made on this iPhone (macOS ADI)", shown: L("this iPhone"))
+        }
         let server = engine.anisetteServers.first { $0.address == engine.anisetteURL }?.name
         let name = server ?? "custom server", shownName = server ?? L("custom server")
         return Detail(label: "Anisette",

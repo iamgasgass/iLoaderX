@@ -617,6 +617,18 @@ let japaneseStrings: [String: String] = [
     "Custom…": "カスタム…",
     "Server URL": "サーバー URL",
     "Anisette Server": "Anisette サーバー",
+    "this iPhone": "この iPhone",
+    "Apple ID sign-in failed with the anisette made on this iPhone. Error: %@":
+        "この iPhone で作成した anisette での Apple ID のサインインに失敗しました。エラー: %@",
+    "The anisette servers weren't tried: turn off “Make anisette on this iPhone” to use them.":
+        "anisette サーバーは試していません。使うには「この iPhone で anisette を作成」をオフにしてください。",
+    "Make anisette on this iPhone": "この iPhone で anisette を作成",
+    "The data Apple asks a Mac for at sign-in is made here, with macOS's own code, and no server sees it. The first sign-in downloads that code from Apple (2 MB) and may ask for a verification code. Another app can't take over a sign-in made this way: to have SideStore open signed in, use a server.":
+        "サインイン時に Apple が Mac に求めるデータを、macOS のコードを使ってこの iPhone で作成します。サーバーには渡りません。初回のサインインではそのコードを Apple からダウンロードし (2 MB)、確認コードを求められることがあります。この方法のサインインは他の App に引き継げません。SideStore をサインイン済みで開くには、サーバーを使ってください。",
+    "Anisette": "Anisette",
+    "With macOS's own code, downloaded from Apple. No anisette server is used.":
+        "Apple からダウンロードした macOS のコードで作成します。anisette サーバーは使いません。",
+    "Anisette comes from the servers in Settings.": "anisette は設定のサーバーから取得します。",
     "Starts with %@": "%@ から開始",
     "Auto starts with the server that signed in last, then tries the others, the ones most likely to work first.":
         "「自動」では、前回サインインできたサーバーから始め、次に他のサーバーを成功しやすい順に試します。",

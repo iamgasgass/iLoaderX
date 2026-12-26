@@ -678,6 +678,18 @@ let turkishStrings: [String: String] = [
     "Custom…": "Özel…",
     "Server URL": "Sunucu URL",
     "Anisette Server": "Anisette sunucusu",
+    "this iPhone": "bu iPhone",
+    "Apple ID sign-in failed with the anisette made on this iPhone. Error: %@":
+        "Bu iPhone'da oluşturulan anisette ile Apple ID oturumu açılamadı. Hata: %@",
+    "The anisette servers weren't tried: turn off “Make anisette on this iPhone” to use them.":
+        "Anisette sunucuları denenmedi: kullanmak için “Anisette'i bu iPhone'da oluştur” seçeneğini kapat.",
+    "Make anisette on this iPhone": "Anisette'i bu iPhone'da oluştur",
+    "The data Apple asks a Mac for at sign-in is made here, with macOS's own code, and no server sees it. The first sign-in downloads that code from Apple (2 MB) and may ask for a verification code. Another app can't take over a sign-in made this way: to have SideStore open signed in, use a server.":
+        "Apple'ın oturum açarken bir Mac'ten istediği veriler burada, macOS'in kendi koduyla oluşturulur ve hiçbir sunucu görmez. İlk oturum açma bu kodu Apple'dan indirir (2 MB) ve doğrulama kodu isteyebilir. Böyle açılan oturumu başka bir uygulama devralamaz: SideStore'un oturum açık başlaması için bir sunucu kullan.",
+    "Anisette": "Anisette",
+    "With macOS's own code, downloaded from Apple. No anisette server is used.":
+        "macOS'in Apple'dan indirilen kendi koduyla. Anisette sunucusu kullanılmaz.",
+    "Anisette comes from the servers in Settings.": "Anisette, Ayarlar'daki sunuculardan gelir.",
     "Starts with %@": "%@ ile başlar",
     "Auto starts with the server that signed in last, then tries the others, the ones most likely to work first.":
         "Otomatik, en son oturum açılan sunucuyla başlar, sonra diğerlerini dener; önce çalışması en olası olanları dener.",

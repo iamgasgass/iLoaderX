@@ -1061,6 +1061,25 @@ the folder itself to reach it. Tested by
 `keeps_relative_links_that_stay_inside`. Upstream `main` (`aa13fec`, 2026-12-14)
 calls zip's `extract`, which makes links with any target.
 
+## On-device anisette (iLoader X)
+
+`src/anisette/macos_adi.rs` is iLoader X's own: an `AnisetteProvider` that
+makes the data on the device with macOS's ADI daemon, run by `rust-core/mac-adi`.
+`anisette::provider_for` returns it for the address `adi://macos`, and
+`RemoteV3AnisetteProvider` for any other; `AppleAccountBuilder::anisette_generator`
+takes either. A rebase has to keep all three, and the `mac-adi` and `flate2`
+dependencies.
+
+The daemon is one zlib block of the recovery image in Apple's macOS 10.15 (or
+10.13) installer, asked for with a `Range` header and checked against a fixed
+SHA-256. Its identity (`anisette_on_this_device.json`) is 16 random bytes, a
+random hardware UUID and ADI's own file, which only opens with that UUID.
+Provisioning is the two requests a new Mac makes, with no Apple Account.
+
+Tests: `cargo test --lib macos_adi`; with `-- --ignored`, one against Apple
+(download, provisioning, headers, then again from what was kept), which passed
+on 2026-12-26. A whole sign-in with it hasn't been tried.
+
 ## Moving to a newer upstream
 
 Rebase the fork branch onto the new revision (NOTES.md, "Vendored crates"),

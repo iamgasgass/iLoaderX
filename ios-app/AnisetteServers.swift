@@ -33,6 +33,13 @@ extension AnisetteServer {
     /// lillq's pool, on the list for when it comes back.
     static let lillq = AnisetteServer(name: "lillq", address: "https://anisette.lillq.me")
 
+    /// No server: this iPhone makes the data itself, with macOS's ADI (isideload's
+    /// `macos_adi`). Used only when picked: Auto never goes to it, since it has
+    /// an anisette identity of its own, so another second factor.
+    static let onDevice = AnisetteServer(name: "On this iPhone (macOS)", address: "adi://macos")
+
+    static func isOnDevice(_ address: String) -> Bool { normalized(address) == onDevice.address }
+
     /// The default until 1.5.2, on Apple's Android ADI library. It wasn't
     /// saved while it stayed the default, so it's what anyone who signed in
     /// with an unsaved pick signed in through (see `Engine.savedAnisetteURL`).
@@ -135,18 +142,23 @@ extension AnisetteServer {
         /// same Mac as through them.
         case pool
 
+        /// macOS's, run by iLoader X itself (`onDevice`), whose identity works
+        /// nowhere else.
+        case thisDevice
+
         /// The device sign-in reports to Apple through a server on this
         /// library. Apple's HTTP 503 refusals have gone by it, whatever the
         /// server.
         var client: Client {
             switch self {
-            case .mac, .newerMac, .pool: return .mac
+            case .mac, .newerMac, .pool, .thisDevice: return .mac
             case .windows, .android: return .windows
             }
         }
 
-        /// Whether it's Apple's macOS library, on servers anyone's app can use.
-        var isMacOS: Bool { self == .mac || self == .newerMac }
+        /// Whether it's Apple's macOS library, on servers anyone's app can use
+        /// or on this iPhone.
+        var isMacOS: Bool { self == .mac || self == .newerMac || self == .thisDevice }
 
         enum Client { case mac, windows }
     }
@@ -172,6 +184,7 @@ extension AnisetteServer {
     /// for it says ("… (Windows ADI)", "… (Mac ADI)"), else Android's.
     static func library(of address: String, in servers: [AnisetteServer] = bundledDefaults) -> ADILibrary {
         let key = normalized(address)
+        if key == onDevice.address { return .thisDevice }
         if let host = URL(string: key)?.host?.lowercased() {
             if poolHosts.contains(host) { return .pool }
             if macADIHosts.contains(host) { return .mac }
@@ -243,6 +256,7 @@ extension AnisetteServer {
         case .newerMac:       add([pick] + newerMac)
         case .windows:        add([pick] + windows)
         case .android:        add([pick])
+        case .thisDevice:     break
         case .pool:           if !failing.contains(normalized(pick)) { add([pick]) }
         }
         add(mac)

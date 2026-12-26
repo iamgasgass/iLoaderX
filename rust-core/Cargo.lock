@@ -1738,10 +1738,12 @@ dependencies = [
  "async-trait",
  "base64 0.22.1",
  "cbc 0.2.1",
+ "flate2",
  "futures-util",
  "hex",
  "hmac 0.13.0",
  "isideload-p12-keystore",
+ "mac-adi",
  "pbkdf2",
  "plist",
  "plist-macro",
@@ -1956,6 +1958,10 @@ dependencies = [
  "byteorder",
  "crc",
 ]
+
+[[package]]
+name = "mac-adi"
+version = "0.1.0"
 
 [[package]]
 name = "matchers"

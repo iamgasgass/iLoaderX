@@ -154,6 +154,34 @@ final class Engine {
 
     static let anisetteAutoKey = "anisetteServerAuto"
 
+    /// Whether sign-in makes its anisette data on this iPhone
+    /// (`AnisetteServer.onDevice`) instead of asking a server.
+    var usesOnDeviceAnisette: Bool { !anisetteAuto && AnisetteServer.isOnDevice(anisetteURL) }
+
+    /// Moves between this iPhone's own anisette and the servers. Each keeps its
+    /// anisette identity and its saved sign-in, so going back asks Apple for
+    /// nothing new; the session open now is the other's, and ends.
+    @MainActor
+    func setOnDeviceAnisette(_ on: Bool) {
+        guard on != usesOnDeviceAnisette else { return }
+        let defaults = UserDefaults.standard
+        if on {
+            defaults.set(anisetteURL, forKey: Self.anisetteServerBeforeKey)
+            defaults.set(anisetteAuto, forKey: Self.anisetteAutoBeforeKey)
+            anisetteAuto = false
+            anisetteURL = AnisetteServer.onDevice.address
+            log("Anisette: made on this iPhone from now on, with macOS's ADI. The next sign-in downloads it from Apple (2 MB) if it isn't here yet.")
+        } else {
+            anisetteURL = defaults.string(forKey: Self.anisetteServerBeforeKey) ?? AnisetteServer.fallback.address
+            anisetteAuto = defaults.object(forKey: Self.anisetteAutoBeforeKey) as? Bool ?? true
+            log("Anisette: from the servers again.")
+        }
+        forgetAppleSession()
+    }
+
+    private static let anisetteServerBeforeKey = "anisetteServerBeforeOnDevice"
+    private static let anisetteAutoBeforeKey = "anisetteAutoBeforeOnDevice"
+
     /// The saved anisette server, or the one to start with, saved.
     ///
     /// Until 1.5.2 the default was `AnisetteServer.legacyDefault`, and a pick
@@ -2158,9 +2186,16 @@ final class Engine {
         // No server got a better answer than this one, which reads as the
         // Apple ID being wrong when shown raw.
         if let shown = failures.shown, Self.isAppleEnvironmentMismatch(shown.error) {
-            return Self.appleEnvironmentMismatchFailure(auto: anisetteAuto)
+            return usesOnDeviceAnisette
+                ? Self.appleEnvironmentMismatchMessage
+                    + " " + L("The anisette servers weren't tried: turn off “Make anisette on this iPhone” to use them.")
+                : Self.appleEnvironmentMismatchFailure(auto: anisetteAuto)
         }
         let error = failures.shown?.error ?? "no anisette servers configured"
+        if usesOnDeviceAnisette {
+            return L("Apple ID sign-in failed with the anisette made on this iPhone. Error: %@", error)
+                + " " + L("The anisette servers weren't tried: turn off “Make anisette on this iPhone” to use them.")
+        }
         guard anisetteAuto else {
             return L("Apple ID sign-in failed on %@. Error: %@", anisetteName(for: anisetteURL), error)
                 + " " + L("Only the server picked in Settings › Anisette Server was tried. Choose Auto there to let iLoader X try the others when one fails.")
@@ -2176,6 +2211,7 @@ final class Engine {
 
     /// Friendly name for an anisette address (falls back to the address itself).
     private func anisetteName(for address: String) -> String {
+        if AnisetteServer.isOnDevice(address) { return L("this iPhone") }
         anisetteServers.first { $0.address == address }?.name ?? address
     }
 

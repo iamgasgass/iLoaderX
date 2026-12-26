@@ -701,6 +701,18 @@ let vietnameseStrings: [String: String] = [
     "Custom…": "Tùy chỉnh…",
     "Server URL": "URL máy chủ",
     "Anisette Server": "Máy chủ Anisette",
+    "this iPhone": "iPhone này",
+    "Apple ID sign-in failed with the anisette made on this iPhone. Error: %@":
+        "Đăng nhập Apple ID thất bại với anisette tạo trên iPhone này. Lỗi: %@",
+    "The anisette servers weren't tried: turn off “Make anisette on this iPhone” to use them.":
+        "Các máy chủ anisette chưa được thử: tắt “Tạo anisette trên iPhone này” để dùng chúng.",
+    "Make anisette on this iPhone": "Tạo anisette trên iPhone này",
+    "The data Apple asks a Mac for at sign-in is made here, with macOS's own code, and no server sees it. The first sign-in downloads that code from Apple (2 MB) and may ask for a verification code. Another app can't take over a sign-in made this way: to have SideStore open signed in, use a server.":
+        "Dữ liệu Apple yêu cầu ở máy Mac khi đăng nhập được tạo ngay tại đây bằng mã của macOS, không máy chủ nào nhìn thấy. Lần đăng nhập đầu tải mã đó từ Apple (2 MB) và có thể hỏi mã xác minh. Ứng dụng khác không thể tiếp nhận lần đăng nhập kiểu này: để SideStore mở ra đã đăng nhập sẵn, hãy dùng máy chủ.",
+    "Anisette": "Anisette",
+    "With macOS's own code, downloaded from Apple. No anisette server is used.":
+        "Bằng mã của macOS, tải từ Apple. Không dùng máy chủ anisette nào.",
+    "Anisette comes from the servers in Settings.": "Anisette lấy từ các máy chủ trong Cài đặt.",
     "Starts with %@": "Bắt đầu với %@",
     "Auto starts with the server that signed in last, then tries the others, the ones most likely to work first.":
         "Chế độ Tự động bắt đầu với máy chủ đã đăng nhập thành công gần nhất, sau đó thử các máy chủ khác, ưu tiên những máy chủ có khả năng hoạt động cao nhất.",

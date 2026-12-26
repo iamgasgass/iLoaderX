@@ -52,6 +52,10 @@ p12-keystore = { version = "0.3.0-rc4", package = "isideload-p12-keystore" }
 zip = { version = "8.3", default-features = false, features = ["deflate"] }
 apple-codesign-quick = "0.1.0"
 sha1 = "0.11.0"
+# On-device anisette (src/anisette/macos_adi.rs): the interpreter, and zlib for
+# the block of Apple's disk image the daemon is in.
+mac-adi = { path = "../../mac-adi" }
+flate2 = "1.1"
 
 # There is a bug in rustls-platform-verifier that causes an invalid certificate error with apple's root cert.
 # It has been fixed already but I am waiting for a new release before I can update the dependency.

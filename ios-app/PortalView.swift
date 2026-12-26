@@ -297,6 +297,7 @@ struct PortalView: View {
                     appIDsCard(overview).cascadeItem(3)
                     groupsCard(overview).cascadeItem(4)
                 }
+                anisetteCard.cascadeItem(5)
             }
             .padding(20)
             .pageColumn()
@@ -372,6 +373,34 @@ struct PortalView: View {
             }
         }
         .buttonStyle(PrimaryButtonStyle())
+        .disabled(manager.isWorking || engine.isRunning)
+    }
+
+    // MARK: Anisette
+
+    /// The same switch as Settings › Anisette Server's, where the portal's
+    /// sign-in is made.
+    private var anisetteCard: some View {
+        PanelCard {
+            VStack(alignment: .leading, spacing: 12) {
+                SectionTitle(title: L("Anisette"), systemImage: "desktopcomputer")
+                Toggle(L("Make anisette on this iPhone"), isOn: Binding(
+                    get: { engine.usesOnDeviceAnisette },
+                    set: { on in
+                        engine.setOnDeviceAnisette(on)
+                        // The page's session is with the other's identity.
+                        account.signOut()
+                        manager.signOut()
+                    }))
+                    .font(.subheadline)
+                Text(engine.usesOnDeviceAnisette
+                     ? L("With macOS's own code, downloaded from Apple. No anisette server is used.")
+                     : L("Anisette comes from the servers in Settings."))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
         .disabled(manager.isWorking || engine.isRunning)
     }
 

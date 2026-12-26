@@ -39,7 +39,8 @@ struct StoreSignInTests {
     func stores() throws {
         let side = try bundle("Side.app", id: "com.SideStore.SideStore", binary: "…appleIDXcodeToken…")
         #expect(StoreSignIn.store(inAppAt: side)?.kind == .sideStore)
-        #expect(StoreSignIn.store(inAppAt: side)?.takesToken == true)
+        #expect(StoreSignIn.store(inAppAt: side, tokenTravels: true)?.takesToken == true)
+        #expect(StoreSignIn.store(inAppAt: side, tokenTravels: false)?.takesToken == false)
         #expect(StoreSignIn.store(inAppAt: side)?.notePath == "Library/Preferences/signin-courier.plist")
 
         let old = try bundle("Old.app", id: "com.SideStore.SideStore.TEAM123456", binary: "…appleIDPassword…")

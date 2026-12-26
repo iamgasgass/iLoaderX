@@ -108,7 +108,8 @@ struct SettingsView: View {
             }
         }
         .onAppear {
-            anisetteIsCustom = !engine.anisetteServers.contains { $0.address == engine.anisetteURL }
+            anisetteIsCustom = !engine.usesOnDeviceAnisette
+                && !engine.anisetteServers.contains { $0.address == engine.anisetteURL }
             downloadsManager.refresh()
         }
         .alert(L("Delete this download?"),
@@ -551,40 +552,57 @@ struct SettingsView: View {
 
     private var anisetteSection: some View {
         Section {
-            Picker(L("Server"), selection: anisetteSelection) {
-                Text(L("Auto")).tag(AnisetteChoice.auto)
-                Divider()
-                ForEach(engine.anisetteServers) { server in
-                    Text(server.name).tag(AnisetteChoice.server(server.address))
-                }
-                Divider()
-                Text(L("Custom…")).tag(AnisetteChoice.custom)
-            }
-            .redrawsWithAppColor()
-            if engine.anisetteAuto {
-                Text(L("Starts with %@", anisetteName))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                    .truncationMode(.middle)
-            } else if anisetteIsCustom {
-                TextField(L("Server URL"), text: Bindable(engine).anisetteURL)
-                    .textInputAutocapitalization(.never)
-                    .autocorrectionDisabled()
-                    .keyboardType(.URL)
-            } else {
-                Text(engine.anisetteURL)
-                    .font(.caption.monospaced())
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                    .truncationMode(.middle)
-            }
+            Toggle(L("Make anisette on this iPhone"), isOn: Binding(
+                get: { engine.usesOnDeviceAnisette },
+                set: { on in
+                    engine.setOnDeviceAnisette(on)
+                    anisetteIsCustom = !on
+                        && !engine.anisetteServers.contains { $0.address == engine.anisetteURL }
+                }))
+                .disabled(engine.isRunning)
+            if !engine.usesOnDeviceAnisette { anisetteServerPicker }
         } header: {
             Text(L("Anisette Server"))
         } footer: {
-            Text(engine.anisetteAuto
-                 ? L("Auto starts with the server that signed in last, then tries the others, the ones most likely to work first.")
-                 : L("Only this server is tried. If it fails, so does sign-in: choose Auto to have iLoader X try the others."))
+            if engine.usesOnDeviceAnisette {
+                Text(L("The data Apple asks a Mac for at sign-in is made here, with macOS's own code, and no server sees it. The first sign-in downloads that code from Apple (2 MB) and may ask for a verification code. Another app can't take over a sign-in made this way: to have SideStore open signed in, use a server."))
+            } else {
+                Text(engine.anisetteAuto
+                     ? L("Auto starts with the server that signed in last, then tries the others, the ones most likely to work first.")
+                     : L("Only this server is tried. If it fails, so does sign-in: choose Auto to have iLoader X try the others."))
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var anisetteServerPicker: some View {
+        Picker(L("Server"), selection: anisetteSelection) {
+            Text(L("Auto")).tag(AnisetteChoice.auto)
+            Divider()
+            ForEach(engine.anisetteServers) { server in
+                Text(server.name).tag(AnisetteChoice.server(server.address))
+            }
+            Divider()
+            Text(L("Custom…")).tag(AnisetteChoice.custom)
+        }
+        .redrawsWithAppColor()
+        if engine.anisetteAuto {
+            Text(L("Starts with %@", anisetteName))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+                .truncationMode(.middle)
+        } else if anisetteIsCustom {
+            TextField(L("Server URL"), text: Bindable(engine).anisetteURL)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .keyboardType(.URL)
+        } else {
+            Text(engine.anisetteURL)
+                .font(.caption.monospaced())
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+                .truncationMode(.middle)
         }
     }
 

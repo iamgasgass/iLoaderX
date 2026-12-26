@@ -1,3 +1,4 @@
+pub mod macos_adi;
 pub mod remote_v3;
 
 use crate::auth::grandslam::GrandSlam;
@@ -158,6 +159,20 @@ pub trait AnisetteProvider {
     async fn provision(&mut self, gs: Arc<GrandSlam>, rejected: bool) -> Result<(), Report>;
 
     fn needs_provisioning(&self) -> Result<bool, Report>;
+}
+
+/// The provider for `url`: a server's, or this device's own ADI for
+/// `macos_adi::ADDRESS`. `storage` keeps the identities.
+pub fn provider_for(
+    url: &str,
+    storage: Box<dyn crate::util::storage::SideloadingStorage>,
+) -> Result<AnisetteDataGenerator, Report> {
+    let provider: Arc<RwLock<dyn AnisetteProvider + Send + Sync>> = if macos_adi::is_this_device(url) {
+        Arc::new(RwLock::new(macos_adi::MacosAdiProvider::new(storage)))
+    } else {
+        Arc::new(RwLock::new(remote_v3::RemoteV3AnisetteProvider::new(url, storage, "0".to_string())?))
+    };
+    Ok(AnisetteDataGenerator::new(provider))
 }
 
 /// True if `report` is, or was caused by, `SideloadError::AnisetteNotProvisioned`.

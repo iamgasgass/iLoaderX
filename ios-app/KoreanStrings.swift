@@ -618,6 +618,18 @@ let koreanStrings: [String: String] = [
     "Custom…": "직접 입력…",
     "Server URL": "서버 URL",
     "Anisette Server": "Anisette 서버",
+    "this iPhone": "이 iPhone",
+    "Apple ID sign-in failed with the anisette made on this iPhone. Error: %@":
+        "이 iPhone에서 만든 anisette로 Apple ID 로그인에 실패했습니다. 오류: %@",
+    "The anisette servers weren't tried: turn off “Make anisette on this iPhone” to use them.":
+        "anisette 서버는 시도하지 않았습니다. 사용하려면 “이 iPhone에서 anisette 만들기”를 끄세요.",
+    "Make anisette on this iPhone": "이 iPhone에서 anisette 만들기",
+    "The data Apple asks a Mac for at sign-in is made here, with macOS's own code, and no server sees it. The first sign-in downloads that code from Apple (2 MB) and may ask for a verification code. Another app can't take over a sign-in made this way: to have SideStore open signed in, use a server.":
+        "로그인할 때 Apple이 Mac에 요구하는 데이터를 macOS의 코드로 여기에서 만들며, 어떤 서버도 볼 수 없습니다. 첫 로그인 때 그 코드를 Apple에서 다운로드하고(2 MB) 확인 코드를 요청할 수 있습니다. 이렇게 한 로그인은 다른 앱이 이어받을 수 없으므로, SideStore가 로그인된 상태로 열리게 하려면 서버를 사용하세요.",
+    "Anisette": "Anisette",
+    "With macOS's own code, downloaded from Apple. No anisette server is used.":
+        "Apple에서 다운로드한 macOS 코드로 만듭니다. anisette 서버를 사용하지 않습니다.",
+    "Anisette comes from the servers in Settings.": "anisette는 설정의 서버에서 가져옵니다.",
     "Starts with %@": "%@부터 시작",
     "Auto starts with the server that signed in last, then tries the others, the ones most likely to work first.":
         "자동은 마지막으로 로그인에 성공한 서버부터 시작해서, 작동할 가능성이 높은 순서대로 나머지 서버를 시도합니다.",
