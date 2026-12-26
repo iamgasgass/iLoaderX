@@ -2605,7 +2605,7 @@ keeps Direct Connection out for a while (`isHeldOff`), so a run that waits at a 
 Loopback, or with Direct Connection again on another network. "Pause to switch VPNs" doesn't pause
 while Direct Connection answers or another iPhone is worked on: there's no VPN to switch then.
 
-## iLoader X: the client configuration belongs to the on-device engine (branch `xtools`)
+## iLoader X: the client configuration belongs to the on-device engine (1.8.1)
 
 SideStore's Anisette Client Configuration sets what its own anisette engine tells Apple, so iLoader X's
 (`ios-app/AnisetteClient.swift`) reaches only the one on this iPhone: a server says itself what it is, and the

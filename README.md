@@ -7,7 +7,7 @@
 **Install SideStore and LiveContainer directly on your iPhone. No PC required.**
 
 <!-- release:line:start -->
-**Version 1.8.0** (2026-12-25) · Bundle ID `com.iamgasgass.iloaderx` · iOS 17.4+ (iOS 27 pairs with itself) · built with Xcode 27.2 / iOS 27.2 SDK
+**Version 1.8.1** (2026-12-26, branch `xtools`; the latest release is [1.8.0](https://github.com/iamgasgass/iLoaderX/releases/tag/v1.8.0)) · Bundle ID `com.iamgasgass.iloaderx` · iOS 17.4+ (iOS 27 pairs with itself) · built with Xcode 27.2 / iOS 27.2 SDK
 <!-- release:line:end -->
 
 [![Install](https://img.shields.io/badge/Install-iLoader%20X-AC1A32?style=for-the-badge)](https://iamgasgass.github.io/iLoaderX/)
@@ -273,17 +273,18 @@ siboot X pairs, signs and installs iLoader X, and hands it the pairing and the c
 "Auth error -29004", "possible environment mismatch", is Apple turning down the made-up Mac the
 sign-in comes from (the anisette identity) before it looks at your Apple account or password. Your
 account is fine. Since about 20 December 2026 Apple refuses many new identities, roughly half at first
-and eleven in twelve on 25 December, and never takes one it has refused.
+eleven in twelve on 25 December and about thirty in thirty-one on 26 December, and never takes one it has refused.
 
 iLoader X 1.7.6 and older keep the refused identity, so trying again gives the same error. From
 1.8.0 on, iLoader X makes another and tries again by itself, as siboot X does from 2.11.0 (1.10.0 in iSH), and Apple asks for a verification code
-once more. On branch `xtools` it makes up to twenty on each server instead of six, so a first sign-in can
-take up to two and a half minutes. Leave Settings › Anisette Server on Auto, which goes on to a second
-server when one keeps being refused.
+once more. 1.8.1 makes up to twenty on each server instead of six, so a first sign-in can take up to two and
+a half minutes. Leave Settings › Anisette Server on Auto, which goes on to a second server when one keeps
+being refused. With **Make anisette on this iPhone** there's no second server: if the twenty are refused, sign in
+again, which goes on with new ones. The identity Apple takes is kept for the next sign-ins, until **Reset adi.pb**.
 
 **Error -20970** is another matter: since 25 December 2026 Apple answers it, for Apple IDs that are right
 too and before the password is checked, to a sign-in that doesn't say which app it comes from. 1.8.0 shows
-it as a wrong Apple ID or password; branch `xtools` names iLoader X, which gets past it. Don't change your
+it as a wrong Apple ID or password; 1.8.1 names iLoader X, which gets past it. Don't change your
 password because of it, and don't keep trying: too many attempts can lock the account.
 
 A version that can't sign in can't sign its own update either. Install the new `iLoaderX.ipa` with
@@ -622,18 +623,18 @@ Compared with SideInstaller 2.7.1 (`11c0868`), as its licence asks:
   *app*** opens the sheet on the imported IPA, with **Save**, as it does for SideStore; Install
   then signs with the saved choices without the sheet in between (`Engine.customizeSelectedBuild`,
   `IPACustomizationStore.forInstall(of:)`). An `iloaderx://install` link still shows it first.
-- **Expiry widgets and reminders** (branch `xtools`): the App expiry widget, small, medium and large on
+- **Expiry widgets and reminders** (1.8.1): the App expiry widget, small, medium and large on
   the Home Screen, round, rectangular and inline on the Lock Screen (`ios-live-activity/ExpiryWidget.swift`).
   The app leaves the dates in the app group it was signed with, which it reads from its own profile
   (`ios-app/ExpirySnapshot.swift`): signed without one, the widgets stay empty and Settings says so.
   Settings › App expiry has the reminders (`ExpiryCenter.swift`), and Settings › Refresh › Refresh in
   the background asks iOS for a processing task when an app has 3 days left or less
   (`BackgroundRefresh.swift`); iOS picks when, and Direct Connection or a loopback has to be on.
-- **Tools › Developer portal** (branch `xtools`): the team's devices, App IDs and app groups, with add,
+- **Tools › Developer portal** (1.8.1): the team's devices, App IDs and app groups, with add,
   delete and each App ID's provisioning profile (`ios-app/PortalView.swift`, `rust-core/src/portal.rs`,
   `si_portal`). A free Apple ID can't take a device off again, and a deleted App ID still counts
   towards its 10 in 7 days.
-- **SideStore and AltStore open signed in** (branch `xtools`, Settings › SideStore, AltStore): iLoader X
+- **SideStore and AltStore open signed in** (1.8.1, Settings › SideStore, AltStore): iLoader X
   adds a small library of its own to the store it installs, SignInCourier (`signin-courier/`, source
   and build script; the built one is `ios-app/SignInCourier.bin`), and leaves a note in the store's
   container. When the store first opens, the library moves the note into the store's Keychain, marks
@@ -644,17 +645,16 @@ Compared with SideInstaller 2.7.1 (`11c0868`), as its licence asks:
   unread after 7 days; for SideStore inside LiveContainer it lies in LiveContainer's Documents, which
   the Files app shows. Not done with an imported certificate, nor for a store signed in with another
   Apple ID (`ios-app/StoreSignIn.swift`).
-- **Anisette made on this iPhone** (branch `xtools`, Settings › Anisette Server and Tools › Developer
+- **Anisette made on this iPhone** (1.8.1, Settings › Anisette Server and Tools › Developer
   portal, off by default): the data Apple asks a Mac for at sign-in, made by **macOS's own ADI daemon**
   instead of a server. iLoader X downloads it from Apple's servers, out of a macOS installer's recovery
   image (one 2 MB block of it), uses it only if its SHA-256 is the expected one, and runs it in an
   x86-64 interpreter of its own (`rust-core/mac-adi`, no JIT; `isideload/src/anisette/macos_adi.rs`).
   Nothing of Apple's is in this repository or in the .ipa. It has an identity and a saved sign-in of
   its own, so the servers' are as they were on going back, and Auto never goes to it. That identity
-  works in no other app: with it, SideStore and Madeira aren't handed the sign-in. Apple provisions it
-  and its headers are made, both checked against Apple's servers; a whole sign-in with an Apple ID
-  hasn't been tried yet.
-- **Client configuration** (branch `xtools`, Tools › Developer portal and Settings › Anisette Server): what
+  works in no other app: with it, SideStore and Madeira aren't handed the sign-in. Confirmed working on an
+  iPhone (26 December 2026).
+- **Client configuration** (1.8.1, Tools › Developer portal and Settings › Anisette Server): what
   this iPhone's own anisette engine tells Apple it is, with everything SideStore's page of that name has.
   Client info, user agent, device identifier, local user ID, serial number, routing info, language, time
   zone and Xcode version, by hand or as JSON; import and export in SideStore's file format; what an anisette
@@ -665,8 +665,9 @@ Compared with SideInstaller 2.7.1 (`11c0868`), as its licence asks:
   couldn't take is refused before it's saved. Another client info, device identifier or local user ID is
   another Mac to Apple, with an identity and a sign-in of its own. A server says itself what it is, so none
   of this reaches a sign-in made through one (`ios-app/AnisetteClient.swift`,
-  `isideload/src/anisette/client_config.rs`). **Not tried on an iPhone, nor with an Apple ID.**
-- **My apps › Delete app** (branch `xtools`), on a long press, and **Sources check the SHA-256** a source
+  `isideload/src/anisette/client_config.rs`). The values set by hand and the resets
+  haven't been confirmed on an iPhone yet.
+- **My apps › Delete app** (1.8.1), on a long press, and **Sources check the SHA-256** a source
   gives (`sha256`, as SideStore's do) before an .ipa is kept.
 - **Quick refresh** (1.7.5, on by default, Settings › Refresh; as AltStore, SideStore, BariStore
   and siboot X's `quick_refresh`): a refresh renews only the provisioning profiles of the apps it
@@ -777,7 +778,7 @@ Compared with SideInstaller 2.7.1 (`11c0868`), as its licence asks:
   - in Shortcuts, **Is Loopback On** is **Is Backup Connection On**, and **Can iLoader X Connect** is new.
   - Left out: the certificate store and re-signing of the official app, its own release workflow, and its beta
     “Refresh with profiles only”, which iLoader X's Quick refresh already does.
-- **SideInstaller 2.7.1** (branch `xtools`) merged in the same way:
+- **SideInstaller 2.7.1** (1.8.1) merged in the same way:
   - **sign-in past error -20970**: the sign-in requests name iLoader X, without which Apple turns down Apple
     IDs that are right (`app_headers` in isideload's `apple_account.rs`);
   - **up to 20 anisette identities** on each of two servers, up from six, as Apple now refuses eleven in twelve;
@@ -799,6 +800,27 @@ Compared with SideInstaller 2.7.1 (`11c0868`), as its licence asks:
   names) are unchanged, so upstream changes merge cleanly.
 
 ## Releases
+
+### iLoader X 1.8.1 (2026-12-26)
+
+**Developer portal, expiry widgets, and anisette made on this iPhone** (with SideInstaller 2.7.1)
+
+Not published as a release yet: it's on branch `xtools`, and its `.ipa` is the artifact of the branch's last
+[Build IPA run](https://github.com/iamgasgass/iLoaderX/actions/workflows/build.yml?query=branch%3Axtools)
+(a GitHub account is needed to download it).
+
+- **Developer portal** (Tools): the team's devices, App IDs and app groups, to add and delete, and each App ID's
+  provisioning profile.
+- **Expiry widgets** for the Home Screen and the Lock Screen, reminders before an app expires, and Refresh in the
+  background.
+- **SideStore and AltStore open signed in**: SideStore with a token, never the password.
+- **Anisette made on this iPhone** (Settings › Anisette Server, off by default): macOS's own ADI instead of a server.
+  Confirmed working on an iPhone.
+- **Client configuration**, with everything SideStore's page has, **Reset to defaults** and **Reset adi.pb**.
+- **Sign-in gets past error -20970**, and makes up to twenty anisette identities on each server when Apple answers
+  -29004 ([more](#sign-in-stops-at-error--29004)).
+- **My apps › Delete app**, and sources' SHA-256 checked before an .ipa is kept.
+- New strings translated in all nine languages.
 
 <!-- release:latest:start -->
 ### Latest: iLoader X 1.8.0 (2026-12-25)
