@@ -216,6 +216,23 @@ async fn list_kinds(dev: &mut DeveloperSession) -> Result<HashMap<String, Kind>,
     Ok(kinds(&listed))
 }
 
+/// The team's type as AltSign's `ALTTeamType` numbers it, which SideStore and
+/// AltStore keep in their database: 1 free, 2 individual, 3 organization, and
+/// 0 when Apple's listing couldn't be read or didn't say.
+pub(crate) async fn kind_number(dev: &mut DeveloperSession, team: &DeveloperTeam) -> u8 {
+    let kind = list_kinds(dev).await.ok().and_then(|k| k.get(&team.team_id).copied());
+    number(kind.unwrap_or(Kind::Unknown), team.r#type.as_deref())
+}
+
+fn number(kind: Kind, team_type: Option<&str>) -> u8 {
+    match (kind, team_type) {
+        (Kind::Free, _) => 1,
+        (Kind::Paid, Some("Company/Organization")) => 3,
+        (Kind::Paid, _) => 2,
+        (Kind::Unknown, _) => 0,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -255,6 +272,14 @@ mod tests {
         assert_eq!(Kind::of(individual, &[]), Kind::Unknown);
         assert_eq!(Kind::of(Some("Something Else"), &names(&["Free"])), Kind::Unknown);
         assert_eq!(Kind::of(None, &names(&["Free"])), Kind::Unknown);
+    }
+
+    #[test]
+    fn numbered_as_the_stores_do() {
+        assert_eq!(number(Kind::Free, Some("Individual")), 1);
+        assert_eq!(number(Kind::Paid, Some("Individual")), 2);
+        assert_eq!(number(Kind::Paid, Some("Company/Organization")), 3);
+        assert_eq!(number(Kind::Unknown, None), 0);
     }
 
     /// A listTeams answer as isideload gets it, read the way its

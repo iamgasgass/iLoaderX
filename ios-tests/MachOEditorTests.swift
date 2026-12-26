@@ -361,4 +361,18 @@ struct MachOEditorTests {
             #expect(contents(of: url) == data)
         }
     }
+
+    @Test("A library added weakly gets a weak load command, once")
+    func weakDylib() throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("weak-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: url) }
+        try executable(loading: ["/usr/lib/libobjc.A.dylib"], padding: 256).write(to: url)
+        #expect(try MachOEditor.addDylib(StoreSignIn.loadPath, to: url, weak: true))
+        let command = dylibCommand(StoreSignIn.loadPath, cmd: Self.loadWeakDylib)
+        let data = try Data(contentsOf: url)
+        let name = try #require(data.range(of: Data(StoreSignIn.loadPath.utf8)))
+        #expect(data.subdata(in: name.lowerBound - 24..<name.lowerBound - 20) == le32(Self.loadWeakDylib))
+        #expect(data.subdata(in: name.lowerBound - 20..<name.lowerBound - 16) == le32(UInt32(command.count)))
+        #expect(try !MachOEditor.addDylib(StoreSignIn.loadPath, to: url, weak: true))
+    }
 }

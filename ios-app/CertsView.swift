@@ -387,7 +387,14 @@ struct CertsView: View {
 
     /// Offers the exported .p12 to Files, AirDrop or a signing app, then deletes
     /// it and its folder: it holds the private key.
-    private func share(_ file: URL) {
+    private func share(_ file: URL) { ShareOnce.present(file) }
+}
+
+/// The share sheet for a file written only to be shared, deleted with its
+/// folder once the sheet closes.
+@MainActor
+enum ShareOnce {
+    static func present(_ file: URL) {
         let folder = file.deletingLastPathComponent()
         // The password prompt may still be animating away.
         var top = UIApplication.shared.topViewController

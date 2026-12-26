@@ -99,6 +99,13 @@ enum InstalledAppsLedger {
         return changed
     }
 
+    /// What a new install's own profile says, until the next read: the
+    /// widgets and reminders count from it at once.
+    static func note(_ bundleID: String, name: String, expires: Date, defaults: UserDefaults = .standard,
+                     device: String? = InstalledAppsLedger.currentDevice) {
+        sync([bundleID: (name: name, expires: expires)], defaults: defaults, device: device)
+    }
+
     /// One app iLoader X installed on an iPhone, for Tools › Devices.
     struct Entry: Equatable {
         let bundleID: String

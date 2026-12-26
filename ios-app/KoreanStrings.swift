@@ -2173,4 +2173,72 @@ let koreanStrings: [String: String] = [
     "Connection": "연결",
     "iOS hands iLoader X its own crashes the next time it opens. Crash logs from SideStore, LiveContainer and Madeira are read from this iPhone.":
         "iLoader X 자체의 충돌 정보는 iOS가 다음에 앱을 열 때 전달해 줍니다. SideStore, LiveContainer, Madeira의 충돌 로그는 이 iPhone에서 읽어 옵니다.",
+
+    // MARK: - Developer portal, expiry, store sign-in
+
+    "%@ created.": "%@을(를) 생성했습니다.",
+    "%@ deleted.": "%@을(를) 삭제했습니다.",
+    "%@ is registered. Apps signed from now on can be installed on it.":
+        "%@을(를) 등록했습니다. 이제부터 서명하는 앱을 이 기기에 설치할 수 있습니다.",
+    "%@: open iLoader X and refresh to keep using them.": "%@: 계속 사용하려면 iLoader X를 열고 새로 고치세요.",
+    "%d days before": "%d일 전",
+    "%d more": "%d개 더",
+    "1 day before": "1일 전",
+    "A free Apple ID makes 10 App IDs in 7 days, and deleting one doesn't give its place back sooner.":
+        "무료 Apple ID는 7일 동안 App ID를 10개까지 만들 수 있으며, 하나를 삭제해도 자리가 더 빨리 비지 않습니다.",
+    "A team's profiles hold every device registered with it. A free Apple ID can't take one off again.":
+        "팀의 프로파일에는 등록된 모든 기기가 포함됩니다. 무료 Apple ID로는 등록한 기기를 다시 제거할 수 없습니다.",
+    "App expiry": "앱 만료",
+    "App groups": "앱 그룹",
+    "Apple's answer has no profile in it.": "Apple의 응답에 프로파일이 없습니다.",
+    "Apps of the same team that share a group can share files.": "같은 팀에서 그룹을 공유하는 앱은 파일을 공유할 수 있습니다.",
+    "Apps that expire in %d days": "%d일 후 만료되는 앱",
+    "Apps that expire tomorrow": "내일 만료되는 앱",
+    "Apps that share files through it can't be refreshed until it's made again.":
+        "이 그룹으로 파일을 공유하는 앱은 그룹을 다시 만들 때까지 새로 고칠 수 없습니다.",
+    "Couldn't refresh in the background": "백그라운드에서 새로 고칠 수 없음",
+    "Create": "생성",
+    "Creating": "생성 중",
+    "Delete %@?": "%@을(를) 삭제하시겠습니까?",
+    "Delete app": "앱 삭제",
+    "Deleting": "삭제 중",
+    "Developer portal": "개발자 포털",
+    "Download profile": "프로파일 다운로드",
+    "Downloading the profile": "프로파일 다운로드 중",
+    "Expires in %d days": "%d일 후 만료",
+    "Hand over the password too": "암호도 전달",
+    "In the background, iLoader X refreshes the apps with less than 3 days left when iOS lets it, usually while the iPhone charges. Direct Connection or Loopback has to be on then, and iOS doesn't promise when, or whether, it runs.":
+        "백그라운드에서 iLoader X는 iOS가 허용할 때, 보통 iPhone이 충전 중일 때 3일 미만 남은 앱을 새로 고칩니다. 그때 Direct Connection 또는 Loopback이 켜져 있어야 하며, iOS는 언제 실행될지, 실행될지 여부도 보장하지 않습니다.",
+    "New App ID": "새 App ID",
+    "New app group": "새 앱 그룹",
+    "No app groups yet.": "아직 앱 그룹이 없습니다.",
+    "No devices registered yet.": "아직 등록된 기기가 없습니다.",
+    "Notifications are off for iLoader X. Turn them on in Settings › Notifications.":
+        "iLoader X의 알림이 꺼져 있습니다. 설정 › 알림에서 켜세요.",
+    "Open them signed in": "로그인된 상태로 열기",
+    "Options for %@": "%@ 옵션",
+    "Read the portal": "포털 읽기",
+    "Reading the portal": "포털 읽는 중",
+    "Refresh in the background": "백그라운드에서 새로 고침",
+    "Register": "등록",
+    "Register a device": "기기 등록",
+    "Registering": "등록 중",
+    "Remind me": "알림 시점",
+    "Remind me before apps expire": "앱이 만료되기 전에 알림",
+    "SideStore installed with your Apple ID opens already signed in. It gets a token for Apple's developer portal and your certificate, not your password. AltStore and older SideStore builds sign in only with the password: they get it if you turn on the second switch, and ask for it otherwise. A small library added to the store moves all this into its Keychain the first time it opens, then deletes the file it came in. Open the store right after installing it.":
+        "사용자의 Apple ID로 설치한 SideStore는 로그인된 상태로 열립니다. 암호가 아니라 Apple 개발자 포털용 토큰과 인증서를 받습니다. AltStore와 이전 SideStore 버전은 암호로만 로그인합니다. 두 번째 스위치를 켜면 암호를 받고, 그렇지 않으면 직접 묻습니다. 스토어에 추가된 작은 라이브러리가 처음 열릴 때 이 모든 것을 스토어의 키체인으로 옮긴 다음 전달에 쓰인 파일을 삭제합니다. 설치한 직후 스토어를 여세요.",
+    "That isn't a UDID. It's 40 letters and digits, or 8 and 16 with a dash between them.":
+        "UDID가 아닙니다. 영문자와 숫자 40자이거나, 하이픈으로 구분된 8자와 16자입니다.",
+    "That isn't an identifier. It's two or more parts with dots between them, such as com.example.app, in letters, digits and dashes.":
+        "식별자가 아닙니다. com.example.app처럼 점으로 구분된 두 부분 이상이며, 영문자, 숫자, 하이픈으로 이루어집니다.",
+    "The App expiry widgets, for the Home Screen and the Lock Screen, show the same dates.":
+        "홈 화면과 잠금 화면용 App expiry 위젯에도 같은 날짜가 표시됩니다.",
+    "The Home Screen and Lock Screen widgets need an app group, which this copy of iLoader X wasn't signed with. Install it with siboot X or iLoader X to use them.":
+        "홈 화면과 잠금 화면 위젯에는 앱 그룹이 필요하지만, 이 iLoader X는 앱 그룹 없이 서명되었습니다. 사용하려면 siboot X 또는 iLoader X로 설치하세요.",
+    "The app that uses it opens until its profile runs out, but can't be refreshed: it needs a new App ID.":
+        "이 App ID를 쓰는 앱은 프로파일이 만료될 때까지 열리지만 새로 고칠 수는 없습니다. 새 App ID가 필요합니다.",
+    "This deletes the app and its data from the iPhone. Its App ID stays with your Apple ID.":
+        "앱과 데이터가 iPhone에서 삭제됩니다. App ID는 사용자의 Apple ID에 그대로 남습니다.",
+    "the file isn't the one its source describes (its SHA-256 differs), so it wasn't kept":
+        "파일이 소스에서 설명한 것과 다르므로(SHA-256 불일치) 보관하지 않았습니다",
 ]

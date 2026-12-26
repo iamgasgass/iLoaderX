@@ -552,6 +552,11 @@ final class Engine {
     var deviceSummary: String?
 
     /// The connected iPhone's UDID and name, from the lockdown handshake.
+    /// An expiry widget or reminder was tapped: `RootView` opens My apps.
+    var myAppsWanted = false
+    /// The SHA-256 a source gives for the .ipa at each address (lowercase
+    /// hex), which its download has to have.
+    @ObservationIgnored var expectedSHA256: [String: String] = [:]
     private(set) var deviceUDID: String?
     private(set) var deviceName: String?
     /// This iPhone as lockdown last described it (name, model, iOS, UDID),
@@ -2684,6 +2689,14 @@ final class Engine {
             }
             // The download lives in its own staging directory; remove all of it.
             defer { try? FileManager.default.removeItem(at: downloaded.deletingLastPathComponent()) }
+            if let expected = expectedSHA256[url.absoluteString] {
+                let actual = await Task.detached { IPALibrary.sha256(of: downloaded) }.value
+                guard actual == expected else {
+                    log("⛔️ Import: SHA-256 \(actual ?? "unreadable"), the source says \(expected).")
+                    throw EngineError.message(L("the file isn't the one its source describes (its SHA-256 differs), so it wasn't kept"))
+                }
+                log("SHA-256 matches the source's.")
+            }
             let dest = try await Self.copyImport(from: downloaded)
             showCustomImport(dest)
             // Clear the cached path so the next run uses the new file.
@@ -2938,7 +2951,8 @@ final class Engine {
             let path = try await withAppleSession {
                 try self.performSign(session: $0, ipa: ipa, udid: udid, deviceName: name,
                                      pairingFilePath: pairingPath,
-                                     forMadeira: source == .madeira || Self.isMadeira(ipaPath: ipa))
+                                     forMadeira: source == .madeira || Self.isMadeira(ipaPath: ipa),
+                                     opensSignedIn: true)
             }
             signedAppPath = path
             // Read the app's name from the signed bundle (imported IPAs have none before this).
@@ -3045,17 +3059,23 @@ final class Engine {
     /// less than they're signed with (isideload's `MemoryLimit`). A refusal from
     /// Apple only leaves it out.
     ///
+    /// `opensSignedIn` adds SignInCourier to a store that's being installed;
+    /// a refresh has nothing to hand it.
+    ///
     /// `forMadeira` signs the way Madeira needs: with that capability required,
     /// and without an app group. Madeira renews its own profile and registers
     /// its App ID again when it runs out; it can restore the first on a new App
     /// ID, not the second.
     private func performSign(session: OpaquePointer, ipa: String, udid: String, deviceName: String,
-                             pairingFilePath: String, forMadeira: Bool) throws -> String {
+                             pairingFilePath: String, forMadeira: Bool,
+                             opensSignedIn: Bool = false) throws -> String {
         // As the Customize sheet left it: changed, and with its entitlements.
         let customized = try IPACustomizer.prepare(ipa: ipa, store: .forInstall(of: URL(fileURLWithPath: ipa))) {
             log($0)
         }
-        let ipa = customized?.app ?? ipa
+        var ipa = customized?.app ?? ipa
+        // An install's SideStore or AltStore opens signed in (StoreSignIn).
+        if opensSignedIn { ipa = StoreSignIn.prepare(ipa: ipa) { log($0) } }
         log("Signing \(ipa) …")
         if forMadeira {
             log("Signing for Madeira: Increased Memory Limit on its App ID (it shows as Memory+), and no app group.")
@@ -3183,6 +3203,7 @@ final class Engine {
         let replacesItself = otherDevice == nil && installed != nil && installed == Bundle.main.bundleIdentifier
         if replacesItself, let installed {
             InstalledAppsLedger.record(installed, flush: true)
+            noteExpiry(of: installed, signedAt: bundle)
         }
         do {
             // iOS drops the idle tunnel during sign-in and signing, and
@@ -3206,8 +3227,22 @@ final class Engine {
         installProgress = 1
         if !replacesItself, let installed {
             InstalledAppsLedger.record(installed)
+            noteExpiry(of: installed, signedAt: bundle)
         }
         setStep(.install, .done)
+    }
+
+    /// When the app just signed expires, by the profile it was signed with,
+    /// for the widgets and reminders.
+    @MainActor
+    private func noteExpiry(of bundleID: String, signedAt bundle: String) {
+        let app = URL(fileURLWithPath: bundle)
+        guard let data = try? Data(contentsOf: app.appendingPathComponent("embedded.mobileprovision")),
+              let expires = ProvisioningProfile(data: data)?.expirationDate else { return }
+        let info = NSDictionary(contentsOf: app.appendingPathComponent("Info.plist"))
+        let name = info?["CFBundleDisplayName"] as? String ?? info?["CFBundleName"] as? String ?? ""
+        InstalledAppsLedger.note(bundleID, name: name, expires: expires)
+        ExpiryCenter.update()
     }
 
     /// Whether an install whose answer was lost went through, over a new link
@@ -3335,10 +3370,12 @@ final class Engine {
             accountConfig = await accountConfigJSON(source: source)
         }
         let udid = deviceUDID
+        let password = applePassword, ios = deviceDetails?.ios
         do {
             let handed = try await onDeviceQueue {
                 try self.performWritePairing(path: path, udid: udid, source: source,
-                                             accountConfig: accountConfig, prepared: prepared)
+                                             accountConfig: accountConfig, password: password, ios: ios,
+                                             prepared: prepared)
             }
             madeiraHandoff = handed.madeira
             altStoreHoldsPairing = handed.altStorePairing
@@ -3368,7 +3405,7 @@ final class Engine {
     /// Returns what Madeira was handed, when the app is Madeira, and whether
     /// AltStore got the pairing file, when it's AltStore.
     private func performWritePairing(path: String, udid: String?, source: InstallSource,
-                                     accountConfig: String?,
+                                     accountConfig: String?, password: String, ios: String?,
                                      prepared: PreparedPairing? = nil) throws -> Handed {
         guard connection.isConnected else { throw EngineError.message(L("Device link dropped — reconnect.")) }
         let size = fileSize(path)
@@ -3416,6 +3453,12 @@ final class Engine {
             handed.signIn = handOffMadeiraSignIn(accountConfig, bundleID: bundleID)
             return Handed(madeira: handed)
         }
+        // SignInCourier's note, which holds the certificate too.
+        let opensSignedIn = signedAppOpensSignedIn
+        if opensSignedIn, let accountConfig {
+            handOffStoreSignIn(accountConfig, bundleID: bundleID, appName: appName, udid: udid,
+                               password: password, ios: ios)
+        }
         if source == .altStore {
             return Handed(altStorePairing: try handOffAltStorePairing(placementPath: placement,
                                                                       bundleID: bundleID))
@@ -3442,7 +3485,7 @@ final class Engine {
 
         // Give SideStore the signing certificate so its first sign-in reuses it
         // instead of creating a new one and asking to resign. Failures only log.
-        if let accountConfig, let remoteRel = accountConfigRemoteRelativePath(source: source) {
+        if !opensSignedIn, let accountConfig, let remoteRel = accountConfigRemoteRelativePath(source: source) {
             do {
                 let handed = try connection.writeFile(intoBundleID: bundleID,
                                                       remoteRelativePath: remoteRel,
@@ -3542,6 +3585,7 @@ final class Engine {
             return nil
         }
         if signedAppIsMadeira(source) { return await madeiraSigningAccountJSON() }
+        if signedAppOpensSignedIn { return await storeSignInJSON() }
         guard accountConfigRemoteRelativePath(source: source) != nil else { return nil }
         guard hasAppleSession else {
             log("No Apple ID session to build the account config from — skipping the certificate hand-off.")
@@ -3597,6 +3641,56 @@ final class Engine {
         } catch {
             log("⚠️ Couldn't read the sign-in to hand to Madeira (\(short(error))). It won't renew its own signing: refresh it under Tools › Sideloaded apps.")
             return nil
+        }
+    }
+
+    /// Whether the app just signed carries SignInCourier, and so waits for a
+    /// note instead of `Account.sideconf`.
+    private var signedAppOpensSignedIn: Bool {
+        signedAppPath.map(StoreSignIn.isCarried(byAppAt:)) ?? false
+    }
+
+    /// What the store's note is made of (`StoreSignIn.SignIn`), as JSON.
+    @MainActor
+    private func storeSignInJSON() async -> String? {
+        guard hasAppleSession else { return nil }
+        do {
+            return try await withAppleSession { session -> String? in
+                var json: UnsafeMutablePointer<CChar>?
+                var error: UnsafeMutablePointer<CChar>?
+                let rc = si_store_signin(session, &json, &error)
+                guard rc == 0 else {
+                    let msg = error.map { String(cString: $0) } ?? "rc=\(rc)"
+                    error.map { si_string_free($0) }
+                    throw EngineError.message(msg)
+                }
+                defer { json.map { si_string_free($0) } }
+                return json.map { String(cString: $0) }
+            }
+        } catch {
+            log("⚠️ Couldn't read the sign-in to hand to the store (\(short(error))). It asks for the Apple ID when it opens.")
+            return nil
+        }
+    }
+
+    /// Leaves the store its note (`StoreSignIn`). Runs on `deviceQueue`;
+    /// failures only log: the store then asks for the Apple ID itself.
+    private func handOffStoreSignIn(_ json: String, bundleID: String, appName: String, udid: String?,
+                                    password: String, ios: String?) {
+        guard let app = signedAppPath, let store = StoreSignIn.store(inAppAt: URL(fileURLWithPath: app)),
+              let signIn = try? JSONDecoder().decode(StoreSignIn.SignIn.self, from: Data(json.utf8)),
+              let note = StoreSignIn.note(for: store, signIn: signIn,
+                                          password: StoreSignIn.mayHandPassword ? password : nil,
+                                          udid: udid, ios: ios)
+        else {
+            log("⚠️ The sign-in for \(appName) is incomplete, so it wasn't handed over. \(appName) asks for the Apple ID when it opens.")
+            return
+        }
+        do {
+            let written = try connection.updatePlist(inBundleID: bundleID, containerPath: store.notePath) { $0 = note }
+            log("Sign-in handed to \(appName): /\(store.notePath) written and read-back VERIFIED (\(written) bytes). It holds \(store.takesToken ? "a developer-portal token and the anisette identity, not the password" : "the Apple ID and its password, which this store signs in with"). \(appName) moves it into its Keychain and deletes it the first time it opens.")
+        } catch {
+            log("⚠️ Couldn't hand \(appName) the sign-in (\(short(error))). It asks for the Apple ID when it opens.")
         }
     }
 
@@ -4525,6 +4619,11 @@ final class Engine {
     func receiveLink(_ url: URL) {
         // Shortcuts, back from turning on Personal Hotspot.
         if HotspotWake.shared.takes(url) { return }
+        // The expiry widgets, tapped.
+        if url.host?.lowercased() == "myapps" {
+            myAppsWanted = true
+            return
+        }
         let answersSideStore = sideStorePairingRequestedAt
             .map { Date().timeIntervalSince($0) < Self.sideStoreReplyWindow } ?? false
         let answersCertificateRequest = sideStoreCertificateRequest
@@ -5139,6 +5238,14 @@ final class Engine {
             }
         }
         return (removed, failure)
+    }
+
+    /// My apps' Delete: takes the app and its data off the device.
+    @MainActor
+    func uninstallApp(_ bundleID: String) async throws {
+        try await ensurePairingConnection()
+        try await onDeviceQueue { try self.connection.uninstallApp(bundleID: bundleID) }
+        log("Apps: \(bundleID) deleted.")
     }
 
     // MARK: Refreshing what's already installed

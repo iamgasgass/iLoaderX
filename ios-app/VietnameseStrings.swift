@@ -2217,4 +2217,72 @@ let vietnameseStrings: [String: String] = [
     "Connection": "Kết nối",
     "iOS hands iLoader X its own crashes the next time it opens. Crash logs from SideStore, LiveContainer and Madeira are read from this iPhone.":
         "iOS chuyển các sự cố của chính iLoader X cho ứng dụng vào lần mở tiếp theo. Nhật ký sự cố của SideStore, LiveContainer và Madeira được đọc từ iPhone này.",
+
+    // MARK: - Developer portal, expiry, store sign-in
+
+    "%@ created.": "Đã tạo %@.",
+    "%@ deleted.": "Đã xóa %@.",
+    "%@ is registered. Apps signed from now on can be installed on it.":
+        "Đã đăng ký %@. Các ứng dụng được ký từ giờ có thể cài lên thiết bị này.",
+    "%@: open iLoader X and refresh to keep using them.": "%@: mở iLoader X và làm mới để tiếp tục dùng.",
+    "%d days before": "Trước %d ngày",
+    "%d more": "thêm %d",
+    "1 day before": "Trước 1 ngày",
+    "A free Apple ID makes 10 App IDs in 7 days, and deleting one doesn't give its place back sooner.":
+        "Apple ID miễn phí tạo được 10 App ID trong 7 ngày, và xóa một cái không trả lại chỗ sớm hơn.",
+    "A team's profiles hold every device registered with it. A free Apple ID can't take one off again.":
+        "Hồ sơ của một nhóm chứa mọi thiết bị đã đăng ký với nhóm đó. Apple ID miễn phí không thể gỡ thiết bị ra nữa.",
+    "App expiry": "Thời hạn ứng dụng",
+    "App groups": "Nhóm ứng dụng",
+    "Apple's answer has no profile in it.": "Phản hồi của Apple không có hồ sơ nào.",
+    "Apps of the same team that share a group can share files.": "Các ứng dụng cùng nhóm phát triển có chung một nhóm ứng dụng có thể chia sẻ tệp.",
+    "Apps that expire in %d days": "Ứng dụng hết hạn sau %d ngày",
+    "Apps that expire tomorrow": "Ứng dụng hết hạn vào ngày mai",
+    "Apps that share files through it can't be refreshed until it's made again.":
+        "Các ứng dụng chia sẻ tệp qua nhóm này không thể làm mới cho đến khi nhóm được tạo lại.",
+    "Couldn't refresh in the background": "Không thể làm mới trong nền",
+    "Create": "Tạo",
+    "Creating": "Đang tạo",
+    "Delete %@?": "Xóa %@?",
+    "Delete app": "Xóa ứng dụng",
+    "Deleting": "Đang xóa",
+    "Developer portal": "Cổng nhà phát triển",
+    "Download profile": "Tải hồ sơ",
+    "Downloading the profile": "Đang tải hồ sơ",
+    "Expires in %d days": "Hết hạn sau %d ngày",
+    "Hand over the password too": "Chuyển cả mật khẩu",
+    "In the background, iLoader X refreshes the apps with less than 3 days left when iOS lets it, usually while the iPhone charges. Direct Connection or Loopback has to be on then, and iOS doesn't promise when, or whether, it runs.":
+        "Trong nền, iLoader X làm mới các ứng dụng còn dưới 3 ngày khi iOS cho phép, thường là lúc iPhone đang sạc. Khi đó Direct Connection hoặc Loopback phải đang bật, và iOS không đảm bảo khi nào, hay có chạy hay không.",
+    "New App ID": "App ID mới",
+    "New app group": "Nhóm ứng dụng mới",
+    "No app groups yet.": "Chưa có nhóm ứng dụng nào.",
+    "No devices registered yet.": "Chưa có thiết bị nào được đăng ký.",
+    "Notifications are off for iLoader X. Turn them on in Settings › Notifications.":
+        "Thông báo đang tắt cho iLoader X. Hãy bật trong Cài đặt › Thông báo.",
+    "Open them signed in": "Mở với tài khoản đã đăng nhập",
+    "Options for %@": "Tùy chọn cho %@",
+    "Read the portal": "Đọc cổng",
+    "Reading the portal": "Đang đọc cổng",
+    "Refresh in the background": "Làm mới trong nền",
+    "Register": "Đăng ký",
+    "Register a device": "Đăng ký thiết bị",
+    "Registering": "Đang đăng ký",
+    "Remind me": "Nhắc tôi",
+    "Remind me before apps expire": "Nhắc tôi trước khi ứng dụng hết hạn",
+    "SideStore installed with your Apple ID opens already signed in. It gets a token for Apple's developer portal and your certificate, not your password. AltStore and older SideStore builds sign in only with the password: they get it if you turn on the second switch, and ask for it otherwise. A small library added to the store moves all this into its Keychain the first time it opens, then deletes the file it came in. Open the store right after installing it.":
+        "SideStore cài bằng Apple ID của bạn sẽ mở ra với tài khoản đã đăng nhập. Ứng dụng nhận một token cho cổng nhà phát triển của Apple và chứng chỉ của bạn, không phải mật khẩu. AltStore và các bản SideStore cũ chỉ đăng nhập bằng mật khẩu: chúng nhận mật khẩu nếu bạn bật công tắc thứ hai, nếu không sẽ hỏi. Một thư viện nhỏ thêm vào ứng dụng sẽ chuyển mọi thứ vào Chuỗi khóa của nó trong lần mở đầu tiên, rồi xóa tệp đã mang chúng đến. Hãy mở ứng dụng ngay sau khi cài.",
+    "That isn't a UDID. It's 40 letters and digits, or 8 and 16 with a dash between them.":
+        "Đó không phải là UDID. UDID gồm 40 chữ và số, hoặc 8 và 16 ký tự ngăn bằng dấu gạch nối.",
+    "That isn't an identifier. It's two or more parts with dots between them, such as com.example.app, in letters, digits and dashes.":
+        "Đó không phải là mã định danh. Mã gồm hai phần trở lên ngăn bằng dấu chấm, như com.example.app, dùng chữ, số và dấu gạch nối.",
+    "The App expiry widgets, for the Home Screen and the Lock Screen, show the same dates.":
+        "Tiện ích App expiry cho Màn hình chính và Màn hình khóa hiển thị cùng các ngày này.",
+    "The Home Screen and Lock Screen widgets need an app group, which this copy of iLoader X wasn't signed with. Install it with siboot X or iLoader X to use them.":
+        "Tiện ích Màn hình chính và Màn hình khóa cần một nhóm ứng dụng, nhưng bản iLoader X này không được ký kèm nhóm nào. Hãy cài bằng siboot X hoặc iLoader X để dùng.",
+    "The app that uses it opens until its profile runs out, but can't be refreshed: it needs a new App ID.":
+        "Ứng dụng dùng nó vẫn mở được đến khi hồ sơ hết hạn, nhưng không thể làm mới: cần một App ID mới.",
+    "This deletes the app and its data from the iPhone. Its App ID stays with your Apple ID.":
+        "Ứng dụng và dữ liệu của nó sẽ bị xóa khỏi iPhone. App ID của nó vẫn ở lại với Apple ID của bạn.",
+    "the file isn't the one its source describes (its SHA-256 differs), so it wasn't kept":
+        "tệp không phải là tệp mà nguồn mô tả (SHA-256 khác), nên đã không được giữ lại",
 ]

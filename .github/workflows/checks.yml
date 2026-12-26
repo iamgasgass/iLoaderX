@@ -195,6 +195,12 @@ jobs:
           RESULT_BUNDLE: ${{ runner.temp }}/iLoaderXTests.xcresult
         run: bash scripts/check-ios.sh
 
+      # ios-app/SignInCourier.bin is built on Linux against hand-written stubs
+      # of iOS's frameworks: this holds it against the real SDK.
+      - name: Check SignInCourier against the iOS SDK
+        shell: bash
+        run: bash scripts/check-courier.sh
+
       # Opens in Xcode (File › Open) with each test's failure and the logs.
       - name: Keep the test results
         if: failure()

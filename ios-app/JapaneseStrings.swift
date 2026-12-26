@@ -2173,4 +2173,72 @@ let japaneseStrings: [String: String] = [
     "Connection": "接続",
     "iOS hands iLoader X its own crashes the next time it opens. Crash logs from SideStore, LiveContainer and Madeira are read from this iPhone.":
         "iLoader X 自身のクラッシュは、次に開いたときに iOS から渡されます。SideStore、LiveContainer、Madeira のクラッシュログはこの iPhone から読み取ります。",
+
+    // MARK: - Developer portal, expiry, store sign-in
+
+    "%@ created.": "%@ を作成しました。",
+    "%@ deleted.": "%@ を削除しました。",
+    "%@ is registered. Apps signed from now on can be installed on it.":
+        "%@ を登録しました。今後署名するAppはこのデバイスにインストールできます。",
+    "%@: open iLoader X and refresh to keep using them.": "%@：使い続けるには iLoader X を開いて更新してください。",
+    "%d days before": "%d日前",
+    "%d more": "ほか%d件",
+    "1 day before": "1日前",
+    "A free Apple ID makes 10 App IDs in 7 days, and deleting one doesn't give its place back sooner.":
+        "無料の Apple ID で作成できる App ID は7日間に10個です。削除しても枠が早く戻ることはありません。",
+    "A team's profiles hold every device registered with it. A free Apple ID can't take one off again.":
+        "チームのプロファイルには、登録されたすべてのデバイスが含まれます。無料の Apple ID では、登録したデバイスをあとから外せません。",
+    "App expiry": "Appの有効期限",
+    "App groups": "Appグループ",
+    "Apple's answer has no profile in it.": "Apple の応答にプロファイルが含まれていません。",
+    "Apps of the same team that share a group can share files.": "同じチームでグループを共有するAppは、ファイルを共有できます。",
+    "Apps that expire in %d days": "%d日後に期限が切れるApp",
+    "Apps that expire tomorrow": "明日期限が切れるApp",
+    "Apps that share files through it can't be refreshed until it's made again.":
+        "このグループでファイルを共有しているAppは、作り直すまで更新できません。",
+    "Couldn't refresh in the background": "バックグラウンドで更新できませんでした",
+    "Create": "作成",
+    "Creating": "作成中",
+    "Delete %@?": "%@ を削除しますか？",
+    "Delete app": "Appを削除",
+    "Deleting": "削除中",
+    "Developer portal": "デベロッパポータル",
+    "Download profile": "プロファイルをダウンロード",
+    "Downloading the profile": "プロファイルをダウンロード中",
+    "Expires in %d days": "あと%d日で期限切れ",
+    "Hand over the password too": "パスワードも渡す",
+    "In the background, iLoader X refreshes the apps with less than 3 days left when iOS lets it, usually while the iPhone charges. Direct Connection or Loopback has to be on then, and iOS doesn't promise when, or whether, it runs.":
+        "バックグラウンドでは、残り3日未満のAppを iOS が許可したとき（通常は iPhone の充電中）に更新します。そのとき Direct Connection か Loopback がオンになっている必要があります。いつ実行されるか、実行されるかどうかも iOS は保証しません。",
+    "New App ID": "新規 App ID",
+    "New app group": "新規Appグループ",
+    "No app groups yet.": "Appグループはまだありません。",
+    "No devices registered yet.": "登録済みのデバイスはまだありません。",
+    "Notifications are off for iLoader X. Turn them on in Settings › Notifications.":
+        "iLoader X の通知がオフになっています。「設定 › 通知」でオンにしてください。",
+    "Open them signed in": "サインイン済みで開く",
+    "Options for %@": "%@ のオプション",
+    "Read the portal": "ポータルを読み込む",
+    "Reading the portal": "ポータルを読み込み中",
+    "Refresh in the background": "バックグラウンドで更新",
+    "Register": "登録",
+    "Register a device": "デバイスを登録",
+    "Registering": "登録中",
+    "Remind me": "通知するタイミング",
+    "Remind me before apps expire": "Appの期限が切れる前に通知",
+    "SideStore installed with your Apple ID opens already signed in. It gets a token for Apple's developer portal and your certificate, not your password. AltStore and older SideStore builds sign in only with the password: they get it if you turn on the second switch, and ask for it otherwise. A small library added to the store moves all this into its Keychain the first time it opens, then deletes the file it came in. Open the store right after installing it.":
+        "あなたの Apple ID でインストールした SideStore は、サインイン済みで開きます。渡されるのは Apple のデベロッパポータル用のトークンと証明書で、パスワードではありません。AltStore と古い SideStore はパスワードでしかサインインできません。2つ目のスイッチをオンにすると渡し、オフならストアが尋ねます。ストアに追加した小さなライブラリが、最初に開いたときにこれらをストアのキーチェーンへ移し、受け渡し用のファイルを削除します。インストールしたらすぐにストアを開いてください。",
+    "That isn't a UDID. It's 40 letters and digits, or 8 and 16 with a dash between them.":
+        "UDID ではありません。40文字の英数字か、ハイフンで区切った8文字と16文字です。",
+    "That isn't an identifier. It's two or more parts with dots between them, such as com.example.app, in letters, digits and dashes.":
+        "識別子ではありません。com.example.app のように、ピリオドで区切った2つ以上の部分を、英数字とハイフンで入力します。",
+    "The App expiry widgets, for the Home Screen and the Lock Screen, show the same dates.":
+        "ホーム画面とロック画面用の App expiry ウィジェットにも同じ日付が表示されます。",
+    "The Home Screen and Lock Screen widgets need an app group, which this copy of iLoader X wasn't signed with. Install it with siboot X or iLoader X to use them.":
+        "ホーム画面とロック画面のウィジェットにはAppグループが必要ですが、この iLoader X はグループ付きで署名されていません。使うには siboot X か iLoader X でインストールしてください。",
+    "The app that uses it opens until its profile runs out, but can't be refreshed: it needs a new App ID.":
+        "これを使うAppはプロファイルの期限まで開けますが、更新はできません。新しい App ID が必要です。",
+    "This deletes the app and its data from the iPhone. Its App ID stays with your Apple ID.":
+        "Appとそのデータが iPhone から削除されます。App ID は Apple ID に残ります。",
+    "the file isn't the one its source describes (its SHA-256 differs), so it wasn't kept":
+        "ファイルがソースの記載と一致しない（SHA-256 が異なる）ため、保存しませんでした",
 ]

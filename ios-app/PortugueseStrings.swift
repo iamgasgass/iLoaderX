@@ -2211,4 +2211,72 @@ let portugueseStrings: [String: String] = [
     "Connection": "Ligação",
     "iOS hands iLoader X its own crashes the next time it opens. Crash logs from SideStore, LiveContainer and Madeira are read from this iPhone.":
         "O iOS entrega ao iLoader X as próprias falhas na próxima vez que ele abre. Os relatórios de falhas do SideStore, LiveContainer e Madeira são lidos deste iPhone.",
+
+    // MARK: - Developer portal, expiry, store sign-in
+
+    "%@ created.": "%@ criado.",
+    "%@ deleted.": "%@ apagado.",
+    "%@ is registered. Apps signed from now on can be installed on it.":
+        "%@ está registrado. Os apps assinados a partir de agora podem ser instalados nele.",
+    "%@: open iLoader X and refresh to keep using them.": "%@: abra o iLoader X e renove para continuar usando.",
+    "%d days before": "%d dias antes",
+    "%d more": "mais %d",
+    "1 day before": "1 dia antes",
+    "A free Apple ID makes 10 App IDs in 7 days, and deleting one doesn't give its place back sooner.":
+        "Um Apple ID gratuito cria 10 App IDs em 7 dias, e apagar um não libera a vaga antes.",
+    "A team's profiles hold every device registered with it. A free Apple ID can't take one off again.":
+        "Os perfis de uma equipe incluem todos os dispositivos registrados nela. Um Apple ID gratuito não consegue remover um depois.",
+    "App expiry": "Validade dos apps",
+    "App groups": "Grupos de apps",
+    "Apple's answer has no profile in it.": "A resposta da Apple não contém nenhum perfil.",
+    "Apps of the same team that share a group can share files.": "Apps da mesma equipe que têm um grupo em comum podem compartilhar arquivos.",
+    "Apps that expire in %d days": "Apps que expiram em %d dias",
+    "Apps that expire tomorrow": "Apps que expiram amanhã",
+    "Apps that share files through it can't be refreshed until it's made again.":
+        "Os apps que compartilham arquivos por ele não podem ser renovados até que ele seja criado de novo.",
+    "Couldn't refresh in the background": "Não foi possível renovar em segundo plano",
+    "Create": "Criar",
+    "Creating": "Criando",
+    "Delete %@?": "Apagar %@?",
+    "Delete app": "Apagar app",
+    "Deleting": "Apagando",
+    "Developer portal": "Portal do desenvolvedor",
+    "Download profile": "Baixar perfil",
+    "Downloading the profile": "Baixando o perfil",
+    "Expires in %d days": "Expira em %d dias",
+    "Hand over the password too": "Entregar também a senha",
+    "In the background, iLoader X refreshes the apps with less than 3 days left when iOS lets it, usually while the iPhone charges. Direct Connection or Loopback has to be on then, and iOS doesn't promise when, or whether, it runs.":
+        "Em segundo plano, o iLoader X renova os apps com menos de 3 dias restantes quando o iOS permite, geralmente enquanto o iPhone carrega. A Direct Connection ou o Loopback precisa estar ativo nessa hora, e o iOS não garante quando, nem se, isso acontece.",
+    "New App ID": "Novo App ID",
+    "New app group": "Novo grupo de apps",
+    "No app groups yet.": "Nenhum grupo de apps ainda.",
+    "No devices registered yet.": "Nenhum dispositivo registrado ainda.",
+    "Notifications are off for iLoader X. Turn them on in Settings › Notifications.":
+        "As notificações estão desativadas para o iLoader X. Ative em Ajustes › Notificações.",
+    "Open them signed in": "Abrir já com a sessão iniciada",
+    "Options for %@": "Opções de %@",
+    "Read the portal": "Ler o portal",
+    "Reading the portal": "Lendo o portal",
+    "Refresh in the background": "Renovar em segundo plano",
+    "Register": "Registrar",
+    "Register a device": "Registrar um dispositivo",
+    "Registering": "Registrando",
+    "Remind me": "Lembrar",
+    "Remind me before apps expire": "Avisar antes de os apps expirarem",
+    "SideStore installed with your Apple ID opens already signed in. It gets a token for Apple's developer portal and your certificate, not your password. AltStore and older SideStore builds sign in only with the password: they get it if you turn on the second switch, and ask for it otherwise. A small library added to the store moves all this into its Keychain the first time it opens, then deletes the file it came in. Open the store right after installing it.":
+        "O SideStore instalado com seu Apple ID abre já com a sessão iniciada. Ele recebe um token para o portal do desenvolvedor da Apple e seu certificado, não sua senha. O AltStore e versões antigas do SideStore só entram com a senha: eles a recebem se você ativar a segunda opção e, caso contrário, pedem. Uma pequena biblioteca adicionada à loja passa tudo para as Chaves dela na primeira abertura e depois apaga o arquivo em que veio. Abra a loja logo depois de instalar.",
+    "That isn't a UDID. It's 40 letters and digits, or 8 and 16 with a dash between them.":
+        "Isso não é um UDID. Ele tem 40 letras e números, ou 8 e 16 separados por um hífen.",
+    "That isn't an identifier. It's two or more parts with dots between them, such as com.example.app, in letters, digits and dashes.":
+        "Isso não é um identificador. Ele tem duas ou mais partes separadas por pontos, como com.example.app, com letras, números e hifens.",
+    "The App expiry widgets, for the Home Screen and the Lock Screen, show the same dates.":
+        "Os widgets App expiry, para a Tela de Início e a Tela Bloqueada, mostram as mesmas datas.",
+    "The Home Screen and Lock Screen widgets need an app group, which this copy of iLoader X wasn't signed with. Install it with siboot X or iLoader X to use them.":
+        "Os widgets da Tela de Início e da Tela Bloqueada precisam de um grupo de apps, com o qual esta cópia do iLoader X não foi assinada. Instale com o siboot X ou o iLoader X para usá-los.",
+    "The app that uses it opens until its profile runs out, but can't be refreshed: it needs a new App ID.":
+        "O app que o usa abre até o perfil dele expirar, mas não pode ser renovado: precisa de um novo App ID.",
+    "This deletes the app and its data from the iPhone. Its App ID stays with your Apple ID.":
+        "O app e os dados dele são apagados do iPhone. O App ID continua no seu Apple ID.",
+    "the file isn't the one its source describes (its SHA-256 differs), so it wasn't kept":
+        "o arquivo não é o que a fonte descreve (o SHA-256 é diferente), então não foi mantido",
 ]

@@ -43,6 +43,8 @@ struct MyAppsView: View {
 
     @State private var showSettings = false
     @State private var confirmRefresh = false
+    /// The app Delete asks about.
+    @State private var deletion: SideloadedAppStatus?
     @State private var tab: Tab = .apps
 
     /// My apps › My apps | App IDs.
@@ -86,6 +88,14 @@ struct MyAppsView: View {
                 Button(L("Cancel"), role: .cancel) { }
             } message: {
                 Text(manager.refreshQuestion(manager.mineRefreshable))
+            }
+            .alert(L("Delete %@?", deletion?.app.name ?? ""),
+                   isPresented: Binding(get: { deletion != nil }, set: { if !$0 { deletion = nil } }),
+                   presenting: deletion) { status in
+                Button(L("Delete"), role: .destructive) { manager.delete(status) }
+                Button(L("Cancel"), role: .cancel) { }
+            } message: { _ in
+                Text(L("This deletes the app and its data from the iPhone. Its App ID stays with your Apple ID."))
             }
         }
     }
@@ -246,6 +256,15 @@ struct MyAppsView: View {
                         .foregroundStyle(Theme.muted)
                         .fixedSize(horizontal: false, vertical: true)
                 }
+            }
+        }
+        // iLoader X can't delete itself: iOS would end it halfway.
+        .contextMenu {
+            if status.id != Bundle.main.bundleIdentifier {
+                Button(role: .destructive) { deletion = status } label: {
+                    Label(L("Delete app"), systemImage: "trash")
+                }
+                .disabled(manager.isWorking || manager.isRefreshing || engine.isRunning)
             }
         }
     }

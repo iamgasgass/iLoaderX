@@ -125,6 +125,8 @@ struct SourceVersion: Decodable, Equatable, Identifiable {
     /// says.
     let minimumOS: String?
     let maximumOS: String?
+    /// What the .ipa has to be, in lowercase hex, where the source says.
+    var sha256: String? = nil
 
     var id: String { version + "|" + downloadURL.absoluteString }
 
@@ -156,7 +158,7 @@ struct SourceVersion: Decodable, Equatable, Identifiable {
     }
 
     private enum CodingKeys: String, CodingKey {
-        case version, date, localizedDescription, downloadURL, size, minOSVersion, maxOSVersion
+        case version, date, localizedDescription, downloadURL, size, minOSVersion, maxOSVersion, sha256
     }
 
     init(from decoder: Decoder) throws {
@@ -172,6 +174,14 @@ struct SourceVersion: Decodable, Equatable, Identifiable {
         size = try? c.decode(Int64.self, forKey: .size)
         minimumOS = try? c.decode(String.self, forKey: .minOSVersion)
         maximumOS = try? c.decode(String.self, forKey: .maxOSVersion)
+        sha256 = (try? c.decode(String.self, forKey: .sha256)).flatMap(Self.hash)
+    }
+
+    /// A SHA-256 as `IPALibrary.sha256` writes it; nil for anything else, which
+    /// then isn't checked.
+    static func hash(_ text: String) -> String? {
+        let text = text.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        return text.count == 64 && text.allSatisfy { $0.isASCII && $0.isHexDigit } ? text : nil
     }
 
     /// Sources write dates as ISO 8601, with or without the time.
@@ -520,6 +530,7 @@ final class SourcesManager: ObservableObject {
     func install(_ version: SourceVersion, of app: SourceApp) {
         guard let link = DeepLink.installLink(for: version.downloadURL) else { return }
         Engine.shared.log("Sources: \(app.name) \(version.version) from \(version.downloadURL.absoluteString).")
+        Engine.shared.expectedSHA256[version.downloadURL.absoluteString] = version.sha256
         Engine.shared.receiveLink(link)
     }
 }

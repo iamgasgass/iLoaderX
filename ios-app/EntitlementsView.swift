@@ -474,6 +474,40 @@ final class EntitlementsManager: ObservableObject {
         }
     }
 
+    // MARK: Developer portal
+
+    /// One request of Tools › Developer portal (`si_portal`), on this
+    /// manager's sign-in, which it makes first when there's none. Returns
+    /// Apple's answer as JSON. Throws `CancellationError` when the Apple ID
+    /// was signed out meanwhile.
+    @MainActor
+    func portal(_ request: [String: String]) async throws -> Data {
+        let id = engine.normalizedAppleID, pw = engine.applePassword
+        guard !id.isEmpty, !pw.isEmpty else {
+            throw EngineError.message(ErrorHelp.explained(L("No Apple ID saved. Add one in Settings › Account.")))
+        }
+        let json = String(decoding: try JSONEncoder().encode(request), as: UTF8.self)
+        let began = signOuts
+        if !isSignedIn { try await signIn(id: id, pw: pw) }
+        let answer = try await onQueue { try self.performPortal(json) }
+        try checkNotSignedOut(since: began)
+        return answer
+    }
+
+    private func performPortal(_ request: String) throws -> Data {
+        guard let session = self.session else { throw EngineError.message("Not signed in.") }
+        var json: UnsafeMutablePointer<CChar>?
+        var error: UnsafeMutablePointer<CChar>?
+        let rc = si_portal(session, request, &json, &error)
+        guard rc == 0 else {
+            let msg = error.map { String(cString: $0) } ?? "rc=\(rc)"
+            error.map { si_string_free($0) }
+            throw EngineError.message(msg)
+        }
+        defer { json.map { si_string_free($0) } }
+        return json.map { Data(bytes: $0, count: strlen($0)) } ?? Data("{}".utf8)
+    }
+
     // MARK: Helpers
 
     /// Anisette addresses to try, in the engine's order.

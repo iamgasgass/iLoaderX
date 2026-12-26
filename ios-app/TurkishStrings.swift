@@ -2153,4 +2153,72 @@ let turkishStrings: [String: String] = [
     "Connection": "Bağlantı",
     "iOS hands iLoader X its own crashes the next time it opens. Crash logs from SideStore, LiveContainer and Madeira are read from this iPhone.":
         "iOS, iLoader X'ın kendi çökmelerini bir sonraki açılışta iletir. SideStore, LiveContainer ve Madeira çökme günlükleri bu iPhone'dan okunur.",
+
+    // MARK: - Developer portal, expiry, store sign-in
+
+    "%@ created.": "%@ oluşturuldu.",
+    "%@ deleted.": "%@ silindi.",
+    "%@ is registered. Apps signed from now on can be installed on it.":
+        "%@ kaydedildi. Bundan sonra imzalanan uygulamalar ona yüklenebilir.",
+    "%@: open iLoader X and refresh to keep using them.": "%@: kullanmaya devam etmek için iLoader X'ı aç ve yenile.",
+    "%d days before": "%d gün önce",
+    "%d more": "%d tane daha",
+    "1 day before": "1 gün önce",
+    "A free Apple ID makes 10 App IDs in 7 days, and deleting one doesn't give its place back sooner.":
+        "Ücretsiz bir Apple ID 7 günde 10 App ID oluşturur ve birini silmek yerini daha erken boşaltmaz.",
+    "A team's profiles hold every device registered with it. A free Apple ID can't take one off again.":
+        "Bir ekibin profilleri, ona kayıtlı tüm aygıtları içerir. Ücretsiz bir Apple ID kayıtlı bir aygıtı sonradan çıkaramaz.",
+    "App expiry": "Uygulama süreleri",
+    "App groups": "Uygulama grupları",
+    "Apple's answer has no profile in it.": "Apple'ın yanıtında profil yok.",
+    "Apps of the same team that share a group can share files.": "Aynı ekibin ortak bir grubu olan uygulamaları dosya paylaşabilir.",
+    "Apps that expire in %d days": "%d gün içinde süresi dolan uygulamalar",
+    "Apps that expire tomorrow": "Süresi yarın dolan uygulamalar",
+    "Apps that share files through it can't be refreshed until it's made again.":
+        "Onun üzerinden dosya paylaşan uygulamalar, yeniden oluşturulana kadar yenilenemez.",
+    "Couldn't refresh in the background": "Arka planda yenilenemedi",
+    "Create": "Oluştur",
+    "Creating": "Oluşturuluyor",
+    "Delete %@?": "%@ silinsin mi?",
+    "Delete app": "Uygulamayı sil",
+    "Deleting": "Siliniyor",
+    "Developer portal": "Geliştirici portalı",
+    "Download profile": "Profili indir",
+    "Downloading the profile": "Profil indiriliyor",
+    "Expires in %d days": "%d gün içinde sona eriyor",
+    "Hand over the password too": "Parolayı da ver",
+    "In the background, iLoader X refreshes the apps with less than 3 days left when iOS lets it, usually while the iPhone charges. Direct Connection or Loopback has to be on then, and iOS doesn't promise when, or whether, it runs.":
+        "Arka planda iLoader X, 3 günden az süresi kalan uygulamaları iOS izin verdiğinde, genellikle iPhone şarj olurken yeniler. O sırada Direct Connection ya da Loopback açık olmalıdır ve iOS bunun ne zaman çalışacağını, hatta çalışıp çalışmayacağını garanti etmez.",
+    "New App ID": "Yeni App ID",
+    "New app group": "Yeni uygulama grubu",
+    "No app groups yet.": "Henüz uygulama grubu yok.",
+    "No devices registered yet.": "Henüz kayıtlı aygıt yok.",
+    "Notifications are off for iLoader X. Turn them on in Settings › Notifications.":
+        "iLoader X için bildirimler kapalı. Ayarlar › Bildirimler'den aç.",
+    "Open them signed in": "Oturumu açık olarak başlat",
+    "Options for %@": "%@ seçenekleri",
+    "Read the portal": "Portalı oku",
+    "Reading the portal": "Portal okunuyor",
+    "Refresh in the background": "Arka planda yenile",
+    "Register": "Kaydet",
+    "Register a device": "Aygıt kaydet",
+    "Registering": "Kaydediliyor",
+    "Remind me": "Hatırlat",
+    "Remind me before apps expire": "Uygulamaların süresi dolmadan hatırlat",
+    "SideStore installed with your Apple ID opens already signed in. It gets a token for Apple's developer portal and your certificate, not your password. AltStore and older SideStore builds sign in only with the password: they get it if you turn on the second switch, and ask for it otherwise. A small library added to the store moves all this into its Keychain the first time it opens, then deletes the file it came in. Open the store right after installing it.":
+        "Apple ID'nle yüklenen SideStore oturumu açık olarak başlar. Parolanı değil, Apple'ın geliştirici portalı için bir jeton ile sertifikanı alır. AltStore ve eski SideStore sürümleri yalnızca parolayla oturum açar: ikinci anahtarı açarsan parolayı alırlar, açmazsan sorarlar. Mağazaya eklenen küçük bir kitaplık, ilk açılışta bunların hepsini mağazanın Anahtar Zinciri'ne taşır, sonra geldikleri dosyayı siler. Mağazayı yükledikten hemen sonra aç.",
+    "That isn't a UDID. It's 40 letters and digits, or 8 and 16 with a dash between them.":
+        "Bu bir UDID değil. 40 harf ve rakamdan ya da aralarında tire olan 8 ve 16 karakterden oluşur.",
+    "That isn't an identifier. It's two or more parts with dots between them, such as com.example.app, in letters, digits and dashes.":
+        "Bu bir tanımlayıcı değil. com.example.app gibi, noktalarla ayrılmış iki ya da daha çok bölümden, harf, rakam ve tirelerden oluşur.",
+    "The App expiry widgets, for the Home Screen and the Lock Screen, show the same dates.":
+        "Ana Ekran ve Kilit Ekranı için App expiry araç takımları aynı tarihleri gösterir.",
+    "The Home Screen and Lock Screen widgets need an app group, which this copy of iLoader X wasn't signed with. Install it with siboot X or iLoader X to use them.":
+        "Ana Ekran ve Kilit Ekranı araç takımları bir uygulama grubu gerektirir; iLoader X'ın bu kopyası öyle imzalanmamış. Kullanmak için siboot X ya da iLoader X ile yükle.",
+    "The app that uses it opens until its profile runs out, but can't be refreshed: it needs a new App ID.":
+        "Onu kullanan uygulama profilinin süresi dolana kadar açılır ama yenilenemez: yeni bir App ID gerekir.",
+    "This deletes the app and its data from the iPhone. Its App ID stays with your Apple ID.":
+        "Uygulama ve verileri iPhone'dan silinir. App ID'si Apple ID'nde kalır.",
+    "the file isn't the one its source describes (its SHA-256 differs), so it wasn't kept":
+        "dosya, kaynağının tanımladığı dosya değil (SHA-256'sı farklı), bu yüzden saklanmadı",
 ]

@@ -128,10 +128,11 @@ enum MachOEditor {
 
     /// Makes every slice of the file at `url` load `path` as well, last in
     /// its load order, so no library already there changes place. Returns
-    /// false when it already loaded it.
+    /// false when it already loaded it. `weak`: the file still loads when
+    /// nothing is there.
     @discardableResult
-    static func addDylib(_ path: String, to url: URL) throws -> Bool {
-        try append(command: { dylibCommand(path, cmd: lcLoadDylib) }, to: url) { commands in
+    static func addDylib(_ path: String, to url: URL, weak: Bool = false) throws -> Bool {
+        try append(command: { dylibCommand(path, cmd: weak ? lcLoadWeakDylib : lcLoadDylib) }, to: url) { commands in
             commands.list.contains { dylibName(commands: commands.bytes, at: $0.offset, cmd: $0.cmd) == path }
         }
     }

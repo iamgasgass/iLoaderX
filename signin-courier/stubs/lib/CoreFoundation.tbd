@@ -1,0 +1,10 @@
+--- !tapi-tbd
+tbd-version:     4
+targets:         [ arm64-ios ]
+install-name:    '/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation'
+exports:
+  - targets:         [ arm64-ios ]
+    symbols:         [ ___CFConstantStringClassReference, ___kCFBooleanTrue, ___kCFBooleanFalse ]
+    objc-classes:    [ NSArray, NSData, NSDate, NSDictionary, NSMutableDictionary, NSException, NSUserDefaults ]
+    objc-eh-types:   [ NSException ]
+...

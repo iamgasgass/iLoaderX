@@ -585,6 +585,7 @@ final class SideloadedAppsManager: ObservableObject {
             ($0.app.bundleID, (name: $0.app.name, expires: $0.current?.expirationDate))
         }, uniquingKeysWith: { first, _ in first }))
         recorded = InstalledAppsLedger.installed()
+        ExpiryCenter.update()
         await rebuildRefreshable()
         hasLoaded = true
         lastRefreshed = Date()
@@ -638,6 +639,28 @@ final class SideloadedAppsManager: ObservableObject {
     /// My apps' Refresh on one app.
     func refresh(bundleID: String) {
         refresh(job(for: bundleID).map { [$0] } ?? [])
+    }
+
+    /// My apps' Delete: takes the app and its data off the iPhone, then reads
+    /// it again.
+    func delete(_ status: SideloadedAppStatus) {
+        guard !isWorking, !isRefreshing, !engine.isRunning else { return }
+        isWorking = true
+        lastError = nil
+        Task {
+            do {
+                try await MobileDataMode.shared.run(.apps) {
+                    try await engine.uninstallApp(status.id)
+                    try await performLoad()
+                }
+            } catch is CancellationError {
+            } catch {
+                let message = Self.text(for: error)
+                lastError = L("Couldn't delete %@: %@", status.app.name, message)
+                engine.log("⛔️ Delete \(status.id): \(message)")
+            }
+            isWorking = false
+        }
     }
 
     /// The read when the My apps tab shows: the first time, as `autoLoad`,

@@ -48,6 +48,13 @@ struct SettingsView: View {
     /// Buttons, switches and messages make sounds; see `SoundEffects`.
     @AppStorage(SoundEffects.enabledKey) private var soundEffects = true
     @AppStorage(QuickRefresh.key) private var quickRefresh = true
+    @AppStorage(BackgroundRefresh.key) private var backgroundRefresh = false
+    @AppStorage(ExpiryCenter.remindersKey) private var expiryReminders = false
+    @AppStorage(ExpiryCenter.leadKey) private var reminderDays = 1
+    /// iOS doesn't let iLoader X send notifications.
+    @State private var remindersRefused = false
+    @AppStorage(StoreSignIn.key) private var signsIntoStores = true
+    @AppStorage(StoreSignIn.passwordKey) private var handsStoresPassword = false
 
     private struct DeveloperModeNote {
         let text: String
@@ -66,6 +73,8 @@ struct SettingsView: View {
                 ColorSections()
                 soundsSection
                 refreshSection
+                remindersSection
+                storeSignInSection
                 tunnelSection
                 developerModeSection
                 downloadsSection
@@ -273,10 +282,65 @@ struct SettingsView: View {
     private var refreshSection: some View {
         Section {
             Toggle(L("Quick refresh"), isOn: $quickRefresh)
+            Toggle(L("Refresh in the background"), isOn: $backgroundRefresh)
+                .onChange(of: backgroundRefresh) { _, _ in BackgroundRefresh.schedule() }
         } header: {
             Text(L("Refresh"))
         } footer: {
-            Text(L("A refresh renews only the provisioning profiles of the apps it can, as AltStore, SideStore and BariStore do: in seconds, without signing and sending each app again. The others are signed again in full, and the refresh says why."))
+            VStack(alignment: .leading, spacing: 8) {
+                Text(L("A refresh renews only the provisioning profiles of the apps it can, as AltStore, SideStore and BariStore do: in seconds, without signing and sending each app again. The others are signed again in full, and the refresh says why."))
+                Text(L("In the background, iLoader X refreshes the apps with less than 3 days left when iOS lets it, usually while the iPhone charges. Direct Connection or Loopback has to be on then, and iOS doesn't promise when, or whether, it runs."))
+            }
+        }
+    }
+
+    // MARK: Reminders
+
+    /// The reminders before apps expire, and what the widgets need
+    /// (ExpiryCenter.swift).
+    private var remindersSection: some View {
+        Section {
+            Toggle(L("Remind me before apps expire"), isOn: Binding(
+                get: { expiryReminders },
+                set: { on in
+                    Task { remindersRefused = !(await ExpiryCenter.setReminders(on)) }
+                }))
+            if expiryReminders {
+                Picker(L("Remind me"), selection: $reminderDays) {
+                    ForEach(Array(ExpiryCenter.leads), id: \.self) { days in
+                        Text(days == 1 ? L("1 day before") : L("%d days before", days)).tag(days)
+                    }
+                }
+                .onChange(of: reminderDays) { _, _ in ExpiryCenter.scheduleReminders() }
+            }
+        } header: {
+            Text(L("App expiry"))
+        } footer: {
+            VStack(alignment: .leading, spacing: 8) {
+                if remindersRefused {
+                    Text(L("Notifications are off for iLoader X. Turn them on in Settings › Notifications."))
+                        .foregroundStyle(Theme.warning)
+                }
+                Text(ExpirySnapshot.group == nil
+                     ? L("The Home Screen and Lock Screen widgets need an app group, which this copy of iLoader X wasn't signed with. Install it with siboot X or iLoader X to use them.")
+                     : L("The App expiry widgets, for the Home Screen and the Lock Screen, show the same dates."))
+            }
+        }
+    }
+
+    // MARK: Sign-in for SideStore and AltStore
+
+    /// What an installed SideStore or AltStore is handed (StoreSignIn.swift).
+    private var storeSignInSection: some View {
+        Section {
+            Toggle(L("Open them signed in"), isOn: $signsIntoStores)
+            if signsIntoStores {
+                Toggle(L("Hand over the password too"), isOn: $handsStoresPassword)
+            }
+        } header: {
+            Text(verbatim: "SideStore, AltStore")
+        } footer: {
+            Text(L("SideStore installed with your Apple ID opens already signed in. It gets a token for Apple's developer portal and your certificate, not your password. AltStore and older SideStore builds sign in only with the password: they get it if you turn on the second switch, and ask for it otherwise. A small library added to the store moves all this into its Keychain the first time it opens, then deletes the file it came in. Open the store right after installing it."))
         }
     }
 

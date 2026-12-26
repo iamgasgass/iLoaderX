@@ -16,7 +16,10 @@ use idevice::remote_pairing::RpPairingFile;
 use isideload::{
     anisette::remote_v3::{state::AnisetteState, state_key_for},
     auth::apple_account::{TwoFactorCallbackParams, TwoFactorCallbackResponse},
-    dev::app_ids::{AppIdsApi, ListAppIdsResponse},
+    dev::{
+        app_ids::{AppIdsApi, ListAppIdsResponse},
+        device_type::{dev_url, DeveloperDeviceType},
+    },
     sideload::{
         builder::MaxCertsBehavior,
         cert_identity::CertificateIdentity,
@@ -620,6 +623,159 @@ pub unsafe fn account_config(
     }
 }
 
+/// What a SideStore or AltStore needs to open signed in (`SignInCourier`,
+/// `ios-app/StoreSignIn.swift`): the account and team its database lists, the
+/// token and the anisette identity it was issued to, and the certificate. No
+/// password: AltStore's, which has no other way in, is Swift's to add.
+#[derive(Serialize)]
+struct StoreSignIn {
+    email: String,
+    adsid: String,
+    token: String,
+    /// Unix seconds of the token's expiry as Apple stated it; 0 if it gave none.
+    token_expires: u64,
+    /// As SideStore keeps them: base64 of the 16 bytes, and of the `adi.pb`.
+    anisette_identifier: String,
+    anisette_adi_pb: String,
+    /// The signing certificate as a PKCS#12 archive in base64, and its
+    /// password; both empty when there's none to hand over.
+    certificate: String,
+    certificate_password: String,
+    account: StoreAccount,
+    team: StoreTeam,
+}
+
+#[derive(Serialize, Debug, PartialEq)]
+struct StoreAccount {
+    identifier: String,
+    first_name: String,
+    last_name: String,
+}
+
+#[derive(Serialize, Debug, PartialEq)]
+struct StoreTeam {
+    identifier: String,
+    name: String,
+    /// As AltSign numbers them: 0 unknown, 1 free, 2 individual, 3 organization.
+    r#type: u8,
+}
+
+/// The account as Apple's viewDeveloper describes it, read as AltSign's
+/// `ALTAccount` does; under the team's ID, as SideStore does, when Apple
+/// doesn't say.
+fn store_account(developer: Option<&plist::Dictionary>, team_id: &str) -> StoreAccount {
+    let text = |keys: [&str; 2]| {
+        keys.iter()
+            .find_map(|k| developer?.get(k)?.as_string())
+            .unwrap_or_default()
+            .to_string()
+    };
+    let identifier = developer.and_then(|d| d.get("personId")).and_then(|v| match v {
+        plist::Value::Integer(n) => Some(n.to_string()),
+        plist::Value::String(s) if !s.is_empty() => Some(s.clone()),
+        _ => None,
+    });
+    StoreAccount {
+        identifier: identifier.unwrap_or_else(|| team_id.to_string()),
+        first_name: text(["firstName", "dsFirstName"]),
+        last_name: text(["lastName", "dsLastName"]),
+    }
+}
+
+/// Set `*out_json` to the [`StoreSignIn`] for a store this session has just
+/// signed. A certificate that can't be looked up is left out: the store then
+/// asks to sign itself again, as without any of this.
+///
+/// # Safety
+/// `session` must be a valid pointer from `apple_signin`; out pointers valid.
+pub unsafe fn store_signin(
+    session: *mut SignSession,
+    out_json: *mut *mut c_char,
+    out_error: *mut *mut c_char,
+) -> i32 {
+    if session.is_null() {
+        *out_error = cstr("null session");
+        return 2;
+    }
+    let session = &mut *session;
+
+    let result = catch_unwind(AssertUnwindSafe(|| {
+        let storage = FsStorage::new(session.storage_dir.clone());
+        let (state, adi_pb) = session.anisette_state(&storage)?;
+
+        session.rt.block_on(async {
+            let team = session
+                .sideloader
+                .get_team()
+                .await
+                .map_err(|e| format!("get_team: {}", report_text(&e)))?;
+            let email = session.sideloader.get_email().to_string();
+            let dev = session.sideloader.get_dev_session();
+
+            let developer: Option<plist::Dictionary> = dev
+                .send_dev_request(&dev_url("viewDeveloper", DeveloperDeviceType::Any), None, "developer")
+                .await
+                .map_err(|e| tracing::debug!("Apple didn't describe the account: {}", report_text(&e)))
+                .ok();
+            let kind = team::kind_number(dev, &team).await;
+
+            let (certificate, certificate_password) =
+                match CertificateIdentity::retrieve_existing(&email, dev, &team, &storage).await {
+                    Ok(Some(identity)) => {
+                        // The password AltStore-family apps expect a p12 to carry.
+                        let password = identity.machine_id.clone();
+                        match identity.as_p12(&password).await {
+                            Ok(p12) => (BASE64_STANDARD.encode(p12), password),
+                            Err(e) => {
+                                tracing::warn!("Couldn't pack the certificate for the store: {e}");
+                                Default::default()
+                            }
+                        }
+                    }
+                    Ok(None) => Default::default(),
+                    Err(e) => {
+                        tracing::warn!("Couldn't look up the certificate for the store: {}", report_text(&e));
+                        Default::default()
+                    }
+                };
+
+            let token = dev.token();
+            serde_json::to_string(&StoreSignIn {
+                adsid: dev.adsid().to_string(),
+                token: token.token.clone(),
+                token_expires: apple_session::stated_expiry(token.expiry).unwrap_or(0),
+                anisette_identifier: BASE64_STANDARD.encode(state.keychain_identifier),
+                anisette_adi_pb: BASE64_STANDARD.encode(adi_pb),
+                certificate,
+                certificate_password,
+                account: store_account(developer.as_ref(), &team.team_id),
+                team: StoreTeam {
+                    name: team.name.clone().unwrap_or_else(|| email.clone()),
+                    identifier: team.team_id,
+                    r#type: kind,
+                },
+                email,
+            })
+            .map_err(|e| format!("serialize the store's sign-in: {e}"))
+        })
+    }));
+
+    match result {
+        Ok(Ok(json)) => {
+            *out_json = cstr(json);
+            0
+        }
+        Ok(Err(e)) => {
+            *out_error = cstr(e);
+            1
+        }
+        Err(_) => {
+            *out_error = cstr("panic while reading the store's sign-in");
+            2
+        }
+    }
+}
+
 /// The sign-in an app needs to renew its own provisioning profile, as Swift
 /// decodes it: the developer-portal token, the account it belongs to and the
 /// anisette identity it was issued to. No password.
@@ -812,6 +968,23 @@ pub unsafe fn sign_session_free(session: *mut SignSession) {
 #[cfg(test)]
 mod two_factor_bridge_tests {
     use super::*;
+
+    #[test]
+    fn the_account_a_store_lists() {
+        let mut d = plist::Dictionary::new();
+        d.insert("personId".into(), plist::Value::Integer(123_456_789u64.into()));
+        d.insert("dsFirstName".into(), "Ada".into());
+        d.insert("lastName".into(), "Lovelace".into());
+        let account = store_account(Some(&d), "TEAM123456");
+        assert_eq!(account.identifier, "123456789");
+        assert_eq!((account.first_name.as_str(), account.last_name.as_str()), ("Ada", "Lovelace"));
+        // Apple said nothing: the team's ID, as SideStore falls back on.
+        let account = store_account(None, "TEAM123456");
+        assert_eq!(account, StoreAccount {
+            identifier: "TEAM123456".into(), first_name: String::new(), last_name: String::new(),
+        });
+    }
+
     use isideload::auth::apple_account::TrustedNumber;
 
     fn numbers() -> Vec<TrustedNumber> {

@@ -1605,6 +1605,19 @@ final class DeviceConnection {
         }
     }
 
+    /// Takes an app and its data off the device.
+    func uninstallApp(bundleID: String) throws {
+        guard let adapter, let handshake else { throw fail("not connected") }
+        var client: OpaquePointer?
+        try check(installation_proxy_connect_rsd(adapter, handshake, &client),
+                  "installation_proxy_connect_rsd failed")
+        guard let client else { throw fail("installation_proxy client was null") }
+        defer { installation_proxy_client_free(client) }
+        try bundleID.withCString { id in
+            try check(installation_proxy_uninstall(client, id, nil), "installation_proxy_uninstall failed")
+        }
+    }
+
     /// Installs each of `profiles` (misagent Install), for Quick refresh: one
     /// misagent connection for them all, opened again once when one fails
     /// (the connection may be what broke). Returns, for each, nil when it went

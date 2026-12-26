@@ -64,17 +64,23 @@ targets:
     platform: iOS
     sources:
       - path: ios-tests
+      # The library StoreSignIn adds to the stores, without the part that runs
+      # it at launch, to test what it does with a note.
+      - path: signin-courier/SignInCourier.m
     dependencies:
       - target: iLoaderX
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.iamgasgass.iloaderx.tests
         GENERATE_INFOPLIST_FILE: YES
+        SWIFT_OBJC_BRIDGING_HEADER: ios-tests/iLoaderXTests-Bridging-Header.h
+        GCC_PREPROCESSOR_DEFINITIONS: "$(inherited) SIC_TESTING=1"
 
   # Draws the pairing Live Activity: the code Settings asks for, in the Dynamic
   # Island and on the Lock Screen. A Live Activity's views have to live in a
   # widget extension; the app starts and updates it (PairingLiveActivity.swift).
-  # Also draws an install's progress below iOS 26 (InstallActivity.swift).
+  # Also draws an install's progress below iOS 26 (InstallActivity.swift), and
+  # the Home Screen and Lock Screen widgets that say when apps expire.
   iLoaderXLiveActivity:
     type: app-extension
     platform: iOS
@@ -85,6 +91,8 @@ targets:
       - path: ios-app/InstallActivityAttributes.swift
       # The shades of the colour picked in the app, which come with them.
       - path: ios-app/AccentPalette.swift
+      # What the expiry widgets show, which the app leaves in the app group.
+      - path: ios-app/ExpirySnapshot.swift
     settings:
       base:
         # Has to stay the app's identifier plus a suffix, or iOS refuses to

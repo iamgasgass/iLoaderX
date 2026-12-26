@@ -472,6 +472,18 @@ int32_t si_signing_account(SignSession *session,
                            char **out_json,
                            char **out_error);
 
+// What a SideStore or AltStore this session has just signed needs to open
+// signed in: *out_json is {email, adsid, token, token_expires,
+// anisette_identifier, anisette_adi_pb, certificate, certificate_password,
+// account: {identifier, first_name, last_name}, team: {identifier, name, type}},
+// the anisette fields and the certificate (PKCS#12) in base64, the certificate
+// "" when there's none to hand over, type as AltSign numbers it (1 free,
+// 2 individual, 3 organization, 0 unknown). Holds secrets, but not the
+// password. BLOCKS. Free with si_string_free.
+int32_t si_store_signin(SignSession *session,
+                        char **out_json,
+                        char **out_error);
+
 // Build the Account.sideconf payload SideStore imports on launch (Apple ID,
 // signing certificate as an encrypted p12, and the anisette identity). BLOCKS.
 // On success *out_json is that JSON, to be written into SideStore's Documents.
@@ -625,6 +637,28 @@ int32_t si_appid_enable(CertSession *session,
                         const char *capabilities,
                         char **out_json,
                         char **out_error);
+
+// ---------------------------------------------------------------------------
+// Developer portal — devices, App IDs, app groups and profiles
+// ---------------------------------------------------------------------------
+//
+// Also on the certificate session. request_json says what to do:
+//   {"do":"overview"}                                  everything below, listed
+//   {"do":"add_device","name":…,"udid":…}
+//   {"do":"add_app_id","name":…,"identifier":…}
+//   {"do":"delete_app_id","id":…}                      its app_id_id
+//   {"do":"add_group","name":…,"identifier":…}         "group." is added if missing
+//   {"do":"delete_group","id":…}
+//   {"do":"profile","id":…}                            of the App ID with that app_id_id
+// BLOCKS. Returns 0 on success (*out_json: {team_id, team_name, devices:
+// [{name, udid, status}], app_ids: [{app_id_id, identifier, name, expires}],
+// groups: [{id, identifier, name}], app_ids_left, app_ids_max, groups_error}
+// for overview; {name, uuid, expires, data} for profile, data being the
+// .mobileprovision in base64; {} otherwise), non-zero on error (*out_error set).
+int32_t si_portal(CertSession *session,
+                  const char *request_json,
+                  char **out_json,
+                  char **out_error);
 
 #ifdef __cplusplus
 }

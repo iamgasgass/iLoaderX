@@ -1,4 +1,5 @@
 import SwiftUI
+import UserNotifications
 
 @main
 struct SideInstallerApp: App {
@@ -18,6 +19,7 @@ struct SideInstallerApp: App {
     /// The name of a file opened while an install was running, which leaves it
     /// out, while the alert that says so is up.
     @State private var fileLeftOut: String?
+    @Environment(\.scenePhase) private var scenePhase
 
     init() {
         // A pairing code still up from a run that was killed means nothing now.
@@ -30,6 +32,9 @@ struct SideInstallerApp: App {
         CrashDiagnostics.shared.start()
         // Drawn now so the first tap already has its sound.
         SoundEffects.prepare()
+        // iOS wants both before the app has finished launching.
+        BackgroundRefresh.register()
+        UNUserNotificationCenter.current().delegate = ExpiryNotificationDelegate.shared
     }
 
     var body: some Scene {
@@ -59,6 +64,15 @@ struct SideInstallerApp: App {
             .animation(.smooth(duration: 0.5), value: hasCompletedAccountSetup)
             // Every switch in the app clicks on and off.
             .toggleStyle(SoundingToggleStyle())
+            // What the widgets and reminders say, and the next background
+            // refresh, as iLoader X is opened and left.
+            .onChange(of: scenePhase, initial: true) { _, phase in
+                switch phase {
+                case .active:     ExpiryCenter.update()
+                case .background: ExpiryCenter.update(); BackgroundRefresh.schedule()
+                default:          break
+                }
+            }
             // Files opened in the app (share sheet, "Open with", other apps), as
             // an alternative to the document picker, and `iloaderx://`
             // links, which ask before doing anything.

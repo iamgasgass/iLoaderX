@@ -1,0 +1,9 @@
+--- !tapi-tbd
+tbd-version:     4
+targets:         [ arm64-ios ]
+install-name:    '/usr/lib/libSystem.B.dylib'
+exports:
+  - targets:         [ arm64-ios ]
+    symbols:         [ _dispatch_after, _dispatch_async, _dispatch_time, __dispatch_main_q, __NSConcreteGlobalBlock, __NSConcreteStackBlock, __Block_object_assign, __Block_object_dispose, __Unwind_Resume, _memset, _memcpy, ___stack_chk_fail, ___stack_chk_guard ]
+
+...

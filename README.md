@@ -48,6 +48,10 @@ further:
   given JIT over Wi-Fi.
 - **Tools › Profiles**: every provisioning profile with the apps it covers, and Remove the unneeded.
 - **Quick refresh**: a refresh renews only the apps' provisioning profiles, in seconds, where it can.
+- **Expiry widgets** for the Home Screen and the Lock Screen, reminders before apps expire, and a refresh in the
+  background when iOS allows it.
+- **Tools › Developer portal**: register devices, create and delete App IDs and app groups, download profiles.
+- **SideStore opens already signed in** when iLoader X installs it, with a token instead of the password.
 - **Sign with your own certificate**: a `.p12` and its provisioning profile, or the `.zip` they came in, in
   place of the Apple ID, as many as you like.
 - **JIT as StikDebug does it**, LiveContainer's relaunches and multitask windows included, and from Shortcuts:
@@ -611,6 +615,30 @@ Compared with SideInstaller 2.7.0 (`3b244a3`), as its licence asks:
   *app*** opens the sheet on the imported IPA, with **Save**, as it does for SideStore; Install
   then signs with the saved choices without the sheet in between (`Engine.customizeSelectedBuild`,
   `IPACustomizationStore.forInstall(of:)`). An `iloaderx://install` link still shows it first.
+- **Expiry widgets and reminders** (branch `xtools`): the App expiry widget, small, medium and large on
+  the Home Screen, round, rectangular and inline on the Lock Screen (`ios-live-activity/ExpiryWidget.swift`).
+  The app leaves the dates in the app group it was signed with, which it reads from its own profile
+  (`ios-app/ExpirySnapshot.swift`): signed without one, the widgets stay empty and Settings says so.
+  Settings › App expiry has the reminders (`ExpiryCenter.swift`), and Settings › Refresh › Refresh in
+  the background asks iOS for a processing task when an app has 3 days left or less
+  (`BackgroundRefresh.swift`); iOS picks when, and Direct Connection or a loopback has to be on.
+- **Tools › Developer portal** (branch `xtools`): the team's devices, App IDs and app groups, with add,
+  delete and each App ID's provisioning profile (`ios-app/PortalView.swift`, `rust-core/src/portal.rs`,
+  `si_portal`). A free Apple ID can't take a device off again, and a deleted App ID still counts
+  towards its 10 in 7 days.
+- **SideStore and AltStore open signed in** (branch `xtools`, Settings › SideStore, AltStore): iLoader X
+  adds a small library of its own to the store it installs, SignInCourier (`signin-courier/`, source
+  and build script; the built one is `ios-app/SignInCourier.bin`), and leaves a note in the store's
+  container. When the store first opens, the library moves the note into the store's Keychain, marks
+  the account active in its database and deletes the note. SideStore gets the developer-portal token,
+  the anisette identity and the certificate, **not the password**. AltStore, and SideStore builds that
+  don't keep tokens, sign in with the password only, and get it only with “Hand over the password
+  too”, which is off. The note holds these secrets until the store is opened, and is thrown away
+  unread after 7 days; for SideStore inside LiveContainer it lies in LiveContainer's Documents, which
+  the Files app shows. Not done with an imported certificate, nor for a store signed in with another
+  Apple ID (`ios-app/StoreSignIn.swift`).
+- **My apps › Delete app** (branch `xtools`), on a long press, and **Sources check the SHA-256** a source
+  gives (`sha256`, as SideStore's do) before an .ipa is kept.
 - **Quick refresh** (1.7.5, on by default, Settings › Refresh; as AltStore, SideStore, BariStore
   and siboot X's `quick_refresh`): a refresh renews only the provisioning profiles of the apps it
   can, in seconds, without signing and sending each app again. For each app the App ID with its

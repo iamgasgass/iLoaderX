@@ -23,6 +23,7 @@ mod p12;
 mod pair_verify_tests;
 mod pairing;
 mod pairing_port;
+mod portal;
 mod quick;
 mod team;
 mod wireguard;
@@ -620,6 +621,20 @@ pub unsafe extern "C" fn si_signing_account(
     account::signing_account(session, out_json, out_error)
 }
 
+/// What a SideStore or AltStore just signed needs to open signed in, as JSON
+/// in `*out_json`. Blocks.
+///
+/// # Safety
+/// See `account::store_signin`.
+#[no_mangle]
+pub unsafe extern "C" fn si_store_signin(
+    session: *mut SignSession,
+    out_json: *mut *mut c_char,
+    out_error: *mut *mut c_char,
+) -> i32 {
+    account::store_signin(session, out_json, out_error)
+}
+
 /// Build SideStore's `Account.sideconf` payload, setting `*out_json` to it.
 /// Blocks.
 ///
@@ -836,4 +851,19 @@ pub unsafe extern "C" fn si_appid_enable(
     out_error: *mut *mut c_char,
 ) -> i32 {
     entitlements::appid_enable(session, app_id_id, capabilities, out_json, out_error)
+}
+
+/// The developer portal's devices, App IDs, app groups and profiles: does what
+/// the JSON in `request_json` asks, JSON in `*out_json`. Blocks.
+///
+/// # Safety
+/// See `portal::portal`.
+#[no_mangle]
+pub unsafe extern "C" fn si_portal(
+    session: *mut CertSession,
+    request_json: *const c_char,
+    out_json: *mut *mut c_char,
+    out_error: *mut *mut c_char,
+) -> i32 {
+    portal::portal(session, request_json, out_json, out_error)
 }

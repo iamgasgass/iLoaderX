@@ -2152,4 +2152,72 @@ let chineseStrings: [String: String] = [
     "Connection": "连接",
     "iOS hands iLoader X its own crashes the next time it opens. Crash logs from SideStore, LiveContainer and Madeira are read from this iPhone.":
         "iLoader X 自身的崩溃会在下次打开时由 iOS 交给它。SideStore、LiveContainer 和 Madeira 的崩溃日志从此 iPhone 读取。",
+
+    // MARK: - Developer portal, expiry, store sign-in
+
+    "%@ created.": "已创建 %@。",
+    "%@ deleted.": "已删除 %@。",
+    "%@ is registered. Apps signed from now on can be installed on it.":
+        "已注册 %@。此后签名的 App 可以安装到该设备上。",
+    "%@: open iLoader X and refresh to keep using them.": "%@：打开 iLoader X 并刷新，以便继续使用。",
+    "%d days before": "提前 %d 天",
+    "%d more": "另有 %d 个",
+    "1 day before": "提前 1 天",
+    "A free Apple ID makes 10 App IDs in 7 days, and deleting one doesn't give its place back sooner.":
+        "免费 Apple ID 在 7 天内可创建 10 个 App ID，删除其中一个也不会提前腾出名额。",
+    "A team's profiles hold every device registered with it. A free Apple ID can't take one off again.":
+        "团队的描述文件包含在该团队注册的所有设备。免费 Apple ID 无法再将设备移除。",
+    "App expiry": "App 到期",
+    "App groups": "App 群组",
+    "Apple's answer has no profile in it.": "Apple 的回复中没有描述文件。",
+    "Apps of the same team that share a group can share files.": "同一团队中共用一个群组的 App 可以共享文件。",
+    "Apps that expire in %d days": "%d 天后到期的 App",
+    "Apps that expire tomorrow": "明天到期的 App",
+    "Apps that share files through it can't be refreshed until it's made again.":
+        "通过它共享文件的 App 在重新创建该群组之前无法刷新。",
+    "Couldn't refresh in the background": "无法在后台刷新",
+    "Create": "创建",
+    "Creating": "正在创建",
+    "Delete %@?": "删除 %@？",
+    "Delete app": "删除 App",
+    "Deleting": "正在删除",
+    "Developer portal": "开发者门户",
+    "Download profile": "下载描述文件",
+    "Downloading the profile": "正在下载描述文件",
+    "Expires in %d days": "%d 天后到期",
+    "Hand over the password too": "同时交出密码",
+    "In the background, iLoader X refreshes the apps with less than 3 days left when iOS lets it, usually while the iPhone charges. Direct Connection or Loopback has to be on then, and iOS doesn't promise when, or whether, it runs.":
+        "iLoader X 会在 iOS 允许时（通常是 iPhone 充电时）在后台刷新剩余不足 3 天的 App。届时 Direct Connection 或 Loopback 必须处于打开状态，而且 iOS 不保证何时运行，也不保证一定运行。",
+    "New App ID": "新建 App ID",
+    "New app group": "新建 App 群组",
+    "No app groups yet.": "还没有 App 群组。",
+    "No devices registered yet.": "还没有注册设备。",
+    "Notifications are off for iLoader X. Turn them on in Settings › Notifications.":
+        "iLoader X 的通知已关闭。请在 设置 › 通知 中打开。",
+    "Open them signed in": "打开时已登录",
+    "Options for %@": "%@ 的选项",
+    "Read the portal": "读取门户",
+    "Reading the portal": "正在读取门户",
+    "Refresh in the background": "在后台刷新",
+    "Register": "注册",
+    "Register a device": "注册设备",
+    "Registering": "正在注册",
+    "Remind me": "提醒我",
+    "Remind me before apps expire": "在 App 到期前提醒我",
+    "SideStore installed with your Apple ID opens already signed in. It gets a token for Apple's developer portal and your certificate, not your password. AltStore and older SideStore builds sign in only with the password: they get it if you turn on the second switch, and ask for it otherwise. A small library added to the store moves all this into its Keychain the first time it opens, then deletes the file it came in. Open the store right after installing it.":
+        "用你的 Apple ID 安装的 SideStore 打开时即已登录。它得到的是 Apple 开发者门户的令牌和你的证书，而不是你的密码。AltStore 和较旧的 SideStore 版本只能用密码登录：打开第二个开关，它们就会得到密码，否则会向你询问。添加到商店中的一个小型库会在首次打开时把这些内容移入其钥匙串，然后删除传送它们的文件。请在安装后立即打开商店。",
+    "That isn't a UDID. It's 40 letters and digits, or 8 and 16 with a dash between them.":
+        "这不是 UDID。UDID 由 40 个字母和数字组成，或由连字符隔开的 8 个和 16 个字符组成。",
+    "That isn't an identifier. It's two or more parts with dots between them, such as com.example.app, in letters, digits and dashes.":
+        "这不是标识符。标识符由两个或更多以点分隔的部分组成，例如 com.example.app，只能包含字母、数字和连字符。",
+    "The App expiry widgets, for the Home Screen and the Lock Screen, show the same dates.":
+        "用于主屏幕和锁定屏幕的 App expiry 小组件会显示相同的日期。",
+    "The Home Screen and Lock Screen widgets need an app group, which this copy of iLoader X wasn't signed with. Install it with siboot X or iLoader X to use them.":
+        "主屏幕和锁定屏幕小组件需要 App 群组，而这份 iLoader X 签名时没有包含群组。请用 siboot X 或 iLoader X 安装以使用小组件。",
+    "The app that uses it opens until its profile runs out, but can't be refreshed: it needs a new App ID.":
+        "使用它的 App 在描述文件到期前仍可打开，但无法刷新：需要新的 App ID。",
+    "This deletes the app and its data from the iPhone. Its App ID stays with your Apple ID.":
+        "这会从 iPhone 上删除该 App 及其数据。它的 App ID 仍保留在你的 Apple ID 中。",
+    "the file isn't the one its source describes (its SHA-256 differs), so it wasn't kept":
+        "该文件与软件源描述的不一致（SHA-256 不同），因此未保留",
 ]
