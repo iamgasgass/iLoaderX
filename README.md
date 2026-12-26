@@ -7,7 +7,7 @@
 **Install SideStore and LiveContainer directly on your iPhone. No PC required.**
 
 <!-- release:line:start -->
-**Version 1.8.1** (2026-12-26, branch `xtools`; the latest release is [1.8.0](https://github.com/iamgasgass/iLoaderX/releases/tag/v1.8.0)) · Bundle ID `com.iamgasgass.iloaderx` · iOS 17.4+ (iOS 27 pairs with itself) · built with Xcode 27.2 / iOS 27.2 SDK
+**Version 1.8.1** (2026-12-26) · Bundle ID `com.iamgasgass.iloaderx` · iOS 17.4+ (iOS 27 pairs with itself) · built with Xcode 27.2 / iOS 27.2 SDK
 <!-- release:line:end -->
 
 [![Install](https://img.shields.io/badge/Install-iLoader%20X-AC1A32?style=for-the-badge)](https://iamgasgass.github.io/iLoaderX/)
@@ -667,8 +667,7 @@ Compared with SideInstaller 2.7.1 (`11c0868`), as its licence asks:
   couldn't take is refused before it's saved. Another client info, device identifier or local user ID is
   another Mac to Apple, with an identity and a sign-in of its own. A server says itself what it is, so none
   of this reaches a sign-in made through one (`ios-app/AnisetteClient.swift`,
-  `isideload/src/anisette/client_config.rs`). The values set by hand and the resets
-  haven't been confirmed on an iPhone yet.
+  `isideload/src/anisette/client_config.rs`). Confirmed working on an iPhone.
 - **My apps › Delete app** (1.8.1), on a long press, and **Sources check the SHA-256** a source
   gives (`sha256`, as SideStore's do) before an .ipa is kept.
 - **Quick refresh** (1.7.5, on by default, Settings › Refresh; as AltStore, SideStore, BariStore
@@ -802,28 +801,6 @@ Compared with SideInstaller 2.7.1 (`11c0868`), as its licence asks:
   names) are unchanged, so upstream changes merge cleanly.
 
 ## Releases
-
-### iLoader X 1.8.1 (2026-12-26)
-
-**Developer portal, expiry widgets, and anisette made on this iPhone** (with SideInstaller 2.7.1)
-
-Not published as a release yet: it's on branch `xtools`, and its `.ipa` is the artifact of the branch's last
-[Build IPA run](https://github.com/iamgasgass/iLoaderX/actions/workflows/build.yml?query=branch%3Axtools)
-(a GitHub account is needed to download it).
-
-- **Developer portal** (Tools): the team's devices, App IDs and app groups, to add and delete, and each App ID's
-  provisioning profile.
-- **Expiry widgets** for the Home Screen and the Lock Screen, reminders before an app expires, and Refresh in the
-  background.
-- **SideStore and AltStore open signed in**: SideStore with a token, never the password.
-- **Anisette made on this iPhone** (Settings › Anisette Server, off by default): macOS's own ADI instead of a server.
-  Confirmed working on an iPhone.
-- **Client configuration**, with everything SideStore's page has in the same order, **Reset to defaults** and
-  **Reset adi.pb**.
-- **Sign-in gets past error -20970**, and makes up to twenty anisette identities on each server, and up to a hundred
-  made on this iPhone, when Apple answers -29004; Cancel now stops it between two of them ([more](#sign-in-stops-at-error--29004)).
-- **My apps › Delete app**, and sources' SHA-256 checked before an .ipa is kept.
-- New strings translated in all nine languages.
 
 <!-- release:latest:start -->
 ### Latest: iLoader X 1.8.0 (2026-12-25)
