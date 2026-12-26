@@ -1589,7 +1589,7 @@ private struct StepRow: View {
             timelineColumn
             VStack(alignment: .leading, spacing: 0) {
                 HStack {
-                    Text(title)
+                    SignInTitle(title: title, counts: step == .signIn && state == .active)
                         .font(.subheadline)
                         .foregroundStyle(state == .pending ? .secondary : .primary)
                     Spacer()
@@ -1633,9 +1633,10 @@ private struct CurrentStepRow: View {
         HStack(spacing: 12) {
             StepNode(state: state)
             VStack(alignment: .leading, spacing: 2) {
-                Text(title)
+                SignInTitle(title: title, counts: step == .signIn && state == .active)
                     .font(.subheadline)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.8)
                 Text(L("Step %@ of %@", "\(index)", "\(total)"))
                     .font(.caption.monospacedDigit())
                     .foregroundStyle(Theme.muted)

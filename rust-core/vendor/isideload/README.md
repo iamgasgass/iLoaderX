@@ -1127,7 +1127,11 @@ SideInstaller.
 
 Tests: `cargo test --lib anisette`; with `-- --ignored`, one against Apple
 (download, provisioning, headers, then again from what was kept), which passed
-on 2026-12-26. A whole sign-in with it hasn't been tried.
+on 2026-12-26, and a sign-in with a made-up address, until Apple looks for the account (minutes).
+
+A sign-in offers up to 100 identities with it (`max_identities`; 20 through a
+server), and `apple_account::identity_search` lets the app stop between two and
+see which one it's at.
 
 ## Moving to a newer upstream
 

@@ -265,6 +265,7 @@ final class EntitlementsManager: ObservableObject {
     @MainActor
     func signOut() {
         signOuts += 1
+        engine.appleSignIns.stop(.entitlements)
         didAutoLoad = false
         freeSession()
         guard isSignedIn else { return }
@@ -316,8 +317,10 @@ final class EntitlementsManager: ObservableObject {
                 continue
             }
             do {
-                let summary = try await onQueue {
-                    try self.performSignIn(id: id, pw: pw, ani: ani, dir: dir, team: team, ticket: ticket)
+                let summary = try await engine.appleSignIns.attempt {
+                    try await onQueue {
+                        try self.performSignIn(id: id, pw: pw, ani: ani, dir: dir, team: team, ticket: ticket)
+                    }
                 }
                 // Signed out while Apple was answering: this is the session of
                 // an Apple ID no longer in use. The next sign-in waits for this
@@ -581,7 +584,8 @@ struct EntitlementsView: View {
             HStack(spacing: 8) {
                 if manager.isWorking {
                     ProgressView()
-                    Text(manager.teamSummary == nil ? L("Signing in") : L("Refreshing"))
+                    SignInTitle(title: manager.teamSummary == nil ? L("Signing in") : L("Refreshing"),
+                                counts: manager.teamSummary == nil)
                 } else {
                     Image(systemName: manager.hasLoaded ? "arrow.clockwise" : "list.bullet.rectangle")
                         .contentTransition(.symbolEffect(.replace))

@@ -354,6 +354,18 @@ int32_t si_apple_signin(const char *apple_id,
                         char **out_summary,
                         char **out_error);
 
+// Apple refuses most new anisette identities (-29004), so a sign-in offers it
+// one after another. Nonzero ends the sign-in under way (si_apple_signin,
+// si_cert_signin) before the next one, and any later sign-in until this is
+// called with zero; its error then says "The sign-in was stopped between two
+// anisette identities". Safe from any thread.
+void si_signin_stop(int32_t stop);
+
+// Which identity the sign-in under way is offering, from 1, and how many it
+// offers at most. 0 when none is under way. Safe from any thread.
+int32_t si_signin_identity(void);
+int32_t si_signin_identities(void);
+
 // Sign the IPA at ipa_path, or the .app directory si_extract_ipa unpacked
 // (signed where it is). BLOCKS. On success *out_signed_path is the signed
 // .app bundle path (in a temp dir). Registers App ID + provisioning profile and

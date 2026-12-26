@@ -318,6 +318,8 @@ struct AnisetteClientView: View {
                 case .raw:    rawCard
                 }
                 tokensCard
+                // SideStore's order. The JSON's card has a Save of its own.
+                if mode == .fields { saveCard }
                 serverCard
                 actionsCard
             }
@@ -385,6 +387,9 @@ struct AnisetteClientView: View {
         fieldCard(L("Primary client headers"), "person.text.rectangle", [.clientInfo, .userAgent])
         fieldCard(L("Device and identity"), "iphone", [.deviceID, .localUserID, .serialNumber, .routingInfo])
         fieldCard(L("Environment"), "globe", [.locale, .timeZone, .xcodeVersion])
+    }
+
+    private var saveCard: some View {
         PanelCard {
             VStack(alignment: .leading, spacing: 12) {
                 note(L("An empty field goes back to iLoader X's own value. Another client info, device identifier or local user ID is another Mac to Apple: it gets an identity and a sign-in of its own, and the ones of before come back with their values."))

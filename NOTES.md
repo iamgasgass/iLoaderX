@@ -2620,3 +2620,18 @@ with the requests and change nothing that's kept.
 
 The one-time password, the machine ID and the time aren't settable, as in SideStore: they're ADI's or the
 clock's. Values are checked when saved, and one that couldn't be a header is left out again in Rust.
+
+## iLoader X: a hundred identities on this iPhone, and Cancel between them (1.8.1)
+
+On 2026-12-26 Apple took 3 of 93 new identities, so twenty failed about every second time, and the on-device
+engine has no second server to go on with. `AnisetteProvider::max_identities` is 20 for a server and 100 for
+`MacosAdiProvider`: a hundred fail about once in 25. Rejected: more on the servers too, which people run for free.
+
+That can take seven minutes, so `si_apple_signin` can be stopped now, which the section on twenty identities says
+it couldn't: `identity_search` in isideload's `apple_account.rs` holds one stop flag and the identity it's at.
+One of each is enough because `AppleSignInQueue` runs one sign-in at a time; it clears the flag when a turn
+starts, and `attempt` sets it when the task is cancelled. Signing out or changing the Apple ID sets it too, or the
+next sign-in would wait for the old one. `SignInTitle` reads the identity once a second. With the on-device engine
+the turn's holder keeps the screen on (`ScreenAwake`, counted, since Side by Side holds it as well).
+
+The passwords made to check a new identity are the ones its first request uses, one run of the daemon less each.

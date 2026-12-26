@@ -2295,4 +2295,6 @@ let turkishStrings: [String: String] = [
     "adi.pb cleared": "adi.pb silindi",
     "Signed out. The next sign-in makes a new identity and may ask for a verification code.":
         "Oturum kapatıldı. Bir sonraki giriş yeni bir kimlik oluşturur ve doğrulama kodu isteyebilir.",
+    "Apple refused every anisette identity made on this iPhone (error -29004, “possible environment mismatch”) before checking your password. It isn't about your Apple ID or your password: Apple takes only a few new identities, at random. Try again: iLoader X goes on with new ones, and keeps the first one Apple takes.":
+        "Apple, parolanı denetlemeden önce bu iPhone'da oluşturulan tüm anisette kimliklerini reddetti (hata -29004, “possible environment mismatch”). Sorun Apple ID'nde ya da parolanda değil: Apple yeni kimliklerden yalnızca birkaçını, rastgele kabul ediyor. Yeniden dene: iLoader X yenileriyle devam eder ve Apple'ın kabul ettiği ilk kimliği saklar.",
 ]

@@ -2315,4 +2315,6 @@ let koreanStrings: [String: String] = [
     "adi.pb cleared": "adi.pb를 지웠습니다",
     "Signed out. The next sign-in makes a new identity and may ask for a verification code.":
         "로그아웃했습니다. 다음 로그인 때 새 신원을 만들며 확인 코드를 요구할 수 있습니다.",
+    "Apple refused every anisette identity made on this iPhone (error -29004, “possible environment mismatch”) before checking your password. It isn't about your Apple ID or your password: Apple takes only a few new identities, at random. Try again: iLoader X goes on with new ones, and keeps the first one Apple takes.":
+        "Apple이 암호를 확인하기 전에 이 iPhone에서 만든 anisette ID를 모두 거부했습니다(오류 -29004, “possible environment mismatch”). Apple ID나 암호 문제가 아닙니다. Apple은 새 ID 중 일부만 무작위로 받아들입니다. 다시 시도하세요. iLoader X가 새 ID로 계속하고, Apple이 처음 받아들인 것을 보관합니다.",
 ]

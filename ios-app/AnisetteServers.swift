@@ -340,7 +340,8 @@ extension AnisetteServer {
     ///
     /// -29004 is a refusal of one anisette identity, and Apple refuses most
     /// new ones (eleven in twelve on 2026-12-25), so isideload has offered it
-    /// twenty before the error gets here. After a second server's twenty it's
+    /// twenty before the error gets here (a hundred of this iPhone's own, which
+    /// has no server after it). After a second server's twenty it's
     /// hardly luck any more: going on would only make dozens of identities on
     /// servers people run for free.
     struct AppleRefusals {

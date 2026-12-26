@@ -39,11 +39,49 @@ pub const PHONE_CODE_REFUSED: &str =
 /// code to the trusted devices, and the code is asked for anyway.
 pub const DEVICE_CODE_UNCONFIRMED: &str = "Apple didn't confirm sending a code to your Apple devices. If one arrived, enter it; if not, try another way.";
 
-/// How many anisette identities a sign-in offers Apple through one server
-/// before it gives up on -29004. Apple took 27 of 326 new ones on 2026-12-25
-/// (every second one the day before), so twenty on each of the two servers the
-/// app tries all fail about once in 30 sign-ins. Each takes 3 to 4 seconds.
-const MAX_IDENTITIES: usize = 20;
+/// The search for an anisette identity Apple takes, for the app to follow and
+/// to end (iLoader X's addition). One sign-in runs at a time, so there is one.
+pub mod identity_search {
+    use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering::SeqCst};
+
+    /// What a sign-in ended with `stop` fails with.
+    pub const STOPPED: &str = "The sign-in was stopped between two anisette identities";
+
+    static STOP: AtomicBool = AtomicBool::new(false);
+    static OFFERED: AtomicUsize = AtomicUsize::new(0);
+    static MOST: AtomicUsize = AtomicUsize::new(0);
+
+    /// Ends the search before its next identity, and any other one until this
+    /// is called with false.
+    pub fn stop(stop: bool) {
+        STOP.store(stop, SeqCst);
+    }
+
+    /// The identity being offered to Apple, from 1, and how many there can be;
+    /// zeros when no search is on.
+    pub fn offered() -> (usize, usize) {
+        (OFFERED.load(SeqCst), MOST.load(SeqCst))
+    }
+
+    pub(super) fn is_stopped() -> bool {
+        STOP.load(SeqCst)
+    }
+
+    pub(super) struct Search;
+
+    impl Search {
+        pub(super) fn offering(&self, identity: usize, most: usize) {
+            MOST.store(most, SeqCst);
+            OFFERED.store(identity, SeqCst);
+        }
+    }
+
+    impl Drop for Search {
+        fn drop(&mut self) {
+            self.offering(0, 0);
+        }
+    }
+}
 
 /// The app the password exchange (`init`, `complete`) says it comes from.
 /// Since 2026-12-25 Apple answers an `init` that names none with -20970, "Your
@@ -951,8 +989,14 @@ impl AppleAccount {
         // the account (-29004), and never changes its mind about
         // one: another identity is the only way on (see
         // `RemoteV3AnisetteProvider::refuse_identity`).
+        let most = self.anisette_generator.max_identities().await;
+        let search = identity_search::Search;
         let mut identities = 1;
         let (response, cpd) = loop {
+            if identity_search::is_stopped() {
+                bail!(identity_search::STOPPED);
+            }
+            search.offering(identities, most);
             let anisette_data = self
                 .anisette_generator
                 .get_anisette_data(self.grandslam_client.clone())
@@ -993,16 +1037,17 @@ impl AppleAccount {
             // start with it.
             if Self::identity_refused(&response)
                 && self.anisette_generator.refuse_identity().await
-                && identities < MAX_IDENTITIES
+                && identities < most
             {
                 identities += 1;
                 info!(
-                    "Apple refused this anisette identity (-29004); trying another ({identities} of {MAX_IDENTITIES})"
+                    "Apple refused this anisette identity (-29004); trying another ({identities} of {most})"
                 );
                 continue;
             }
             break (response, cpd);
         };
+        drop(search);
 
         let response = response
             .check_grandslam_error()
@@ -1637,9 +1682,9 @@ mod state_after_proof_tests {
 /// some anisette identities, as Apple does since December 2026.
 #[cfg(test)]
 mod refused_identity_tests {
-    use super::{AppleAccount, MAX_IDENTITIES};
+    use super::{AppleAccount, identity_search};
     use crate::anisette::{
-        AnisetteClientInfo, AnisetteData, AnisetteDataGenerator, AnisetteProvider,
+        AnisetteClientInfo, AnisetteData, AnisetteDataGenerator, AnisetteProvider, MAX_IDENTITIES,
     };
     use crate::auth::grandslam::GrandSlam;
     use rootcause::prelude::*;
@@ -1661,7 +1706,13 @@ mod refused_identity_tests {
         made: usize,
         in_use: bool,
         replaces: bool,
+        most: usize,
+        /// The app stops the sign-in once this one is refused.
+        stops_at: usize,
     }
+
+    /// `identity_search` is one for the process, as sign-ins in the app are.
+    static ONE_AT_A_TIME: Mutex<()> = Mutex::new(());
 
     #[async_trait::async_trait]
     impl AnisetteProvider for Identities {
@@ -1674,6 +1725,7 @@ mod refused_identity_tests {
         async fn provision(&mut self, _: Arc<GrandSlam>, _: bool) -> Result<(), Report> {
             self.made += 1;
             self.in_use = true;
+            assert_eq!(identity_search::offered(), (self.made, self.most));
             Ok(())
         }
         fn needs_provisioning(&self) -> Result<bool, Report> {
@@ -1681,7 +1733,13 @@ mod refused_identity_tests {
         }
         fn refuse_identity(&mut self) -> bool {
             self.in_use = !self.replaces;
+            if self.made == self.stops_at {
+                identity_search::stop(true);
+            }
             self.replaces
+        }
+        fn max_identities(&self) -> usize {
+            self.most
         }
     }
 
@@ -1738,8 +1796,19 @@ mod refused_identity_tests {
 
     /// Signs in once, and returns the error's text and the identities offered.
     fn sign_in(refused: usize, replaces: bool) -> (String, Vec<String>) {
+        sign_in_with(refused, Identities {
+            made: 0,
+            in_use: false,
+            replaces,
+            most: MAX_IDENTITIES,
+            stops_at: usize::MAX,
+        })
+    }
+
+    fn sign_in_with(refused: usize, provider: Identities) -> (String, Vec<String>) {
+        let _turn = ONE_AT_A_TIME.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+        identity_search::stop(false);
         let (url, asked) = serve(refused);
-        let provider = Identities { made: 0, in_use: false, replaces };
         let generator = AnisetteDataGenerator::new(Arc::new(RwLock::new(provider)));
         let error = tokio::runtime::Builder::new_current_thread()
             .enable_all()
@@ -1760,6 +1829,8 @@ mod refused_identity_tests {
                 };
                 account.login_inner("password").await.unwrap_err()
             });
+        identity_search::stop(false);
+        assert_eq!(identity_search::offered(), (0, 0), "nothing is shown once it's over");
         let asked = asked.lock().unwrap().clone();
         (format!("{error:?}"), asked)
     }
@@ -1785,6 +1856,20 @@ mod refused_identity_tests {
         assert!(error.contains("-29004"), "{error}");
         // The app moves to another server on this, and doesn't blame this one.
         assert!(!error.to_lowercase().contains("anisette"), "{error}");
+    }
+
+    #[test]
+    fn a_provider_can_offer_more() {
+        let provider = |stops_at| Identities { made: 0, in_use: false, replaces: true, most: 100, stops_at };
+        let (error, asked) = sign_in_with(60, provider(usize::MAX));
+        assert_eq!(asked.len(), 61);
+        assert!(error.contains("-20970"), "{error}");
+        assert_eq!(sign_in_with(usize::MAX, provider(usize::MAX)).1.len(), 100);
+        // Stopped by the app: no further identity, and an error it can tell.
+        let (error, asked) = sign_in_with(usize::MAX, provider(3));
+        assert_eq!(asked, ["1", "2", "3"]);
+        assert!(error.contains(identity_search::STOPPED), "{error}");
+        assert!(!error.contains("-29004"), "{error}");
     }
 
     #[test]

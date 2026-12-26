@@ -143,6 +143,12 @@ impl AnisetteData {
     }
 }
 
+/// How many anisette identities a sign-in offers Apple through one server
+/// before it gives up on -29004. Apple took 27 of 326 new ones on 2026-12-25
+/// (every second one the day before), so twenty on each of the two servers the
+/// app tries all fail about once in 30 sign-ins. Each takes 3 to 4 seconds.
+pub const MAX_IDENTITIES: usize = 20;
+
 #[async_trait::async_trait]
 pub trait AnisetteProvider {
     /// Fails with `SideloadError::AnisetteNotProvisioned` when the server says
@@ -174,6 +180,12 @@ pub trait AnisetteProvider {
     /// another. Returns whether there will be another to try.
     fn refuse_identity(&mut self) -> bool {
         false
+    }
+
+    /// How many identities one sign-in offers Apple before it gives up on
+    /// -29004.
+    fn max_identities(&self) -> usize {
+        MAX_IDENTITIES
     }
 
     /// Picks the identity to use, provisioning one if needed. `rejected` says
@@ -292,5 +304,10 @@ impl AnisetteDataGenerator {
     pub async fn refuse_identity(&mut self) -> bool {
         self.data = None;
         self.provider.write().await.refuse_identity()
+    }
+
+    /// See `AnisetteProvider::max_identities`.
+    pub async fn max_identities(&self) -> usize {
+        self.provider.read().await.max_identities()
     }
 }

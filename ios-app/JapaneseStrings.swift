@@ -2315,4 +2315,6 @@ let japaneseStrings: [String: String] = [
     "adi.pb cleared": "adi.pb を消去しました",
     "Signed out. The next sign-in makes a new identity and may ask for a verification code.":
         "サインアウトしました。次のサインインで新しいIDが作られ、確認コードを求められることがあります。",
+    "Apple refused every anisette identity made on this iPhone (error -29004, “possible environment mismatch”) before checking your password. It isn't about your Apple ID or your password: Apple takes only a few new identities, at random. Try again: iLoader X goes on with new ones, and keeps the first one Apple takes.":
+        "Apple はパスワードを確認する前に、この iPhone で作成した anisette ID をすべて拒否しました（エラー -29004、「possible environment mismatch」）。Apple ID やパスワードの問題ではありません。Apple が受け付ける新しい ID はごく一部で、無作為です。もう一度お試しください。iLoader X は新しい ID で続け、Apple が最初に受け付けたものを保存します。",
 ]

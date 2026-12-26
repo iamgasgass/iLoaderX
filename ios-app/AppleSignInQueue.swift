@@ -1,4 +1,4 @@
-import Foundation
+import SwiftUI
 
 /// What an Apple ID sign-in is for, as the log names it.
 enum AppleSignInPurpose {
@@ -95,6 +95,8 @@ final class AppleSignInQueue {
     private var current: AppleSignInTicket?
     /// The sign-ins waiting, in order, each resumed when its turn comes.
     private var waiting: [(ticket: AppleSignInTicket, turn: CheckedContinuation<Void, Error>)] = []
+    /// Whether the sign-in whose turn it is holds the screen on.
+    private var keepsScreenOn = false
 
     nonisolated init(log: @escaping @Sendable (String) -> Void) {
         self.log = log
@@ -110,7 +112,7 @@ final class AppleSignInQueue {
         let ticket = AppleSignInTicket(id: nextID, purpose: purpose, appleID: appleID, run: run)
         nextID += 1
         guard let ahead = current else {
-            current = ticket
+            begin(ticket)
             return ticket
         }
         log("\(purpose.name): another Apple ID sign-in is running (\(ahead.purpose.name)) — waiting for it to finish first.")
@@ -132,13 +134,45 @@ final class AppleSignInQueue {
     /// Ends `ticket`'s turn and gives it to the next sign-in in line.
     func finished(_ ticket: AppleSignInTicket) {
         guard current === ticket else { return }
-        guard !waiting.isEmpty else {
-            current = nil
-            return
+        current = nil
+        if keepsScreenOn {
+            keepsScreenOn = false
+            ScreenAwake.release()
         }
+        guard !waiting.isEmpty else { return }
         let next = waiting.removeFirst()
-        current = next.ticket
+        begin(next.ticket)
         next.turn.resume()
+    }
+
+    /// Gives `ticket` the turn. With the anisette made on this iPhone a
+    /// sign-in can take minutes (`AnisetteSearch`), and a locked screen would
+    /// suspend it, so the screen stays on until the turn ends.
+    private func begin(_ ticket: AppleSignInTicket) {
+        current = ticket
+        si_signin_stop(0)
+        guard Engine.shared.usesOnDeviceAnisette else { return }
+        keepsScreenOn = true
+        ScreenAwake.hold()
+    }
+
+    /// Runs one sign-in attempt of the turn's holder. Cancelling the task ends
+    /// it before it offers Apple another anisette identity; it then throws
+    /// `CancellationError`, as it does after `stop(_:)`.
+    func attempt<T>(_ work: () async throws -> T) async throws -> T {
+        do {
+            return try await withTaskCancellationHandler(operation: work) { si_signin_stop(1) }
+        } catch let error as EngineError where AnisetteSearch.wasStopped(error.errorDescription ?? "") {
+            log("Sign-in stopped before another anisette identity.")
+            throw CancellationError()
+        }
+    }
+
+    /// Ends the sign-in under way if it's for one of `purposes`, because what it
+    /// was for is gone: its Apple ID was signed out or changed.
+    func stop(_ purposes: AppleSignInPurpose...) {
+        guard let current, purposes.contains(current.purpose) else { return }
+        si_signin_stop(1)
     }
 
     /// Takes a cancelled sign-in out of the line. Does nothing once its turn
@@ -244,5 +278,56 @@ final class SignInRequests<Answer>: @unchecked Sendable {
         markCancelled(request.ticket)
         request.reply.signal()
         return true
+    }
+}
+
+/// Apple refuses most new anisette identities (-29004), so a sign-in offers it
+/// one after another: up to 20 through a server, up to 100 made on this iPhone.
+enum AnisetteSearch {
+    /// Whether `error` is Rust's for a sign-in ended with `si_signin_stop`
+    /// (`identity_search::STOPPED`).
+    static func wasStopped(_ error: String) -> Bool {
+        error.contains("The sign-in was stopped between two anisette identities")
+    }
+
+    /// `title` with which identity the sign-in is at, from the second one on.
+    static func title(_ title: String, identity: Int, of most: Int) -> String {
+        identity > 1 ? "\(title) · \(L("%d of %d", identity, most))" : title
+    }
+}
+
+/// What a sign-in under way is called, followed by the anisette identity it's
+/// at while it looks for one Apple takes. `counts` is false for a title that
+/// isn't of a sign-in under way.
+struct SignInTitle: View {
+    let title: String
+    var counts = true
+
+    var body: some View {
+        if counts {
+            TimelineView(.periodic(from: .now, by: 1)) { _ in
+                Text(AnisetteSearch.title(title, identity: Int(si_signin_identity()), of: Int(si_signin_identities())))
+                    .monospacedDigit()
+            }
+        } else {
+            Text(title)
+        }
+    }
+}
+
+/// Keeps the screen on while anything holds it, so one that ends doesn't let
+/// it go off under another.
+@MainActor
+enum ScreenAwake {
+    private(set) static var holders = 0
+
+    static func hold() {
+        holders += 1
+        UIApplication.shared.isIdleTimerDisabled = true
+    }
+
+    static func release() {
+        holders = max(0, holders - 1)
+        UIApplication.shared.isIdleTimerDisabled = holders > 0
     }
 }

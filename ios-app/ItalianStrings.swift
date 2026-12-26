@@ -2365,4 +2365,6 @@ let italianStrings: [String: String] = [
     "adi.pb cleared": "adi.pb cancellato",
     "Signed out. The next sign-in makes a new identity and may ask for a verification code.":
         "Accesso terminato. Il prossimo crea una nuova identità e potrebbe chiedere un codice di verifica.",
+    "Apple refused every anisette identity made on this iPhone (error -29004, “possible environment mismatch”) before checking your password. It isn't about your Apple ID or your password: Apple takes only a few new identities, at random. Try again: iLoader X goes on with new ones, and keeps the first one Apple takes.":
+        "Apple ha rifiutato tutte le identità anisette create su questo iPhone (errore -29004, “possible environment mismatch”) prima di controllare la password. Non riguarda il tuo Apple ID né la password: Apple accetta solo poche identità nuove, a caso. Riprova: iLoader X continua con altre nuove e conserva la prima che Apple accetta.",
 ]

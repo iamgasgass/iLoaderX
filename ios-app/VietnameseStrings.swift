@@ -2359,4 +2359,6 @@ let vietnameseStrings: [String: String] = [
     "adi.pb cleared": "Đã xóa adi.pb",
     "Signed out. The next sign-in makes a new identity and may ask for a verification code.":
         "Đã đăng xuất. Lần đăng nhập tới sẽ tạo danh tính mới và có thể yêu cầu mã xác minh.",
+    "Apple refused every anisette identity made on this iPhone (error -29004, “possible environment mismatch”) before checking your password. It isn't about your Apple ID or your password: Apple takes only a few new identities, at random. Try again: iLoader X goes on with new ones, and keeps the first one Apple takes.":
+        "Apple đã từ chối mọi danh tính anisette được tạo trên iPhone này (lỗi -29004, “possible environment mismatch”) trước khi kiểm tra mật khẩu của bạn. Vấn đề không nằm ở Apple ID hay mật khẩu của bạn: Apple chỉ chấp nhận một số ít danh tính mới, một cách ngẫu nhiên. Hãy thử lại: iLoader X tiếp tục với danh tính mới và giữ lại danh tính đầu tiên được Apple chấp nhận.",
 ]

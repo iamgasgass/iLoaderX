@@ -561,7 +561,7 @@ final class SideBySideManager: ObservableObject {
         engine.sideBySideUsesSavedAccount = AccountStore.shared.isSaved(credentials.id)
         // Their iPhone has the user's attention while it pairs, and a locked
         // screen would stop the run, with the code on it.
-        UIApplication.shared.isIdleTimerDisabled = true
+        ScreenAwake.hold()
         go(to: .run)
         let build: String
         if let custom {
@@ -615,7 +615,7 @@ final class SideBySideManager: ObservableObject {
             isRunning = false
             isCancelling = false
             engine.sideBySideUsesSavedAccount = false
-            UIApplication.shared.isIdleTimerDisabled = false
+            ScreenAwake.release()
         }
     }
 
@@ -633,6 +633,7 @@ final class SideBySideManager: ObservableObject {
     /// Signs out when the Apple ID saved in Settings changes, since the session
     /// may be the old one's. Someone else's, which signs in from a folder of
     /// its own, has nothing to do with it and stays.
+    @MainActor
     func savedAccountChanged() {
         guard temporarySignIn == nil else { return }
         signOut()
@@ -643,11 +644,10 @@ final class SideBySideManager: ObservableObject {
     /// the Apple ID changes, once the app is set up on their iPhone, and by
     /// Clear, so another person's session and signing key aren't kept. A
     /// sign-in still going ends without leaving a session.
-    ///
-    /// Not main-actor isolated: the work runs on `signQueue`, and the session
-    /// pointer isn't `Sendable`.
+    @MainActor
     func signOut() {
         signOuts += 1
+        engine.appleSignIns.stop(.sideBySide)
         signedInAs = nil
         freeSignSession()
         // The key was made for this session, and a later one would make
@@ -1260,9 +1260,11 @@ final class SideBySideManager: ObservableObject {
                 continue
             }
             do {
-                let summary = try await onSignQueue {
-                    try self.performSignIn(id: id, pw: pw, anisette: anisette, dir: dir,
-                                           team: team, ticket: ticket)
+                let summary = try await engine.appleSignIns.attempt {
+                    try await onSignQueue {
+                        try self.performSignIn(id: id, pw: pw, anisette: anisette, dir: dir,
+                                               team: team, ticket: ticket)
+                    }
                 }
                 if signOuts != began { freeSignSession() }
                 try checkNotSignedOut(since: began)
@@ -2852,6 +2854,7 @@ struct SideBySideView: View {
                         SideBySideStepRow(title: step.title(for: manager.runApp),
                                           state: manager.stepStates[step] ?? .pending,
                                           detail: detail(for: step),
+                                          isSignIn: step == .signIn,
                                           isLast: index == steps.count - 1)
                     }
                 }
@@ -3272,6 +3275,7 @@ private struct SideBySideStepRow: View {
     let title: String
     let state: StepState
     var detail: String?
+    var isSignIn = false
     let isLast: Bool
 
     var body: some View {
@@ -3288,7 +3292,7 @@ private struct SideBySideStepRow: View {
             .frame(width: 24)
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 8) {
-                    Text(title)
+                    SignInTitle(title: title, counts: isSignIn && state == .active)
                         .font(.subheadline)
                         .foregroundStyle(state == .pending ? .secondary : .primary)
                     Spacer(minLength: 4)

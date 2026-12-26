@@ -12,7 +12,7 @@ use base64::prelude::*;
 use flate2::read::ZlibDecoder;
 use mac_adi::{
     Adi,
-    protocol::{Error as AdiError, NOT_PROVISIONED},
+    protocol::{Error as AdiError, NOT_PROVISIONED, Passwords},
     source::{BLOCK, SOURCES, Source},
 };
 use plist_macro::plist;
@@ -33,6 +33,12 @@ use crate::util::storage::SideloadingStorage;
 
 /// What stands for this engine where an anisette server's address goes.
 pub const ADDRESS: &str = "adi://macos";
+
+/// How many identities a sign-in offers Apple (`AnisetteProvider::max_identities`).
+/// This engine has no second server to go on with, and asks nobody but Apple,
+/// which took 3 of 93 new ones on 2026-12-26: twenty failed about every second
+/// time, a hundred about once in 25.
+const MAX_IDENTITIES: usize = 100;
 
 /// Whether `url` is this engine rather than a server.
 pub fn is_this_device(url: &str) -> bool {
@@ -129,6 +135,9 @@ pub struct MacosAdiProvider {
     /// Behind a lock because a resync, which only borrows the provider, changes it.
     identity: Mutex<Option<Identity>>,
     daemon: Option<Arc<Vec<u8>>>,
+    /// The passwords made while provisioning the identity in use, until they're
+    /// used: one run of the daemon less for each identity offered.
+    first: Mutex<Option<(Passwords, SystemTime)>>,
     /// This is a full sign-in, not a saved token's use.
     full_sign_in: bool,
 }
@@ -137,11 +146,15 @@ impl MacosAdiProvider {
     pub fn new(storage: Box<dyn SideloadingStorage>) -> Self {
         let config = ClientConfig::load(storage.as_ref());
         let identity = Self::load(storage.as_ref(), &config);
-        Self { storage, config, identity: Mutex::new(identity), daemon: None, full_sign_in: false }
+        Self { storage, config, identity: Mutex::new(identity), daemon: None, first: Mutex::new(None), full_sign_in: false }
     }
 
     fn identity(&self) -> std::sync::MutexGuard<'_, Option<Identity>> {
         self.identity.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
+    }
+
+    fn first(&self) -> std::sync::MutexGuard<'_, Option<(Passwords, SystemTime)>> {
+        self.first.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
     }
 
     fn load(storage: &dyn SideloadingStorage, config: &ClientConfig) -> Option<Identity> {
@@ -231,6 +244,12 @@ impl MacosAdiProvider {
         // Held throughout: ADI answers one request at a time.
         let mut current = self.identity();
         let identity = current.as_mut().ok_or(SideloadError::AnisetteNotProvisioned)?;
+        let first = self.first().take().filter(|(_, made)| {
+            sim.is_none() && made.elapsed().is_ok_and(|age| age < Duration::from_secs(30))
+        });
+        if let Some((passwords, made)) = first {
+            return Ok(self.headers(identity, passwords, made));
+        }
         let daemon = self.daemon.as_ref().ok_or(SideloadError::AnisetteNotProvisioned)?;
         let mut adi = identity.open(daemon)?;
         if let Some(sim) = sim {
@@ -244,22 +263,30 @@ impl MacosAdiProvider {
                 self.save(identity)?;
             }
         }
-        Ok(AnisetteData {
+        Ok(self.headers(identity, passwords, SystemTime::now()))
+    }
+
+    fn headers(&self, identity: &Identity, passwords: Passwords, generated_at: SystemTime) -> AnisetteData {
+        AnisetteData {
             machine_id: BASE64_STANDARD.encode(passwords.machine),
             one_time_password: BASE64_STANDARD.encode(passwords.one_time),
             routing_info: self.config.get("customRoutingInfo").unwrap_or(&identity.routing).to_string(),
             _device_description: self.config.client_info().client_info,
             device_unique_identifier: identity.device_id(&self.config),
             _local_user_id: identity.local_user(&self.config),
-            generated_at: SystemTime::now(),
+            generated_at,
             extra: self.config.headers(),
             locale: self.config.get("customLocale").map(str::to_string),
-        })
+        }
     }
 
     /// Has Apple provision a new identity: the same two requests a new Mac
-    /// makes, with no Apple Account in them.
-    async fn make_identity(daemon: &[u8], config: &ClientConfig, gs: Arc<GrandSlam>) -> Result<Identity, Report> {
+    /// makes, with no Apple Account in them. Its first passwords come with it.
+    async fn make_identity(
+        daemon: &[u8],
+        config: &ClientConfig,
+        gs: Arc<GrandSlam>,
+    ) -> Result<(Identity, Passwords), Report> {
         let (start, finish) = (gs.get_url("midStartProvisioning")?, gs.get_url("midFinishProvisioning")?);
         let mut identity = Identity::new();
         let mut adi = identity.open(daemon)?;
@@ -291,11 +318,11 @@ impl MacosAdiProvider {
             identity.routing = routing.to_string();
         }
         // Checked before it's kept.
-        adi.passwords().map_err(failed)?;
+        let passwords = adi.passwords().map_err(failed)?;
         identity.adi_pb = BASE64_STANDARD
             .encode(adi.state().ok_or_else(|| report!("On-device anisette kept no identity"))?);
         identity.provisioned_as = config.client_info().client_info;
-        Ok(identity)
+        Ok((identity, passwords))
     }
 
     /// Whether there is an identity this sign-in can use.
@@ -329,11 +356,16 @@ impl AnisetteProvider for MacosAdiProvider {
     /// once the saved token is of no use, so nothing is lost with this one.
     fn refuse_identity(&mut self) -> bool {
         *self.identity() = None;
+        *self.first() = None;
         if let Err(e) = self.storage.delete(&identity_key(&self.config)) {
             warn!("Couldn't delete the anisette identity Apple refused: {e}");
             return false;
         }
         true
+    }
+
+    fn max_identities(&self) -> usize {
+        MAX_IDENTITIES
     }
 
     fn needs_provisioning(&self) -> Result<bool, Report> {
@@ -347,11 +379,12 @@ impl AnisetteProvider for MacosAdiProvider {
         };
         if rejected || !self.has_identity() {
             info!("On-device anisette: provisioning a new identity with Apple");
-            let identity = Self::make_identity(&daemon, &self.config, gs)
+            let (identity, passwords) = Self::make_identity(&daemon, &self.config, gs)
                 .await
                 .context("On-device anisette couldn't be provisioned")?;
             self.save(&identity)?;
             *self.identity() = Some(identity);
+            *self.first() = Some((passwords, SystemTime::now()));
             info!("On-device anisette: provisioned");
         }
         self.daemon = Some(daemon);
@@ -403,6 +436,32 @@ mod tests {
         // And without one, the generator is told to provision.
         let error = wait(provider.get_anisette_data()).unwrap_err();
         assert!(crate::anisette::is_not_provisioned(&error));
+    }
+
+    #[test]
+    fn the_first_passwords_are_used_once_and_while_fresh() {
+        let mut provider = MacosAdiProvider::new(Box::new(InMemoryStorage::new()));
+        assert_eq!(provider.max_identities(), 100);
+        // No daemon here: only the passwords kept can answer.
+        provider.daemon = Some(Arc::new(Vec::new()));
+        let made = Passwords { machine: vec![1; 60], one_time: vec![2; 28] };
+        let set = |provider: &MacosAdiProvider, at| {
+            *provider.identity() = Some(whole());
+            *provider.first() = Some((made.clone(), at));
+        };
+        set(&provider, SystemTime::now());
+        let data = wait(provider.get_anisette_data()).unwrap();
+        assert_eq!(data.machine_id, BASE64_STANDARD.encode([1; 60]));
+        assert_eq!(data.one_time_password, BASE64_STANDARD.encode([2; 28]));
+        assert!(!data.needs_refresh());
+        assert!(wait(provider.get_anisette_data()).is_err(), "used once");
+        set(&provider, SystemTime::now() - Duration::from_secs(31));
+        assert!(wait(provider.get_anisette_data()).is_err(), "too old");
+        set(&provider, SystemTime::now());
+        assert!(wait(provider.resync("AA==")).is_err(), "a resync makes new ones");
+        set(&provider, SystemTime::now());
+        assert!(provider.refuse_identity());
+        assert!(provider.first().is_none(), "gone with the identity");
     }
 
     #[test]
@@ -475,6 +534,30 @@ mod tests {
             storage.store_data(&identity_key(&ClientConfig::default()), raw).unwrap();
             assert!(MacosAdiProvider::load(&storage, &ClientConfig::default()).is_none());
         }
+    }
+
+    /// Against Apple: a whole sign-in up to the account. Identities until Apple
+    /// takes one, then its answer about an address that can't exist. Minutes.
+    #[test]
+    #[ignore = "talks to Apple"]
+    fn a_sign_in_against_apple() {
+        use crate::auth::apple_account::AppleAccount;
+        wait(async {
+            let storage = std::env::temp_dir().join(format!("mac-adi-sign-in-{}", std::process::id()));
+            let kept = || Box::new(crate::util::fs_storage::FsStorage::new(storage.clone()));
+            let started = std::time::Instant::now();
+            let error = AppleAccount::builder(&format!("iloaderx{:08x}@icloud.invalid", rand::random::<u32>()))
+                .anisette_generator(crate::anisette::provider_for(ADDRESS, kept()).unwrap())
+                .login("not-a-password", |_| async { unreachable!("no account, no code") })
+                .await
+                .err()
+                .map(|e| format!("{e:?}"))
+                .unwrap_or_default();
+            println!("{:?}", started.elapsed());
+            assert!(error.contains("-20970"), "{error}");
+            assert!(MacosAdiProvider::load(&*kept(), &ClientConfig::default()).is_some(), "the one Apple took is kept");
+            std::fs::remove_dir_all(storage).unwrap();
+        });
     }
 
     /// Against Apple: downloads the daemon, provisions an identity (no Apple

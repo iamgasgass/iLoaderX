@@ -610,6 +610,7 @@ final class CertManager: ObservableObject {
     func signOut() {
         triedHandoffCertificate = false
         signOuts += 1
+        engine.appleSignIns.stop(.certificates)
         whenLoaded = nil
         didAutoLoad = false
         freeSession()
@@ -662,8 +663,10 @@ final class CertManager: ObservableObject {
                 continue
             }
             do {
-                let summary = try await onQueue {
-                    try self.performSignIn(id: id, pw: pw, ani: ani, dir: dir, team: team, ticket: ticket)
+                let summary = try await engine.appleSignIns.attempt {
+                    try await onQueue {
+                        try self.performSignIn(id: id, pw: pw, ani: ani, dir: dir, team: team, ticket: ticket)
+                    }
                 }
                 // Signed out while Apple was answering: this is the session of
                 // an Apple ID no longer in use. The next sign-in waits for this

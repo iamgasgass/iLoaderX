@@ -1298,6 +1298,7 @@ final class Engine {
         isCancelling = true
         pipelineTask?.cancel()
         prefetch?.task.cancel()                 // stop the download now, not at its step
+        backgroundSignIn?.cancel()              // and the sign-in, before its next anisette identity
         devicePreparation?.cancel()             // skip its ahead-of-install write
         prestage?.cancel()
         PairingController.shared.softCancel()   // unblock a pending pairing wait
@@ -1893,6 +1894,7 @@ final class Engine {
     @MainActor
     func forgetAppleSession() {
         forgottenSignIns += 1
+        appleSignIns.stop(.install, .refresh)
         hasAppleSession = false
         freeSignSession()
     }
@@ -2022,8 +2024,10 @@ final class Engine {
                 log("Sign-in attempt \(idx + 1)/\(servers.count) — anisette \(name).")
             }
             do {
-                let summary = try await onSignQueue {
-                    try self.performSignIn(id: id, pw: pw, ani: ani, dir: dir, team: team, ticket: ticket)
+                let summary = try await appleSignIns.attempt {
+                    try await onSignQueue {
+                        try self.performSignIn(id: id, pw: pw, ani: ani, dir: dir, team: team, ticket: ticket)
+                    }
                 }
                 // The next sign-in waits for this one's turn to end, so what's
                 // freed is the old Apple ID's session, never the new one's.
@@ -2235,7 +2239,7 @@ final class Engine {
         // Apple ID being wrong when shown raw.
         if let shown = failures.shown, Self.isAppleEnvironmentMismatch(shown.error) {
             return usesOnDeviceAnisette
-                ? Self.appleEnvironmentMismatchMessage
+                ? Self.onDeviceMismatchMessage
                     + " " + L("The anisette servers weren't tried: turn off “Make anisette on this iPhone” to use them.")
                 : Self.appleEnvironmentMismatchFailure(auto: anisetteAuto)
         }
@@ -2363,6 +2367,11 @@ final class Engine {
 
     static var appleEnvironmentMismatchMessage: String {
         L("Apple refused the sign-in before checking your password (error -29004, “possible environment mismatch”). It isn't about your Apple ID or your password: Apple didn't accept the device details the anisette server sent. Try again later, pick another server in Settings › Anisette Server, or check for an iLoader X update.")
+    }
+
+    /// The same with the anisette made on this iPhone: no server to blame.
+    static var onDeviceMismatchMessage: String {
+        L("Apple refused every anisette identity made on this iPhone (error -29004, “possible environment mismatch”) before checking your password. It isn't about your Apple ID or your password: Apple takes only a few new identities, at random. Try again: iLoader X goes on with new ones, and keeps the first one Apple takes.")
     }
 
     /// The -29004 message for a sign-in that failed on every server it tried.

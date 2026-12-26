@@ -137,7 +137,8 @@ struct CertsView: View {
             HStack(spacing: 8) {
                 if manager.isWorking {
                     ProgressView()
-                    Text(manager.isSignedIn ? L("Refreshing") : L("Signing in"))
+                    SignInTitle(title: manager.isSignedIn ? L("Refreshing") : L("Signing in"),
+                                counts: !manager.isSignedIn)
                 } else {
                     Image(systemName: manager.hasLoaded ? "arrow.clockwise" : "list.bullet.rectangle")
                         .contentTransition(.symbolEffect(.replace))

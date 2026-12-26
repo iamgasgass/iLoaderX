@@ -279,8 +279,10 @@ iLoader X 1.7.6 and older keep the refused identity, so trying again gives the s
 1.8.0 on, iLoader X makes another and tries again by itself, as siboot X does from 2.11.0 (1.10.0 in iSH), and Apple asks for a verification code
 once more. 1.8.1 makes up to twenty on each server instead of six, so a first sign-in can take up to two and
 a half minutes. Leave Settings › Anisette Server on Auto, which goes on to a second server when one keeps
-being refused. With **Make anisette on this iPhone** there's no second server: if the twenty are refused, sign in
-again, which goes on with new ones. The identity Apple takes is kept for the next sign-ins, until **Reset adi.pb**.
+being refused. With **Make anisette on this iPhone** there's no second server, so it makes up to **a hundred**: two
+minutes on average, about seven at most, and about one first sign-in in 25 still fails (sign in again, which goes on
+with new ones). Next to the sign-in it says which one it's at (“12 of 100”), the screen stays on, and Cancel stops it
+within seconds. The identity Apple takes is kept for the next sign-ins, until **Reset adi.pb**.
 
 **Error -20970** is another matter: since 25 December 2026 Apple answers it, for Apple IDs that are right
 too and before the password is checked, to a sign-in that doesn't say which app it comes from. 1.8.0 shows
@@ -816,9 +818,10 @@ Not published as a release yet: it's on branch `xtools`, and its `.ipa` is the a
 - **SideStore and AltStore open signed in**: SideStore with a token, never the password.
 - **Anisette made on this iPhone** (Settings › Anisette Server, off by default): macOS's own ADI instead of a server.
   Confirmed working on an iPhone.
-- **Client configuration**, with everything SideStore's page has, **Reset to defaults** and **Reset adi.pb**.
-- **Sign-in gets past error -20970**, and makes up to twenty anisette identities on each server when Apple answers
-  -29004 ([more](#sign-in-stops-at-error--29004)).
+- **Client configuration**, with everything SideStore's page has in the same order, **Reset to defaults** and
+  **Reset adi.pb**.
+- **Sign-in gets past error -20970**, and makes up to twenty anisette identities on each server, and up to a hundred
+  made on this iPhone, when Apple answers -29004; Cancel now stops it between two of them ([more](#sign-in-stops-at-error--29004)).
 - **My apps › Delete app**, and sources' SHA-256 checked before an .ipa is kept.
 - New strings translated in all nine languages.
 

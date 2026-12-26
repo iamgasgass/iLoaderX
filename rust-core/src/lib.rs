@@ -476,6 +476,28 @@ pub unsafe extern "C" fn si_apple_signin(
     )
 }
 
+/// Nonzero ends the sign-in under way (`si_apple_signin`, `si_cert_signin`)
+/// before it offers Apple another anisette identity, and any later one until
+/// this is called with zero. Its error then holds
+/// `identity_search::STOPPED`. Safe from any thread.
+#[no_mangle]
+pub extern "C" fn si_signin_stop(stop: i32) {
+    isideload::auth::apple_account::identity_search::stop(stop != 0);
+}
+
+/// Which anisette identity the sign-in under way is offering Apple, from 1;
+/// 0 when none is. Safe from any thread.
+#[no_mangle]
+pub extern "C" fn si_signin_identity() -> i32 {
+    isideload::auth::apple_account::identity_search::offered().0 as i32
+}
+
+/// How many it offers at most; 0 when none is under way.
+#[no_mangle]
+pub extern "C" fn si_signin_identities() -> i32 {
+    isideload::auth::apple_account::identity_search::offered().1 as i32
+}
+
 /// Sign the IPA at `ipa_path`, returning the `.app` bundle's path. Blocks.
 /// `udid` is registered with the team first; pass NULL to skip that.
 /// `pairing_file_path` goes into AltStore's bundle; pass NULL for none.

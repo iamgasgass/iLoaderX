@@ -364,7 +364,7 @@ struct PortalView: View {
             HStack(spacing: 8) {
                 if let status = manager.status {
                     ProgressView()
-                    Text(status)
+                    SignInTitle(title: status)
                 } else {
                     Image(systemName: manager.overview == nil ? "person.text.rectangle" : "arrow.clockwise")
                         .contentTransition(.symbolEffect(.replace))

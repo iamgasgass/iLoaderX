@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import UIKit
 @testable import iLoaderX
 
 /// Which message a failure gets, from the raw error text alone.
@@ -87,6 +88,52 @@ struct FailureMessagesTests {
         #expect(pinned.hasPrefix(message))
         #expect(pinned.hasSuffix(autoHint))
         #expect(pinned != message)
+    }
+
+    @Test("With the anisette made on this iPhone, -29004 blames no server")
+    func environmentMismatchOnDevice() {
+        #expect(Engine.onDeviceMismatchMessage != Engine.appleEnvironmentMismatchMessage)
+        #expect(Engine.onDeviceMismatchMessage.contains("-29004"))
+    }
+
+    @Test("A sign-in stopped while looking for an identity is told apart, and which one it's at is shown")
+    func anisetteSearch() {
+        let stopped = "login failed: ● Failed to log in to Apple ID │ ● The sign-in was stopped between two anisette identities"
+        #expect(AnisetteSearch.wasStopped(stopped))
+        #expect(!AnisetteSearch.wasStopped(mismatch))
+        #expect(AnisetteSearch.title("Signing in", identity: 0, of: 0) == "Signing in")
+        #expect(AnisetteSearch.title("Signing in", identity: 1, of: 100) == "Signing in")
+        #expect(AnisetteSearch.title("Signing in", identity: 12, of: 100) == "Signing in · " + L("%d of %d", 12, 100))
+    }
+
+    @Test("A cancelled sign-in stops looking, and throws a cancellation")
+    @MainActor
+    func cancelledSearch() async throws {
+        let queue = AppleSignInQueue(log: { _ in })
+        let ticket = try await queue.waitForTurn(.certificates, appleID: "someone@example.com")
+        defer { queue.finished(ticket) }
+        await #expect(throws: CancellationError.self) {
+            try await queue.attempt {
+                throw EngineError.message("● The sign-in was stopped between two anisette identities")
+            }
+        }
+        await #expect(throws: EngineError.self) {
+            try await queue.attempt { throw EngineError.message("● Auth error -29004") }
+        }
+        #expect(try await queue.attempt { 7 } == 7)
+    }
+
+    @Test("The screen stays on until the last one that needs it is done")
+    @MainActor
+    func screenAwake() {
+        let before = ScreenAwake.holders
+        ScreenAwake.hold()
+        ScreenAwake.hold()
+        ScreenAwake.release()
+        #expect(ScreenAwake.holders == before + 1)
+        #expect(UIApplication.shared.isIdleTimerDisabled)
+        ScreenAwake.release()
+        #expect(ScreenAwake.holders == before)
     }
 
     // MARK: Credentials Apple rejects

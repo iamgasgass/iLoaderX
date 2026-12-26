@@ -2294,4 +2294,6 @@ let chineseStrings: [String: String] = [
     "adi.pb cleared": "adi.pb 已清除",
     "Signed out. The next sign-in makes a new identity and may ask for a verification code.":
         "已退出登录。下次登录会生成新的身份，并可能要求输入验证码。",
+    "Apple refused every anisette identity made on this iPhone (error -29004, “possible environment mismatch”) before checking your password. It isn't about your Apple ID or your password: Apple takes only a few new identities, at random. Try again: iLoader X goes on with new ones, and keeps the first one Apple takes.":
+        "Apple 在检查密码之前就拒绝了在这台 iPhone 上创建的所有 anisette 身份（错误 -29004，“possible environment mismatch”）。这与你的 Apple ID 或密码无关：Apple 只会随机接受少数新身份。请重试：iLoader X 会继续使用新的身份，并保留 Apple 接受的第一个。",
 ]
