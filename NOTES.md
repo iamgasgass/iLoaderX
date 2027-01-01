@@ -2000,8 +2000,9 @@ always did: `StartSession` → CoreDeviceProxy → RSD.
   (`si_direct_pairing_tunnel_new`). A plain socket to en0 got `close_notify`
   there ("The RPPairing `createListener` route cannot work on-device" above),
   and on iOS 27.0.1 the one bound to `lo0` does no better ("Tested" below). So
-  only the check in Tools › Pairing tries it, and only once it opened
-  (`DirectLink.remotePairingWorks`) does `connect`.
+  only the check in Tools › Pairing tries it, and only once it opened with
+  that record (`DirectLink.remotePairingOpens`, by its public key) does
+  `connect`, before the lockdown one.
 - An address of its own. Mobile data's `pdp_ip` isn't one lockdownd serves, so
   without Wi-Fi it takes Personal Hotspot, which the carrier's plan has to
   include. An app can't turn that on: a shortcut the user makes does (Off,
@@ -2087,10 +2088,21 @@ leave its network (Control Center): switched off in Settings, iOS offers the
 hotspot over Bluetooth and USB alone, which hasn't been tried. **Not yet seen**:
 how long Personal Hotspot keeps its address with no device joined.
 
-**Which file opened it.** The check stops at the first way that opens, lockdown
-first, so with a lockdown record there an imported Remote pairing file isn't
-tried at all; "it works" alone read as if it had been. The check's message and
-its log line name the file, and the import says the lockdown record stays in use
+**Which file opened it.** Up to 1.8.2 the check stopped at the first way that
+opened, lockdown first, so with a lockdown record there the Remote pairing file
+wasn't tried at all. Now it tries both, and `Check.remote` says how far the
+Remote pairing one got: turned away on the first message (before anything of the
+file is sent, so another file changes nothing), answered but not opened, or not
+reached. What opened is kept by the record's public key, so a new record is
+checked anew. One that stops opening while lockdown's still does is left out
+until the next check. None of this makes iOS take the connection: on 27.0.1 the
+expected outcome is still "turned away". Not yet run on an iPhone.
+
+An imported Remote pairing record joins a pairing file that holds a lockdown one
+alone (`DirectLink.addingRemoteHalf`); one of iLoader X's own is never replaced
+from there, and the import says so (`DirectImport.otherRemotePairing`).
+
+The check's message and its log line name the file, and the import says the lockdown record stays in use
 (`DirectImport.notNeeded`). The log names the loopback's address only when the
 loopback is dialled (`DirectLink.routesNow`).
 

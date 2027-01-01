@@ -395,9 +395,9 @@ iLoader X runs on.
 2. Tap **Import Lockdown pairing file** there, then **Check Direct Connection**, which opens a real connection and
    closes it. The card shows whether the iPhone answers and at which address, and the file it uses, which
    **Replace Lockdown pairing file** and **Remove Lockdown file** change. The pairing iLoader X uses for the rest stays.
-   The check tries the **Remote pairing** file iLoader X makes by itself too, and says which file opened the
-   connection. iOS 27.0.1 turned that one away in every test, so it's used only if a check has opened a connection
-   with it. Importing a Remote pairing file leaves the Lockdown one in use.
+   The check always tries the **Remote pairing** file iLoader X makes by itself too, and says which file opened the
+   connection and how far the Remote pairing one got. iOS 27.0.1 turned that one away in every test, so it's used,
+   and then goes first, only if a check has opened a connection with it. Importing a Remote pairing file leaves the Lockdown one in use.
 3. For mobile data without a Wi-Fi network, turn on Personal Hotspot and leave Wi-Fi on. To have iLoader X turn it
    on, open **On mobile data, without Wi-Fi** there: in Shortcuts, make one named exactly **iLoader X Hotspot** with **Set
    Personal Hotspot** Off, **Wait** 1 second, **Set Personal Hotspot** On, then turn on **Turn on Personal

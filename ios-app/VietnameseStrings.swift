@@ -2139,6 +2139,14 @@ let vietnameseStrings: [String: String] = [
         "iOS đã chặn kết nối. Bật iLoader X trong Cài đặt › Quyền riêng tư & Bảo mật › Mạng cục bộ rồi kiểm tra lại.",
     "%@ is a Remote pairing file, which the rest of iLoader X uses. Tap “Check Direct Connection” to see whether this iPhone opens with it too. If it doesn't, make a Lockdown one.":
         "%@ là tệp Remote pairing, loại mà phần còn lại của iLoader X dùng. Chạm “Kiểm tra Kết nối trực tiếp” để xem iPhone này có mở được bằng tệp đó không. Nếu không, hãy tạo tệp Lockdown.",
+    "Remote pairing file: iOS closed the connection before reading it, as it does when the iPhone connects to itself. The file still works through Loopback.":
+        "Tệp Remote pairing: iOS đã đóng kết nối trước khi đọc tệp, như vẫn làm khi iPhone kết nối với chính nó. Tệp vẫn hoạt động qua Loopback.",
+    "Remote pairing file: the pairing service answered, but the connection didn't open.":
+        "Tệp Remote pairing: dịch vụ ghép nối đã trả lời, nhưng kết nối không mở được.",
+    "Remote pairing file: not tried, because this iPhone's pairing service didn't answer.":
+        "Tệp Remote pairing: chưa thử, vì dịch vụ ghép nối của iPhone này không trả lời.",
+    "%@ isn't used: iLoader X already has a Remote pairing file, and checks Direct Connection with that one. To change it, use “Import pairing file” in Tools › Pairing.":
+        "%@ không được dùng: iLoader X đã có tệp Remote pairing và kiểm tra Kết nối trực tiếp bằng tệp đó. Để đổi, hãy dùng “Nhập tệp ghép nối” trong Công cụ › Ghép nối.",
     "Direct Connection works with the Lockdown file: iLoader X reached this iPhone without a VPN.":
         "Kết nối trực tiếp hoạt động với tệp Lockdown: iLoader X đã tới được iPhone này mà không cần VPN.",
     "Direct Connection works with the Remote pairing file: iLoader X reached this iPhone without a VPN.":

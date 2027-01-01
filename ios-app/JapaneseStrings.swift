@@ -2096,6 +2096,14 @@ let japaneseStrings: [String: String] = [
         "iOS が接続をブロックしました。「設定 › プライバシーとセキュリティ › ローカルネットワーク」で iLoader X をオンにしてから、もう一度確認してください。",
     "%@ is a Remote pairing file, which the rest of iLoader X uses. Tap “Check Direct Connection” to see whether this iPhone opens with it too. If it doesn't, make a Lockdown one.":
         "%@ は Remote pairing ファイルで、iLoader X のほかの機能が使う種類です。「直接接続を確認」をタップして、この iPhone がこのファイルでも開くか確認してください。開かない場合は、Lockdown ファイルを作成してください。",
+    "Remote pairing file: iOS closed the connection before reading it, as it does when the iPhone connects to itself. The file still works through Loopback.":
+        "Remote pairing ファイル：iOS はファイルを読む前に接続を閉じました。iPhone が自分自身に接続するとこうなります。このファイルは Loopback 経由では引き続き使えます。",
+    "Remote pairing file: the pairing service answered, but the connection didn't open.":
+        "Remote pairing ファイル：ペアリングサービスは応答しましたが、接続は開きませんでした。",
+    "Remote pairing file: not tried, because this iPhone's pairing service didn't answer.":
+        "Remote pairing ファイル：この iPhone のペアリングサービスが応答しなかったため、試していません。",
+    "%@ isn't used: iLoader X already has a Remote pairing file, and checks Direct Connection with that one. To change it, use “Import pairing file” in Tools › Pairing.":
+        "%@ は使われません。iLoader X にはすでに Remote pairing ファイルがあり、直接接続の確認にはそちらを使います。変更するには、「ツール › ペアリング」の「ペアリングファイルをインポート」を使ってください。",
     "Direct Connection works with the Lockdown file: iLoader X reached this iPhone without a VPN.":
         "直接接続は Lockdown ファイルで機能しています。iLoader X は VPN なしでこの iPhone に接続できました。",
     "Direct Connection works with the Remote pairing file: iLoader X reached this iPhone without a VPN.":

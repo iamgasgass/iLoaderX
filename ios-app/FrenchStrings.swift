@@ -2150,6 +2150,14 @@ let frenchStrings: [String: String] = [
         "iOS a bloqué la connexion. Activez iLoader X dans Réglages › Confidentialité et sécurité › Réseau local, puis vérifiez à nouveau.",
     "%@ is a Remote pairing file, which the rest of iLoader X uses. Tap “Check Direct Connection” to see whether this iPhone opens with it too. If it doesn't, make a Lockdown one.":
         "%@ est un fichier Remote pairing, celui qu'utilise le reste d'iLoader X. Touchez « Vérifier la Connexion directe » pour voir si cet iPhone s'ouvre aussi avec lui. Sinon, créez-en un Lockdown.",
+    "Remote pairing file: iOS closed the connection before reading it, as it does when the iPhone connects to itself. The file still works through Loopback.":
+        "Fichier Remote pairing : iOS a fermé la connexion avant de le lire, comme il le fait quand l'iPhone se connecte à lui-même. Le fichier fonctionne toujours via Loopback.",
+    "Remote pairing file: the pairing service answered, but the connection didn't open.":
+        "Fichier Remote pairing : le service de jumelage a répondu, mais la connexion ne s'est pas ouverte.",
+    "Remote pairing file: not tried, because this iPhone's pairing service didn't answer.":
+        "Fichier Remote pairing : non essayé, car le service de jumelage de cet iPhone n'a pas répondu.",
+    "%@ isn't used: iLoader X already has a Remote pairing file, and checks Direct Connection with that one. To change it, use “Import pairing file” in Tools › Pairing.":
+        "%@ n'est pas utilisé : iLoader X a déjà un fichier Remote pairing et vérifie la Connexion directe avec celui-ci. Pour le changer, utilisez « Importer le fichier de jumelage » dans Outils › Jumelage.",
     "Direct Connection works with the Lockdown file: iLoader X reached this iPhone without a VPN.":
         "La Connexion directe fonctionne avec le fichier Lockdown : iLoader X a atteint cet iPhone sans VPN.",
     "Direct Connection works with the Remote pairing file: iLoader X reached this iPhone without a VPN.":

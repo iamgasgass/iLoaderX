@@ -480,25 +480,35 @@ final class DeviceConnection {
                                  hostname: String) throws -> Bool {
         let hosts = DirectLink.hosts()
         var finding = DirectLink.Finding.noAddress
-        // What the first way said, which is the one to tell about.
-        var failure: FFIError?
+        var answers = DirectLink.Telling<DirectLink.Answer>()
+        var failures = DirectLink.Telling<FFIError>()
+        // The Remote pairing file was turned away, where it had opened before.
+        var remoteStopped = false
         route: for route in routes {
             for host in hosts {
                 let (answer, summary) = DirectLink.probe(host, for: route)
                 guard answer == .answered else {
                     Engine.shared.log("Direct Connection (\(route.name)): \(host) \(summary).")
-                    if finding.answer == nil { finding = DirectLink.Finding(host: nil, answer: answer) }
+                    answers.note(answer, by: route)
+                    finding = DirectLink.Finding(host: nil, answer: answers.said)
+                    if case .remotePairing = route, answer == .hungUp { remoteStopped = true }
                     continue
                 }
                 do {
                     try openDirect(route, at: host, hostname: hostname)
                     Engine.shared.log("Direct Connection (\(route.name)): tunnel open at \(host), without a loopback VPN.")
                     DirectLink.goAhead()
+                    if case .lockdown = route, remoteStopped {
+                        // Trying it first would only hold up every connection.
+                        DirectLink.forgetRemotePairing()
+                        Engine.shared.log("Direct Connection: the Remote pairing file didn't open this time, so the lockdown one is used until a check opens with it again.")
+                    }
                     return true
                 } catch {
                     let raw = (error as? FFIError) ?? fail(String(describing: error))
                     Engine.shared.log("Direct Connection (\(route.name)): \(host) answered, but the tunnel didn't open (\(raw)).")
-                    if failure == nil { failure = raw }
+                    failures.note(raw, by: route)
+                    if case .remotePairing = route, !DirectLink.isLocked(raw.message) { remoteStopped = true }
                     if case .lockdown(let record) = route, DirectLink.isInvalidHost(raw.message) {
                         // Another of its addresses would say the same.
                         DirectLink.refuse(recordAt: record)
@@ -507,6 +517,7 @@ final class DeviceConnection {
                 }
             }
         }
+        let failure = failures.said
         if let failure, !DirectLink.isLocked(failure.message) {
             DirectLink.holdOff(at: hosts)
             Engine.shared.log("Direct Connection didn't open, so it's left out for now: Loopback is used until a check under Tools › Pairing › Direct Connection opens it.")

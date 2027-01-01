@@ -129,14 +129,62 @@ struct DirectLinkTests {
         #expect(!DirectLink.isLocked("no answer within 20 s"))
     }
 
-    @Test("Lockdown goes first; Remote pairing only once the check has opened with it")
+    @Test("Remote pairing is used only once the check has opened with it, and goes first then")
     func routes() {
         #expect(DirectLink.routes(record: nil, remotePairing: nil, works: true).isEmpty)
         #expect(DirectLink.routes(record: nil, remotePairing: "/r", works: false).isEmpty)
         #expect(DirectLink.routes(record: nil, remotePairing: "/r", works: true) == [.remotePairing(file: "/r")])
         #expect(DirectLink.routes(record: "/l", remotePairing: "/r", works: false) == [.lockdown(record: "/l")])
         #expect(DirectLink.routes(record: "/l", remotePairing: "/r", works: true)
-            == [.lockdown(record: "/l"), .remotePairing(file: "/r")])
+            == [.remotePairing(file: "/r"), .lockdown(record: "/l")])
+    }
+
+    @Test("Of what several ways said, lockdown's is told, else the first")
+    func telling() {
+        var telling = DirectLink.Telling<String>()
+        #expect(telling.said == nil)
+        telling.note("remote 1", by: .remotePairing(file: "/r"))
+        telling.note("remote 2", by: .remotePairing(file: "/r"))
+        #expect(telling.said == "remote 1")
+        telling.note("lockdown 1", by: .lockdown(record: "/l"))
+        telling.note("lockdown 2", by: .lockdown(record: "/l"))
+        telling.note("remote 3", by: .remotePairing(file: "/r"))
+        #expect(telling.said == "lockdown 1")
+    }
+
+    @Test("A Remote pairing record is known by its public key")
+    func remoteKey() throws {
+        let merged = try plist(lockdown.merging(remote) { a, _ in a })
+        #expect(DirectLink.remoteKey(of: try plist(remote)) == Data(repeating: 1, count: 32))
+        #expect(DirectLink.remoteKey(of: merged) == Data(repeating: 1, count: 32))
+        #expect(DirectLink.remoteKey(of: try plist(lockdown)) == nil)
+        #expect(DirectLink.remoteKey(of: Data("no".utf8)) == nil)
+    }
+
+    @Test("A Remote pairing record joins a lockdown one, and never replaces another")
+    func addsRemoteHalf() throws {
+        // What's picked may hold a lockdown record too, which stays out.
+        let picked = try plist(remote.merging(["HostID": "HOST-2", "UDID": "00008140-000000000000001C"]) { a, _ in a })
+        let own = try plist(lockdown)
+        let both = try #require(DirectLink.addingRemoteHalf(of: picked, to: own))
+        let kind = PairingFileKind.of(data: both)
+        #expect(kind.hasLockdown && kind.hasRemotePairing)
+        #expect(DirectLink.hostID(of: both) == "HOST-1")
+        #expect(DirectLink.addingRemoteHalf(of: picked, to: both) == nil)
+        #expect(DirectLink.addingRemoteHalf(of: picked, to: try plist(remote)) == nil)
+        #expect(DirectLink.addingRemoteHalf(of: own, to: own) == nil)
+        let other = try plist(remote.merging(["UDID": "00008140-00000000000000FF"]) { a, _ in a })
+        #expect(DirectLink.addingRemoteHalf(of: other, to: own) == nil)
+    }
+
+    @Test("The check says how far it got with the Remote pairing file")
+    func remoteOutcome() {
+        let notes = [DirectLink.RemoteOutcome.turnedAway, .didNotOpen, .locked, .notReached].compactMap(\.note)
+        #expect(Set(notes).count == 4)
+        #expect(DirectLink.RemoteOutcome.opened.note == nil)
+        let check = DirectLink.Check.opened(by: .lockdown(record: "/l"), remote: .turnedAway)
+        #expect(check.works && check.remote == .turnedAway)
+        #expect(DirectLink.Check.failed("no").remote == nil)
     }
 
     @Test("The check names the file that opened the tunnel")
@@ -157,6 +205,9 @@ struct DirectLinkTests {
         else { Issue.record("not what the import should say"); return }
         #expect(kept.contains("rp.plist") && check.contains("rp.plist"))
         #expect(kept != check)
+        guard case .notNeeded(let other) = Engine.DirectImport.otherRemotePairing("rp.plist")
+        else { Issue.record("not what the import should say"); return }
+        #expect(other.contains("rp.plist") && other != kept)
     }
 
     @Test("The shortcut is run by name and comes back to iLoader X")

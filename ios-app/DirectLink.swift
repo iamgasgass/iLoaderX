@@ -20,8 +20,9 @@ import UniformTypeIdentifiers
 //   that's known: from iOS 27 on, iOS doesn't give an app one. A Remote
 //   pairing one, which this iPhone makes by pairing with itself, has a route
 //   of its own through the remote-pairing listener. iOS has been seen to close
-//   such a tunnel to itself, so it's used only once the check under Settings
-//   has opened it (`remotePairingWorks`);
+//   such a tunnel to itself, so it's used only once the check in Tools ›
+//   Pairing has opened it with that very file (`remotePairingOpens`), and
+//   goes first then;
 // - an address of the iPhone's own on a network. Wi-Fi gives one, whether or
 //   not it reaches the internet. On mobile data alone Personal Hotspot does,
 //   which `HotspotWake` turns on through a shortcut.
@@ -214,12 +215,50 @@ enum DirectLink {
         }
     }
 
-    private static let remotePairingWorksKey = "directRemotePairingWorks"
+    /// The public key of the Remote pairing record the check opened a tunnel
+    /// with.
+    private static let remotePairingOpenedKey = "directRemotePairingOpenedKey"
 
-    /// The check has opened a tunnel with a Remote pairing file on this iPhone.
-    static var remotePairingWorks: Bool {
-        get { UserDefaults.standard.bool(forKey: remotePairingWorksKey) }
-        set { UserDefaults.standard.set(newValue, forKey: remotePairingWorksKey) }
+    /// Whether the check has opened a tunnel on this iPhone with the record in
+    /// `file`. Another record, from pairing again or an import, is checked anew.
+    static func remotePairingOpens(_ file: String) -> Bool {
+        guard let opened = UserDefaults.standard.data(forKey: remotePairingOpenedKey),
+              let data = FileManager.default.contents(atPath: file) else { return false }
+        return remoteKey(of: data) == opened
+    }
+
+    /// Remembers that the record in `file` opened a tunnel.
+    private static func rememberRemotePairing(_ file: String) {
+        let key = FileManager.default.contents(atPath: file).flatMap(remoteKey(of:))
+        UserDefaults.standard.set(key, forKey: remotePairingOpenedKey)
+    }
+
+    /// Leaves the Remote pairing file out until a check opens with it again.
+    static func forgetRemotePairing() {
+        UserDefaults.standard.removeObject(forKey: remotePairingOpenedKey)
+    }
+
+    /// The public key of `data`'s Remote pairing record, nil without one.
+    static func remoteKey(of data: Data) -> Data? {
+        guard PairingFileKind.of(data: data).hasRemotePairing else { return nil }
+        let dict = (try? PropertyListSerialization.propertyList(from: data, options: [], format: nil)) as? [String: Any]
+        return dict?["public_key"] as? Data
+    }
+
+    /// `current`, this iPhone's pairing file, with the Remote pairing record of
+    /// `data` beside its own lockdown one. Nil when it has a Remote pairing
+    /// record already, which is never replaced, when `data` has none, or when
+    /// the two name different iPhones.
+    static func addingRemoteHalf(of data: Data, to current: Data) -> Data? {
+        let (new, old) = (PairingFileKind.of(data: data), PairingFileKind.of(data: current))
+        guard new.hasRemotePairing, old.hasLockdown, !old.hasRemotePairing,
+              new.udid == nil || old.udid == nil || new.udid == old.udid,
+              let dict = (try? PropertyListSerialization.propertyList(from: data, options: [], format: nil))
+                as? [String: Any],
+              let remote = try? PropertyListSerialization.data(
+                fromPropertyList: dict.filter { Engine.remotePairingKeys.contains($0.key) }, format: .xml, options: 0)
+        else { return nil }
+        return try? CompositePairingFile.merge(lockdown: current, rpPairing: remote, udid: nil)
     }
 
     private static let remotePairingPortKey = "directRemotePairingPort"
@@ -234,29 +273,33 @@ enum DirectLink {
 
     /// Looks for the remote-pairing listener at `host` where it isn't on
     /// `remotePairingPort`: on 49152, on the port this iPhone advertises, then
-    /// on every other when it advertises none. True once it answers, and
-    /// `remotePairingPort` is its port. Blocks for seconds, half a minute at
-    /// worst.
-    private static func findRemotePairing(at host: String) -> Bool {
+    /// on every other when it advertises none. `answered` once it does, and
+    /// `remotePairingPort` is its port; `hungUp` when it took the connection
+    /// and closed it on the first message, as iOS does to one from this iPhone
+    /// itself; else what the last port said. Blocks for seconds, half a minute
+    /// at worst.
+    private static func findRemotePairing(at host: String) -> Answer {
         let log = { (line: String) in Engine.shared.log("Direct Connection check: \(line)") }
+        var last = Answer.failed
         func answers(_ port: UInt16) -> Bool {
             var summary: UnsafeMutablePointer<CChar>?
             let (answer, text) = said(si_direct_probe_pairing(host, port, probeWait, &summary), summary)
             log("the pairing port \(port) at \(host): \(text).")
+            if last != .hungUp { last = answer }
             return answer == .answered
         }
         var tried: [UInt16] = []
         for port in [remotePairingPort, DeviceConnection.rsdPort] where !tried.contains(port) {
             tried.append(port)
-            if answers(port) { remotePairingPort = port; return true }
+            if answers(port) { remotePairingPort = port; return .answered }
         }
         let advert = NetworkStatus.ownRemotePairingAdvert()
         log("this iPhone's remote pairing advertisement: \(advert.summary).")
         if let port = advert.port {
             // That's the listener, so there's no other to look for.
-            guard !tried.contains(port), answers(port) else { return false }
+            guard !tried.contains(port), answers(port) else { return last }
             remotePairingPort = port
-            return true
+            return .answered
         }
         var port: UInt16 = 0
         var summary: UnsafeMutablePointer<CChar>?
@@ -265,9 +308,9 @@ enum DirectLink {
         }
         log("knocking on the other ports at \(host): \(summary.map { String(cString: $0) } ?? "result \(code)").")
         if let summary { si_string_free(summary) }
-        guard code == 0, port != 0 else { return false }
+        guard code == 0, port != 0 else { return last }
         remotePairingPort = port
-        return true
+        return .answered
     }
 
     /// When the listener was last looked for because it had moved.
@@ -296,7 +339,8 @@ enum DirectLink {
     /// The ways to try, best first. Empty when there's none, and Direct
     /// Connection then changes nothing.
     static func routes() -> [Route] {
-        routes(record: recordPath(), remotePairing: remotePairingFile(), works: remotePairingWorks)
+        let file = remotePairingFile()
+        return routes(record: recordPath(), remotePairing: file, works: file.map(remotePairingOpens) ?? false)
     }
 
     /// The ways `DeviceConnection.connect` tries before the loopback: none
@@ -305,11 +349,28 @@ enum DirectLink {
         isEnabled && !isHeldOff ? routes() : []
     }
 
+    /// The Remote pairing file, which this iPhone makes itself, goes first once
+    /// it has opened a tunnel; the lockdown record is there if it stops.
     static func routes(record: String?, remotePairing: String?, works: Bool) -> [Route] {
         var routes: [Route] = []
-        if let record { routes.append(.lockdown(record: record)) }
         if works, let remotePairing { routes.append(.remotePairing(file: remotePairing)) }
+        if let record { routes.append(.lockdown(record: record)) }
         return routes
+    }
+
+    /// The one thing to tell about among what several ways said: the lockdown
+    /// record's, which the advice is about, else the first.
+    struct Telling<Said> {
+        private(set) var said: Said?
+        private var fromLockdown = false
+
+        mutating func note(_ new: Said, by route: Route) {
+            var lockdown = false
+            if case .lockdown = route { lockdown = true }
+            guard said == nil || (lockdown && !fromLockdown) else { return }
+            said = new
+            fromLockdown = lockdown
+        }
     }
 
     // MARK: A tunnel that didn't open
@@ -448,16 +509,15 @@ enum DirectLink {
     /// there are (`routes()`), or lockdownd's when there are none. Blocks.
     static func look(at hosts: [String]) -> Finding {
         let routes = Self.routes()
-        // The first way's answer is the one to tell about.
-        var first: Answer?
+        var telling = Telling<Answer>()
         for host in hosts {
             for route in routes.isEmpty ? [.lockdown(record: "")] : routes {
                 let answer = probe(host, for: route).answer
                 if answer == .answered { return Finding(host: host, answer: .answered) }
-                first = first ?? answer
+                telling.note(answer, by: route)
             }
         }
-        return Finding(host: nil, answer: first)
+        return Finding(host: nil, answer: telling.said)
     }
 
     // MARK: The check
@@ -468,32 +528,87 @@ enum DirectLink {
         let opened: Route?
         /// The same, for the user.
         let message: String
+        /// What came of the Remote pairing file, nil without one.
+        var remote: RemoteOutcome?
 
         /// A tunnel opened, so the rest of iLoader X can use it.
         var works: Bool { opened != nil }
 
         /// It opened by `route`. The message names the file: with both kinds
         /// there, nothing else tells which one opened it.
-        static func opened(by route: Route) -> Check {
+        static func opened(by route: Route, remote: RemoteOutcome? = nil) -> Check {
             let message = switch route {
             case .lockdown:
                 L("Direct Connection works with the Lockdown file: iLoader X reached this iPhone without a VPN.")
             case .remotePairing:
                 L("Direct Connection works with the Remote pairing file: iLoader X reached this iPhone without a VPN.")
             }
-            return Check(opened: route, message: message)
+            return Check(opened: route, message: message, remote: remote)
         }
 
-        static func failed(_ message: String) -> Check {
-            Check(opened: nil, message: message)
+        static func failed(_ message: String, remote: RemoteOutcome? = nil) -> Check {
+            Check(opened: nil, message: message, remote: remote)
         }
+    }
+
+    /// How far the check got with the Remote pairing file.
+    enum RemoteOutcome: Equatable {
+        case opened
+        /// The listener closed the connection on the first message, before
+        /// anything of the file was sent.
+        case turnedAway
+        /// The listener answered, and the tunnel didn't open.
+        case didNotOpen
+        /// This iPhone is locked, which says nothing about the file.
+        case locked
+        /// The listener didn't answer, or wasn't found.
+        case notReached
+
+        /// The same for the user, nil when it opened: the message says that.
+        var note: String? {
+            switch self {
+            case .opened:
+                nil
+            case .turnedAway:
+                L("Remote pairing file: iOS closed the connection before reading it, as it does when the iPhone connects to itself. The file still works through Loopback.")
+            case .didNotOpen:
+                L("Remote pairing file: the pairing service answered, but the connection didn't open.")
+            case .locked:
+                L("This iPhone is locked, so Direct Connection couldn't open. Unlock it, then try again.")
+            case .notReached:
+                L("Remote pairing file: not tried, because this iPhone's pairing service didn't answer.")
+            }
+        }
+    }
+
+    /// Tries the Remote pairing `file` at each of `hosts`, and remembers
+    /// whether it opened (`remotePairingOpens`). Blocks.
+    private static func tryRemotePairing(_ file: String, at hosts: [String]) -> RemoteOutcome {
+        var outcome = RemoteOutcome.notReached
+        for host in hosts {
+            switch findRemotePairing(at: host) {
+            case .answered:
+                guard let error = DeviceConnection.tryDirect(.remotePairing(file: file), at: host) else {
+                    rememberRemotePairing(file)
+                    return .opened
+                }
+                outcome = isLocked(error) ? .locked : .didNotOpen
+            case .hungUp where outcome == .notReached:
+                outcome = .turnedAway
+            default:
+                break
+            }
+        }
+        // Nothing counts on a way that was just seen not to open.
+        if outcome == .turnedAway || outcome == .didNotOpen { forgetRemotePairing() }
+        return outcome
     }
 
     /// Opens a tunnel each way there's a file for, at each of this iPhone's
     /// addresses, on a connection of its own that's closed again. Unlike a
     /// look, which only asks whether something answers, it says whether the
-    /// pairing file is taken. It stops at the first way that opens, so a
-    /// Remote pairing file isn't tried once a lockdown record has opened one.
+    /// pairing file is taken. Both kinds of file are tried whatever the other
+    /// does, so it also says what came of the Remote pairing one.
     /// It doesn't ask lockdownd to pair: iOS answers
     /// `PairingProhibitedOverThisConnection`, so a computer makes the record.
     /// Blocks for up to a minute at worst.
@@ -507,7 +622,8 @@ enum DirectLink {
         var failure: String?
         // The first address lockdownd answered at.
         var lockdownHost: String?
-        for host in hosts {
+        var opened: Route?
+        for host in hosts where opened == nil {
             let (answer, summary) = probe(host)
             Engine.shared.log("Direct Connection check: lockdownd at \(host) \(answer == .answered ? "answered" : summary).")
             if finding.answer == nil { finding = Finding(host: nil, answer: answer) }
@@ -516,33 +632,29 @@ enum DirectLink {
             guard let record, failure == nil else { continue }
             let route = Route.lockdown(record: record)
             guard let error = DeviceConnection.tryDirect(route, at: host) else {
-                goAhead()
-                return .opened(by: route)
+                opened = route
+                break
             }
             if isInvalidHost(error) { refuse(recordAt: record) }
             failure = error
         }
-        if let pairing {
-            for host in hosts {
-                let route = Route.remotePairing(file: pairing)
-                guard findRemotePairing(at: host) else { continue }
-                if DeviceConnection.tryDirect(route, at: host) == nil {
-                    remotePairingWorks = true
-                    goAhead()
-                    return .opened(by: route)
-                }
-                remotePairingWorks = false
-            }
+        let remote = pairing.map { tryRemotePairing($0, at: hosts) }
+        // It goes first from now on when it opened (`routes`).
+        if let pairing, remote == .opened { opened = .remotePairing(file: pairing) }
+        if let opened {
+            goAhead()
+            return .opened(by: opened, remote: remote)
         }
         if let failure {
             // Nothing counts on a way that was just seen not to open.
             if !isLocked(failure) { holdOff(at: hosts) }
-            return .failed(advice(for: failure))
+            return .failed(advice(for: failure), remote: remote)
         }
-        guard lockdownHost != nil else { return .failed(explanation(of: finding)) }
+        guard lockdownHost != nil else { return .failed(explanation(of: finding), remote: remote) }
         return .failed(pairing == nil
             ? L("This iPhone answers without a VPN. Now it needs a Lockdown pairing file: make it with the steps above, then import it.")
-            : L("This iPhone answers without a VPN, but doesn't open Direct Connection with a Remote pairing file. Make a Lockdown one with the steps above, then import it."))
+            : L("This iPhone answers without a VPN, but doesn't open Direct Connection with a Remote pairing file. Make a Lockdown one with the steps above, then import it."),
+            remote: remote)
     }
 
     // MARK: What to say
@@ -839,6 +951,9 @@ struct DirectLinkSetup: View {
             SetupNote(text: result.message,
                       systemImage: result.works ? "checkmark.circle" : "exclamationmark.triangle",
                       color: result.works ? Theme.positive : Theme.warning)
+            if let note = result.remote?.note, note != result.message {
+                SetupNote(text: note, systemImage: "info.circle")
+            }
             if !result.works {
                 SetupNote(text: L("Until it opens, installing and refreshing work with Loopback on."),
                           systemImage: "info.circle")

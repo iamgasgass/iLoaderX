@@ -419,6 +419,8 @@ final class PairingController {
                 engine.pairingStatus = L("paired: %@ (%dB)", name, size)
                 // The merged file is now stale; the cached lockdown record is kept.
                 CompositePairingFile.invalidateMerged()
+                // Direct Connection hasn't been checked with the new record.
+                engine.reloadDirectRecord()
                 overSettings.finish(paired: true)
                 resolve(run, .success(PairedDevice(path: path, deviceName: name, deviceModel: model,
                                                    address: address, udid: udid, identifier: identifier,

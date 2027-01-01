@@ -2075,6 +2075,14 @@ let turkishStrings: [String: String] = [
         "iOS bağlantıyı engelledi. Ayarlar › Gizlilik ve Güvenlik › Yerel Ağ bölümünde iLoader X'i aç, sonra yeniden denetle.",
     "%@ is a Remote pairing file, which the rest of iLoader X uses. Tap “Check Direct Connection” to see whether this iPhone opens with it too. If it doesn't, make a Lockdown one.":
         "%@, iLoader X'in geri kalanının kullandığı türden bir Remote pairing dosyası. Bu iPhone'un onunla da açılıp açılmadığını görmek için “Doğrudan Bağlantı'yı denetle”ye dokun. Açılmazsa bir Lockdown dosyası oluştur.",
+    "Remote pairing file: iOS closed the connection before reading it, as it does when the iPhone connects to itself. The file still works through Loopback.":
+        "Remote pairing dosyası: iOS dosyayı okumadan bağlantıyı kapattı; iPhone kendisine bağlandığında böyle yapar. Dosya Loopback üzerinden çalışmaya devam eder.",
+    "Remote pairing file: the pairing service answered, but the connection didn't open.":
+        "Remote pairing dosyası: eşleme hizmeti yanıt verdi, ama bağlantı açılmadı.",
+    "Remote pairing file: not tried, because this iPhone's pairing service didn't answer.":
+        "Remote pairing dosyası: bu iPhone'un eşleme hizmeti yanıt vermediği için denenmedi.",
+    "%@ isn't used: iLoader X already has a Remote pairing file, and checks Direct Connection with that one. To change it, use “Import pairing file” in Tools › Pairing.":
+        "%@ kullanılmıyor: iLoader X'in zaten bir Remote pairing dosyası var ve Doğrudan Bağlantı'yı onunla denetliyor. Değiştirmek için Araçlar › Eşleme'deki “Eşleme dosyasını içe aktar”ı kullan.",
     "Direct Connection works with the Lockdown file: iLoader X reached this iPhone without a VPN.":
         "Doğrudan Bağlantı Lockdown dosyasıyla çalışıyor: iLoader X bu iPhone'a VPN olmadan ulaştı.",
     "Direct Connection works with the Remote pairing file: iLoader X reached this iPhone without a VPN.":

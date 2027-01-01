@@ -4869,7 +4869,8 @@ final class Engine {
         let check = await withCheckedContinuation { continuation in
             deviceQueue.async { continuation.resume(returning: DirectLink.check()) }
         }
-        log("Direct Connection check: \(check.opened.map { "it works (\($0.name))" } ?? "it doesn't open").")
+        log("Direct Connection check: \(check.opened.map { "it works (\($0.name))" } ?? "it doesn't open")"
+            + "\(check.remote.map { "; Remote pairing file: \($0)" } ?? "").")
         reloadDirectRecord()
         return check
     }
@@ -4903,9 +4904,16 @@ final class Engine {
         /// text says so.
         case needsCheck(String)
         /// A Remote pairing file, while there's a lockdown record, which goes
-        /// first and stays in use. The text says so.
+        /// first and stays in use, or a Remote pairing one of its own. The
+        /// text says so.
         case notNeeded(String)
         case failed(String)
+
+        /// `name` holds a Remote pairing record only, and another than the one
+        /// in this iPhone's pairing file, which stays.
+        static func otherRemotePairing(_ name: String) -> DirectImport {
+            .notNeeded(L("%@ isn't used: iLoader X already has a Remote pairing file, and checks Direct Connection with that one. To change it, use “Import pairing file” in Tools › Pairing.", name))
+        }
 
         /// `name` holds a Remote pairing record only.
         static func remotePairingOnly(_ name: String, hasRecord: Bool) -> DirectImport {
@@ -4917,7 +4925,9 @@ final class Engine {
 
     /// Imports a pairing file for Direct Connection. A lockdown record is kept
     /// beside the pairing file in use. Any kind becomes that one too when this
-    /// iPhone has none, so what connects through Loopback can use it.
+    /// iPhone has none, so what connects through Loopback can use it, and a
+    /// Remote pairing record joins one that has only a lockdown record. A Remote
+    /// pairing record already there is never replaced from here.
     @MainActor
     func importDirectRecord(from url: URL) -> DirectImport {
         defer { Self.discardInboxCopy(url) }
@@ -4935,11 +4945,21 @@ final class Engine {
             if otherDevice == nil, !fileExistsNonEmpty(PrivateStore.pairingFile.path) {
                 try adoptPairingFile(data, kind: kind, name: name)
             }
+            let current = FileManager.default.contents(atPath: PrivateStore.pairingFile.path)
+            if let current, let both = DirectLink.addingRemoteHalf(of: data, to: current) {
+                try both.write(to: PrivateStore.pairingFile, options: .atomic)
+                CompositePairingFile.invalidateMerged()
+                log("Direct Connection: added the Remote pairing record in the file picked to this iPhone's pairing file, which had none.")
+            }
             closeDeviceLink()
             reloadDirectRecord()
             guard !kept else {
                 log("Direct Connection: kept the lockdown record in the file picked.")
                 return .kept
+            }
+            if let own = current.flatMap(DirectLink.remoteKey(of:)), own != DirectLink.remoteKey(of: data) {
+                log("Direct Connection: the file picked holds another Remote pairing record than this iPhone's pairing file, which stays.")
+                return .otherRemotePairing(name)
             }
             let hasRecord = DirectLink.recordPath() != nil
             log("Direct Connection: the file picked holds a Remote pairing record only. "
@@ -6561,7 +6581,10 @@ final class Engine {
             guard PairingFileKind.of(data: remote).hasRemotePairing else {
                 throw EngineError.message("the record that came back isn't a Remote pairing one")
             }
-            let merged = try CompositePairingFile.merge(lockdown: Data(contentsOf: URL(fileURLWithPath: path)),
+            let current = try Data(contentsOf: URL(fileURLWithPath: path))
+            // This iPhone was paired meanwhile: that record stays.
+            guard !PairingFileKind.of(data: current).hasRemotePairing else { return path }
+            let merged = try CompositePairingFile.merge(lockdown: current,
                                                         rpPairing: remote, udid: udid)
             try merged.write(to: PrivateStore.pairingFile, options: .atomic)
             CompositePairingFile.invalidateMerged()

@@ -2145,6 +2145,14 @@ let italianStrings: [String: String] = [
         "iOS ha bloccato la connessione. Attiva iLoader X in Impostazioni › Privacy e sicurezza › Rete locale, poi verifica di nuovo.",
     "%@ is a Remote pairing file, which the rest of iLoader X uses. Tap “Check Direct Connection” to see whether this iPhone opens with it too. If it doesn't, make a Lockdown one.":
         "%@ è un file Remote pairing, quello usato dal resto di iLoader X. Tocca “Verifica la Connessione diretta” per vedere se questo iPhone si apre anche con questo. Se non funziona, creane uno Lockdown.",
+    "Remote pairing file: iOS closed the connection before reading it, as it does when the iPhone connects to itself. The file still works through Loopback.":
+        "File Remote pairing: iOS ha chiuso la connessione prima di leggerlo, come fa quando l'iPhone si collega a se stesso. Il file funziona comunque tramite Loopback.",
+    "Remote pairing file: the pairing service answered, but the connection didn't open.":
+        "File Remote pairing: il servizio di abbinamento ha risposto, ma la connessione non si è aperta.",
+    "Remote pairing file: not tried, because this iPhone's pairing service didn't answer.":
+        "File Remote pairing: non provato, perché il servizio di abbinamento di questo iPhone non ha risposto.",
+    "%@ isn't used: iLoader X already has a Remote pairing file, and checks Direct Connection with that one. To change it, use “Import pairing file” in Tools › Pairing.":
+        "%@ non viene usato: iLoader X ha già un file Remote pairing e verifica la Connessione diretta con quello. Per cambiarlo, usa “Importa il file di abbinamento” in Strumenti › Abbinamento.",
     "Direct Connection works with the Lockdown file: iLoader X reached this iPhone without a VPN.":
         "La Connessione diretta funziona con il file Lockdown: iLoader X ha raggiunto questo iPhone senza VPN.",
     "Direct Connection works with the Remote pairing file: iLoader X reached this iPhone without a VPN.":

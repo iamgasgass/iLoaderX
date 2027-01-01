@@ -2096,6 +2096,14 @@ let koreanStrings: [String: String] = [
         "iOS가 연결을 차단했습니다. 설정 › 개인정보 보호 및 보안 › 로컬 네트워크에서 iLoader X를 켠 다음 다시 확인하세요.",
     "%@ is a Remote pairing file, which the rest of iLoader X uses. Tap “Check Direct Connection” to see whether this iPhone opens with it too. If it doesn't, make a Lockdown one.":
         "%@은(는) iLoader X의 다른 기능에서 쓰는 Remote pairing 파일입니다. “직접 연결 확인”을 탭하여 이 iPhone이 이 파일로도 열리는지 확인하세요. 열리지 않으면 Lockdown 파일을 만드세요.",
+    "Remote pairing file: iOS closed the connection before reading it, as it does when the iPhone connects to itself. The file still works through Loopback.":
+        "Remote pairing 파일: iOS가 파일을 읽기 전에 연결을 닫았습니다. iPhone이 자기 자신에 연결하면 이렇게 됩니다. 이 파일은 Loopback을 통해서는 계속 작동합니다.",
+    "Remote pairing file: the pairing service answered, but the connection didn't open.":
+        "Remote pairing 파일: 페어링 서비스가 응답했지만 연결이 열리지 않았습니다.",
+    "Remote pairing file: not tried, because this iPhone's pairing service didn't answer.":
+        "Remote pairing 파일: 이 iPhone의 페어링 서비스가 응답하지 않아 시도하지 않았습니다.",
+    "%@ isn't used: iLoader X already has a Remote pairing file, and checks Direct Connection with that one. To change it, use “Import pairing file” in Tools › Pairing.":
+        "%@은(는) 사용되지 않습니다. iLoader X에 이미 Remote pairing 파일이 있으며 직접 연결은 그 파일로 확인합니다. 바꾸려면 도구 › 페어링에서 “페어링 파일 가져오기”를 사용하세요.",
     "Direct Connection works with the Lockdown file: iLoader X reached this iPhone without a VPN.":
         "직접 연결이 Lockdown 파일로 작동합니다. iLoader X가 VPN 없이 이 iPhone에 연결했습니다.",
     "Direct Connection works with the Remote pairing file: iLoader X reached this iPhone without a VPN.":
